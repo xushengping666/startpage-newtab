@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.39.9 / build 605
+
+- 明确莫奈取色使用官方 `material-color-utilities@0.4.0`
+- 补充 `vendor/LICENSE` 与 `vendor/README.md` 来源、版本、Apache-2.0 许可
+- README 第三方资源表加入 Material Color Utilities
+
 ## 2.39.8 / build 604
 
 - 样式三重构为 Material You：动态色、深浅 scheme、日期/天气 chips、播放器与 Dock

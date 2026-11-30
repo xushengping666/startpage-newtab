@@ -472,6 +472,7 @@ AI 直接写扩展根目录的 [scripts.json](scripts.json)：
 
 | 版本 | 内容 |
 |---|---|
+| 2.39.9 | 补充 Material Color Utilities 开源许可与来源说明 |
 | 2.39.8 | 样式三 Material You 重构、莫奈取色（图片/视频/渐变）、TonalSpot/Vibrant、播放器与设置动画、拖拽自动滚动、三样式卡片统一 |
 | 2.5.1 | Dock 点击到跳转的等待从 1.25s 缩短到 0.32s |
 | 2.5.0 | 会话快照（命名/下拉/当前窗口恢复/主题/动画）、稍后阅读写进便签、便签「笔记/稍后阅读」标签、顶栏统一 Dock 材质、会话胶囊更紧凑 |
@@ -504,6 +505,7 @@ AI 直接写扩展根目录的 [scripts.json](scripts.json)：
 
 | 资源 | 用途 | 说明 |
 |---|---|---|
+| [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) | 莫奈 / Material You 取色 | Apache-2.0，0.4.0，见 `vendor/README.md` |
 | [Open-Meteo](https://open-meteo.com/) | 天气 / 城市搜索 | 免费、无需 Key |
 | [今日诗词](https://www.jinrishici.com/) | 每日一句 | v1.jinrishici.com |
 | Bing / 百度搜索建议 | 搜索联想 | 对应官方接口 |
