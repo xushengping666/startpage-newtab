@@ -27,3 +27,5 @@ _*
 .DS_Store
 Thumbs.db
 node_modules/
+pcl/*.exe
+pcl/*.bak*

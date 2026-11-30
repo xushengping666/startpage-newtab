@@ -1,0 +1,669 @@
+/* 最终搜索框：只按 body.light 决定，不再被莫奈/其他层覆盖 */
+html.ui-test body:not(.light):not(.search-outline) form.search {
+  background: rgba(43, 41, 48, .94) !important;
+  border: 1px solid rgba(244, 239, 244, .16) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
+}
+html body:not(.light):not(.search-outline) form.search input {
+  color: #F4EFF4 !important;
+  -webkit-text-fill-color: #F4EFF4 !important;
+  text-shadow: none !important;
+}
+html body:not(.light):not(.search-outline) form.search input::placeholder {
+  color: rgba(244, 239, 244, .64) !important;
+  -webkit-text-fill-color: rgba(244, 239, 244, .64) !important;
+  opacity: 1 !important;
+}
+html body:not(.light):not(.search-outline) form.search .eng { color: #D0BCFF !important; }
+html body:not(.light):not(.search-outline) form.search .clipbtn { color: rgba(244,239,244,.62) !important; }
+html.ui-test body:not(.light):not(.search-outline) form.search:focus-within {
+  border-color: #D0BCFF !important;
+  box-shadow: 0 0 0 2px rgba(208,188,255,.22), 0 12px 34px rgba(0,0,0,.28) !important;
+}
+
+html.ui-test body.light:not(.search-outline) form.search {
+  background: rgba(244, 239, 244, .94) !important;
+  border: 1px solid rgba(29, 27, 32, .12) !important;
+  box-shadow: 0 12px 30px rgba(10,8,20,.16) !important;
+}
+html body.light:not(.search-outline) form.search input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+}
+html body.light:not(.search-outline) form.search input::placeholder {
+  color: rgba(29, 27, 32, .52) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .52) !important;
+  opacity: 1 !important;
+}
+html body.light:not(.search-outline) form.search .eng { color: #6750A4 !important; }
+html body.light:not(.search-outline) form.search .clipbtn { color: rgba(29,27,32,.55) !important; }
+
+/* 描边模式最后覆盖，保持透明底 */
+html body.search-outline form.search {
+  background: transparent !important;
+  border-style: solid !important;
+  border-width: var(--search-bw, 2px) !important;
+  border-color: rgba(244, 239, 244, .72) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body.light.search-outline form.search { border-color: rgba(24,28,38,.42) !important; }
+html body.search-outline form.search input { color: #F4EFF4 !important; -webkit-text-fill-color: #F4EFF4 !important; }
+html body.light.search-outline form.search input { color: #1D1B20 !important; -webkit-text-fill-color: #1D1B20 !important; }
+html body.search-outline form.search input::placeholder { color: rgba(244,239,244,.58) !important; -webkit-text-fill-color: rgba(244,239,244,.58) !important; }
+html body.light.search-outline form.search input::placeholder { color: rgba(29,27,32,.45) !important; -webkit-text-fill-color: rgba(29,27,32,.45) !important; }
+html body.search-outline form.search:focus-within { box-shadow: none !important; }
+
+/* 三种样式深色模式统一：用 ID 提权，避免被各样式覆盖 */
+html body:not(.light) form#sf {
+  background: rgba(43, 41, 48, .94) !important;
+  border: 1px solid rgba(244, 239, 244, .16) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+}
+html body:not(.light) form#sf input {
+  color: #F4EFF4 !important;
+  -webkit-text-fill-color: #F4EFF4 !important;
+}
+html body:not(.light) form#sf input::placeholder {
+  color: rgba(244, 239, 244, .64) !important;
+  -webkit-text-fill-color: rgba(244, 239, 244, .64) !important;
+}
+html body:not(.light) form#sf .eng { color: #D0BCFF !important; }
+html body:not(.light) form#sf .clipbtn { color: rgba(244,239,244,.62) !important; }
+html body:not(.light) form#sf:focus-within {
+  border-color: #D0BCFF !important;
+  box-shadow: 0 0 0 2px rgba(208,188,255,.22), 0 12px 34px rgba(0,0,0,.28) !important;
+}
+/* 描边模式仍然透明 */
+html body:not(.light).search-outline form#sf {
+  background: transparent !important;
+  border-color: rgba(244, 239, 244, .72) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 浅色描边：透明底 + 深色文字，ID 提权 */
+html body.light.search-outline form#sf {
+  background: transparent !important;
+  border: var(--search-bw, 2px) solid rgba(24, 28, 38, .48) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body.light.search-outline form#sf input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+}
+html body.light.search-outline form#sf input::placeholder {
+  color: rgba(29, 27, 32, .45) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .45) !important;
+}
+html body.light.search-outline form#sf .eng { color: #6750A4 !important; }
+html body.light.search-outline form#sf .clipbtn { color: rgba(29,27,32,.55) !important; }
+
+/* 描边模式漂浮在壁纸上：统一白字 + 深色阴影，保证任何壁纸可读 */
+html body.search-outline form#sf input {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65) !important;
+}
+html body.search-outline form#sf input::placeholder {
+  color: rgba(255, 255, 255, .76) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, .76) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55) !important;
+}
+html body.search-outline form#sf .eng {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55) !important;
+}
+html body.search-outline form#sf .clipbtn {
+  color: rgba(255,255,255,.8) !important;
+}
+
+/* 浅色 + 描边：同样用白字阴影（优先级压过浅色深字规则） */
+html body.light.search-outline form#sf input {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.65) !important;
+}
+html body.light.search-outline form#sf input::placeholder {
+  color: rgba(255,255,255,.76) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.76) !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55) !important;
+}
+html body.light.search-outline form#sf .eng { color:#FFFFFF !important; text-shadow:0 1px 4px rgba(0,0,0,.55)!important; }
+html body.light.search-outline form#sf .clipbtn { color:rgba(255,255,255,.8)!important; }
+
+/* 样式三 chips 最后一层保证 */
+html.ui-test body:not(.light):not(.mode-simple) .center .date {
+  background: #2B2930 !important;
+  color: #E6E0E9 !important;
+  border: 1px solid rgba(230,224,233,.22) !important;
+}
+html.ui-test body:not(.light):not(.mode-simple) .center #weather {
+  background: #35313B !important;
+  color: #D5D0DA !important;
+  border: 1px solid rgba(230,224,233,.18) !important;
+}
+html.ui-test body.light:not(.mode-simple) .center .date {
+  background: #F1EFF2 !important;
+  color: #1D1B20 !important;
+  border: 1px solid rgba(29,27,32,.10) !important;
+}
+html.ui-test body.light:not(.mode-simple) .center #weather {
+  background: #E7E5E8 !important;
+  color: #49454F !important;
+  border: 1px solid rgba(29,27,32,.08) !important;
+}
+
+/* 深色天气 chip：文字与子元素强制高对比 */
+html.ui-test body:not(.light) #weather,
+html.ui-test body:not(.light) #weather * {
+  color: #E6E0E9 !important;
+  -webkit-text-fill-color: #E6E0E9 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html.ui-test body:not(.light) #weather {
+  background: #35313B !important;
+  border: 1px solid rgba(230,224,233,.22) !important;
+}
+html.ui-test body:not(.light) #weather::before {
+  color: rgba(230,224,233,.65) !important;
+}
+
+/* 音量条跟随主色，和播放进度一致 */
+html body .np .vol input[type=range],
+html body .np .foot .vol input[type=range] {
+  background: linear-gradient(90deg,
+    var(--g-primary, var(--monet-primary, #D0BCFF)) 0 var(--vol, 30%),
+    color-mix(in srgb, var(--g-text, var(--monet-on-surface, #E6E0E9)) 16%, transparent) var(--vol, 30%) 100%) !important;
+}
+html body .np .vol input[type=range]::-webkit-slider-thumb,
+html body .np .foot .vol input[type=range]::-webkit-slider-thumb {
+  background: var(--g-primary, var(--monet-primary, #D0BCFF)) !important;
+  border: 2px solid color-mix(in srgb, var(--g-surface-high, var(--monet-surface-2, #2B2930)) 80%, transparent) !important;
+}
+
+/* 浅色 + 描边：浅底用黑字 */
+html body.light.search-outline form#sf input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.38) !important;
+}
+html body.light.search-outline form#sf input::placeholder {
+  color: rgba(29, 27, 32, .48) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .48) !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.3) !important;
+}
+html body.light.search-outline form#sf .eng {
+  color: #6750A4 !important;
+  text-shadow: none !important;
+}
+html body.light.search-outline form#sf .clipbtn {
+  color: rgba(29, 27, 32, .58) !important;
+}
+
+/* 深色 chips 前缀文字提亮 */
+html.ui-test body:not(.light) .center .date::before {
+  color: rgba(230, 224, 233, .62) !important;
+}
+html.ui-test body:not(.light) .center #weather::before {
+  color: rgba(230, 224, 233, .62) !important;
+}
+html.ui-test body.light .center .date::before {
+  color: rgba(29, 27, 32, .45) !important;
+}
+html.ui-test body.light .center #weather::before {
+  color: rgba(29, 27, 32, .42) !important;
+}
+
+/* chips 跟随莫奈色（深浅同规则，变量本身已分 scheme） */
+html.ui-test body.light:not(.mode-simple) .center .date,
+html.ui-test body:not(.light):not(.mode-simple) .center .date {
+  background: var(--monet-primary-container) !important;
+  color: var(--monet-on-primary-container) !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
+}
+html.ui-test body.light:not(.mode-simple) .center #weather,
+html.ui-test body:not(.light):not(.mode-simple) .center #weather {
+  background: var(--monet-secondary-container) !important;
+  color: var(--monet-on-secondary-container) !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline) 24%, transparent) !important;
+}
+html.ui-test body.light:not(.mode-simple) .center .date::before,
+html.ui-test body:not(.light):not(.mode-simple) .center .date::before,
+html.ui-test body.light:not(.mode-simple) .center #weather::before,
+html.ui-test body:not(.light):not(.mode-simple) .center #weather::before {
+  color: color-mix(in srgb, currentColor 62%, transparent) !important;
+}
+
+/* 天气 chip 与日期 chip 完全同一套色 */
+html.ui-test body.light:not(.mode-simple) .center #weather,
+html.ui-test body:not(.light):not(.mode-simple) .center #weather {
+  background: var(--monet-primary-container) !important;
+  color: var(--monet-on-primary-container) !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
+}
+
+/* 深色联想框：深底浅字，最后覆盖 */
+html body:not(.light) .sug {
+  background: #2B2930 !important;
+  color: #E6E0E9 !important;
+  border: 1px solid rgba(230,224,233,.16) !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,.45) !important;
+}
+html body:not(.light) .sug .hd,
+html body:not(.light) .sug .hd b { color: rgba(230,224,233,.62) !important; }
+html body:not(.light) .sug .clr { color: #D0BCFF !important; }
+html body:not(.light) .sug .it,
+html body:not(.light) .sug .it .t,
+html body:not(.light) .sug .it .meta { color: #E6E0E9 !important; }
+html body:not(.light) .sug .it .x { color: rgba(230,224,233,.55) !important; }
+html body:not(.light) .sug .it:hover,
+html body:not(.light) .sug .it.sel {
+  background: #35313B !important;
+  color: #FFFFFF !important;
+}
+
+/* 样式一关闭莫奈：中性玻璃，不跟着壁纸偏色 */
+html.monet-off:not(.ui-test) body:not(.light) #notes {
+  background: rgba(29, 27, 32, .62) !important;
+  color: #F4EFF4 !important;
+  border-color: rgba(255,255,255,.14) !important;
+  backdrop-filter: blur(18px) saturate(1.08) !important;
+}
+html.monet-off:not(.ui-test) body:not(.light) .dock {
+  background: rgba(29, 27, 32, .50) !important;
+  border-color: rgba(255,255,255,.14) !important;
+  backdrop-filter: blur(18px) saturate(1.08) !important;
+}
+html.monet-off:not(.ui-test) body.light #notes {
+  background: rgba(255, 255, 255, .68) !important;
+  color: #1D1B20 !important;
+  border-color: rgba(0,0,0,.08) !important;
+  backdrop-filter: blur(18px) saturate(1.05) !important;
+}
+html.monet-off:not(.ui-test) body.light .dock {
+  background: rgba(255, 255, 255, .64) !important;
+  border-color: rgba(0,0,0,.08) !important;
+  backdrop-filter: blur(18px) saturate(1.05) !important;
+}
+html.monet-off:not(.ui-test) body:not(.light) #notes * {
+  color: inherit;
+}
+
+/* 所有样式、深浅统一使用设置里的描边宽度 */
+html body.search-outline form#sf,
+html body.search-outline form.search,
+html.ui-test body.search-outline form#sf,
+html.ui-test body.search-outline form.search {
+  border-style: solid !important;
+  border-width: var(--search-bw, 2px) !important;
+}
+
+/* 脚本按钮与主题/设置按钮同尺寸 */
+#scriptBtn {
+  width: 42px !important;
+  height: 42px !important;
+  top: 68px !important;
+}
+#scriptBtn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.8;
+}
+
+/* 样式一/二脚本按钮：参考样式三的实心圆按钮 */
+html:not(.ui-test):not(.monet-off) body #scriptBtn {
+  width: 40px !important;
+  height: 40px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--monet-surface-2, #F1EFF2) !important;
+  color: var(--monet-on-surface, #1B1B1F) !important;
+  box-shadow: 0 6px 16px rgba(20, 12, 36, .16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
+  background: var(--monet-surface-3, #E7E5E8) !important;
+  transform: translateY(-1px);
+}
+
+/* 三个工具钮强制同尺寸 */
+#scriptBtn, #themeBtn, #gear {
+  width: 40px !important;
+  height: 40px !important;
+  box-sizing: border-box !important;
+}
+#scriptBtn svg, #themeBtn svg, #gear svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* 样式一/二：主题、脚本、设置水平排列 */
+html:not(.ui-test) #scriptBtn {
+  top: 22px !important;
+  right: 104px !important;
+}
+html:not(.ui-test) #themeBtn {
+  top: 22px !important;
+  right: 64px !important;
+}
+html:not(.ui-test) #gear {
+  top: 22px !important;
+  right: 24px !important;
+}
+
+
+/* 会话快照：保留原胶囊，仅统一图标大小/描边 */
+html:not(.ui-test) .sesswrap .sessbtn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.8;
+  flex: 0 0 auto;
+}
+html:not(.ui-test) .sesswrap .sessbtn {
+  min-height: 40px !important;
+  box-sizing: border-box;
+}
+
+/* 会话胶囊与内容垂直居中 */
+html:not(.ui-test) .sesswrap {
+  height: 40px !important;
+  align-items: center !important;
+}
+html:not(.ui-test) .sesswrap .sessbtn,
+html:not(.ui-test) .sesswrap .sesscaret {
+  height: 100% !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+html:not(.ui-test) .sesswrap .sessbtn {
+  display: inline-flex !important;
+  padding: 0 12px !important;
+}
+html:not(.ui-test) .sesswrap .sesscaret {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 8px !important;
+}
+
+/* 浅色会话数字：改用浅色容器，不再深底白字 */
+html body.light .sesswrap .sess-count {
+  background: var(--monet-primary-container, #E3E1E6) !important;
+  color: var(--monet-on-primary-container, #1B1B1F) !important;
+}
+
+/* 右上三个工具钮留 10px 间距 */
+html:not(.ui-test) #gear      { right: 24px !important; }
+html:not(.ui-test) #themeBtn  { right: 74px !important; }
+html:not(.ui-test) #scriptBtn { right: 124px !important; top: 22px !important; }
+
+/* 脚本按钮与主题/设置同一种玻璃，不再单独实心 */
+html:not(.ui-test):not(.monet-off) body #scriptBtn {
+  background: var(--g-glass) !important;
+  border: 1px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+  box-shadow: 0 10px 26px rgba(8,6,18,.18), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+}
+html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
+  background: var(--g-secondary-container) !important;
+}
+
+/* 样式一/二：时钟/日期按主题取色，不被壁纸明暗锁死 */
+html:not(.ui-test) body.light:not(.custom-fg) .clock {
+  color: #13161B !important;
+  text-shadow: 0 2px 26px rgba(255,255,255,.65) !important;
+}
+html:not(.ui-test) body:not(.light):not(.custom-fg) .clock {
+  color: #F4EFF4 !important;
+  text-shadow: 0 8px 44px rgba(0,0,0,.6), 0 2px 12px rgba(0,0,0,.35) !important;
+}
+html:not(.ui-test) body.light:not(.custom-fg) .date {
+  color: #262B34 !important;
+  text-shadow: 0 1px 10px rgba(255,255,255,.6) !important;
+}
+html:not(.ui-test) body:not(.light):not(.custom-fg) .date {
+  color: #E6E0E9 !important;
+  text-shadow: 0 2px 14px rgba(0,0,0,.55) !important;
+}
+
+/* 切换动画期间不拦截点击 */
+::view-transition,
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none !important;
+}
+
+/* 深浅切换颜色过渡稍慢 */
+.clock, .date, #weather, #sf, .sesswrap, .gear, #notes, .dock {
+  transition: color .7s ease, background-color .7s ease, border-color .7s ease, box-shadow .7s ease;
+}
+
+/* 设置面板：去掉动画中的 backdrop-filter，避免 Edge 合成闪烁 */
+.panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(24, 24, 27, .96) !important;
+}
+body.light .panel {
+  background: rgba(252, 252, 253, .97) !important;
+}
+
+/* 设置面板：只滑入，不再叠加透明度动画，避免双闪 */
+@keyframes pnlSlideIn {
+  from { transform: translateY(14px) scale(.988); }
+  to   { transform: translateY(0) scale(1); }
+}
+.mask.on .panel {
+  animation: pnlSlideIn .26s cubic-bezier(.2,.8,.3,1) both !important;
+}
+.mask.closing .panel {
+  animation: none !important;
+}
+.mask.closing {
+  animation: mkFadeOut .2s ease-in forwards !important;
+}
+
+/* 设置开关：仅遮罩淡入淡出，面板不做位移动画 */
+.mask.on { animation: mkFade .16s ease both !important; }
+.mask.on .panel { animation: none !important; }
+.mask.closing { animation: mkFadeOut .16s ease-in forwards !important; }
+.mask.closing .panel { animation: none !important; }
+
+/* 设置开关：遮罩负责淡入淡出，面板只做位移，避免双层透明度 */
+@keyframes pnlSeamIn {
+  from { transform: translateY(12px) scale(.992); }
+  to   { transform: translateY(0) scale(1); }
+}
+@keyframes pnlSeamOut {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(8px) scale(.992); }
+}
+.mask.on {
+  animation: mkFade .2s ease both !important;
+}
+.mask.on .panel {
+  animation: pnlSeamIn .32s cubic-bezier(.2,.8,.3,1) both !important;
+  transform-origin: 50% 45%;
+}
+.mask.closing {
+  animation: mkFadeOut .2s ease-in forwards !important;
+}
+.mask.closing .panel {
+  animation: pnlSeamOut .2s cubic-bezier(.4,0,.7,1) forwards !important;
+  transform-origin: 50% 45%;
+}
+
+/* 真正无缝：遮罩不做透明度动画，只让面板滑动 */
+.mask.on,
+.mask.closing {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* 恢复第一版设置动画：面板 pop，遮罩只负责关闭淡出 */
+.mask.on {
+  animation: none !important;
+}
+.mask.on .panel {
+  animation: mkPop .32s cubic-bezier(.18,.9,.28,1) both !important;
+}
+.mask.closing {
+  animation: mkFadeOut .26s ease-in forwards !important;
+}
+.mask.closing .panel {
+  animation: mkOut .26s cubic-bezier(.4,0,.75,1) forwards !important;
+}
+
+/* 背景明暗渐变，而不是突然变暗 */
+@keyframes maskDimIn {
+  from { background-color: rgba(0,0,0,0); }
+  to   { background-color: rgba(0,0,0,.22); }
+}
+@keyframes maskDimOut {
+  from { background-color: rgba(0,0,0,.22); }
+  to   { background-color: rgba(0,0,0,0); }
+}
+.mask.on {
+  opacity: 1 !important;
+  animation: maskDimIn .28s ease both !important;
+}
+.mask.closing {
+  opacity: 1 !important;
+  animation: maskDimOut .26s ease forwards !important;
+}
+
+/* 背景用独立伪元素渐暗，面板保持原来的 pop 动画 */
+.mask {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+  animation: none !important;
+}
+.mask::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .22);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+html.ui-test body .mask::before {
+  background: rgba(0, 0, 0, .40);
+}
+.mask .panel {
+  position: relative;
+  z-index: 1;
+}
+.mask.on,
+.mask.closing {
+  opacity: 1 !important;
+  animation: none !important;
+}
+.mask.on::before {
+  animation: maskBgIn .28s ease both !important;
+}
+.mask.closing::before {
+  animation: maskBgOut .26s ease forwards !important;
+}
+@keyframes maskBgIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes maskBgOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* 覆盖样式三遮罩底色，只让伪元素负责变暗 */
+html.ui-test body .mask,
+html:not(.ui-test) body .mask {
+  background: transparent !important;
+}
+
+/* 会话胶囊和三工具钮同一高度、同一顶线 */
+html:not(.ui-test) .sesswrap {
+  top: 22px !important;
+  height: 40px !important;
+}
+
+/* 会话胶囊首帧就存在，不等异步列表回调 */
+.sesswrap {
+  display: inline-flex !important;
+}
+body.mode-simple .sesswrap {
+  display: none !important;
+}
+
+/* 启动遮罩：等 UI 就绪后统一淡出，避免首帧零件跳入 */
+.boot-veil {
+  animation: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: var(--boot-bg, var(--monet-surface, #141218)) !important;
+  transition: none !important;
+}
+html.monet-cached .boot-veil,
+html.monet-boot .boot-veil {
+  display: block !important;
+}
+.boot-veil.gone {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity .42s ease, visibility .42s ease !important;
+}
+
+/* 无缓存启动色时用深色，避免白屏刺眼 */
+.boot-veil {
+  background: #121218 !important;
+}
+
+/* 不再使用启动缓冲遮罩 */
+.boot-veil { display: none !important; }
+
+/* 样式选择卡片：三个样式统一为样式三的卡片外观 */
+#pnlMain .mode-cards { gap: 14px; }
+#pnlMain .mode-card {
+  width: 214px !important;
+  padding: 9px 9px 11px !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline) 34%, transparent) !important;
+  border-radius: 15px !important;
+  background: var(--monet-surface-2, #F1EFF2) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  gap: 7px !important;
+}
+#pnlMain .mode-card img {
+  border: 1px solid color-mix(in srgb, var(--monet-outline) 22%, transparent) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+#pnlMain .mode-card .mc-name {
+  color: var(--monet-on-surface, #1B1B1F) !important;
+  padding-left: 2px;
+}
+#pnlMain .mode-card .mc-desc {
+  color: var(--monet-on-surface-variant, #49454F) !important;
+  padding-left: 2px;
+}
+#pnlMain .mode-card.on {
+  border-color: var(--monet-primary, #6750A4) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--monet-primary) 18%, transparent) !important;
+  outline: none !important;
+}
+#pnlMain .mode-card.on .mc-name {
+  color: var(--monet-primary, #6750A4) !important;
+}

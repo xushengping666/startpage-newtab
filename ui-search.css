@@ -1,0 +1,61 @@
+/* 搜索框两种样式 × 深浅主题：统一在这里收口 */
+body.search-outline form.search {
+  background: transparent !important;
+  border-style: solid !important;
+  border-width: var(--search-bw, 2px) !important;
+  border-color: rgba(255, 255, 255, .78) !important;
+  border-radius: 999px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+body.light.search-outline form.search {
+  border-color: rgba(24, 28, 38, .42) !important;
+}
+body.search-outline form.search:focus-within {
+  border-color: var(--monet-primary, #6750A4) !important;
+  box-shadow: none !important;
+}
+body.search-outline form.search input {
+  color: #F4EFF4 !important;
+  -webkit-text-fill-color: #F4EFF4 !important;
+  text-shadow: none !important;
+}
+body.light.search-outline form.search input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+}
+body.search-outline form.search input::placeholder {
+  color: rgba(244, 239, 244, .58) !important;
+  -webkit-text-fill-color: rgba(244, 239, 244, .58) !important;
+  opacity: 1 !important;
+}
+body.light.search-outline form.search input::placeholder {
+  color: rgba(29, 27, 32, .45) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .45) !important;
+}
+body.search-outline form.search .eng {
+  color: var(--monet-primary, #8fb4ff) !important;
+}
+body.light.search-outline form.search .eng {
+  color: var(--monet-primary, #6750A4) !important;
+}
+body.search-outline form.search .clipbtn {
+  color: rgba(244, 239, 244, .62) !important;
+}
+body.light.search-outline form.search .clipbtn {
+  color: rgba(29, 27, 32, .55) !important;
+}
+
+/* 样式三：描边模式也保持同样的规则 */
+html.ui-test body.search-outline form.search {
+  background: transparent !important;
+  border-width: var(--search-bw, 2px) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html.ui-test body.light.search-outline form.search {
+  border-color: rgba(24, 28, 38, .42) !important;
+}
+html.ui-test body.search-outline form.search input { color: #F4EFF4 !important; }
+html.ui-test body.light.search-outline form.search input { color: #1D1B20 !important; }

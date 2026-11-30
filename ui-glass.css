@@ -1,0 +1,541 @@
+/* 样式一 / 样式二：Material You 玻璃组件 */
+html:not(.ui-test):not(.monet-off) {
+  --g-surface: color-mix(in srgb, var(--monet-surface, #FEF7FF) 78%, transparent);
+  --g-surface-high: color-mix(in srgb, var(--monet-surface-high, #ECE6F0) 82%, transparent);
+  --g-surface-low: color-mix(in srgb, var(--monet-surface-low, #F3EDF7) 74%, transparent);
+  --g-border: color-mix(in srgb, var(--monet-outline-variant, #CAC4D0) 62%, transparent);
+  --g-text: var(--monet-on-surface, #1D1B20);
+  --g-variant: var(--monet-on-surface-variant, #49454F);
+  --g-primary: var(--monet-primary, #6750A4);
+  --g-on-primary: var(--monet-on-primary, #FFFFFF);
+  --g-primary-container: var(--monet-primary-container, #EADDFF);
+  --g-on-primary-container: var(--monet-on-primary-container, #21005D);
+  --g-secondary-container: var(--monet-secondary-container, #E8DEF8);
+  --g-on-secondary-container: var(--monet-on-secondary-container, #1D192B);
+}
+
+html:not(.ui-test):not(.monet-off) body form.search {
+  background: var(--g-surface-high) !important;
+  border: 1px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+  box-shadow: 0 10px 30px rgba(10,8,20,.16) !important;
+  backdrop-filter: blur(var(--glass)) saturate(150%);
+}
+html:not(.ui-test):not(.monet-off) body form.search input { color: var(--g-text) !important; }
+html:not(.ui-test):not(.monet-off) body form.search input::placeholder { color: var(--g-variant) !important; opacity: .85; }
+html:not(.ui-test):not(.monet-off) body form.search .eng { color: var(--g-primary) !important; }
+html:not(.ui-test):not(.monet-off) body form.search .clipbtn { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body form.search:focus-within {
+  border-color: var(--g-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-primary) 28%, transparent), 0 12px 34px rgba(10,8,20,.20) !important;
+}
+
+html:not(.ui-test):not(.monet-off) body .dock {
+  background: var(--g-surface-high) !important;
+  border: 1px solid var(--g-border) !important;
+  backdrop-filter: blur(var(--glass)) saturate(150%);
+  box-shadow: 0 18px 46px rgba(10,8,20,.22) !important;
+}
+html:not(.ui-test):not(.monet-off) body .dock .tile .icon,
+html:not(.ui-test):not(.monet-off) body .dock .morebtn,
+html:not(.ui-test):not(.monet-off) body .dock .addbtn {
+  background: var(--monet-surface, #FEF7FF) !important;
+  border: 0 !important;
+  color: var(--g-text) !important;
+}
+html:not(.ui-test):not(.monet-off) body .dock .tile:hover .icon,
+html:not(.ui-test):not(.monet-off) body .dock .morebtn:hover,
+html:not(.ui-test):not(.monet-off) body .dock .addbtn:hover {
+  background: var(--g-secondary-container) !important;
+  box-shadow: 0 10px 24px rgba(10,8,20,.22), 0 0 0 2px color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
+}
+
+html:not(.ui-test):not(.monet-off) body #notes {
+  background: var(--g-surface-high) !important;
+  border: 1px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+  backdrop-filter: blur(var(--glass)) saturate(150%);
+  box-shadow: 0 18px 46px rgba(10,8,20,.20) !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes .note-title { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body #notes .note-tab { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body #notes .note-tab.on {
+  background: var(--g-primary-container) !important;
+  color: var(--g-on-primary-container) !important;
+  border-color: transparent !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes textarea { color: var(--g-text) !important; }
+html:not(.ui-test):not(.monet-off) body #notes textarea::placeholder { color: var(--g-variant) !important; }
+
+html:not(.ui-test):not(.monet-off) body .gear,
+html:not(.ui-test):not(.monet-off) body #scriptBtn,
+html:not(.ui-test):not(.monet-off) body #themeBtn {
+  background: var(--g-surface-high) !important;
+  border: 1px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+  backdrop-filter: blur(var(--glass)) saturate(150%);
+}
+html:not(.ui-test):not(.monet-off) body .gear:hover,
+html:not(.ui-test):not(.monet-off) body #scriptBtn:hover,
+html:not(.ui-test):not(.monet-off) body #themeBtn:hover { background: var(--g-secondary-container) !important; }
+html:not(.ui-test):not(.monet-off) body .sesswrap {
+  background: var(--g-surface-high) !important;
+  border: 1px solid var(--g-border) !important;
+}
+html:not(.ui-test):not(.monet-off) body .sessbtn { color: var(--g-text) !important; }
+html:not(.ui-test):not(.monet-off) body .sess-count { background: var(--g-primary) !important; color: var(--g-on-primary) !important; }
+
+html:not(.ui-test):not(.monet-off) body .sa-item .icon {
+  background: var(--g-surface-high) !important;
+  box-shadow: 0 8px 20px rgba(10,8,20,.18) !important;
+}
+html:not(.ui-test):not(.monet-off) body .sa-item:hover .icon {
+  box-shadow: 0 14px 30px rgba(10,8,20,.24), 0 0 0 2px color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
+}
+
+/* 设置面板 */
+html:not(.ui-test):not(.monet-off) body .panel {
+  background: var(--g-surface-high) !important;
+  color: var(--g-text) !important;
+  border: 1px solid var(--g-border) !important;
+  backdrop-filter: blur(calc(var(--glass) + 6px)) saturate(150%);
+}
+html:not(.ui-test):not(.monet-off) body .pnl-side {
+  background: var(--g-surface-low) !important;
+  border-right: 1px solid var(--g-border) !important;
+}
+html:not(.ui-test):not(.monet-off) body .pnl-head { color: var(--g-text) !important; }
+html:not(.ui-test):not(.monet-off) body .pnl-search input {
+  background: var(--g-surface-low) !important;
+  border: 1px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+}
+html:not(.ui-test):not(.monet-off) body .pnl-search input:focus { border-color: var(--g-primary) !important; }
+html:not(.ui-test):not(.monet-off) body .pnl-nav a { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body .pnl-nav a:hover { background: var(--g-surface-low) !important; }
+html:not(.ui-test):not(.monet-off) body .pnl-nav a.on {
+  background: var(--g-primary-container) !important;
+  color: var(--g-on-primary-container) !important;
+}
+html:not(.ui-test):not(.monet-off) body .pnl-x { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body .panel .grp { color: var(--g-primary) !important; }
+html:not(.ui-test):not(.monet-off) body .panel .sub,
+html:not(.ui-test):not(.monet-off) body .panel .row .lab,
+html:not(.ui-test):not(.monet-off) body .panel .tip { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body .panel button {
+  background: var(--g-secondary-container) !important;
+  color: var(--g-on-secondary-container) !important;
+  border: 0 !important;
+}
+html:not(.ui-test):not(.monet-off) body .panel button.on,
+html:not(.ui-test):not(.monet-off) body .panel button.primary {
+  background: var(--g-primary) !important;
+  color: var(--g-on-primary) !important;
+}
+html:not(.ui-test):not(.monet-off) body .panel input[type=text],
+html:not(.ui-test):not(.monet-off) body .panel input[type=url],
+html:not(.ui-test):not(.monet-off) body .panel input[type=number],
+html:not(.ui-test):not(.monet-off) body .panel select {
+  background: var(--g-surface-low) !important;
+  border: 1px solid var(--g-border) !important;
+  color: var(--g-text) !important;
+}
+html:not(.ui-test):not(.monet-off) body .panel .item { border-color: var(--g-border) !important; }
+html:not(.ui-test):not(.monet-off) body .panel .mode-card.on { outline-color: var(--g-primary) !important; }
+
+/* 弹窗 / 菜单 / 建议 */
+html:not(.ui-test):not(.monet-off) body .qmodal { background: rgba(0,0,0,.36) !important; }
+html:not(.ui-test):not(.monet-off) body .qm-panel,
+html:not(.ui-test):not(.monet-off) body .ctxmenu,
+html:not(.ui-test):not(.monet-off) body .moremenu,
+html:not(.ui-test):not(.monet-off) body .sug,
+html:not(.ui-test):not(.monet-off) body .launchpanel,
+html:not(.ui-test):not(.monet-off) body .sessmenu,
+html:not(.ui-test):not(.monet-off) body .clippanel {
+  background: var(--g-surface-high) !important;
+  color: var(--g-text) !important;
+  border: 1px solid var(--g-border) !important;
+  backdrop-filter: blur(calc(var(--glass) + 4px)) saturate(150%);
+}
+html:not(.ui-test):not(.monet-off) body .qm-head,
+html:not(.ui-test):not(.monet-off) body .qm-close { color: var(--g-text) !important; border-color: var(--g-border) !important; }
+html:not(.ui-test):not(.monet-off) body .qm-note {
+  background: var(--g-surface-low) !important;
+  color: var(--g-text) !important;
+  border-color: var(--g-border) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal button,
+html:not(.ui-test):not(.monet-off) body .ctxmenu button,
+html:not(.ui-test):not(.monet-off) body .moremenu button,
+html:not(.ui-test):not(.monet-off) body .lp-grid button {
+  color: var(--g-text) !important;
+}
+html:not(.ui-test):not(.monet-off) body .ctxmenu button:hover,
+html:not(.ui-test):not(.monet-off) body .moremenu button:hover,
+html:not(.ui-test):not(.monet-off) body .lp-grid button:hover,
+html:not(.ui-test):not(.monet-off) body .sug .it:hover,
+html:not(.ui-test):not(.monet-off) body .sug .it.sel {
+  background: var(--g-secondary-container) !important;
+  color: var(--g-on-secondary-container) !important;
+}
+html:not(.ui-test):not(.monet-off) body .nametip,
+html:not(.ui-test):not(.monet-off) body .pill {
+  background: var(--monet-inverse-surface, #313033) !important;
+  color: var(--monet-inverse-on-surface, #F4EFF4) !important;
+}
+html:not(.ui-test):not(.monet-off) body .clippanel .cp-tx { color: var(--g-text) !important; }
+html:not(.ui-test):not(.monet-off) body .clippanel .cp-head,
+html:not(.ui-test):not(.monet-off) body .clippanel .cp-foot,
+html:not(.ui-test):not(.monet-off) body .clippanel .cp-tm { color: var(--g-variant) !important; }
+
+/* 样式一/二：播放器也走 MD 玻璃 */
+html:not(.ui-test):not(.monet-off) body .np,
+html:not(.ui-test):not(.monet-off) body .np.big {
+  background: var(--g-surface-high) !important;
+  color: var(--g-text) !important;
+  border: 1px solid var(--g-border) !important;
+  backdrop-filter: blur(calc(var(--glass) + 6px)) saturate(150%);
+  box-shadow: 0 22px 54px rgba(10,8,20,.24) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .tt { color: var(--g-text) !important; }
+html:not(.ui-test):not(.monet-off) body .np .ar,
+html:not(.ui-test):not(.monet-off) body .np .al,
+html:not(.ui-test):not(.monet-off) body .np .times { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body .np .divider { background: var(--g-border) !important; }
+html:not(.ui-test):not(.monet-off) body .np .cv {
+  background-color: var(--g-primary-container) !important;
+  color: var(--g-on-primary-container) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .btns button { color: var(--g-variant) !important; }
+html:not(.ui-test):not(.monet-off) body .np .btns button:hover { background: var(--g-secondary-container) !important; color: var(--g-on-secondary-container) !important; }
+html:not(.ui-test):not(.monet-off) body .np .btns button[data-a=playpause] {
+  background: var(--g-primary) !important;
+  color: var(--g-on-primary) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .pbar { background: var(--g-surface-low) !important; }
+html:not(.ui-test):not(.monet-off) body .np .pfill,
+html:not(.ui-test):not(.monet-off) body .np .pthumb { background: var(--g-primary) !important; }
+html:not(.ui-test):not(.monet-off) body .np .pfill::after { background: var(--g-primary) !important; }
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] { background: var(--g-surface-low) !important; }
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb { background: var(--g-primary) !important; }
+
+/* ===== 提升玻璃质感：降低底色不透明度、加强模糊与高光 ===== */
+html:not(.ui-test):not(.monet-off) {
+  --g-glass: color-mix(in srgb, var(--monet-surface, #FEF7FF) 60%, transparent);
+  --g-glass-high: color-mix(in srgb, var(--monet-surface-high, #ECE6F0) 68%, transparent);
+  --g-panel: color-mix(in srgb, var(--monet-surface-high, #ECE6F0) 92%, transparent);
+}
+html:not(.ui-test):not(.monet-off) body form.search {
+  background: var(--g-glass-high) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  box-shadow: 0 14px 36px rgba(8,6,18,.20),
+              inset 0 1px 0 rgba(255,255,255,.30),
+              inset 0 0 0 1px color-mix(in srgb, var(--monet-outline, #79747E) 18%, transparent) !important;
+}
+html:not(.ui-test):not(.monet-off) body .dock {
+  background: var(--g-glass-high) !important;
+  backdrop-filter: blur(30px) saturate(185%) !important;
+  box-shadow: 0 20px 50px rgba(8,6,18,.22),
+              inset 0 1px 0 rgba(255,255,255,.28),
+              inset 0 0 0 1px color-mix(in srgb, var(--monet-outline, #79747E) 18%, transparent) !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes {
+  background: var(--g-glass-high) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  box-shadow: 0 22px 52px rgba(8,6,18,.20),
+              inset 0 1px 0 rgba(255,255,255,.26) !important;
+}
+html:not(.ui-test):not(.monet-off) body .gear,
+html:not(.ui-test):not(.monet-off) body #scriptBtn,
+html:not(.ui-test):not(.monet-off) body #themeBtn,
+html:not(.ui-test):not(.monet-off) body .sesswrap {
+  background: var(--g-glass) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  box-shadow: 0 10px 26px rgba(8,6,18,.18),
+              inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np,
+html:not(.ui-test):not(.monet-off) body .np.big {
+  background: var(--g-glass-high) !important;
+  backdrop-filter: blur(30px) saturate(185%) !important;
+  box-shadow: 0 24px 58px rgba(8,6,18,.26),
+              inset 0 1px 0 rgba(255,255,255,.26) !important;
+}
+html:not(.ui-test):not(.monet-off) body .panel {
+  background: var(--g-panel) !important;
+  backdrop-filter: blur(34px) saturate(170%) !important;
+  box-shadow: 0 30px 80px rgba(8,6,18,.30),
+              inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qm-panel,
+html:not(.ui-test):not(.monet-off) body .ctxmenu,
+html:not(.ui-test):not(.monet-off) body .moremenu,
+html:not(.ui-test):not(.monet-off) body .sug,
+html:not(.ui-test):not(.monet-off) body .launchpanel,
+html:not(.ui-test):not(.monet-off) body .sessmenu,
+html:not(.ui-test):not(.monet-off) body .clippanel {
+  background: var(--g-panel) !important;
+  backdrop-filter: blur(30px) saturate(170%) !important;
+  box-shadow: 0 24px 60px rgba(8,6,18,.26),
+              inset 0 1px 0 rgba(255,255,255,.20) !important;
+}
+
+/* 深色下 Dock 系统按钮保持白色图标底，与站点图标一致 */
+html:not(.ui-test):not(.monet-off) body .dock .tile .icon,
+html:not(.ui-test):not(.monet-off) body .dock .morebtn,
+html:not(.ui-test):not(.monet-off) body .dock .addbtn {
+  background: #FFFFFF !important;
+  color: #1D1B20 !important;
+}
+
+/* 样式二：九宫格入口与分页点也走莫奈玻璃 */
+html:not(.ui-test):not(.monet-off) body .applaunch {
+  background: var(--g-glass-high) !important;
+  color: var(--g-text) !important;
+  border: 1px solid var(--g-border) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: 0 10px 26px rgba(8,6,18,.20),
+              inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+html:not(.ui-test):not(.monet-off) body .applaunch:hover {
+  background: var(--g-secondary-container) !important;
+}
+html:not(.ui-test):not(.monet-off) body .sa-dots {
+  background: var(--g-glass-high) !important;
+  border: 1px solid var(--g-border) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+}
+html:not(.ui-test):not(.monet-off) body .sa-item {
+  color: var(--g-text) !important;
+}
+html:not(.ui-test):not(.monet-off) body .sa-dots button.on {
+  background: var(--g-primary) !important;
+}
+
+/* 菜单项做成明确的 MD tonal 按钮，而不是白块 */
+html:not(.ui-test):not(.monet-off) body .moremenu button,
+html:not(.ui-test):not(.monet-off) body .ctxmenu button,
+html:not(.ui-test):not(.monet-off) body .launchpanel button {
+  background: var(--g-surface-low) !important;
+  color: var(--g-text) !important;
+  border: 1px solid var(--g-border) !important;
+  border-radius: 14px !important;
+  padding: 10px 14px !important;
+  margin: 3px 0 !important;
+  justify-content: flex-start !important;
+}
+html:not(.ui-test):not(.monet-off) body .moremenu button:hover,
+html:not(.ui-test):not(.monet-off) body .ctxmenu button:hover,
+html:not(.ui-test):not(.monet-off) body .launchpanel button:hover {
+  background: var(--g-secondary-container) !important;
+  color: var(--g-on-secondary-container) !important;
+  border-color: transparent !important;
+}
+html:not(.ui-test):not(.monet-off) body .moremenu button svg,
+html:not(.ui-test):not(.monet-off) body .ctxmenu button svg {
+  color: var(--g-primary) !important;
+  flex: 0 0 auto;
+}
+
+/* 封面背景图不能被 background 简写覆盖 */
+html:not(.ui-test):not(.monet-off) body .np .cv {
+  background-color: var(--g-primary-container) !important;
+}
+
+/* 样式一/二：开莫奈后音量条也要可见 */
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] {
+  background: linear-gradient(90deg,
+    var(--g-text, currentColor) 0 var(--vol, 30%),
+    color-mix(in srgb, var(--g-text, currentColor) 18%, transparent) var(--vol, 30%) 100%) !important;
+  height: 4px !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb {
+  background: var(--g-text, currentColor) !important;
+  width: 12px !important; height: 12px !important;
+}
+
+/* 进度条与音量条强制同色：都用当前文字色 */
+html:not(.ui-test):not(.monet-off) body .np .pfill,
+html:not(.ui-test):not(.monet-off) body .np .pthumb,
+html:not(.ui-test):not(.monet-off) body .np .pfill::after {
+  background: currentColor !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] {
+  background: linear-gradient(90deg,
+    currentColor 0 var(--vol, 30%),
+    color-mix(in srgb, currentColor 18%, transparent) var(--vol, 30%) 100%) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb {
+  background: currentColor !important;
+}
+
+/* 开启莫奈时：进度与音量统一使用莫奈主色 */
+html:not(.ui-test):not(.monet-off) body .np .pfill,
+html:not(.ui-test):not(.monet-off) body .np .pthumb,
+html:not(.ui-test):not(.monet-off) body .np .pfill::after {
+  background: var(--g-primary, currentColor) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] {
+  background: linear-gradient(90deg,
+    var(--g-primary, currentColor) 0 var(--vol, 30%),
+    color-mix(in srgb, var(--g-text, currentColor) 18%, transparent) var(--vol, 30%) 100%) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb {
+  background: var(--g-primary, currentColor) !important;
+}
+
+/* 深色模式：搜索框保持深色玻璃 + 高对比文字 */
+html:not(.ui-test) body:not(.light) form.search {
+  background: color-mix(in srgb, var(--monet-surface-high, #2B2930) 74%, transparent) !important;
+  border-color: color-mix(in srgb, var(--monet-outline, #938F99) 45%, transparent) !important;
+}
+html:not(.ui-test) body:not(.light) form.search input {
+  color: var(--monet-on-surface, #F4EFF4) !important;
+  -webkit-text-fill-color: var(--monet-on-surface, #F4EFF4) !important;
+}
+html:not(.ui-test) body:not(.light) form.search input::placeholder {
+  color: color-mix(in srgb, var(--monet-on-surface, #F4EFF4) 58%, transparent) !important;
+  opacity: 1 !important;
+}
+html:not(.ui-test) body:not(.light) form.search .eng {
+  color: color-mix(in srgb, var(--monet-primary, #D0BCFF) 90%, #fff) !important;
+}
+
+/* 深色静态渐变：搜索与九宫格文字强制高对比 */
+html body:not(.light) form.search {
+  background: rgba(34, 30, 40, .74) !important;
+  border-color: rgba(208, 188, 255, .35) !important;
+}
+html body:not(.light) form.search input {
+  color: #F4EFF4 !important;
+  -webkit-text-fill-color: #F4EFF4 !important;
+}
+html body:not(.light) form.search input::placeholder {
+  color: rgba(244, 239, 244, .62) !important;
+  opacity: 1 !important;
+}
+html body:not(.light) form.search .eng {
+  color: #D0BCFF !important;
+}
+html body:not(.light) .sa-item,
+html body:not(.light) .sa-item span,
+html body:not(.light) .sa-item .label {
+  color: rgba(244, 239, 244, .92) !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .55) !important;
+  opacity: 1 !important;
+}
+
+/* 搜索框文字 / 占位 / 引擎名统一按当前表面色 */
+html:not(.ui-test) body form.search input {
+  color: var(--g-text, #1D1B20) !important;
+  -webkit-text-fill-color: var(--g-text, #1D1B20) !important;
+}
+html:not(.ui-test) body form.search input::placeholder {
+  color: color-mix(in srgb, var(--g-text, #1D1B20) 55%, transparent) !important;
+  opacity: 1 !important;
+}
+html:not(.ui-test) body form.search .eng,
+html:not(.ui-test) body #engBtn {
+  color: var(--g-primary, #6750A4) !important;
+}
+
+/* 深色模式搜索框：浅色实底 + 深色清晰文字（不模糊） */
+html body:not(.light) form.search {
+  background: rgba(244, 239, 244, .94) !important;
+  border-color: rgba(29, 27, 32, .12) !important;
+  backdrop-filter: blur(10px) saturate(120%) !important;
+}
+html body:not(.light) form.search input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+  text-shadow: none !important;
+}
+html body:not(.light) form.search input::placeholder {
+  color: rgba(29, 27, 32, .52) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .52) !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html body:not(.light) form.search .eng {
+  color: #6750A4 !important;
+  text-shadow: none !important;
+}
+html body:not(.light) form.search .clipbtn {
+  color: rgba(29, 27, 32, .55) !important;
+}
+
+/* 深色模式联想框：浅色面板 + 深色文字 */
+html body:not(.light) .sug {
+  background: rgba(244, 239, 244, .96) !important;
+  color: #1D1B20 !important;
+  border-color: rgba(29, 27, 32, .12) !important;
+}
+html body:not(.light) .sug .hd {
+  color: rgba(29, 27, 32, .55) !important;
+}
+html body:not(.light) .sug .clr {
+  color: #6750A4 !important;
+}
+html body:not(.light) .sug .it {
+  color: #1D1B20 !important;
+}
+html body:not(.light) .sug .it .x,
+html body:not(.light) .sug .it .meta {
+  color: rgba(29, 27, 32, .45) !important;
+}
+html body:not(.light) .sug .it:hover,
+html body:not(.light) .sug .it.sel {
+  background: rgba(103, 80, 164, .12) !important;
+  color: #1D1B20 !important;
+}
+
+/* 样式二应用标签：深浅主题都要清楚 */
+html body:not(.light) .sa-item,
+html body:not(.light) .sa-item span,
+html body:not(.light) .sa-item .label {
+  color: rgba(244, 239, 244, .94) !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .65) !important;
+}
+html body.light .sa-item,
+html body.light .sa-item span,
+html body.light .sa-item .label {
+  color: rgba(24, 28, 38, .78) !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, .55) !important;
+}
+
+/* 样式一/二：音量条与进度条强制同一个莫奈主色 */
+html:not(.ui-test):not(.monet-off) body .np .pfill,
+html:not(.ui-test):not(.monet-off) body .np .pthumb { background: var(--g-primary, currentColor) !important; }
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range],
+html:not(.ui-test):not(.monet-off) body .np .foot .vol input[type=range] {
+  background: linear-gradient(90deg,
+    var(--g-primary, currentColor) 0 var(--vol, 30%),
+    color-mix(in srgb, var(--g-text, currentColor) 16%, transparent) var(--vol, 30%) 100%) !important;
+}
+html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb,
+html:not(.ui-test):not(.monet-off) body .np .foot .vol input[type=range]::-webkit-slider-thumb {
+  background: var(--g-primary, currentColor) !important;
+}
+
+/* 样式一/二：Dock 菜单/加号 hover 不再整块变主色 */
+html:not(.ui-test):not(.monet-off) body .dock .morebtn:hover,
+html:not(.ui-test):not(.monet-off) body .dock .addbtn:hover {
+  background: var(--monet-surface, #FEF7FF) !important;
+  box-shadow: 0 8px 20px rgba(10,8,20,.18) !important;
+  transform: translateY(-1px);
+}
+
+/* 样式一/二：Dock 菜单/加号保持白色方块，与图标一致 */
+html:not(.ui-test):not(.monet-off) body .dock .morebtn,
+html:not(.ui-test):not(.monet-off) body .dock .addbtn {
+  background: #FFFFFF !important;
+  color: #1D1B20 !important;
+}
+html:not(.ui-test):not(.monet-off) body .dock .morebtn:hover,
+html:not(.ui-test):not(.monet-off) body .dock .addbtn:hover {
+  background: #FFFFFF !important;
+  color: #1D1B20 !important;
+}

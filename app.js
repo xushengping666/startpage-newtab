@@ -1,7 +1,8 @@
 
 (function () {
   var KEY = "startpage.v2";
-  var DEF = { engine: "bing", bgMode: "video", img: "", clock24: true, theme: "auto", dockAlpha: 40, font: "system", clockWeight: 400, historyLimit: 12, fgSearch: "", fgClock: "", fgBorder: "", history: [], shortcuts: [
+  var DEF = { engine: "bing", monet: true, monetVariant: "tonal", bgMode: "video", img: "", clock24: true, theme: "auto", mode: "standard", dockAlpha: 40, font: "system", clockWeight: 400, historyLimit: 12, fgSearch: "", fgClock: "", fgBorder: "", history: [], scripts: [],
+    shortcuts: [
     { name: "哔哩哔哩", url: "https://www.bilibili.com", icon: "data:image/png;base64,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" },
     { name: "抖音", url: "https://www.douyin.com", icon: "data:image/png;base64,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" },
     { name: "淘宝", url: "https://www.taobao.com", icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAASwElEQVR42u2deZwU1bXHv/dW9TrdszIwgIBAhKAEn0+IPnADg2J4IWpIFDXJS2ISNUFfEj+aPH2uITGRJH78+KIxbjGucUGNC4usIgSDgIhBVpGd2bpneqaX6qq674/b09MNoxLTw4xJ3Q/z4TNT1dVV53fP75zzu+d2C6UUJRolu9AnZIhSXMT0jF6SZxdHEoB/ZaOXHAzpGb9bwSiZB3iG/3ggiFJ4gGf8bvQG6Rm/Z0GQnvF7FgTpGb9nQZCe8XsWBOnZpGeH9GZ/z3qB9IzfsyB4FNTLKMgbPQSARz89REOeB3gU5AHg0U8P0pDnAR4FeQB4wwPAA8AbHgAeAN7wAPAA8MYRHibdqTW5rq6zBSCNgkMKXAeEBCH0zxGrPRUo96BpaPQYAEKVsDu3dAZSGsDC9iYhNGDdLVAebI1unhylByB3OWVnSb38MNktbxE4aTLBU6dpj5ACe/M6Mm+8in/sJMwhn0b4A/pBD2cmus4Hn+c6xaB1nFcAqpuIY29/BwwDXAWGge/TJyJ8/g9+HtfN3Z/8BADguiAlbQ/8lLYHf4oIl0M2TcX1DxCcNB2A1tkzaX/2boyqfpjHHE/1HS/lu/jclibceANuawyVTIDrIoJhjLohGP2HFBvmo2Zn7l4Kh7V+Bc1XnYOIlEPWQpSVU/vQXxHRSrCzKDuboygBPj/C9P1979mjMUApkBJlZ0mvfAVR1Q8ZjuDGG0m/9gLBiV/Cqd9N5o0FGP2HopIJjD79SS99HmvtMpw928hu/xuqpQllZVDZDKAQph/Zpz/m4JEEz5xO+Avf0HRUYBCVtUj9+QFUJgWOg+x3FKHJF+pjVhoVb8Rp2k9242pktAJ8Ae0hrkPsxkvASuO2teC2tYDjIAJBZFU/jNr+GAOGEjzti/iOHVdyEEoLgBB6xhoGRu1A7M3rUIaBamvBHDwShCD15wdwm+sRlTWIYBnW+tdJL3sBlWpDRKvwDR+NecZ5mENGYlT3Q2Ut7Pf+RmreY1gb/4r19kqyb71O+TW/1dSlXA2GlabtkdtR8UYUIKv6Yr25BKdhD27DXtzmA9q4roMIhhFKQSCE8AdxG/YiwhFkZS3GgGGAwqnfjb1tPfa29SilSM75HeU/vIPQ2Rd36Vm9KwYIgf3+JhJ3XYu9bweB408h+r3bcGP1NH1/sg52dhblOJp7DYPQ5AsJnfNVzMEjuny47Ka1xK+7AACnYQ/Ry39G2YVXgWODYaKSCRovn4iKN4I/AOkkTvMBZEUNRp8BGAOHYfQ/GnPgMIx+g5A1dcjyKkS0ChGKIEyzKMgrK0160TMkfvsTCIRRyVaMuiHU3LME4QuUzBNKn4YKAcrFHDKSqtufQyUTiHBUc/+sS1GZJAiJUdMP2WcA9pb1oFyy764heumNOeOr4s5upfCNPAHfmAlkVryMLK8m8/qLlH3l+8UB2XW0R6STyNoBVFx3H+bQURg1/aGQyw/nMfxBzEHH6Eni2Ahp6DtyVS+vA3Lu2f74b1DtCSKX3gAoWn/zAzLLX0SEI5hHj6TypodpnX0l4IILgfHnaP5OtYNpFniBANtGhMIYtQP0jA+GcWINqPaEDp4Hbd1SThZZWUvg5LPBsVG2BVYaXBdFR0Ykcv86shtR1J9gb3+HltlXIoRAGCZO7AChc7+DCAQ/PBPrUQByxrfWr6DtkdlgpTVdzPwlgVOnYe/cjNu4n6pfPEN68bNk3lyECITAdUi98keSL9yni3PbQqWT+VTSjTVQfcfLiEilnpFSolLtOC1NmIUASAOkQIQj2Dvepf684Z2FnhA6oEsTilJOBVaGPBPnqEW1xVGWhayswYnVExg7ichFP8wdl727EnYb9yICAZRySS98GqdhD9W/eJbA8afgJhPY720kce+NCCHxjxmP8AfJrF6EMP0o28LoexT+4yfohzUM3EQcWV4NTrazILMyqLaWIppSiRiqNYaSEhEswzd8dHETiJS4bS04+3YgDCNvTGPQpxCmP/d758YWWTuA7PrX8Y8ZT+X/PoQIlXUG/V4JgNSpYXDSdHyjxtF2/y2kV83Hems5sRsvofKWR5EVNaTnP4ZKxAhP+xblP7oTe/dWMqsXQSAEyQT+E8+gfObth8b3uY8gpJYvlGNrygJQulao+PE9kLVQykVW1OL/zMmHXCOzerEO5qEwZLOIUJiqnz6BrKrt8pHsHRsx+h6l41iJZ3+3BmGj/xAqrr8f/9xHSdxzPdbqRXo2nXA6/pPOxmmuJzjxfKwNq7C3rM1Vpg6YPpz9O7HWr9B8L/Vs9x07DnKzVADKdTS3d9CGYRL47ORiwFLtBb84IAxUqk17Q0d1rBSqvRUVDBdkNiqfUptHj+q2Iqz7xDghtau6itCUi7FWLyL58sO6slWKllnfBtsi8/pL2hg+PzJaBU4WESrDWvsameUv6of2h3DjzdT8fikiFEG5Th5kHKf4fR0bELjxBpquOBOVbgfDPER8E+Ey/VopUZk0TTMnF8cxw9Be1tpM+LzLiF4+q/Pvnxg1VEjAzutCIhBCVteBlFTe8ADKyuQCoEV21xaSz92L8AVQ6XZ8o8YSnnIxSAOncR8qk8I39FisNxdrCuqggoMNIrXhRCCE77hxkE7mspWcyGYYuPFG7B0bO4GRBr5jjs8VdQoRiuC2tyLCEVRbHGPgsG5VbLsPgFyBZK1fQeYv8zAHj8AcPpr0kjnY2zeA6cfoexShKRdjbF1P8pm7IaDpxhgwlODkC2l/+rckn7uX4BnnISv7QCYNQupE0TAQ/mCXyqWIVFB5w0Nd3pa1ZimxH09HRCsg6yACfiquu08HeSD5/P2kF/4JGa2i/Np7kFV9c0DJTxAArgOGibNvB62/uhKVTuI/fgIiECL16p9IL3wKhCA4/vOEPvcV3JamzjRc6LwfwNn/Ps6uraQXPEnkkqsRwRDKdRHKRZh+RLDsg7fjdkja5Dg9l7trz+PQWBGtJL30eVp/fSUiWoW1dhluWwtVtz7arZK02S3Gz+Xu8Zu/jtOwBxGpIDjpy4BClpUjq/siDFMXRaYPWdGnMyhKoWWA5S9irV6ErKnDiTeSXjEXgmU5eVghfH5kpLzY/oeoKqJwQeEj9k0LnF1bEKYPGanAlRJn91ZNn75AydPP7lmSzHGqam0mfvPXsN9/FyEE/jET8I8ZDwjMoaNQyTYIlWFveYv4rd8gOed3eToR4XIyf5lL7JrzwDB1pZu1SM65F9V8QMvDrgPBsA7chYYuLLoO/jHMzv8PmYY+EILAadOQVX1xYw2oRJzgpOn6vrpxMcgs7UKMwN7xLq2zv0922wZEpALV1prTbHI1wuQLSC14EnvbO4hgkPT8J1BKIUNlKBQiEMYcOJzw5bMInjWDllu/iVAQmnIRmSVzwOdHZS18dUMQZeWd6aFSuRRTfWiVrlJth1JKMoEKhjH6DabihgdJL5mDOWgEwc99BdXe2ukjwXDXAPYKNTT3gMnn7iVx108QoTDKsfGPmUDVbU9pEUvo7Mht2k9yzr3Yu7boYBoII8urMAaP0HL0kJGodBIZrcJp2o8IlZF5YwGJO69BBAI4DXupuPZuQud8tVMNTbXR9IOp0NKstaQPeCzl2FrmoDPfF6EIQgiUUlqq9ge0bpRLm5EGKtlK+f/8nsC/n9FLtaDcDA+f+x18nx5L4r6byayaT3jaN/XD5ugJpZA1dTmRruthrVtO89VfwBw8EnPQMTj1u8luXosw/bhtLYS/dAWhs2YUZyfKxW3aj4o1aEr5oHmVX/rsPK7aE0UTSSkXIQpEOmmg2uM6C+v9a8K5YOXYpBY+TfCU/0SEI8USc+E6q+ioSjuzp8yqeSTuvg6VSeEm4gjDh6zui1E3mOCk6YTOvqhA4BH54G9tfBPs7EdkLR9z4d2xMYeP1ulqCavi7umKKMGKkbKzkE7iJuI6eyqv1pzfjbIA/1RtKR39Nx+LK9UH5/aF1yySGERB7t+N1X2Jge+erghUpx7Ulbsfjnfkb6ugz+SfZNb3fGOW4xQAofi7P/OuY+Fn3XLaH52NKK8metmtGLUDD5OeVKk+9LA31QE6+FpvLqH9qbsgm0GUV+fXg1W6HRwHN1aPOegYolferivMDmXT1VVwUcHTQTkdhVCHd+WMp5JtZN/biLNnG0bfgUS/fZMG1zDzLTJFYBS2Q3a0TtKFR7pOp7jXkTBI2dvlaAF2luzmdZhDRiLCUax1y7AWPwPSwD9mAubgEcjqfoSnfbNYSBMSjC6an4QAYRSnugVeFBg/heDqabQ/eSdu04HckuSHxJyiY6K4c04UZGiF5wnRqbr26sYsIcD0UTbjv/N/Sg87juzGNxH+ANHLZ+EbeYI+kLVo/dVMsls3gJSIUATf8NGEv3gpxoCheW9S2Qypl/5AZuVc3EQco6aO4KTpBCeen0snXb1MmdORUq/8kfTS5xH+IL7PnEx46n/pFDiX8iafvYfUq3/S55smvqHHEjzrIr1y1sHEQpBZNZ/UvMdwDuxCBsvwn3gG4XO/XbAqJnpxe7rrgmWB4+iy33U6q0rHAcfG3rMdc9hoot+5mehlt2IOGEr7I7cT+58LcGP1uU63DC0//y4tv7wClUkRnDAVe+dmYtfPoO2BWTltR6JcF1kWJbN6IdaaZQTGT8Gp30nrr6+i5bbv6u46KfT7+/xEvvZjolf8jMDYM0nNe4zY1dOw1i7La0bJZ+4mdo1eqQv8xxQIhEjcdS2xGy7W1+hS9PuHssVuGLatlFIqOf8JtX9yjTowdaDKrH0tdyybP83atFZl1i1Xbjqlmq89X+2d4FfJeY/lXvu42nd6RNVfNEY5zQeUUkpl3l6p9k8doPafU6esd9copZSKz56p9p0aVk1XTslfN7ttgzpw3jC1b1K5Si2eU3xru7epzF8XKre9VbU99mu19ySp4rddpl+3e5s6cP6n1L7PVavUa39WSinlZlKq4dIJat+EgGp/6q6i5yvFMI942DdMMqsW0Hrnj3D278QcOByj3yDcliaEL4jbuC8vR+A6mAOGIStrwXEwB4/AqOqLvWc71tsr85SmsmnMjg4Ix8Y4ajiyzwDcWAPW2ysJnnEuzt73aJk9E2vdcmRNP3xHHwvKRUYrceONANib1uC2NGFU98V39CjdI+oPYg4+BnvTGqz1KwlP/55OFj5xO2RyRZPb0kzi/67F3rmVsguuos8fVhP93s/1MqAUne3tHR0PZm6OGIZuY8z19KiWpuKA2lF3CIkwDGQ4Cm6OBoG2B39GZsVc/CecSu1Dq6m85Y95ZTV/i+lUjuMNHXhzrSsyGNYNXx0UVEJpWh6xzxfPBS5n73bc1hiyvJLgadNAKcyjR+E77rO4qWS+NpDl1XphPNWuA67joLJZyBlMt5F0Bk6Vbs+DoJTSxhICo6ZOz+5dWxDBEIGxkxBlUUQoQvD0czUAOSFRVvVBSANlWygrna9X3HRSN3VFKrqowHszAI6TXyjXEjB6bdcwddfzjo26WSoRx976tm58yiEXOPkshOnH2bkZe9dWMAyyf3sD58BuZHkV/hMndjZQlZVjrVmCU79br0OvW66br/xB/GMn6nMiFeA6WgLvUF3XLkP4AohcbeAbNQ6jbhBu0z6y76zSi/itTdhbdId04KRc90QJ+0ONm2666aZu0YGkxI3Vk5r7CCqdwtmzneApUzFqB+LG6smuWUp2wyrs7e+QeulhVHscN9aAs3MLgXGT8B93EirVRuaNBVhrlmK/v4n2R38FVobod28hcNJZZFa8QtuDs8B1kH3qSC98Cuut5SQf/w1ua4yyGT8gfM5XQQhkOEpm5Vyy767F3raB1OJnsHduQbW14Ly/CaNuMP7RJyFr+mOtXkTmjVdxG/bQ/vgd2JvWEp72LSKXXK29rIQL9N0rxrkuqXmPYu/eRnDCVHyjxuYl6NSCJ/PNV6HJMzCHjCT5wv0YfQcSPPPL+aVAa/Vi0n+Zi9t8ALP/UAKnfxHfiH8DpXBbGknNexyA8NSvY731OuklcxCRcgLjP09g3JlFBZT19krSS5/DjTcSOHEiwdOmkZr/BG57K6GzZ2D0GaBb63duIb3oaeydm5Dl1QTGnknglKndImP0vk16Xew1OOy/f9h5h/0a9whsBjySAHRsnDtYBS3aUCfyrYCHbGktPO9gNbVDp8mvyLldb9IrLBLzFS/Fim2h1tOhTfEh1/qX8AC8nfLe8ADwAPCGB4AHgDc8ADwAvOEB4AHgjW4AQHhm6LEhPA/wKMgDAI+Geu4LoT0P8CjIAwCPhnru++hld3xRvTcOu1nHo6DeGAM8LzhCs//DPMAD4QgY/6MoyAOhm41/ODHAA6EbjX+4QdgDoZuMD4e/RUl4X/pZWsN/3DTU84YS28j8B9/A84h/cGKaJXxj5Rn97x//D8talcyawD4EAAAAAElFTkSuQmCC" },
@@ -49,6 +50,8 @@
       if (raw) {
         var o = JSON.parse(raw), r = clone(DEF);
         for (var k in o) { if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; }
+        if (r.mode === "simple") r.mode = "style2";
+        if (!r.mode || r.mode === "standard") r.mode = "style1";
         if (!r.shortcuts || !r.shortcuts.length) r.shortcuts = clone(DEF.shortcuts);
         else r.shortcuts = dedupeShortcuts(r.shortcuts);
         if (r.menuLinks) r.menuLinks = dedupeLinks(r.menuLinks);
@@ -194,6 +197,12 @@
       _lastStamp = stamp;
       renderClockText(txt);
       document.getElementById("date").textContent = dateStr;
+      var sc = document.getElementById("simpleClock");
+      if (sc) {
+        var st = sc.querySelector(".sc-time"), sd = sc.querySelector(".sc-date");
+        if (st) st.textContent = txt;
+        if (sd) sd.textContent = dateStr;
+      }
       applyTheme();
     }
   }
@@ -296,6 +305,10 @@
   }
 
   function playVideoSrc(src) {
+    try {
+      if (window.__vidBlobUrl && window.__vidBlobUrl !== src) URL.revokeObjectURL(window.__vidBlobUrl);
+      window.__vidBlobUrl = (src && src.indexOf("blob:") === 0) ? src : "";
+    } catch (e) {}
     hideAll();
     v.onerror = null;
     v.src = src;
@@ -313,12 +326,17 @@
   }
 
   function fallbackToAnim(msg) {
-    S.bgMode = "anim"; save(); applyBackground();
+    S.bgMode = "grad"; save(); applyBackground();
     if (msg) toast(msg);
   }
 
   function applyBackground() {
     var mode = S.bgMode;
+    try {
+      var prevMode = document.body.dataset.bgMode || "";
+      document.body.dataset.bgMode = mode;
+      if (prevMode && prevMode !== mode && window.__monetReset) window.__monetReset();
+    } catch (e) {}
     if (mode !== "image") setStageWall("");
     hideAll(mode !== "video", mode === "image");
     if (mode === "video") {
@@ -760,6 +778,15 @@
     });
   }
 
+  var dockIntroPlayed = false;
+  function playDockIntro() {
+    if (dockIntroPlayed || document.body.classList.contains("mode-simple")) return;
+    dockIntroPlayed = true;
+    document.body.classList.add("intro");
+    var n = document.querySelectorAll("#dock .tile").length;
+    setTimeout(function () { document.body.classList.remove("intro"); }, 1000 + n * 55);
+  }
+
   function paintDock() {
     var d = document.getElementById("dock");
     d.innerHTML = "";
@@ -779,13 +806,15 @@
         a.classList.add("press");
         setTimeout(function () { location.href = href; }, 320);
       });
+      a.style.setProperty("--i", String(d.childElementCount));
       d.appendChild(a);
     });
     var add = document.createElement("div");
-    add.className = "addbtn"; add.textContent = "+"; add.title = "添加 / 设置";
+    add.className = "addbtn"; add.textContent = ""; add.title = "添加 / 设置";
     add.onclick = openPanel;
     d.appendChild(add);
     bases = null;
+    playDockIntro();
   }
 
   var FONTS = {
@@ -999,6 +1028,7 @@
   }
 
   function applyTheme() {
+    setTimeout(function () { try { if (typeof paintThemeQuick === "function") paintThemeQuick(); } catch (e) {} }, 0);
     var t = S.theme || "auto";
     var light;
     if (t === "light") light = true;
@@ -1008,6 +1038,7 @@
       catch (e) { light = false; }
     } else { var hr = new Date().getHours(); light = (hr >= 7 && hr < 19); }
     document.body.classList.toggle("light", light);
+    try { setTimeout(function () { if (window.__reapplyMonet) window.__reapplyMonet(); }, 0); } catch (e) {}
     try { if (window.chrome && chrome.storage && chrome.storage.local) chrome.storage.local.set({ spUi: { light: light } }); } catch (e) {}
   }
 
@@ -1022,6 +1053,73 @@
     }
   } catch (e) {}
 
+  function isStyle2() { return (S.mode || "style1") === "style2" || S.mode === "simple"; }
+  function applyMode() {
+    if (S.mode === "simple") S.mode = "style2";
+    if (!S.mode || S.mode === "standard") S.mode = "style1";
+    var simple = isStyle2();
+    document.body.classList.toggle("mode-simple", simple);
+    document.documentElement.classList.toggle("ui-test", S.mode === "style3");
+    if (simple) renderSimpleApps();
+    paintStyleCards();
+    try { if (window.__applyMonet) setTimeout(function () { window.__applyMonet(S.monet !== false); }, 60); } catch (e) {}
+  }
+  function paintStyleCards() {
+    var c1 = document.getElementById("mode1"), c2 = document.getElementById("mode2");
+    if (c1) c1.classList.toggle("on", S.mode === "style1" || !S.mode || S.mode === "standard");
+    if (c2) c2.classList.toggle("on", isStyle2());
+    var c3 = document.getElementById("mode3");
+    if (c3) c3.classList.toggle("on", S.mode === "style3");
+  }
+  function renderSimpleApps() {
+    var track = document.getElementById("saTrack");
+    var dots = document.getElementById("saDots");
+    if (!track || !dots) return;
+    var list = (S.shortcuts || []).filter(function (s) { return s && s.url; });
+    var per = 17, pages = [];
+    for (var i = 0; i < list.length; i += per) pages.push(list.slice(i, i + per));
+    if (!pages.length) pages = [[]];
+    track.innerHTML = "";
+    pages.forEach(function (page) {
+      var pg = document.createElement("div"); pg.className = "sa-page";
+      page.forEach(function (s) {
+        var a = document.createElement("a");
+        a.className = "sa-item"; a.href = s.url;
+        var ic = makeIcon(s);
+        var nm = document.createElement("span"); nm.className = "sa-name"; nm.textContent = s.name || hostOf(s.url);
+        a.appendChild(ic); a.appendChild(nm);
+        pg.appendChild(a);
+      });
+      if (page === pages[pages.length - 1]) {
+        var add = document.createElement("a");
+        add.className = "sa-item sa-add"; add.href = "javascript:void(0)"; add.title = "添加快捷方式";
+        add.innerHTML = '<div class="sa-add-icon">+</div><span class="sa-name">添加</span>';
+        add.onclick = function (ev) {
+          ev.preventDefault();
+          try { openPanel(); } catch (e) {}
+          setTimeout(function () {
+            var n = document.querySelector('[data-t="s-data"]');
+            if (n) n.click();
+          }, 80);
+        };
+        pg.appendChild(add);
+      }
+      track.appendChild(pg);
+    });
+    dots.style.display = pages.length > 1 ? "flex" : "none";
+    dots.innerHTML = "";
+    var cur = 0;
+    function go(p) {
+      cur = Math.max(0, Math.min(pages.length - 1, p));
+      track.style.transform = "translateX(" + (-cur * 100) + "%)";
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === cur); });
+    }
+    pages.forEach(function (_, i) {
+      var d = document.createElement("div"); d.className = "sa-dot"; d.onclick = function () { go(i); };
+      dots.appendChild(d);
+    });
+    go(0);
+  }
   function paintThemeBtns() {
     var map = { dark: "tDark", light: "tLight", auto: "tAuto", system: "tSys" };
     ["tDark","tLight","tAuto","tSys"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.remove("on"); });
@@ -1146,16 +1244,20 @@
   function paintEngine() { document.getElementById("engBtn").textContent = ENG[S.engine].n; }
 
   function paintModeBtns() {
-    var map = { grad: "mGrad", anim: "mAnim", image: "mImg", video: "mVid" };
-    ["mGrad","mAnim","mImg","mVid"].forEach(function (id) {
-      document.getElementById(id).classList.remove("on");
+    var map = { grad: "mGrad", image: "mImg", video: "mVid" };
+    ["mGrad","mImg","mVid"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.classList.remove("on");
     });
-    var el = document.getElementById(map[S.bgMode] || "mAnim");
+    var el = document.getElementById(map[S.bgMode] || "mGrad");
     if (el) el.classList.add("on");
   }
 
   function render() {
-    paintClock(); paintDock(); paintEngine(); paintModeBtns(); applyTheme(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); applyBackground();
+    window.__spUiReady = true;
+    if (S.bgMode === "anim") { S.bgMode = "grad"; try { save(); } catch (e) {} }
+    paintClock(); paintDock(); paintEngine(); paintModeBtns(); applyMode(); applyTheme(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); applyBackground();
+    try { if (window.__applyMonet) setTimeout(function () { window.__applyMonet(S.monet !== false); }, 300); } catch (e) {}
   }
 
   function resolveIconOnce(s, done) {
@@ -1312,7 +1414,9 @@
       "临时切换": "前缀后接搜索词，只对这一次生效；中文 ！ 也可以",
       "剪贴板历史": "记住最近复制过的文字（浏览器聚焦时捕获），点搜索框右侧按钮选一条粘贴",
       "垂直位置": "搜索框放顶部，或移到页面垂直居中的位置",
+      "页面样式": "样式一：时钟 / Dock / 便签齐全；样式二：只留搜索和快捷方式图标网格",
       "会话快照": "保存当前所有窗口的标签页，下次打开可一键恢复（保存在本机）",
+      "脚本": "示教三步：① 加步骤 ② 复制给 AI 补全 ③ 把 AI 返回的 JSON 粘贴导入；也可直接运行",
       "历史条数": "聚焦搜索框时最多显示几条历史，0 为关闭",
       "搜索框样式": "搜索框外观风格",
       "边框粗细": "搜索框描边宽度",
@@ -1394,14 +1498,12 @@
       var more = document.getElementById("sessMore");
       if (!wrap || !b) return;
       var has = spSessions.length > 0;
-      wrap.classList.toggle("on", has);
+      wrap.classList.add("on");
       if (more) more.classList.toggle("hidden", !has);
-      if (has) {
-        var lb = document.getElementById("sessLabel");
-        var ct = document.getElementById("sessCount");
-        if (lb) lb.textContent = "会话";
-        if (ct) ct.textContent = String(spSessions[0].total || 0);
-      }
+      var lb = document.getElementById("sessLabel");
+      var ct = document.getElementById("sessCount");
+      if (lb) lb.textContent = "会话";
+      if (ct) ct.textContent = has ? String(spSessions[0].total || 0) : "0";
     });
   }
   function fillSessMenu() {
@@ -1437,67 +1539,6 @@
       menu.appendChild(it);
     });
   }
-  function parseNoteEntries() {
-    var out = [];
-    (S.notes || "").split("\n").forEach(function (line) {
-      if (line.indexOf("📌") !== 0) return;
-      var m = /(https?:\/\/\S+)/.exec(line);
-      if (!m) return;
-      var title = line.replace(/^📌\s*/, "").replace(m[1], "").trim() || m[1];
-      out.push({ line: line, url: m[1], title: title });
-    });
-    return out;
-  }
-  function renderNoteLinks() {
-    var box = document.getElementById("noteLinks");
-    if (!box) return;
-    box.innerHTML = "";
-    var entries = parseNoteEntries();
-    if (entries.length) {
-      var hd = document.createElement("div");
-      hd.className = "note-links-hd";
-      hd.textContent = "稍后阅读（点击打开）";
-      box.appendChild(hd);
-    }
-    parseNoteEntries().forEach(function (it) {
-      var a = document.createElement("a");
-      a.className = "note-link";
-      a.href = it.url; a.target = "_blank"; a.rel = "noopener";
-      var s = document.createElement("span"); s.textContent = it.title;
-      var x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "从便签移除";
-      x.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); removeNoteLine(it.line); };
-      a.appendChild(s); a.appendChild(x);
-      box.appendChild(a);
-    });
-  }
-  function noteUrlAt(box) {
-    var pos = box.selectionStart == null ? 0 : box.selectionStart;
-    var val = box.value || "";
-    var start = val.lastIndexOf("\n", pos - 1) + 1;
-    var end = val.indexOf("\n", pos);
-    var line = val.slice(start, end === -1 ? val.length : end);
-    var m = /(https?:\/\/\S+)/.exec(line);
-    return m ? m[1] : "";
-  }
-  function bindNoteOpenUrl() {
-    var box = document.getElementById("noteBox");
-    if (!box) return;
-    function openAt() {
-      var u = noteUrlAt(box);
-      if (u) { try { window.open(u, "_blank", "noopener"); } catch (e) {} return true; }
-      return false;
-    }
-    box.addEventListener("dblclick", openAt);
-    box.addEventListener("click", function (ev) { if (ev.ctrlKey || ev.metaKey) openAt(); });
-  }
-  function removeNoteLine(line) {
-    S.notes = (S.notes || "").split("\n").filter(function (l) { return l !== line; }).join("\n");
-    save();
-    var ta = document.getElementById("noteBox");
-    if (ta) ta.value = S.notes;
-    renderNoteLinks();
-    toast("已从便签移除");
-  }
   function readPost(type, extra, cb) {
     sessPost(type, extra, cb);
   }
@@ -1528,6 +1569,30 @@
       });
     });
   }
+  function bindNoteMotion() {
+    var notes = document.getElementById("notes");
+    if (!notes) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    notes.addEventListener("pointermove", function (e) {
+      var r = notes.getBoundingClientRect();
+      var mx = (e.clientX - r.left) / r.width;
+      var my = (e.clientY - r.top) / r.height;
+      notes.style.setProperty("--mx", (mx * 100).toFixed(1) + "%");
+      notes.style.setProperty("--my", (my * 100).toFixed(1) + "%");
+    });
+  }
+
+  function moveNoteInk() {
+    var wrap = document.querySelector("#notes .note-tabs");
+    if (!wrap) return;
+    var act = wrap.querySelector(".note-tab.on");
+    if (!act) return;
+    var wr = wrap.getBoundingClientRect(), ar = act.getBoundingClientRect();
+    wrap.style.setProperty("--tw", ar.width.toFixed(1) + "px");
+    wrap.style.setProperty("--tx", (ar.left - wr.left).toFixed(1) + "px");
+  }
+
   function bindNoteTabs() {
     var n1 = document.getElementById("ntNotes");
     var n2 = document.getElementById("ntRead");
@@ -1538,9 +1603,18 @@
       n1.classList.toggle("on", !read);
       n2.classList.toggle("on", read);
       if (read) renderReadList();
+      moveNoteInk();
     }
     n1.onclick = function () { setTab(false); };
     n2.onclick = function () { setTab(true); };
+    moveNoteInk();
+    setTimeout(moveNoteInk, 60);
+    window.addEventListener("resize", moveNoteInk);
+    try {
+      new MutationObserver(function () {
+        if (notes.classList.contains("on")) setTimeout(moveNoteInk, 30);
+      }).observe(notes, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) {}
   }
   function migrateNoteReadLater() {
     var notes = S.notes || "";
@@ -1564,33 +1638,6 @@
       var ta = document.getElementById("noteBox");
       if (ta) ta.value = S.notes;
     }
-  }
-  function mergeReadLaterToNotes() {
-    sessPost("sp-readlater-list", {}, function (r) {
-      var items = (r && r.items) || [];
-      if (!items.length) return;
-      var cur = S.notes || "";
-      var added = 0;
-      items.slice().reverse().forEach(function (it) {
-        if (!it || !it.url) return;
-        if (cur.indexOf(it.url) >= 0) return;
-        var line = "📌 " + (it.title || it.url) + "  " + it.url;
-        cur = (cur.trim() ? cur.replace(/\s+$/, "") + "\n" : "") + line;
-        added++;
-      });
-      if (added) {
-        S.notes = cur;
-        if (!S.showNotes) S.showNotes = true;
-        save();
-        var box = document.getElementById("notes");
-        if (box) box.classList.add("on");
-        var ta = document.getElementById("noteBox");
-        if (ta) ta.value = S.notes;
-        renderNoteLinks();
-        toast("已记录到便签：" + added + " 条");
-      }
-      sessPost("sp-readlater-clear", {}, function () {});
-    });
   }
   function renderSessions() {
     var box = document.getElementById("sessList");
@@ -1650,7 +1697,10 @@
     var sv = document.getElementById("sessSave");
     if (sv) sv.onclick = saveSession;
     var qb = document.getElementById("sessBtn");
-    if (qb) qb.onclick = function () { restoreSession(""); };
+    if (qb) qb.onclick = function () {
+      if (spSessions.length) restoreSession("");
+      else { try { saveSession(); } catch (e) {} }
+    };
     var more = document.getElementById("sessMore");
     var menu = document.getElementById("sessMenu");
     if (more && menu) {
@@ -1668,23 +1718,1082 @@
     renderSessions(); updateSessBtn();
   }
 
+  function saveScripts() { save(); renderScripts(); }
+  function renderScripts() {
+    var box = document.getElementById("scriptList");
+    if (!box) return;
+    var list = S.scripts || [];
+    box.innerHTML = "";
+    if (!list.length) {
+      var e = document.createElement("div"); e.className = "tip"; e.textContent = "还没有脚本。点「新建脚本」添加。"; box.appendChild(e); return;
+    }
+    list.forEach(function (sc) {
+      var row = document.createElement("div"); row.className = "sess-item";
+      var n = document.createElement("span"); n.className = "sess-name"; n.textContent = sc.name || "未命名";
+      var m = document.createElement("span"); m.className = "sess-meta"; m.textContent = (sc.steps || []).length + " 步";
+      var rb = document.createElement("button"); rb.textContent = "运行"; rb.onclick = function () { runScript(sc); };
+      var eb = document.createElement("button"); eb.textContent = "编辑"; eb.onclick = function () { openScriptEditor(sc.id); };
+      var db = document.createElement("button"); db.textContent = "删除"; db.onclick = function () {
+        S.scripts = (S.scripts || []).filter(function (x) { return x.id !== sc.id; });
+        if (sc.src === "file") {
+          S.scriptDeleted = S.scriptDeleted || [];
+          if (S.scriptDeleted.indexOf(sc.id) < 0) S.scriptDeleted.push(sc.id);
+        }
+        saveScripts();
+      };
+      row.appendChild(n); row.appendChild(m); row.appendChild(rb); row.appendChild(eb); row.appendChild(db);
+      box.appendChild(row);
+    });
+  }
+  function findScript(id) { return (S.scripts || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function syncFileScripts(showToast, cb) {
+    try {
+      fetch(chrome.runtime.getURL("scripts.json") + "?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (arr) {
+          if (!Array.isArray(arr)) arr = [];
+          var added = 0, changed = 0;
+          S.scripts = S.scripts || [];
+          var deleted = S.scriptDeleted || [];
+          arr.forEach(function (x) {
+            if (!x || !x.steps || !Array.isArray(x.steps)) return;
+            var id = x.id || ("file-" + (x.name || Date.now()));
+            if (deleted.indexOf(id) >= 0) return;
+            var cur = findScript(id);
+            if (!cur) {
+              S.scripts.push({ id: id, name: x.name || "AI 脚本", steps: x.steps, src: "file" });
+              added++;
+            } else if (cur.src === "file") {
+              cur.name = x.name || cur.name; cur.steps = x.steps; changed++;
+            }
+          });
+          if (added || changed) save();
+          renderScripts();
+          if (showToast) toast("脚本文件已同步：新增 " + added + "，更新 " + changed);
+          if (cb) cb(added, changed);
+        })
+        .catch(function () { if (showToast) toast("没有可读取的 scripts.json"); if (cb) cb(0, 0); });
+    } catch (e) { if (cb) cb(0, 0); }
+  }
+  function exportScripts() {
+    var txt = JSON.stringify(S.scripts || [], null, 2);
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("脚本 JSON 已复制"); }
+      catch (e) { toast("复制失败，请手动选择控制台输出"); console.log(txt); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast("脚本 JSON 已复制"); }, fallback);
+    } else fallback();
+  }
+  function insertStepTemplate(ta, step) {
+    var arr = [];
+    try { arr = JSON.parse(ta.value || "[]"); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    arr.push(step);
+    ta.value = JSON.stringify(arr, null, 2);
+  }
+  function parseScriptJson(text) {
+    text = (text || "").trim();
+    if (!text) return [];
+    try { return JSON.parse(text); } catch (e) {}
+    var fixed = text.replace(/\\(.)/g, function (m, ch) {
+      if ('"\\/bfnrtu'.indexOf(ch) >= 0) return m;
+      return "\\\\" + ch;
+    });
+    var obj = JSON.parse(fixed);
+    toast("已自动修复路径反斜杠");
+    return obj;
+  }
+
+  function openScriptEditor(id) {
+    var sc = id ? findScript(id) : null;
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m) return;
+    m.classList.add("on");
+    title.textContent = sc ? "编辑脚本" : "新建脚本";
+    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+    var nm = document.createElement("input");
+    nm.type = "text"; nm.placeholder = "脚本名称，例如：打开 ChatGPT 发提示词";
+    nm.value = sc ? sc.name : "";
+    nm.style.cssText = "width:100%;margin-bottom:8px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font-size:13px;outline:none";
+    var ta = document.createElement("textarea");
+    ta.className = "qm-note"; ta.style.height = "250px"; ta.spellcheck = false;
+    ta.placeholder = '[\n  {"type":"open","url":"https://chatgpt.com"},\n  {"type":"wait","selector":"textarea","timeout":15000},\n  {"type":"type","selector":"textarea","text":"帮我写一个周报","submit":true}\n]';
+    ta.value = sc ? JSON.stringify(sc.steps || [], null, 2) : "";
+    var hint = document.createElement("div");
+    hint.className = "tip"; hint.style.cssText = "font-size:11.5px;margin-top:6px";
+    hint.textContent = "步骤类型：open / app / kill / clipboard / uia / win / keys / click / wait / type / key / js。桌面操作需 PclBridge。type 的 submit:true 会回车发送。";
+    var tpl = document.createElement("div");
+    tpl.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:8px 0";
+    function tplBtn(label, step) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+      b.style.cssText = "font-size:11.5px;padding:4px 9px";
+      b.onclick = function () { insertStepTemplate(ta, step); };
+      tpl.appendChild(b);
+    }
+    tplBtn("+ 打开网页", { type: "open", url: "https://" });
+    tplBtn("+ 等待", { type: "wait", ms: 1500 });
+    tplBtn("+ 聚焦窗口", { type: "win", title: "" });
+    tplBtn("+ UIA 控件", { type: "uia", action: "invoke", title: "", name: "", typeName: "Button" });
+    tplBtn("+ 点击坐标", { type: "click", title: "", rx: 0, ry: 0 });
+    body.appendChild(nm); body.appendChild(tpl); body.appendChild(ta); body.appendChild(hint);
+    var pickB = document.createElement("button"); pickB.textContent = "拾取控件";
+    pickB.onclick = function () {
+      toast("5 秒内把鼠标移到目标控件上…");
+      bridgeCall("/uia/pick?seconds=5", function (j) {
+        if (!j || !j.ok) { toast(j && j.error ? j.error : "拾取失败（需要 PclBridge 在运行）"); return; }
+        var el = j.element || {};
+        var act = /Button/i.test(el.type || "") ? "invoke" : (/Edit|Document|ComboBox/i.test(el.type || "") ? "set" : "click");
+        var step = { type: "uia", action: act, title: j.window || "", name: el.name || "", typeName: el.type || "", id: el.id || "" };
+        if (act === "set") step.value = "";
+        if (el.cls) step.cls = el.cls;
+        if (el.left !== undefined) step.rect = { left: el.left, top: el.top, width: el.width, height: el.height };
+        if (j.windowProcess) step.process = j.windowProcess;
+        if (j.windowPath) step.path = j.windowPath;
+        if (j.windowPid) step.pid = j.windowPid;
+        insertStepTemplate(ta, step);
+        toast("已插入：" + (el.name || el.type || "控件"));
+      });
+    };
+    var sv = document.createElement("button"); sv.textContent = "保存";
+    sv.onclick = function () {
+      var steps;
+      try { steps = parseScriptJson(ta.value); } catch (e) { toast("步骤 JSON 格式错误"); return; }
+      if (!Array.isArray(steps)) { toast("步骤必须是数组"); return; }
+      var name = (nm.value || "").trim() || "未命名脚本";
+      if (steps.length && steps[0] && Array.isArray(steps[0].steps) && !steps[0].type) {
+        S.scripts = S.scripts || [];
+        var n = 0;
+        steps.forEach(function (x) {
+          if (!x || !Array.isArray(x.steps) || !x.steps.length) return;
+          S.scripts.push({ id: "sc" + Date.now().toString(36) + n, name: x.name || ("脚本" + (n + 1)), steps: x.steps });
+          n++;
+        });
+        saveScripts(); closeQuick(); toast("已按脚本列表导入 " + n + " 个脚本");
+        return;
+      }
+      if (sc) { sc.name = name; sc.steps = steps; if (sc.src === "file") sc.src = "user"; }
+      else { S.scripts = S.scripts || []; S.scripts.push({ id: "sc" + Date.now().toString(36), name: name, steps: steps }); }
+      saveScripts(); closeQuick(); toast("脚本已保存");
+    };
+    var aiB = document.createElement("button"); aiB.textContent = "复制给 AI 补全";
+    aiB.onclick = function () {
+      var arr = [];
+      try { arr = JSON.parse(ta.value || "[]"); } catch (e) { arr = []; }
+      copyForAi(arr, "");
+    };
+    if (foot) { foot.appendChild(aiB); foot.appendChild(pickB); foot.appendChild(sv); }
+    setTimeout(function () { nm.focus(); }, 50);
+  }
+  function bridgeCall(path, cb) {
+    fetch("http://127.0.0.1:6806" + path, { cache: "no-store", headers: BRIDGE_HEADERS })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { cb(j); })
+      .catch(function (e) { cb({ ok: false, error: "本机桥接不可用：" + (e && e.message ? e.message : e) }); });
+  }
+  var BRIDGE_TOKEN = "sp-bridge-7f3a9c2e5b1d4a6f";
+  var BRIDGE_HEADERS = { "X-SP-Token": BRIDGE_TOKEN };
+  function showRunResult(sc, log) {
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m) return;
+    m.classList.add("on");
+    title.textContent = "运行结果：" + (sc.name || "脚本");
+    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+    (sc.steps || []).forEach(function (st, idx) {
+      var e = null;
+      log.forEach(function (x) { if (x.step === idx + 1) e = e || x; });
+      var row = document.createElement("div");
+      row.className = "qm-item";
+      row.style.alignItems = "flex-start";
+      var icon = document.createElement("span");
+      icon.textContent = e ? "✗" : "✓";
+      icon.style.cssText = "flex:none;font-weight:700;color:" + (e ? "#ff8a8a" : "#4ade80");
+      var txt = document.createElement("span");
+      txt.className = "nm";
+      txt.style.whiteSpace = "normal";
+      txt.textContent = (idx + 1) + ". " + st.type + " " + (st.name || st.title || st.path || st.selector || st.text || st.ms || "") + (e ? " — " + e.err : "");
+      row.appendChild(icon); row.appendChild(txt);
+      body.appendChild(row);
+    });
+    var b = document.createElement("button"); b.textContent = "关闭"; b.onclick = closeQuick;
+    if (foot) foot.appendChild(b);
+  }
+
+  function runStepsLocal(sc) {
+    var steps = sc.steps || [], log = [], tabId = null, i = 0;
+    function done() {
+      var fails = log.filter(function (x) { return x.err; });
+      toast(fails.length ? "脚本完成，" + fails.length + " 处失败，点提示看详情" : "脚本完成");
+      if (fails.length) { console.warn("脚本错误", fails); showRunResult(sc, log); }
+    }
+    function waitSel(sel, timeout, cb) {
+      var start = Date.now();
+      (function poll() {
+        if (!tabId) { cb(); return; }
+        chrome.scripting.executeScript({ target: { tabId: tabId }, func: function (s) { return !!document.querySelector(s); }, args: [sel] }, function (res) {
+          void chrome.runtime.lastError;
+          var ok = res && res[0] && res[0].result;
+          if (ok || Date.now() - start > timeout) cb();
+          else setTimeout(poll, 300);
+        });
+      })();
+    }
+    function after(res) {
+      void chrome.runtime.lastError;
+      var r = res && res[0] && res[0].result;
+      if (!r || !r.ok) log.push({ step: i, err: (r && r.err) || "执行失败" });
+      next();
+    }
+    function next() {
+      if (i >= steps.length) { done(); return; }
+      var st = steps[i++];
+      if (!st || !st.type) { log.push({ step: i, err: "缺少 type" }); next(); return; }
+      if (st.type === "clipboard") {
+        bridgeCall("/clipboard?text=" + encodeURIComponent(st.text || ""), function (j) {
+          if (!j || !j.ok) log.push({ step: i, err: (j && j.error) || "写剪贴板失败" });
+          next();
+        });
+        return;
+      }
+      if (st.type === "kill") {
+        bridgeCall("/kill?name=" + encodeURIComponent(st.name || st.process || ""), function (j) {
+          if (!j || !j.ok) log.push({ step: i, err: (j && j.error) || "关闭失败" });
+          next();
+        });
+        return;
+      }
+      if (st.type === "app") {
+        var qs = "path=" + encodeURIComponent(st.path || st.app || "") +
+                 "&args=" + encodeURIComponent(st.args || "") +
+                 "&dir=" + encodeURIComponent(st.dir || "");
+        fetch("http://127.0.0.1:6806/launch?" + qs, { cache: "no-store", headers: BRIDGE_HEADERS })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok) { log.push({ step: i, err: (j && j.error) || "启动失败" }); next(); return; }
+            var wf = st.waitFor;
+            if (wf) {
+              var want = typeof wf === "string" ? wf : (wf.title || "");
+              var deadline = Date.now() + (st.timeout || 15000);
+              (function poll() {
+                if (Date.now() > deadline) { log.push({ step: i, err: "等待窗口超时：" + want }); next(); return; }
+                fetch("http://127.0.0.1:6806/win/list", { cache: "no-store", headers: BRIDGE_HEADERS })
+                  .then(function (r) { return r.json(); })
+                  .then(function (l) {
+                    var wantN = want.replace(/\s+/g, "").toLowerCase();
+                    var found = (l.windows || []).some(function (w) {
+                      var t = w.title || "";
+                      return t.indexOf(want) >= 0 || t.replace(/\s+/g, "").toLowerCase().indexOf(wantN) >= 0;
+                    });
+                    if (found) next(); else setTimeout(poll, 500);
+                  })
+                  .catch(function () { setTimeout(poll, 800); });
+              })();
+              return;
+            }
+            setTimeout(next, st.wait || 0);
+          })
+          .catch(function () { log.push({ step: i, err: "本机桥接未运行（PclBridge）" }); next(); });
+        return;
+      }
+      if (st.type === "uia") {
+        var uq = "/uia/act?action=" + encodeURIComponent(st.action || "invoke") +
+                 "&title=" + encodeURIComponent(st.title || "") +
+                 "&name=" + encodeURIComponent(st.name || "") +
+                 "&type=" + encodeURIComponent(st.typeName || st.controlType || "") +
+                 "&id=" + encodeURIComponent(st.id || "") +
+                 "&cls=" + encodeURIComponent(st.cls || st.className || "") +
+                 "&value=" + encodeURIComponent(st.value || "");
+        bridgeCall(uq, function (j) {
+          if (!j || !j.ok) log.push({ step: i, err: (j && (j.error || j.message)) || ("UIA 操作失败" + (j ? "：" + JSON.stringify(j).slice(0, 160) : "（桥接无响应）")) });
+          next();
+        });
+        return;
+      }
+      if (st.type === "win") {
+        bridgeCall("/win/focus?title=" + encodeURIComponent(st.title || "") + "&hwnd=" + encodeURIComponent(st.hwnd || ""), function (j) {
+          if (!j || !j.ok) log.push({ step: i, err: (j && j.error) || "找不到窗口" });
+          next();
+        });
+        return;
+      }
+      if (st.type === "keys") {
+        bridgeCall("/keys?title=" + encodeURIComponent(st.title || "") + "&hwnd=" + encodeURIComponent(st.hwnd || "") +
+          "&text=" + encodeURIComponent(st.text || "") + "&enter=" + (st.enter ? "1" : "0"), function (j) {
+          if (!j || !j.ok) log.push({ step: i, err: (j && j.error) || "发送失败" });
+          next();
+        });
+        return;
+      }
+      if (st.type === "click") {
+        var cq = "/click?title=" + encodeURIComponent(st.title || "") + "&hwnd=" + encodeURIComponent(st.hwnd || "");
+        if (st.rx !== undefined || st.ry !== undefined) cq += "&rx=" + (st.rx || 0) + "&ry=" + (st.ry || 0);
+        else cq += "&x=" + (st.x || 0) + "&y=" + (st.y || 0);
+        bridgeCall(cq, function (j) {
+          if (!j || !j.ok) log.push({ step: i, err: (j && j.error) || "点击失败" });
+          next();
+        });
+        return;
+      }
+      if (st.type === "open") {
+        chrome.tabs.create({ url: String(st.url || ""), active: st.active !== false }, function (tab) {
+          if (chrome.runtime.lastError || !tab) { log.push({ step: i, err: "打开失败" }); next(); return; }
+          tabId = tab.id;
+          var waited = 0;
+          (function poll() {
+            chrome.tabs.get(tab.id, function (t) {
+              if (chrome.runtime.lastError) { next(); return; }
+              if (t.status === "complete" || waited > (st.timeout || 10000)) { next(); return; }
+              waited += 300; setTimeout(poll, 300);
+            });
+          })();
+        });
+        return;
+      }
+      if (st.type === "wait") {
+        if (st.selector) { waitSel(st.selector, st.timeout || 15000, next); return; }
+        if (st.uia) {
+          var deadline = Date.now() + (st.timeout || 15000);
+          var probe = function () {
+            if (Date.now() > deadline) { log.push({ step: i, err: "等待控件超时" }); next(); return; }
+            bridgeCall("/uia/act?action=get&title=" + encodeURIComponent(st.uia.title || st.title || "") +
+              "&name=" + encodeURIComponent(st.uia.name || "") +
+              "&type=" + encodeURIComponent(st.uia.typeName || "") +
+              "&id=" + encodeURIComponent(st.uia.id || "") +
+              "&cls=" + encodeURIComponent(st.uia.cls || ""), function (j) {
+              if (j && j.ok) next(); else setTimeout(probe, 400);
+            });
+          };
+          probe();
+          return;
+        }
+        setTimeout(next, st.ms || 800);
+        return;
+      }
+      if (!tabId) { log.push({ step: i, err: "没有目标标签页，先写一步 open" }); next(); return; }
+      var target = { tabId: tabId };
+      if (st.type === "type") {
+        chrome.scripting.executeScript({ target: target, func: function (sel, text, submit) {
+          var el = document.querySelector(sel);
+          if (!el) return { ok: false, err: "找不到 " + sel };
+          el.focus();
+          if (el.isContentEditable) {
+            el.textContent = text;
+            el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
+          } else {
+            var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(proto, "value").set.call(el, text);
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          if (submit) el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
+          return { ok: true };
+        }, args: [st.selector || "textarea", st.text || "", !!st.submit] }, after);
+        return;
+      }
+      if (st.type === "click") {
+        chrome.scripting.executeScript({ target: target, func: function (sel) { var el = document.querySelector(sel); if (!el) return { ok: false, err: "找不到 " + sel }; el.click(); return { ok: true }; }, args: [st.selector || ""] }, after);
+        return;
+      }
+      if (st.type === "key") {
+        chrome.scripting.executeScript({ target: target, func: function (sel, key) { var el = sel ? document.querySelector(sel) : document.activeElement; if (!el) return { ok: false, err: "找不到 " + sel }; el.dispatchEvent(new KeyboardEvent("keydown", { key: key, code: key, keyCode: 13, which: 13, bubbles: true })); el.dispatchEvent(new KeyboardEvent("keyup", { key: key, code: key, keyCode: 13, which: 13, bubbles: true })); return { ok: true }; }, args: [st.selector || "", st.key || "Enter"] }, after);
+        return;
+      }
+      if (st.type === "js") {
+        chrome.scripting.executeScript({ target: target, world: "MAIN", func: function (code) { try { var r = (0, eval)(code); return { ok: true, value: String(r === undefined ? "" : r) }; } catch (e) { return { ok: false, err: String(e && e.message || e) }; } }, args: [String(st.code || "")] }, after);
+        return;
+      }
+      log.push({ step: i, err: "未知步骤类型：" + st.type }); next();
+    }
+    next();
+  }
+  function runScript(sc) {
+    if (!sc || !sc.steps || !sc.steps.length) { toast("脚本没有步骤"); return; }
+    if (sc.steps[0] && Array.isArray(sc.steps[0].steps) && !sc.steps[0].type) {
+      toast("这个脚本存的是脚本列表，不是步骤。请删除后重新用「AI 导入」或「同步脚本文件」");
+      return;
+    }
+    toast("脚本开始运行…");
+    runStepsLocal(sc);
+  }
+  function openAiImport() {
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m) return;
+    m.classList.add("on");
+    title.textContent = "AI 生成 / 导入脚本";
+    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+
+    var promptText = "请帮我写一个 StartPage 脚本，只输出 JSON 数组，不要解释。\n" +
+      "格式：[{\"name\":\"脚本名\",\"steps\":[...]}]\n" +
+      "可用步骤：\n" +
+      "{\"type\":\"open\",\"url\":\"https://...\"}\n" +
+      "{\"type\":\"wait\",\"ms\":1500} 或 {\"type\":\"wait\",\"selector\":\"textarea\"}\n" +
+      "{\"type\":\"type\",\"selector\":\"textarea\",\"text\":\"你好\",\"submit\":true}\n" +
+      "{\"type\":\"app\",\"path\":\"notepad.exe\"}\n" +
+      "{\"type\":\"uia\",\"action\":\"invoke\",\"title\":\"计算器\",\"name\":\"一\",\"typeName\":\"Button\"}\n" +
+      "{\"type\":\"keys\",\"title\":\"Notepad\",\"text\":\"hello\",\"enter\":true}\n" +
+      "我的操作需求：";
+
+    var tip = document.createElement("div");
+    tip.className = "tip"; tip.style.cssText = "font-size:12px;margin-bottom:6px";
+    tip.textContent = "把需求发给 AI（或直接告诉我），把 AI 返回的 JSON 粘到下面导入。";
+    var ta = document.createElement("textarea");
+    ta.className = "qm-note"; ta.style.height = "130px"; ta.value = promptText;
+    var copyB = document.createElement("button"); copyB.textContent = "复制提示词";
+    copyB.onclick = function () {
+      var done = function () { toast("提示词已复制"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptText).then(done, done);
+      else done();
+    };
+    var impTa = document.createElement("textarea");
+    impTa.className = "qm-note"; impTa.style.height = "120px";
+    impTa.placeholder = '粘贴 AI 返回的 JSON，例如 [{"name":"打开必应","steps":[...]}]';
+    var impB = document.createElement("button"); impB.textContent = "导入";
+    impB.onclick = function () {
+      var arr;
+      try { arr = parseScriptJson(impTa.value); } catch (e) { toast("JSON 格式错误：Windows 路径的反斜杠要写成 \\\\"); return; }
+      if (!Array.isArray(arr)) arr = [arr];
+      var n = 0;
+      S.scripts = S.scripts || [];
+      arr.forEach(function (x) {
+        if (!x || !Array.isArray(x.steps) || !x.steps.length) return;
+        S.scripts.push({ id: "sc" + Date.now().toString(36) + n, name: x.name || "AI 脚本", steps: x.steps });
+        n++;
+      });
+      if (!n) { toast("没有可导入的步骤"); return; }
+      saveScripts(); closeQuick(); toast("已导入 " + n + " 个脚本");
+    };
+    body.appendChild(tip); body.appendChild(ta);
+    body.appendChild(copyB);
+    var hr = document.createElement("div"); hr.style.height = "8px"; body.appendChild(hr);
+    body.appendChild(impTa);
+    if (foot) foot.appendChild(impB);
+    setTimeout(function () { ta.focus(); ta.select(); }, 50);
+  }
+
+  function copyText(text) {
+    var done = function () { toast("已复制，发给 AI 即可"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+    else done();
+  }
+  function showAiPayload(text) {
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m) return;
+    m.classList.add("on");
+    title.textContent = "发给 AI 的内容";
+    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+    var tip = document.createElement("div");
+    tip.className = "tip"; tip.style.cssText = "font-size:12px;margin-bottom:6px";
+    tip.textContent = "点「复制」后粘贴给 AI；如果复制失败，可手动全选复制。";
+    var ta = document.createElement("textarea");
+    ta.className = "qm-note"; ta.style.height = "240px"; ta.value = text;
+    body.appendChild(tip); body.appendChild(ta);
+    var copy = document.createElement("button"); copy.textContent = "复制";
+    copy.onclick = function () {
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      if (ok) { toast("已复制，发给 AI 即可"); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast("已复制"); }, function () { toast("复制失败，请手动全选复制"); });
+      } else toast("复制失败，请手动全选复制");
+    };
+    var close = document.createElement("button"); close.textContent = "关闭"; close.onclick = closeQuick;
+    if (foot) { foot.appendChild(close); foot.appendChild(copy); }
+    setTimeout(function () { ta.focus(); ta.select(); }, 80);
+  }
+
+  function copyForAi(steps, goal) {
+    steps = steps || [];
+    var titles = [];
+    steps.forEach(function (s) { if (s && s.title && titles.indexOf(s.title) < 0) titles.push(s.title); });
+    titles = titles.slice(0, 3);
+    var ctx = [];
+    var left = titles.length;
+    function finish() {
+      var payload = [
+        "我在用 StartPage 的脚本系统，请把草稿补全/修正成可运行脚本。",
+        "只输出 JSON 数组：[{\"name\":\"脚本名\",\"steps\":[...]}]，不要解释。",
+        "",
+        "步骤类型：",
+        "1) open: {type:'open',url}",
+        "2) wait: {type:'wait',ms} 或 {type:'wait',selector} 或 {type:'wait',uia:{title,name,typeName,id,cls},timeout}",
+        "3) type: {type:'type',selector,text,submit}",
+        "4) click: {type:'click',selector} 网页；桌面 {type:'click',title,rx,ry}",
+        "5) key: {type:'key',selector,key}",
+        "6) js: {type:'js',code}",
+        "7) app: {type:'app',path,args,dir,waitFor,timeout}；waitFor 写窗口标题片段，会等窗口出现再继续",
+        "8) win: {type:'win',title}",
+        "9) keys: {type:'keys',title,text,enter,combo}",
+        "10) uia: {type:'uia',action,title,name,typeName,id,cls,value}",
+        "11) kill: {type:'kill',name}",
+        "12) clipboard: {type:'clipboard',text}",
+        "",
+        "uia.action 支持：invoke / set / get / toggle / focus / click。",
+        "uia 定位规则：提供的字段同时匹配（name 模糊、cls 模糊、typeName 精确、id 精确）；按钮没有名字时用 cls 里的稳定片段（如 play-pause）。",
+        "invoke 不支持时会自动回退为点击。",
+        "",
+        "硬性要求：",
+        "- app.path 必须是绝对路径，不要只写应用名；JSON 中的反斜杠必须双写，例如 D:\\\\App\\\\app.exe。",
+        "- app 后禁止直接写 win：要么给 app 加 waitFor:'窗口标题片段'，要么先写一个等待（如 wait 5000），再写 win。",
+        "- win / uia 之前必须确保窗口已经出现；如果之前没有 waitFor，就先加 wait 或 waitFor。",
+        "- 运行结果里出现「找不到窗口」，优先检查是不是 app 后缺少等待，而不是标题写错。",
+        "- Electron/Chromium 应用（豆包、SPlayer 等）如果控件树只有标题栏，给 app 加 args:'--force-renderer-accessibility'，并先 kill 再启动。",
+        "- contenteditable/Electron 输入框不要用 uia.set，改成先 uia click 聚焦，再 keys 输入，最后 enter。",
+        "- 每步之间加合理 wait，等待界面加载。",
+        "- 尽量用 uia + cls/id/name 定位，少用坐标；坐标点击仅作兜底。",
+        "- 浏览器里的操作（打开网站、点网页按钮、填网页表单）优先用 open / type / click / js，不要用 app + uia 去点浏览器界面。",
+        "- app + uia 只用于桌面应用内部（如 SPlayer、CC Switch、豆包）。",
+        "- 打开网址不要启动 msedge.exe 再找控件，直接 {type:'open',url:'https://...'}。",
+        "- 只使用上面列出的步骤类型和字段，不要编造。",
+        "",
+        "草稿步骤（含控件 id/class/进程信息）：",
+        JSON.stringify(steps, null, 2),
+        "",
+        "参考控件树：",
+        JSON.stringify(ctx, null, 2),
+        "",
+        "我的目标：" + ((goal || "").trim() || "（未填写）")
+      ].join("\n");
+      showAiPayload(payload);
+    }
+    if (!left) { finish(); return; }
+    titles.forEach(function (t) {
+      bridgeCall("/uia/tree?title=" + encodeURIComponent(t) + "&limit=150", function (j) {
+        if (j && j.ok) ctx.push({ window: t, controls: j.controls || [] });
+        if (--left === 0) finish();
+      });
+    });
+  }
+  function openTeachWizard() {
+    var steps = [];
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m) return;
+    m.classList.add("on");
+    title.textContent = "示教新脚本";
+    body.innerHTML = ""; foot.innerHTML = "";
+
+    var guide = document.createElement("div");
+    guide.style.cssText = "font-size:12px;line-height:1.8;background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.25);border-radius:10px;padding:9px 12px;margin-bottom:10px";
+    guide.innerHTML = "<b>三步生成脚本：</b><br>① 用下面的按钮加步骤（打开应用 / 点击控件 / 输入文字）<br>② 点「复制给 AI 补全」，把内容发给 AI，并告诉它你要做什么<br>③ 把 AI 返回的 JSON 粘到最下面的输入框，点「导入并保存」";
+    body.appendChild(guide);
+
+    var goal = document.createElement("input");
+    goal.type = "text";
+    goal.placeholder = "你的目标，例如：打开计算器算 1+2（复制给 AI 时会一起带上）";
+    goal.style.cssText = "width:100%;margin-bottom:8px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font-size:12.5px;outline:none";
+    body.appendChild(goal);
+
+    function addStep(s) { steps.push(s); renderList(); }
+    function renderList() {
+      listWrap.innerHTML = "";
+      if (!steps.length) {
+        listWrap.textContent = "还没有步骤：点上面的按钮开始示教";
+        listWrap.style.color = "#8d96a5";
+        return;
+      }
+      listWrap.style.color = "";
+      steps.forEach(function (s, idx) {
+        var d = document.createElement("div");
+        d.style.cssText = "display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)";
+        var t = document.createElement("span");
+        t.style.flex = "1"; t.style.fontSize = "12px";
+        t.textContent = (idx + 1) + ". " + s.type + "  " + (s.name || s.title || s.path || s.value || s.ms || "");
+        var x = document.createElement("span"); x.textContent = "×"; x.style.cssText = "cursor:pointer;color:#8d96a5;padding:0 4px";
+        x.onclick = function () { steps.splice(idx, 1); renderList(); };
+        d.appendChild(t); d.appendChild(x); listWrap.appendChild(d);
+      });
+    }
+
+    var acts = [
+      ["打开应用", function () {
+        var p = prompt("应用路径或名称", "notepad.exe");
+        if (p) addStep({ type: "app", path: p });
+      }],
+      ["聚焦窗口", function () {
+        var t = prompt("窗口标题（可只写一部分）", "");
+        if (t) addStep({ type: "win", title: t });
+      }],
+      ["等待", function () {
+        var ms = prompt("等待毫秒数", "1500");
+        if (ms) addStep({ type: "wait", ms: parseInt(ms, 10) || 1000 });
+      }],
+      ["点击控件", function () {
+        var sec = 5;
+        status.style.color = "#3b82f6";
+        status.textContent = sec + " 秒后自动拾取：请把鼠标停在目标控件上，别移开…";
+        var iv = setInterval(function () { sec--; if (sec >= 0) status.textContent = sec + " 秒后自动拾取：请把鼠标停在目标控件上，别移开…"; }, 1000);
+        bridgeCall("/uia/pick?seconds=5", function (j) {
+          clearInterval(iv);
+          if (!j || !j.ok) { status.style.color = "#ff8a8a"; status.textContent = "拾取失败：" + (j && j.error ? j.error : "需要 PclBridge 在运行"); return; }
+          var el = j.element || {};
+          var stp = { type: "uia", action: /Button/i.test(el.type || "") ? "invoke" : "click", title: j.window || "", name: el.name || "", typeName: el.type || "", id: el.id || "" };
+          if (el.cls) stp.cls = el.cls;
+          if (el.left !== undefined) stp.rect = { left: el.left, top: el.top, width: el.width, height: el.height };
+          if (j.windowProcess) stp.process = j.windowProcess;
+          if (j.windowPath) stp.path = j.windowPath;
+          if (j.windowPid) stp.pid = j.windowPid;
+          addStep(stp);
+          status.style.color = "#4ade80";
+          status.textContent = "已拾取：" + (j.window || "窗口") + " / " + (el.name || el.type || "控件");
+        });
+      }],
+      ["输入文字", function () {
+        var sec2 = 5;
+        status.style.color = "#3b82f6";
+        status.textContent = sec2 + " 秒后自动拾取输入框：请把鼠标停在输入框上…";
+        var iv2 = setInterval(function () { sec2--; if (sec2 >= 0) status.textContent = sec2 + " 秒后自动拾取输入框：请把鼠标停在输入框上…"; }, 1000);
+        bridgeCall("/uia/pick?seconds=5", function (j) {
+          clearInterval(iv2);
+          if (!j || !j.ok) { status.style.color = "#ff8a8a"; status.textContent = "拾取失败：" + (j && j.error ? j.error : "需要 PclBridge 在运行"); return; }
+          var el = j.element || {};
+          var txt = prompt("要输入的文字", "");
+          if (txt === null) return;
+          var stp = { type: "uia", action: "set", title: j.window || "", name: el.name || "", typeName: el.type || "", id: el.id || "", value: txt };
+          if (el.cls) stp.cls = el.cls;
+          if (el.left !== undefined) stp.rect = { left: el.left, top: el.top, width: el.width, height: el.height };
+          if (j.windowProcess) stp.process = j.windowProcess;
+          if (j.windowPath) stp.path = j.windowPath;
+          if (j.windowPid) stp.pid = j.windowPid;
+          addStep(stp);
+          status.style.color = "#4ade80";
+          status.textContent = "已拾取输入框：" + (el.name || el.type || "") + "，已填入文字";
+        });
+      }],
+      ["点击坐标", function () {
+        var sec3 = 5;
+        status.style.color = "#3b82f6";
+        status.textContent = sec3 + " 秒后记录鼠标位置：把鼠标停在要点击的位置…";
+        var iv3 = setInterval(function () { sec3--; if (sec3 >= 0) status.textContent = sec3 + " 秒后记录鼠标位置：把鼠标停在要点击的位置…"; }, 1000);
+        bridgeCall("/cursor?seconds=5", function (j) {
+          clearInterval(iv3);
+          if (!j || !j.ok) { status.style.color = "#ff8a8a"; status.textContent = "记录失败：" + (j && j.error ? j.error : "需要 PclBridge 在运行"); return; }
+          var stp;
+          if (j.window && j.window.width >= 200 && j.window.height >= 100) {
+            stp = { type: "click", title: j.window.title, rx: j.rx, ry: j.ry };
+          } else {
+            stp = { type: "click", x: j.x, y: j.y };
+          }
+          addStep(stp);
+          status.style.color = "#4ade80";
+          status.textContent = "已记录坐标：" + (stp.title ? stp.title + " 相对 (" + stp.rx + "," + stp.ry + ")" : "屏幕 (" + stp.x + "," + stp.y + ")");
+        });
+      }]
+    ];
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px";
+    acts.forEach(function (a) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = a[0];
+      b.onclick = a[1]; row.appendChild(b);
+    });
+    body.appendChild(row);
+
+    var status = document.createElement("div");
+    status.style.cssText = "font-size:12px;color:#8d96a5;min-height:18px;margin-bottom:6px";
+    status.textContent = "选择上面的按钮开始示教";
+    body.appendChild(status);
+
+    var listWrap = document.createElement("div");
+    listWrap.style.cssText = "max-height:150px;overflow:auto;font-size:12px;line-height:1.6;padding:4px 0";
+    body.appendChild(listWrap);
+    renderList();
+
+    var impLabel = document.createElement("div");
+    impLabel.className = "tip"; impLabel.style.cssText = "font-size:11.5px;margin:10px 0 4px";
+    impLabel.textContent = "AI 返回的 JSON 粘贴到这里（可以是整段脚本，也可以只是步骤数组）：";
+    body.appendChild(impLabel);
+
+    var impTa = document.createElement("textarea");
+    impTa.className = "qm-note"; impTa.style.height = "90px"; impTa.spellcheck = false;
+    impTa.placeholder = '[{"type":"app","path":"calc.exe"}, ...]';
+    body.appendChild(impTa);
+
+    function saveImported() {
+      var data;
+      try { data = parseScriptJson(impTa.value); } catch (e) { toast("JSON 格式错误"); return; }
+      if (!Array.isArray(data)) data = [data];
+      var scriptsToSave = [];
+      if (data.length && data[0] && Array.isArray(data[0].steps)) {
+        data.forEach(function (x) { if (x && Array.isArray(x.steps) && x.steps.length) scriptsToSave.push({ name: x.name || "AI 脚本", steps: x.steps }); });
+      } else if (data.length) {
+        var name = prompt("脚本名称", goal.value.trim() || "AI 脚本");
+        if (name === null) return;
+        scriptsToSave.push({ name: (name || "").trim() || "AI 脚本", steps: data });
+      }
+      if (!scriptsToSave.length) { toast("没有可导入的步骤"); return; }
+      S.scripts = S.scripts || [];
+      scriptsToSave.forEach(function (x, idx) {
+        S.scripts.push({ id: "sc" + Date.now().toString(36) + idx, name: x.name, steps: x.steps });
+      });
+      saveScripts(); closeQuick(); toast("已保存 " + scriptsToSave.length + " 个脚本");
+    }
+
+    var impBtn = document.createElement("button"); impBtn.textContent = "导入并保存";
+    impBtn.onclick = saveImported;
+    var saveBtn = document.createElement("button"); saveBtn.textContent = "保存示教脚本";
+    saveBtn.onclick = function () {
+      if (!steps.length) { toast("还没有步骤"); return; }
+      var name = prompt("脚本名称", goal.value.trim() || "示教脚本");
+      if (name === null) return;
+      S.scripts = S.scripts || [];
+      S.scripts.push({ id: "sc" + Date.now().toString(36), name: (name || "").trim() || "示教脚本", steps: steps.slice() });
+      saveScripts(); closeQuick(); toast("示教脚本已保存");
+    };
+    var copyBtn = document.createElement("button"); copyBtn.textContent = "复制给 AI 补全";
+    copyBtn.onclick = function () { copyForAi(steps, goal.value); };
+    var cancel = document.createElement("button"); cancel.textContent = "取消";
+    cancel.onclick = closeQuick;
+    foot.appendChild(cancel); foot.appendChild(copyBtn); foot.appendChild(saveBtn);
+    body.appendChild(impBtn);
+    setTimeout(function () { goal.focus(); }, 60);
+  }
+
+  function openScriptManager() {
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m) return;
+    m.classList.add("on");
+    title.textContent = "脚本";
+    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+    var list = S.scripts || [];
+    if (!list.length) {
+      var e = document.createElement("div"); e.className = "qm-empty"; e.textContent = "还没有脚本";
+      body.appendChild(e);
+    } else {
+      list.forEach(function (sc) {
+        var row = document.createElement("div"); row.className = "qm-item";
+        var n = document.createElement("span"); n.className = "nm"; n.textContent = sc.name || "未命名";
+        var meta = document.createElement("span"); meta.className = "meta"; meta.textContent = (sc.steps || []).length + " 步";
+        var rb = document.createElement("button"); rb.textContent = "运行"; rb.style.cssText = "flex:none";
+        rb.onclick = function () { runScript(sc); };
+        var eb = document.createElement("span"); eb.className = "x"; eb.textContent = "✎"; eb.title = "编辑";
+        eb.onclick = function () { openScriptEditor(sc.id); };
+        row.appendChild(n); row.appendChild(meta); row.appendChild(rb); row.appendChild(eb);
+        body.appendChild(row);
+      });
+    }
+    var nb = document.createElement("button"); nb.textContent = "新建脚本";
+    nb.onclick = function () { openScriptEditor(null); };
+    var sb = document.createElement("button"); sb.textContent = "同步脚本文件";
+    sb.onclick = function () { syncFileScripts(true, function () { openScriptManager(); }); };
+    var tb = document.createElement("button"); tb.textContent = "示教新脚本";
+    tb.onclick = openTeachWizard;
+    var ab = document.createElement("button"); ab.textContent = "AI 导入";
+    ab.onclick = openAiImport;
+    if (foot) { foot.appendChild(ab); foot.appendChild(tb); foot.appendChild(sb); foot.appendChild(nb); }
+  }
+
+  function closeQuick() {
+    var m = document.getElementById("qmodal");
+    if (m) m.classList.remove("on");
+  }
+  function openQuick(kind) {
+    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
+        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!m || !body) return;
+    m.classList.add("on");
+    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+    if (kind === "session") {
+      title.textContent = "会话快照";
+      renderQuickSessions();
+    } else if (kind === "read") {
+      title.textContent = "稍后阅读";
+      renderQuickRead();
+    } else {
+      title.textContent = "便签";
+      var ta = document.createElement("textarea");
+      ta.className = "qm-note"; ta.value = S.notes || ""; ta.placeholder = "随手记点什么…";
+      var t = null;
+      ta.addEventListener("input", function () {
+        S.notes = ta.value;
+        clearTimeout(t);
+        t = setTimeout(function () {
+          save();
+          var nb = document.getElementById("noteBox");
+          if (nb) nb.value = S.notes;
+        }, 350);
+      });
+      body.appendChild(ta);
+      setTimeout(function () { ta.focus(); }, 50);
+    }
+  }
+  function renderQuickSessions() {
+    var body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!body) return;
+    var saveBtn = document.createElement("button");
+    saveBtn.textContent = "保存当前会话";
+    saveBtn.onclick = function () {
+      var def = new Date().toLocaleString("zh-CN", { hour12: false });
+      var nm = prompt("快照名称", def);
+      if (nm === null) return;
+      sessPost("sp-session-save", { name: (nm || "").trim() || def }, function (r) {
+        if (!r || !r.ok) { toast("保存失败"); return; }
+        toast("已保存会话：" + r.item.total + " 个标签");
+        renderQuickSessions(); updateSessBtn();
+      });
+    };
+    if (foot) { foot.innerHTML = ""; foot.appendChild(saveBtn); }
+    sessPost("sp-session-list", {}, function (r) {
+      var list = (r && r.sessions) || [];
+      body.innerHTML = "";
+      if (!list.length) {
+        var e = document.createElement("div"); e.className = "qm-empty"; e.textContent = "还没有快照";
+        body.appendChild(e); return;
+      }
+      list.forEach(function (s) {
+        var row = document.createElement("div"); row.className = "qm-item";
+        var n = document.createElement("span"); n.className = "nm"; n.textContent = s.name || "会话";
+        var meta = document.createElement("span"); meta.className = "meta"; meta.textContent = (s.total || 0) + " 个";
+        var rb = document.createElement("button"); rb.textContent = "恢复"; rb.style.cssText = "flex:none";
+        rb.onclick = function () {
+          sessPost("sp-session-restore", { id: s.id }, function (res) {
+            if (!res || !res.ok) { toast(res && res.error ? res.error : "恢复失败"); return; }
+            toast("已恢复 " + (res.restored || 0) + " 个标签"); closeQuick();
+          });
+        };
+        var x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "删除";
+        x.onclick = function () {
+          sessPost("sp-session-delete", { id: s.id }, function () { renderQuickSessions(); updateSessBtn(); });
+        };
+        row.appendChild(n); row.appendChild(meta); row.appendChild(rb); row.appendChild(x);
+        body.appendChild(row);
+      });
+    });
+  }
+  function renderQuickRead() {
+    var body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
+    if (!body) return;
+    if (foot) foot.innerHTML = "";
+    sessPost("sp-readlater-list", {}, function (r) {
+      var items = (r && r.items) || [];
+      body.innerHTML = "";
+      if (!items.length) {
+        var e = document.createElement("div"); e.className = "qm-empty"; e.textContent = "还没有。任意网页按 Alt + R 加入。";
+        body.appendChild(e); return;
+      }
+      items.forEach(function (it) {
+        var row = document.createElement("div"); row.className = "qm-item";
+        var n = document.createElement("span"); n.className = "nm"; n.textContent = it.title || it.url; n.title = it.url;
+        var x = document.createElement("span"); x.className = "x"; x.textContent = "×";
+        x.onclick = function (ev) {
+          ev.stopPropagation();
+          sessPost("sp-readlater-remove", { id: it.id }, function () { renderQuickRead(); });
+        };
+        row.onclick = function () { try { window.open(it.url, "_blank", "noopener"); } catch (e) {} };
+        row.appendChild(n); row.appendChild(x);
+        body.appendChild(row);
+      });
+    });
+  }
+  function bindLauncher() {
+    var btn = document.getElementById("appLaunch");
+    var panel = document.getElementById("launchPanel");
+    if (!btn || !panel) return;
+    btn.onclick = function (ev) {
+      ev.stopPropagation();
+      var open = !panel.classList.contains("on");
+      if (open) {
+        var br = btn.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+        panel.style.transformOrigin = ((br.left - pr.left + br.width / 2) | 0) + "px " + ((br.top - pr.top + br.height / 2) | 0) + "px";
+        Array.prototype.forEach.call(panel.querySelectorAll(".lp-grid button"), function (b, i) {
+          b.style.setProperty("--i", i);
+        });
+      }
+      panel.classList.toggle("on", open);
+    };
+    panel.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button[data-act]") : null;
+      if (!b) return;
+      var act = b.getAttribute("data-act");
+      panel.classList.remove("on");
+      if (act === "settings") { openPanel(); return; }
+      if (act === "menu") { try { window.__openAppMenu && window.__openAppMenu(); } catch (e) {} return; }
+      if (act === "scripts") { openScriptManager(); return; }
+      if (act === "session") { openQuick("session"); return; }
+      if (act === "read") { openQuick("read"); return; }
+      if (act === "note") { openQuick("note"); return; }
+      if (act === "style") { S.mode = "style1"; save(); applyMode(); return; }
+    });
+    document.addEventListener("click", function (ev) {
+      if (!panel.classList.contains("on")) return;
+      if (panel.contains(ev.target) || btn.contains(ev.target)) return;
+      panel.classList.remove("on");
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { panel.classList.remove("on"); closeQuick(); }
+    });
+    var qm = document.getElementById("qmodal");
+    if (qm) {
+      var qc = document.getElementById("qmClose");
+      if (qc) qc.onclick = closeQuick;
+      qm.addEventListener("click", function (ev) { if (ev.target === qm) closeQuick(); });
+    }
+  }
+
+  var panelCloseTimer = null;
   function closePanel() {
     var m = document.getElementById("mask");
     if (!m || !m.classList.contains("on") || m.classList.contains("closing")) return;
     m.classList.add("closing");
-    setTimeout(function () { m.classList.remove("on"); m.classList.remove("closing"); }, 380);
+    if (panelCloseTimer) clearTimeout(panelCloseTimer);
+    panelCloseTimer = setTimeout(function () {
+      panelCloseTimer = null;
+      m.classList.remove("on");
+      m.classList.remove("closing");
+    }, 380);
   }
   function openPanel() {
-    setTimeout(function () { try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {} }, 60);
+    try { closeQuick(); } catch (e) {}
+    try { var lp = document.getElementById("launchPanel"); if (lp) lp.classList.remove("on"); } catch (e) {}
+    setTimeout(function () { try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {} }, 280);
     var mk = document.getElementById("mask");
+    if (panelCloseTimer) { clearTimeout(panelCloseTimer); panelCloseTimer = null; }
+    var wasOpen = mk.classList.contains("on") && !mk.classList.contains("closing");
     mk.classList.remove("closing");
-    mk.classList.add("on");
+    if (!wasOpen) mk.classList.add("on");
     var l = document.getElementById("list");
     l.innerHTML = "";
     S.shortcuts.forEach(function (s, i) {
       var row = document.createElement("div"); row.className = "item";
       var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.name;
       var ur = document.createElement("span"); ur.className = "ur"; ur.textContent = s.url;
+      var dh = document.createElement("span");
+      dh.textContent = "⠿";
+      dh.title = "拖动调整顺序（也可选中后按 ↑ ↓）";
+      dh.tabIndex = 0;
+      dh.style.cssText = "cursor:grab;color:#8d96a5;font-size:15px;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;user-select:none;border:1px solid rgba(140,150,170,.28);touch-action:none;outline:none;transition:background .15s,border-color .15s";
+      dh.addEventListener("keydown", function (ev) {
+        if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+        ev.preventDefault();
+        var to = i + (ev.key === "ArrowUp" ? -1 : 1);
+        if (to < 0 || to >= S.shortcuts.length) return;
+        var item = S.shortcuts.splice(i, 1)[0];
+        S.shortcuts.splice(to, 0, item);
+        save(); paintDock(); openPanel();
+        setTimeout(function () {
+          var h = document.querySelectorAll("#list .item")[to];
+          var hd = h && h.querySelector("span[title^='拖动']");
+          if (hd) hd.focus();
+        }, 30);
+      });
+      dh.addEventListener("pointerdown", function (ev) {
+        if (ev.button) return;
+        ev.preventDefault();
+        var list = row.parentNode;
+        var panel = row.closest(".panel");
+        var scroller = row.closest(".pnl-main") || panel;
+        var lastY = ev.clientY;
+        var autoTimer = null;
+        var rect = row.getBoundingClientRect();
+        var offsetY = ev.clientY - rect.top;
+        var ghost = row.cloneNode(true);
+        ghost.classList.add("drag-ghost");
+        ghost.style.width = rect.width + "px";
+        ghost.style.left = rect.left + "px";
+        ghost.style.top = rect.top + "px";
+        ghost.style.height = rect.height + "px";
+        document.body.appendChild(ghost);
+
+        var ph = document.createElement("div");
+        ph.className = "drag-ph";
+        ph.style.height = rect.height + "px";
+        list.insertBefore(ph, row);
+        row.classList.add("drag-origin");
+        document.body.classList.add("row-dragging");
+        dh.style.cursor = "grabbing";
+        try { dh.setPointerCapture(ev.pointerId); } catch (e) {}
+        autoTimer = setInterval(autoScroll, 16);
+
+        function cleanup() {
+          if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onCancel);
+          document.removeEventListener("keydown", onKey);
+          window.removeEventListener("blur", onCancel);
+          document.body.classList.remove("row-dragging");
+          dh.style.cursor = "grab";
+          try { dh.releasePointerCapture(ev.pointerId); } catch (e) {}
+          if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          if (ph.parentNode) ph.parentNode.removeChild(ph);
+          row.classList.remove("drag-origin");
+        }
+
+        function placeAt(y) {
+          var before = null;
+          var rows = [].slice.call(list.querySelectorAll(".item")).filter(function (x) { return x !== row; });
+          for (var k = 0; k < rows.length; k++) {
+            var r = rows[k].getBoundingClientRect();
+            if (y < r.top + r.height / 2) { before = rows[k]; break; }
+          }
+          var prev = new Map();
+          rows.forEach(function (x) { prev.set(x, x.getBoundingClientRect().top); });
+          if (before) list.insertBefore(ph, before); else list.appendChild(ph);
+          rows.forEach(function (x) {
+            var nt = x.getBoundingClientRect().top;
+            var d = prev.get(x) - nt;
+            if (Math.abs(d) > 1) {
+              x.style.transition = "none";
+              x.style.transform = "translateY(" + d + "px)";
+            }
+          });
+          void list.offsetHeight;
+          requestAnimationFrame(function () {
+            rows.forEach(function (x) {
+              x.style.transition = "transform .42s var(--spring-ease, cubic-bezier(.2,.8,.3,1))";
+              x.style.transform = "";
+            });
+          });
+        }
+        function autoScroll() {
+          if (!scroller) return;
+          var pr = scroller.getBoundingClientRect();
+          var edge = 70;
+          var dy = 0;
+          if (lastY < pr.top + edge) dy = -Math.max(6, Math.min(22, (pr.top + edge - lastY) / 2));
+          else if (lastY > pr.bottom - edge) dy = Math.max(6, Math.min(22, (lastY - (pr.bottom - edge)) / 2));
+          if (dy) { scroller.scrollTop += dy; placeAt(lastY); }
+        }
+        function onMove(e) {
+          ghost.style.top = (e.clientY - offsetY) + "px";
+          lastY = e.clientY;
+          placeAt(lastY);
+        }
+
+        function onUp() {
+          var to = 0;
+          for (var el = ph.previousElementSibling; el; el = el.previousElementSibling) {
+            if (el.classList && el.classList.contains("item") && !el.classList.contains("drag-origin")) to++;
+          }
+          cleanup();
+          if (to !== i) {
+            var item = S.shortcuts.splice(i, 1)[0];
+            S.shortcuts.splice(to, 0, item);
+            save(); paintDock(); openPanel();
+            setTimeout(function () {
+              var el = document.querySelectorAll("#list .item")[to];
+              if (!el) return;
+              el.classList.add("drop-pop");
+              setTimeout(function () { el.classList.remove("drop-pop"); }, 460);
+            }, 20);
+          }
+        }
+        function onCancel() { cleanup(); }
+        function onKey(e) { if (e.key === "Escape") cleanup(); }
+
+        document.addEventListener("pointermove", onMove);
+        document.addEventListener("pointerup", onUp);
+        document.addEventListener("pointercancel", onCancel);
+        document.addEventListener("keydown", onKey);
+        window.addEventListener("blur", onCancel);
+      });
       var mv = document.createElement("span");
       mv.style.cssText = "display:inline-flex;gap:2px;margin-right:4px;flex:none";
       var ub = document.createElement("button");
@@ -1711,9 +2820,9 @@
       up.onclick = function () { pickIcon(i); };
       var del = document.createElement("button"); del.className = "del"; del.textContent = "删除";
       del.onclick = function () { S.shortcuts.splice(i, 1); save(); openPanel(); paintDock(); };
-      row.appendChild(mv); row.appendChild(nm); row.appendChild(ur); row.appendChild(up); row.appendChild(del); l.appendChild(row);
+      row.appendChild(mv); row.appendChild(nm); row.appendChild(ur); row.appendChild(up); row.appendChild(del); row.appendChild(dh); l.appendChild(row);
     });
-    paintModeBtns(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); renderKeysSection(); annotateSettings(); renderSessions();
+    paintModeBtns(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); renderKeysSection(); annotateSettings(); renderSessions(); renderScripts();
   }
 
   var dockEl = document.getElementById("dock");
@@ -1721,12 +2830,13 @@
   tipEl.className = "nametip";
   document.body.appendChild(tipEl);
   var bases = null;
+  var DOCK_REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function measureDock() {
     bases = [];
     Array.prototype.forEach.call(dockEl.children, function (t) {
       if (!t.dataset) return;
-      bases.push({ el: t, c: t.offsetLeft + t.offsetWidth / 2, w: t.offsetWidth });
+      bases.push({ el: t, c: t.offsetLeft + t.offsetWidth / 2, cy: t.offsetTop + t.offsetHeight / 2, w: t.offsetWidth });
     });
   }
 
@@ -1769,53 +2879,6 @@
   }
 
   var lastDragEnd = 0;
-  var dragState = null;
-
-  dockEl.addEventListener("pointerdown", function (ev) {
-    var a = ev.target.closest ? ev.target.closest(".tile") : null;
-    if (!a || ev.button) return;
-    var tiles = Array.prototype.slice.call(dockEl.querySelectorAll(".tile"));
-    var idx = tiles.indexOf(a);
-    if (idx < 0) return;
-    dragState = { idx: idx, x0: ev.clientX, moved: false, el: a };
-  });
-
-  dockEl.addEventListener("pointermove", function (ev) {
-    if (!dragState) return;
-    if (!dragState.moved) {
-      if (Math.abs(ev.clientX - dragState.x0) < 8) return;
-      dragState.moved = true;
-      dragState.el.classList.add("dragging");
-      resetMagnify();
-    }
-    var tiles = Array.prototype.slice.call(dockEl.querySelectorAll(".tile"));
-    var best = dragState.idx, bestD = Infinity;
-    tiles.forEach(function (t, i) {
-      var r = t.getBoundingClientRect();
-      var d = Math.abs(ev.clientX - (r.left + r.width / 2));
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    if (best !== dragState.idx && best >= 0 && best < S.shortcuts.length) {
-      var item = S.shortcuts.splice(dragState.idx, 1)[0];
-      S.shortcuts.splice(best, 0, item);
-      dragState.idx = best;
-      paintDock();
-      var nt = dockEl.querySelectorAll(".tile")[best];
-      if (nt) { nt.classList.add("dragging"); dragState.el = nt; }
-    }
-  });
-
-  function endDrag() {
-    if (!dragState) return;
-    if (dragState.moved) { save(); lastDragEnd = Date.now(); }
-    var el = dockEl.querySelector(".dragging");
-    if (el) el.classList.remove("dragging");
-    dragState = null;
-    bases = null;
-  }
-  dockEl.addEventListener("pointerup", endDrag);
-  dockEl.addEventListener("pointercancel", endDrag);
-  window.addEventListener("pointerup", endDrag);
 
   dockEl.addEventListener("mouseenter", function () { measureDock(); });
   var mraf = null;
@@ -1827,19 +2890,38 @@
   dockEl.addEventListener("mouseleave", resetMagnify);
   window.addEventListener("resize", function () { bases = null; });
 
+  var sbBtn = document.getElementById("scriptBtn");
+  if (sbBtn) sbBtn.onclick = openScriptManager;
   document.getElementById("gear").onclick = openPanel;
   document.getElementById("close").onclick = closePanel;
   document.getElementById("mask").onclick = function (e) {
     if (e.target.id === "mask") closePanel();
   };
 
-  document.getElementById("mGrad").onclick = function () { S.bgMode = "grad"; save(); render(); };
-  document.getElementById("mAnim").onclick = function () { S.bgMode = "anim"; save(); render(); };
-  document.getElementById("mImg").onclick = function () { S.bgMode = "image"; save(); render(); };
-  document.getElementById("mVid").onclick = function () { S.bgMode = "video"; save(); render(); };
+  function switchBg(mode, el) {
+    if (S.bgMode === mode) return;
+    withReveal(el, function () { S.bgMode = mode; save(); render(); });
+    [120, 350, 900].forEach(function (ms) {
+      setTimeout(function () { try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {} }, ms);
+    });
+  }
+  ["mGrad", "mAnim", "mImg", "mVid"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = function () {
+      var map = { mGrad: "grad", mAnim: "anim", mImg: "image", mVid: "video" };
+      switchBg(map[id], el);
+    };
+  });
 
   installPasteMenu(document.getElementById("q"));
   (function bindClipUI() {
+    try {
+      var cbl = document.getElementById("clipBlur");
+      var cp = document.getElementById("clipPanel");
+      if (cbl && cbl.parentNode !== document.body) document.body.appendChild(cbl);
+      if (cp && cp.parentNode !== document.body) document.body.appendChild(cp);
+    } catch (e) {}
     var btn = document.getElementById("clipBtn");
     var panel = document.getElementById("clipPanel");
     var clear = document.getElementById("clipClear");
@@ -1879,11 +2961,66 @@
   };
   document.getElementById("eBing").onclick = function () { S.engine = "bing"; save(); paintEngine(); };
   document.getElementById("eBaidu").onclick = function () { S.engine = "baidu"; save(); paintEngine(); };
-  document.getElementById("tDark").onclick = function () { S.theme = "dark"; save(); applyTheme(); paintThemeBtns(); };
-  document.getElementById("tLight").onclick = function () { S.theme = "light"; save(); applyTheme(); paintThemeBtns(); };
-  document.getElementById("tAuto").onclick = function () { S.theme = "auto"; save(); applyTheme(); paintThemeBtns(); };
+  function withReveal(el, apply) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !document.startViewTransition || !el) { apply(); return; }
+    var r = el.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var root = document.documentElement;
+    root.style.setProperty("--mode-x", x.toFixed(0) + "px");
+    root.style.setProperty("--mode-y", y.toFixed(0) + "px");
+    root.style.setProperty("--mode-r", rad.toFixed(0) + "px");
+    document.startViewTransition(apply);
+  }
+
+  function switchMode(mode, el) {
+    if (S.mode === mode) return;
+    withReveal(el, function () {
+      S.mode = mode; save(); applyMode();
+    });
+  }
+
+  function switchTheme(theme, el) {
+    if (S.theme === theme) return;
+    withReveal(el, function () {
+      S.theme = theme; save(); applyTheme(); paintThemeBtns();
+    });
+  }
+
+  var mode1El = document.getElementById("mode1");
+  if (mode1El) mode1El.onclick = function () { switchMode("style1", mode1El); };
+  var mode2El = document.getElementById("mode2");
+  if (mode2El) mode2El.onclick = function () { switchMode("style2", mode2El); };
+  var mode3El = document.getElementById("mode3");
+  if (mode3El) mode3El.onclick = function () { switchMode("style3", mode3El); };
+  var tDarkEl = document.getElementById("tDark");
+  if (tDarkEl) tDarkEl.onclick = function () { switchTheme("dark", tDarkEl); };
+  var tLightEl = document.getElementById("tLight");
+  if (tLightEl) tLightEl.onclick = function () { switchTheme("light", tLightEl); };
+  var tAutoEl = document.getElementById("tAuto");
+  if (tAutoEl) tAutoEl.onclick = function () { switchTheme("auto", tAutoEl); };
   var tSysEl = document.getElementById("tSys");
-  if (tSysEl) tSysEl.onclick = function () { S.theme = "system"; save(); applyTheme(); paintThemeBtns(); };
+  if (tSysEl) tSysEl.onclick = function () { switchTheme("system", tSysEl); };
+
+  var quickThemeBtn = document.getElementById("themeBtn");
+  function paintThemeQuick() {
+    if (!quickThemeBtn) return;
+    var isLight = document.body.classList.contains("light");
+    quickThemeBtn.innerHTML = isLight
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></svg>';
+    quickThemeBtn.title = isLight ? "切换到深色" : "切换到浅色";
+  }
+  if (quickThemeBtn) {
+    quickThemeBtn.onclick = function () {
+      var to = document.body.classList.contains("light") ? "dark" : "light";
+      switchTheme(to, quickThemeBtn);
+      setTimeout(paintThemeQuick, 60);
+    };
+    setTimeout(paintThemeQuick, 200);
+  }
+
 
   // 系统深浅色变化时自动跟随
   try {
@@ -2753,6 +3890,10 @@
 
   S = load();
   save();
+  try {
+    var _pm = /[?&]mode=(style1|style2|style3)/.exec(location.search);
+    if (_pm) S.mode = _pm[1];
+  } catch (e) {}
   (function migrateBigImage() {
     try {
       if (S.img && S.img.indexOf("data:") === 0 && S.img.length > 600000 && !S.imgKey) {
@@ -2774,9 +3915,55 @@
   }, 10000);
   window.addEventListener("resize", function () { setTimeout(refreshContrast, 300); });
   normalizeIcons();
+  var snEl = document.getElementById("scriptNew");
+  if (snEl) snEl.onclick = function () { openScriptEditor(null); };
+  var stEl = document.getElementById("scriptTeach");
+  if (stEl) stEl.onclick = openTeachWizard;
+  var smEl = document.getElementById("scriptManage");
+  if (smEl) smEl.onclick = openScriptManager;
+  var ssEl = document.getElementById("scriptSync");
+  if (ssEl) ssEl.onclick = function () { syncFileScripts(true); };
+  var seEl = document.getElementById("scriptExport");
+  if (seEl) seEl.onclick = exportScripts;
+  var sevEl = document.getElementById("scriptElevate");
+  if (sevEl) sevEl.onclick = function () {
+    toast("正在请求管理员权限…");
+    fetch("http://127.0.0.1:6806/elevate", { cache: "no-store", headers: BRIDGE_HEADERS })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || "提权失败");
+        toast("请在 UAC 弹窗点「是」，桥接会自动重启");
+        setTimeout(function () {
+          fetch("http://127.0.0.1:6806/ping", { cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (p) { toast("桥接当前：" + (p && p.elevated ? "管理员" : "普通权限")); })
+            .catch(function () {});
+        }, 4000);
+      })
+      .catch(function (e) { toast("提权失败：" + (e && e.message ? e.message : e)); });
+  };
+  var sdEl = document.getElementById("scriptDiag");
+  if (sdEl) sdEl.onclick = function () {
+    toast("正在检查桥接…");
+    fetch("http://127.0.0.1:6806/ping", { cache: "no-store", headers: BRIDGE_HEADERS })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("ping 返回异常");
+        return fetch("http://127.0.0.1:6806/win/list", { cache: "no-store", headers: BRIDGE_HEADERS });
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var n = (j && j.windows) ? j.windows.length : 0;
+        toast("桥接正常" + (j && j.elevated ? "（管理员）" : "（普通权限）") + "：检测到 " + n + " 个窗口");
+      })
+      .catch(function (e) { toast("桥接不可用：" + (e && e.message ? e.message : e)); });
+  };
   setTimeout(bindSessionUI, 700);
+  setTimeout(bindLauncher, 750);
+  setTimeout(function () { syncFileScripts(false); }, 1100);
   setTimeout(function () { migrateNoteReadLater(); renderReadList(); }, 900);
   setTimeout(bindNoteTabs, 950);
+    setTimeout(bindNoteMotion, 950);
   try {
     chrome.storage.onChanged.addListener(function (ch) {
       if (ch && ch.spReadLater) renderReadList();
@@ -2785,6 +3972,7 @@
 
   setInterval(paintClock, 1000);
   setTimeout(ensurePlaying, 1500);
+
 
   window.__sp = {
     syncGlobalDock: syncGlobalDock,
@@ -2797,4 +3985,312 @@
     idbGet: idbGet, idbPut: idbPut, idbDel: idbDel,
     DEF: DEF, refreshContrast: refreshContrast, pickIcon: pickIcon
   };
+})();
+
+/* 样式三：便签按钮与浮层 */
+(function () {
+  var fab = document.getElementById("noteFab");
+  var notes = document.getElementById("notes");
+  if (!fab || !notes) return;
+  fab.addEventListener("click", function (e) {
+    e.stopPropagation();
+    document.body.classList.toggle("notes-pop");
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!document.body.classList.contains("notes-pop")) return;
+    if (notes.contains(e.target) || fab.contains(e.target)) return;
+    document.body.classList.remove("notes-pop");
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") document.body.classList.remove("notes-pop");
+  });
+})();
+
+
+/* ===== 莫奈取色：从壁纸提取主色并生成 Material 色板 ===== */
+(function () {
+  var SP = window.__sp;
+  if (!SP) return;
+  var root = document.documentElement;
+  var token = 0;
+  var KEYS = ["primary","primary-container","on-primary-container","secondary-container","on-secondary-container","surface","surface-2","surface-3","on-surface","on-surface-variant","outline"];
+  function clear() {
+    token++;
+    try { localStorage.removeItem("sp.monet"); } catch (e) {}
+    root.classList.remove("monet-boot");
+    for (var i = root.style.length - 1; i >= 0; i--) {
+      var nm = root.style[i];
+      if (nm && nm.indexOf("--monet-") === 0) root.style.removeProperty(nm);
+    }
+    var defaults = {
+      "primary": "#5D5D63",
+      "primary-container": "#E3E1E6",
+      "on-primary-container": "#1B1B1F",
+      "secondary-container": "#E4E1E6",
+      "on-secondary-container": "#1B1B1F",
+      "surface": "#FCF8F8",
+      "surface-2": "#F1EFF2",
+      "surface-3": "#E7E5E8",
+      "on-surface": "#1B1B1F",
+      "on-surface-variant": "#47464B",
+      "outline": "#77767B"
+    };
+    if (!document.body.classList.contains("light")) {
+      defaults = {
+        "primary": "#CAC5CB",
+        "primary-container": "#49454F",
+        "on-primary-container": "#E6E0E9",
+        "secondary-container": "#4A454E",
+        "on-secondary-container": "#E6E0E9",
+        "surface": "#131316",
+        "surface-2": "#1F1F23",
+        "surface-3": "#2A2A2F",
+        "on-surface": "#E6E0E9",
+        "on-surface-variant": "#CAC4D0",
+        "outline": "#938F99"
+      };
+    }
+    KEYS.forEach(function (k) {
+      if (defaults[k]) root.style.setProperty("--monet-" + k, defaults[k]);
+      else root.style.removeProperty("--monet-" + k);
+    });
+  }
+  function hsl(h, s, l) { return "hsl(" + Math.round((h + 360) % 360) + " " + Math.round(s * 100) + "% " + Math.round(l * 100) + "%)"; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  var lastArgb = 0;
+  var lastMode = "";
+  var monetRetryTimer = null;
+  function applyArgb(argb) {
+    if (SP.S.monet === false || SP.S.monet === 0) return;
+    lastArgb = argb;
+    lastMode = SP.S.bgMode;
+    try {
+      var mcu = window.MCU;
+      var isDark = !document.body.classList.contains("light");
+      var s = null;
+      /* 使用 Android 官方 Vibrant 方案：源色不变，仅换 tone 映射 */
+      try {
+        var variant = SP.S.monetVariant === "vibrant" ? mcu.SchemeVibrant : mcu.SchemeTonalSpot;
+        if (variant && mcu.Hct) {
+          s = new variant(mcu.Hct.fromInt(argb), isDark, 0);
+        }
+      } catch (e) { s = null; }
+      if (!s) {
+        var theme = mcu.themeFromSourceColor(argb);
+        s = isDark ? theme.schemes.dark : theme.schemes.light;
+      }
+      var hex = mcu.hexFromArgb;
+      var vars = {};
+      var set = function (k, v) {
+        if (!v) return;
+        var val = typeof v === "string" ? v : hex(v);
+        vars[k] = val;
+        root.style.setProperty("--monet-" + k, val);
+      };
+      set("primary", s.primary);
+      set("primary-container", s.primaryContainer);
+      set("on-primary-container", s.onPrimaryContainer);
+      set("secondary-container", s.secondaryContainer);
+      set("on-secondary-container", s.onSecondaryContainer);
+      set("surface", s.surface);
+      set("surface-2", s.surfaceContainerHigh || s.surfaceVariant || s.surface);
+      set("surface-3", s.surfaceContainerHighest || s.surfaceVariant || s.surface);
+      set("on-surface", s.onSurface);
+      set("on-surface-variant", s.onSurfaceVariant);
+      set("outline", s.outline);
+      set("outline-variant", s.outlineVariant);
+      set("on-primary", s.onPrimary);
+      set("secondary", s.secondary);
+      set("on-secondary", s.onSecondary);
+      set("surface-low", s.surfaceContainerLow || s.surface);
+      set("surface-high", s.surfaceContainerHigh || s.surfaceVariant);
+      set("surface-highest", s.surfaceContainerHighest || s.surfaceVariant);
+      set("inverse-surface", s.inverseSurface);
+      set("inverse-on-surface", s.inverseOnSurface);
+      try { localStorage.setItem("sp.monet", JSON.stringify({ vars: vars })); } catch (e) {}
+      root.classList.remove("monet-boot");
+    } catch (e) {}
+  }
+  function sample(src) {
+    var my = ++token;
+    if (window.MCU && window.MCU.sourceColorFromImage && src && src.tagName === "IMG") {
+      try {
+        window.MCU.sourceColorFromImage(src).then(function (argb) { if (my === token) applyArgb(argb); }).catch(function () {});
+        return;
+      } catch (e) {}
+    }
+    if (src && src.tagName === "CANVAS" && window.MCU && window.MCU.QuantizerCelebi && window.MCU.Score) {
+      try {
+        var gx = src.getContext("2d", { willReadFrequently: true });
+        var gd = gx.getImageData(0, 0, src.width, src.height).data;
+        var gq = window.MCU.QuantizerCelebi.quantize(gd, 96);
+        var gr = window.MCU.Score.score(gq);
+        if (gr && gr.length) { applyArgb(gr[0]); return; }
+      } catch (e) {}
+    }
+    if (src && src.tagName === "VIDEO") {
+      try {
+        if (src.readyState < 2 || !src.videoWidth) return;
+        var vc = document.createElement("canvas");
+        vc.width = 64; vc.height = 36;
+        var vx = vc.getContext("2d", { willReadFrequently: true });
+        vx.drawImage(src, 0, 0, 64, 36);
+        if (window.MCU && window.MCU.QuantizerCelebi && window.MCU.Score) {
+          var vd = vx.getImageData(0, 0, 64, 36).data;
+          var q = window.MCU.QuantizerCelebi.quantize(vd, 128);
+          var ranked = window.MCU.Score.score(q);
+          if (ranked && ranked.length) { applyArgb(ranked[0]); return; }
+        }
+      } catch (e) {}
+    }
+    try {
+      var c = document.createElement("canvas");
+      c.width = 36; c.height = 24;
+      var ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(src, 0, 0, 36, 24);
+      var data = ctx.getImageData(0, 0, 36, 24).data;
+      var bins = {};
+      for (var i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 160) continue;
+        var r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        var l = (mx + mn) / 2, d = mx - mn;
+        var s = mx === 0 ? 0 : d / mx;
+        if (l < 0.10 || l > 0.94 || s < 0.10) continue;
+        var h = 0;
+        if (d > 0) {
+          if (mx === r) h = ((g - b) / d) % 6;
+          else if (mx === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60; if (h < 0) h += 360;
+        }
+        var k = Math.floor(h / 15) % 24;
+        if (!bins[k]) bins[k] = { n: 0, r: 0, g: 0, b: 0, s: 0 };
+        var bin = bins[k];
+        bin.n++; bin.r += r; bin.g += g; bin.b += b; bin.s += s;
+      }
+      var best = null, bestScore = 0;
+      Object.keys(bins).forEach(function (k) {
+        var bin = bins[k];
+        var score = bin.n * (bin.s / bin.n) * (1 - Math.abs(((bin.r + bin.g + bin.b) / (3 * bin.n)) - 0.5));
+        if (score > bestScore) { bestScore = score; best = bin; }
+      });
+      if (!best) { clear(); return; }
+      var rr = best.r / best.n, gg = best.g / best.n, bb = best.b / best.n;
+      var mx2 = Math.max(rr, gg, bb), mn2 = Math.min(rr, gg, bb), dd = mx2 - mn2;
+      var hh = 0, ss = mx2 === 0 ? 0 : dd / mx2;
+      if (dd > 0) {
+        if (mx2 === rr) hh = ((gg - bb) / dd) % 6;
+        else if (mx2 === gg) hh = (bb - rr) / dd + 2;
+        else hh = (rr - gg) / dd + 4;
+        hh *= 60; if (hh < 0) hh += 360;
+      }
+      ss = clamp(ss, 0.32, 0.58);
+      root.style.setProperty("--monet-primary", hsl(hh, ss, 0.36));
+      root.style.setProperty("--monet-primary-container", hsl(hh, ss * 0.52, 0.90));
+      root.style.setProperty("--monet-on-primary-container", hsl(hh, ss * 0.55, 0.17));
+      root.style.setProperty("--monet-secondary-container", hsl(hh + 32, ss * 0.42, 0.90));
+      root.style.setProperty("--monet-on-secondary-container", hsl(hh, ss * 0.30, 0.18));
+      root.style.setProperty("--monet-surface", hsl(hh, 0.26, 0.985));
+      root.style.setProperty("--monet-surface-2", hsl(hh, 0.22, 0.955));
+      root.style.setProperty("--monet-surface-3", hsl(hh, 0.19, 0.915));
+      root.style.setProperty("--monet-on-surface", hsl(hh, 0.12, 0.12));
+      root.style.setProperty("--monet-on-surface-variant", hsl(hh, 0.08, 0.38));
+      root.style.setProperty("--monet-outline", hsl(hh, 0.06, 0.55));
+    } catch (e) { clear(); }
+  }
+  function source() {
+    try {
+      if (SP.S.bgMode === "image") {
+        var st = document.getElementById("stage");
+        var bg = st && st.style.backgroundImage;
+        var m = bg && /url\(["']?(.*?)["']?\)/.exec(bg);
+        if (m && m[1]) { var t = new Image(); t.src = m[1]; return t; }
+        var im = document.getElementById("bgimg");
+        if (im && im.naturalWidth > 0) return im;
+      }
+      if (SP.S.bgMode === "video") {
+        var v = document.getElementById("bgvideo");
+        if (v && v.readyState >= 2 && v.videoWidth) return v;
+      }
+      if (SP.S.bgMode === "grad" || SP.S.bgMode === "anim") {
+        var fx = document.getElementById("fx");
+        var g = fx && getComputedStyle(fx).backgroundImage;
+        var cols = g && g.match(/rgba?\([^)]+\)/g);
+        if (cols && cols.length) {
+          var c = document.createElement("canvas");
+          c.width = 48; c.height = 32;
+          var cx = c.getContext("2d");
+          for (var i = 0; i < cols.length; i++) {
+            cx.fillStyle = cols[i];
+            cx.fillRect((i * 48) / cols.length, 0, 48 / cols.length + 1, 32);
+          }
+          return c;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  window.__monetReset = function () {
+    lastArgb = 0;
+    lastMode = SP.S.bgMode;
+    clear();
+  };
+  window.__reapplyMonet = function () {
+    if (SP.S.monet === false || SP.S.monet === 0) { window.__applyMonet(false); return; }
+    if (lastMode && lastMode !== SP.S.bgMode) { window.__applyMonet(true); return; }
+    if (SP.S.bgMode === "grad" || SP.S.bgMode === "anim") {
+      setTimeout(function () { try { window.__applyMonet(true); } catch (e) {} }, 40);
+      return;
+    }
+    if (lastArgb) applyArgb(lastArgb);
+  };
+  try {
+    if (!window.__monetThemeObserver) {
+      window.__monetThemeObserver = true;
+      var bodyEl = document.body;
+      var lastLight = bodyEl.classList.contains("light");
+      var obs = new MutationObserver(function () {
+        var nowLight = bodyEl.classList.contains("light");
+        if (nowLight === lastLight) return;
+        lastLight = nowLight;
+        try { if (window.__reapplyMonet) window.__reapplyMonet(); } catch (e) {}
+      });
+      obs.observe(bodyEl, { attributes: true, attributeFilter: ["class"] });
+    }
+  } catch (e) {}
+  window.__applyMonet = function (on) {
+    if (on === false || on === 0 || SP.S.monet === false || SP.S.monet === 0) {
+      document.documentElement.classList.add("monet-off");
+      document.body.classList.add("monet-off");
+      clear();
+      return;
+    }
+    document.documentElement.classList.remove("monet-off");
+    document.body.classList.remove("monet-off");
+    var src = source();
+    if (!src) {
+      if (lastMode !== SP.S.bgMode) { lastMode = SP.S.bgMode; clear(); }
+      if ((SP.S.bgMode === "video" || SP.S.bgMode === "image") && !monetRetryTimer) {
+        monetRetryTimer = setTimeout(function () {
+          monetRetryTimer = null;
+          try { window.__applyMonet(true); } catch (e) {}
+        }, 500);
+      }
+      return;
+    }
+    if (src.tagName === "IMG" && !src.complete) { src.onload = function () { sample(src); }; return; }
+    sample(src);
+  };
+  try {
+    var vEl = document.getElementById("bgvideo");
+    if (vEl && !vEl.__videoMonetBound) {
+      vEl.__videoMonetBound = true;
+      ["loadeddata","playing","seeked"].forEach(function (ev) {
+        vEl.addEventListener(ev, function () { setTimeout(function () { try { window.__applyMonet(true); } catch (e) {} }, 300); });
+      });
+    }
+  } catch (e) {}
+  setInterval(function () { if (document.hidden) return; try { window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 5000);
+  setInterval(function () { if (document.hidden) return; try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 1500);
 })();

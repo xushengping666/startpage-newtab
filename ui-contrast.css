@@ -1,0 +1,24 @@
+/* 深色模式搜索框：无论莫奈开关，统一浅色实底 + 深色文字 */
+html:not(.ui-test) body:not(.light) form.search {
+  background: rgba(244, 239, 244, .94) !important;
+  border: 1px solid rgba(29, 27, 32, .14) !important;
+  box-shadow: 0 12px 34px rgba(8,6,18,.22) !important;
+}
+html:not(.ui-test) body:not(.light) form.search input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+  text-shadow: none !important;
+}
+html:not(.ui-test) body:not(.light) form.search input::placeholder {
+  color: rgba(29, 27, 32, .52) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .52) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+html:not(.ui-test) body:not(.light) form.search .eng {
+  color: #6750A4 !important;
+  text-shadow: none !important;
+}
+html:not(.ui-test) body:not(.light) form.search .clipbtn {
+  color: rgba(29, 27, 32, .58) !important;
+}

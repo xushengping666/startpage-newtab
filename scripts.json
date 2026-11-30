@@ -1,0 +1,268 @@
+[
+  {
+    "id": "ai-demo-bing",
+    "name": "示例：必应搜索 DeepSeek",
+    "steps": [
+      {
+        "type": "open",
+        "url": "https://www.bing.com"
+      },
+      {
+        "type": "wait",
+        "selector": "#sb_form_q",
+        "timeout": 15000
+      },
+      {
+        "type": "type",
+        "selector": "#sb_form_q",
+        "text": "DeepSeek Harness",
+        "submit": true
+      }
+    ]
+  },
+  {
+    "id": "ai-deepseek-prompt",
+    "name": "打开 DeepSeek 并发送提示词",
+    "steps": [
+      {
+        "type": "open",
+        "url": "https://chat.deepseek.com"
+      },
+      {
+        "type": "wait",
+        "selector": "textarea",
+        "timeout": 25000
+      },
+      {
+        "type": "type",
+        "selector": "textarea",
+        "text": "你好，帮我总结一下今天的工作重点",
+        "submit": true
+      }
+    ]
+  },
+  {
+    "id": "app-calc",
+    "name": "打开计算器（桌面应用）",
+    "steps": [
+      {
+        "type": "app",
+        "path": "calc.exe"
+      }
+    ]
+  },
+  {
+    "id": "app-calc-keys",
+    "name": "计算器自动算 1+1",
+    "steps": [
+      {
+        "type": "app",
+        "path": "calc.exe"
+      },
+      {
+        "type": "wait",
+        "ms": 1800
+      },
+      {
+        "type": "win",
+        "title": "计算器"
+      },
+      {
+        "type": "keys",
+        "title": "计算器",
+        "text": "1+1",
+        "enter": true
+      }
+    ]
+  },
+  {
+    "id": "app-calc-uia",
+    "name": "计算器 UIA：1+2（不抢焦点）",
+    "steps": [
+      {
+        "type": "app",
+        "path": "calc.exe"
+      },
+      {
+        "type": "wait",
+        "ms": 2200
+      },
+      {
+        "type": "uia",
+        "action": "invoke",
+        "title": "计算器",
+        "name": "一",
+        "typeName": "Button"
+      },
+      {
+        "type": "uia",
+        "action": "invoke",
+        "title": "计算器",
+        "name": "加",
+        "typeName": "Button"
+      },
+      {
+        "type": "uia",
+        "action": "invoke",
+        "title": "计算器",
+        "name": "二",
+        "typeName": "Button"
+      },
+      {
+        "type": "uia",
+        "action": "invoke",
+        "title": "计算器",
+        "name": "等于",
+        "typeName": "Button"
+      },
+      {
+        "type": "uia",
+        "action": "get",
+        "title": "计算器",
+        "id": "CalculatorResults",
+        "typeName": "Text"
+      }
+    ]
+  },
+  {
+    "id": "app-doubao-send",
+    "name": "豆包-发送你好（无障碍模式）",
+    "steps": [
+      {
+        "type": "kill",
+        "name": "Doubao"
+      },
+      {
+        "type": "wait",
+        "ms": 1200
+      },
+      {
+        "type": "app",
+        "path": "D:\\Doubao\\app\\Doubao.exe",
+        "args": "--force-renderer-accessibility"
+      },
+      {
+        "type": "wait",
+        "ms": 5000
+      },
+      {
+        "type": "win",
+        "title": "豆包"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      },
+      {
+        "type": "uia",
+        "action": "click",
+        "title": "豆包",
+        "name": "发消息",
+        "typeName": "Text"
+      },
+      {
+        "type": "wait",
+        "ms": 600
+      },
+      {
+        "type": "keys",
+        "title": "豆包",
+        "text": "你好",
+        "enter": true
+      }
+    ]
+  },
+  {
+    "id": "app-ccswitch-session",
+    "name": "CC Switch-打开指定会话",
+    "steps": [
+      {
+        "type": "app",
+        "path": "D:\\CC-Switch-v3.16.3-Windows-Portable\\cc-switch.exe",
+        "dir": "D:\\CC-Switch-v3.16.3-Windows-Portable"
+      },
+      {
+        "type": "wait",
+        "ms": 3000
+      },
+      {
+        "type": "win",
+        "title": "CC Switch"
+      },
+      {
+        "type": "wait",
+        "ms": 1000
+      },
+      {
+        "type": "wait",
+        "uia": {
+          "title": "CC Switch",
+          "name": "帮我装个deepseek harness",
+          "typeName": "Button",
+          "cls": "min-w-0 flex-1"
+        },
+        "timeout": 20000
+      },
+      {
+        "type": "uia",
+        "action": "click",
+        "title": "CC Switch",
+        "name": "帮我装个deepseek harness",
+        "typeName": "Button",
+        "cls": "min-w-0 flex-1"
+      },
+      {
+        "type": "wait",
+        "ms": 1500
+      }
+    ]
+  },
+  {
+    "id": "open-bilibili",
+    "name": "打开哔哩哔哩",
+    "steps": [
+      {
+        "type": "open",
+        "url": "https://www.bilibili.com"
+      }
+    ]
+  },
+  {
+    "id": "app-wallpaper-engine",
+    "name": "Wallpaper Engine 启动",
+    "steps": [
+      {
+        "type": "app",
+        "path": "D:\\Apps\\Steam\\steamapps\\common\\wallpaper_engine\\wallpaper64.exe"
+      },
+      {
+        "type": "wait",
+        "ms": 3000
+      },
+      {
+        "type": "win",
+        "title": "Wallpaper UI"
+      }
+    ]
+  },
+  {
+    "id": "app-tuba-ce",
+    "name": "图吧工具箱CE-启动",
+    "steps": [
+      {
+        "type": "app",
+        "path": "C:\\Program Files\\TubaWinUi3\\TubaWinUi3.exe",
+        "waitFor": "图吧工具箱CE",
+        "timeout": 20000
+      },
+      {
+        "type": "win",
+        "title": "图吧工具箱CE"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      }
+    ]
+  }
+]

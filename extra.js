@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var D = {
-    overlay: 18, bgBlur: 0, glass: 15,
+    overlay: 18, monet: true, monetVariant: "tonal", bgBlur: 0, glass: 15,
     showSeconds: true, blinkColon: true, showLunar: true,
     showWeather: true, city: "", wcache: null, fgWeather: "", memSave: true, glassMode: "blur", searchStyle: "glass", searchBorder: 2, searchWeight: 400, globalDock: true, globalDockCount: 8, dockHandle: true, dlEnabled: false, dlType: "pcl", dlDir: "", dlFollowBrowser: true, dlThreads: 8, dlEndpoint: "http://127.0.0.1:6800/jsonrpc", dlToken: "",
     showNotes: true, notes: "", notesPinned: false,
@@ -78,6 +78,7 @@
       body.classList.remove("weather-fg");
     }
     body.classList.toggle("glass-flat", S.glassMode === "flat");
+    try { if (window.__applyMonet) window.__applyMonet(S.monet !== false && S.monet !== 0); } catch (e) {}
     body.classList.toggle("search-outline", S.searchStyle === "outline");
     body.classList.toggle("search-center", S.searchPos === "center");
     body.classList.toggle("notes-pinned", !!S.notesPinned);
@@ -1320,6 +1321,8 @@
     /* ---- 外观 ---- */
     add("ex-look", mkRow("玻璃强度", mkRange("glass", 0, 40, "px")));
     add("ex-look", mkRow("玻璃渲染", mkChoice("glassMode", [["blur", "实时模糊"], ["flat", "半透明（省电）"]])));
+    add("ex-look", mkRow("莫奈取色", mkToggle("monet", "跟随壁纸取色")));
+    add("ex-look", mkRow("莫奈风格", mkChoice("monetVariant", [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]])));
 
     /* ---- 组件 ---- */
     add("ex-widget", mkRow("天气", mkToggle("showWeather", "显示天气"),
@@ -1651,14 +1654,38 @@
       }
     });
 
+    var switchTimer = null;
     function show(id) {
-      groups.forEach(function (g) {
-        g.els.forEach(function (el) { el.style.display = (g.id === id) ? "" : "none"; });
-      });
+      var mk = document.getElementById("mask");
+      var animate = !!(mk && mk.classList.contains("on") && !mk.classList.contains("closing"));
+      function applyNow() {
+        groups.forEach(function (g) {
+          g.els.forEach(function (el) { el.style.display = (g.id === id) ? "" : "none"; });
+        });
+        main.scrollTop = 0;
+      }
       [].slice.call(nav.querySelectorAll("a")).forEach(function (a) {
         a.classList.toggle("on", a.getAttribute("data-t") === id);
       });
-      main.scrollTop = 0;
+      if (!animate) {
+        if (switchTimer) clearTimeout(switchTimer);
+        main.classList.remove("pnl-switching", "pnl-enter");
+        applyNow();
+        return;
+      }
+      if (switchTimer) clearTimeout(switchTimer);
+      main.classList.remove("pnl-enter");
+      main.classList.add("pnl-switching");
+      switchTimer = setTimeout(function () {
+        applyNow();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            main.classList.remove("pnl-switching");
+            main.classList.add("pnl-enter");
+            setTimeout(function () { main.classList.remove("pnl-enter"); }, 420);
+          });
+        });
+      }, 150);
     }
 
     nav.addEventListener("click", function (e) {
@@ -1960,6 +1987,10 @@
     ".np .vol svg{opacity:.6;flex:0 0 14px}",
     ".np .vol input[type=range]{-webkit-appearance:none;flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.16);outline:none}",
     "body.light .np .vol input[type=range]{background:rgba(0,0,0,.12)}",
+    ".np .pfill::after{display:none!important}",
+    ".np .pthumb{position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:currentColor;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none;transition:left .2s linear}",
+    ".np .pbar{cursor:pointer;position:relative}",
+    ".np .pbar::before{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-8px}",
     ".np .vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 1px 3px rgba(0,0,0,.35)}",
     ".np .vol .vlab{font-size:10.5px;opacity:.55;min-width:20px;text-align:right;font-variant-numeric:tabular-nums}",
         ".np .btns button{width:34px;height:34px}",
@@ -2005,15 +2036,22 @@
       '</div>' +
     '</div>' +
     '<div class="divider"></div>' +
-    '<div class="pbar hit"><div class="pfill"></div></div>' +
-    '<div class="times"><span class="tcur">0:00</span><span class="tdur">0:00</span></div>' +
-    '<div class="vol">' +
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>' +
-      '<input type="range" min="0" max="100" value="30" aria-label="音量">' +
-      '<span class="vlab">30</span>' +
+    '<div class="progline">' +
+      '<span class="tcur">0:00</span>' +
+      '<div class="pbar hit"><div class="pfill"></div><div class="pthumb"></div></div>' +
+      '<span class="tdur">0:00</span>' +
+    '</div>' +
+    '<div class="foot">' +
+      '<button class="modesw" data-a="mode" title="顺序播放"></button>' +
+      '<div class="vol">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>' +
+        '<input type="range" min="0" max="100" value="30" aria-label="音量">' +
+        '<span class="vlab">30</span>' +
+      '</div>' +
     '</div>';
   var wrap = document.createElement("div");
   wrap.className = "npwrap";
+  try { if (S.showNowPlaying === false) wrap.style.display = "none"; } catch (e) {}
   var disc = document.createElement("div");
   disc.className = "disc";
   disc.title = "展开 / 收起";
@@ -2088,9 +2126,32 @@
   applySize(SIZE, false);
 
   var cv = el.querySelector(".cv"), tt = el.querySelector(".tt"), ar = el.querySelector(".ar"), al = el.querySelector(".al");
-  var pfill = el.querySelector(".pfill"), pbar = el.querySelector(".pbar");
+  var pfill = el.querySelector(".pfill"), pbar = el.querySelector(".pbar"), pthumb = el.querySelector(".pthumb");
   var tcur = el.querySelector(".tcur"), tdur = el.querySelector(".tdur");
   var btns = el.querySelectorAll(".btns button");
+  var modeBtn = el.querySelector(".modesw");
+  var playMode = S.playMode || "list";
+  var playModeSvgs = {
+    list: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M18 15l3 3-3 3"/></svg>',
+    one: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/><path d="M11 19v-5l-2 1"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>'
+  };
+  function paintPlayMode() {
+    if (!modeBtn) return;
+    modeBtn.innerHTML = playModeSvgs[playMode] || playModeSvgs.list;
+    modeBtn.title = playMode === "one" ? "单曲循环" : playMode === "shuffle" ? "随机播放" : "顺序播放";
+    modeBtn.classList.toggle("on", playMode !== "list");
+  }
+  paintPlayMode();
+  if (modeBtn) {
+    modeBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      playMode = playMode === "list" ? "one" : playMode === "one" ? "shuffle" : "list";
+      S.playMode = playMode; try { SP.save(); } catch (e) {}
+      paintPlayMode();
+      modeBtn.classList.remove("spin"); void modeBtn.offsetWidth; modeBtn.classList.add("spin");
+    });
+  }
 
   /* ---------- 状态 ---------- */
   var data = null, hostDown = false, big = false, coverBg = "", collapseTimer = 0, coverKey = "";
@@ -2165,20 +2226,24 @@
     tdur.textContent = fmt(dur);
   }
 
+  var seeking = false;
+
   function refresh(force) {
     fetch(HOST + "/nowplaying" + (force ? "?fresh=1" : ""), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         hostDown = false;
+        var prev = data;
+        var known = !!(d.state && String(d.state).trim()) || Number(d.dur) > 0 || Number(d.pos) > 0;
         data = {
           title: fixMojibake(d.title || ""),
           artist: fixMojibake(d.artist || ""),
           album: fixMojibake(d.album || ""),
           state: d.state || "",
-          playing: !!d.playing,
+          playing: known ? !!d.playing : (prev ? !!prev.playing : false),
           running: !!d.running,
-          pos: Number(d.pos) || 0,
-          dur: Number(d.dur) || 0,
+          pos: seeking ? (prev ? prev.pos : 0) : (known ? (Number(d.pos) || 0) : (prev ? prev.pos : 0)),
+          dur: known ? (Number(d.dur) || 0) : (prev ? prev.dur : 0),
           cover: !!d.cover
         };
         render();
@@ -2198,10 +2263,21 @@
     data.pos = Math.min(data.dur, data.pos + 0.5);
     var pct = data.dur > 0 ? (data.pos / data.dur * 100) : 0;
     pfill.style.width = Math.min(100, pct) + "%";
+    if (pthumb) pthumb.style.left = Math.min(100, pct) + "%";
     tcur.textContent = fmt(data.pos);
   }, 500);
 
-  function loop() { refresh(); setTimeout(loop, 1200); }
+  var loopAt = 0;
+  function checkLoop() {
+    if (playMode !== "one" || !data || !data.playing || !data.dur) return;
+    if (Date.now() - loopAt < 3000) return;
+    if (data.pos >= data.dur - 1.2) {
+      loopAt = Date.now();
+      fetch(HOST + "/media?action=seek&pos=0", { cache: "no-store" }).catch(function () {});
+      setTimeout(function () { fetch(HOST + "/media?action=play", { cache: "no-store" }).catch(function () {}); }, 180);
+    }
+  }
+  function loop() { refresh(); checkLoop(); setTimeout(loop, 1200); }
   setTimeout(loop, 600);
   ensureHost();
 
@@ -2229,27 +2305,66 @@
         if (j && typeof j.level === "number" && j.level >= 0) {
           volInp.value = j.level;
           if (volLab) volLab.textContent = j.level;
+          paintVolume();
         }
       }).catch(function () {});
+  }
+  function paintVolume() {
+    if (!volInp) return;
+    var v = Math.max(0, Math.min(100, Number(volInp.value) || 0));
+    volInp.style.setProperty("--vol", v + "%");
   }
   if (volInp) {
     volInp.addEventListener("input", function () {
       if (volLab) volLab.textContent = volInp.value;
+      paintVolume();
       clearTimeout(volTimer);
       var v = volInp.value;
       volTimer = setTimeout(function () {
-        fetch(HOST + "/volume?set=" + v).catch(function () {});
-      }, 120);
+        fetch(HOST + "/volume?set=" + v, { cache: "no-store" }).catch(function () {});
+      }, 60);
     });
+    volInp.addEventListener("change", function () {
+      clearTimeout(volTimer);
+      fetch(HOST + "/volume?set=" + volInp.value, { cache: "no-store" }).catch(function () {});
+    });
+    paintVolume();
   }
-  pbar.addEventListener("click", function (ev) {
-    if (!data || !data.dur) return;
-    ev.stopPropagation();
+  function seekRatio(ev) {
+    if (!data || !data.dur) return 0;
     var r = pbar.getBoundingClientRect();
     var ratio = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
-    fetch(HOST + "/media?action=seek&pos=" + Math.round(data.dur * ratio)).catch(function () {});
     data.pos = data.dur * ratio;
-    render();
+    pfill.style.width = (ratio * 100).toFixed(1) + "%";
+    if (pthumb) pthumb.style.left = (ratio * 100).toFixed(1) + "%";
+    tcur.textContent = fmt(data.pos);
+    return ratio;
+  }
+  pbar.addEventListener("pointerdown", function (ev) {
+    if (!data || !data.dur) return;
+    ev.preventDefault();
+    seeking = true;
+    try { pbar.setPointerCapture(ev.pointerId); } catch (e) {}
+    seekRatio(ev);
+  });
+  pbar.addEventListener("pointermove", function (ev) {
+    if (seeking) seekRatio(ev);
+  });
+  pbar.addEventListener("pointerup", function (ev) {
+    if (!seeking) return;
+    seeking = false;
+    try { pbar.releasePointerCapture(ev.pointerId); } catch (e) {}
+    var r = pbar.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    if (data && data.dur) {
+      fetch(HOST + "/media?action=seek&pos=" + Math.round(data.dur * ratio), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok === false) SP.toast("Windows 媒体服务未响应，重启系统后再试");
+        })
+        .catch(function () {});
+      setTimeout(function () { refresh(true); }, 700);
+    }
   });
 
   /* --- 拖动调整位置 --- */
@@ -2323,6 +2438,7 @@
 
   el.addEventListener("click", function (ev) {
     if (ev.target.closest("button")) return;
+    if (document.documentElement.classList.contains("ui-test")) return;
     applyBig(!big);
   });
   el.addEventListener("mouseenter", function () { clearTimeout(collapseTimer); });

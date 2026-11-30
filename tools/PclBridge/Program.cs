@@ -18,8 +18,78 @@ namespace PclBridge
     /// </summary>
     internal static class Program
     {
+        [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+        [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+
         static int PORT = 6806;
+        static string TOKEN = "sp-bridge-7f3a9c2e5b1d4a6f";
         static int DefaultThreads = 8;
+
+        static readonly HttpClient SpHttp = new HttpClient(new HttpClientHandler { UseProxy = false }) { Timeout = TimeSpan.FromMilliseconds(900) };
+        static string _spCoverPath = "";
+        static string _spCoverUrl = "";
+
+        static string FixSpText(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            foreach (var ch in s) if (ch > 255) return s;
+            try
+            {
+                var u = Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(s));
+                return u.IndexOf('�') >= 0 ? s : u;
+            }
+            catch { return s; }
+        }
+
+        static async Task<JsonElement?> SpApiAsync(string path)
+        {
+            try
+            {
+                var txt = await SpHttp.GetStringAsync("http://127.0.0.1:25884/api/control/" + path);
+                using var doc = JsonDocument.Parse(txt);
+                var rootEl = doc.RootElement;
+                if (rootEl.TryGetProperty("code", out var code) && code.GetInt32() != 200) return null;
+                return rootEl.GetProperty("data").Clone();
+            }
+            catch { return null; }
+        }
+
+        static async Task<(bool ok, string title, string artist, string album, double pos, double dur, string cover, bool playing)> FetchSPlayerAsync()
+        {
+            var d = await SpApiAsync("song-info");
+            if (d == null) return (false, "", "", "", 0, 0, "", false);
+            var e = d.Value;
+            string Get(string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+            bool playing = e.TryGetProperty("playStatus", out var ps) && (ps.ValueKind == JsonValueKind.True);
+            double cur = 0, total = 0;
+            if (e.TryGetProperty("currentTime", out var ct)) cur = ct.ValueKind == JsonValueKind.Number ? ct.GetDouble() / 1000.0 : 0;
+            if (e.TryGetProperty("duration", out var du)) total = du.ValueKind == JsonValueKind.Number ? du.GetDouble() / 1000.0 : 0;
+            var cover = Get("cover");
+            _spCoverPath = ""; _spCoverUrl = "";
+            if (cover.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
+            {
+                cover = Uri.UnescapeDataString(cover.Substring(7)).Replace('/', '\\');
+                _spCoverPath = cover;
+            }
+            else if (cover.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            {
+                _spCoverUrl = cover;
+            }
+            var artist = "";
+            if (e.TryGetProperty("artistName", out var an) && an.ValueKind == JsonValueKind.String) artist = an.GetString() ?? "";
+            if (artist.Length == 0 && e.TryGetProperty("artists", out var ar) && ar.ValueKind == JsonValueKind.Array)
+            {
+                var names = new List<string>();
+                foreach (var it in ar.EnumerateArray())
+                    if (it.TryGetProperty("name", out var nn) && nn.ValueKind == JsonValueKind.String) names.Add(nn.GetString() ?? "");
+                artist = string.Join("/", names);
+            }
+            var album = FixSpText(Get("albumName"));
+            if (album.Length == 0 && e.TryGetProperty("album", out var alb) && alb.ValueKind == JsonValueKind.Object && alb.TryGetProperty("name", out var aln) && aln.ValueKind == JsonValueKind.String)
+                album = FixSpText(aln.GetString() ?? "");
+            return (true, FixSpText(Get("name")), FixSpText(artist), album, cur, total, cover, playing);
+        }
+
 
         static string DetectSystemProxy()
         {
@@ -184,12 +254,44 @@ namespace PclBridge
         static (string state, string title, string artist, string album, double pos, double dur, string cover) _npCache = ("", "", "", "", 0, 0, "");
         static string _coverPath = Path.Combine(Path.GetTempPath(), "pclbridge-cover.bin");
 
+        static Task<T> OnStaAsync<T>(Func<Task<T>> fn)
+        {
+            var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var th = new Thread(() =>
+            {
+                var d = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+                d.InvokeAsync(async () =>
+                {
+                    try { tcs.TrySetResult(await fn()); }
+                    catch (Exception ex) { tcs.TrySetException(ex); }
+                    finally { d.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Background); }
+                });
+                System.Windows.Threading.Dispatcher.Run();
+            });
+            th.IsBackground = true;
+            th.SetApartmentState(ApartmentState.STA);
+            th.Start();
+            return tcs.Task;
+        }
+
+        static Windows.Media.Control.GlobalSystemMediaTransportControlsSession PickSession(Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager mgr)
+        {
+            var list = mgr.GetSessions();
+            var byId = list.FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (byId != null) return byId;
+            foreach (var x in list)
+            {
+                try { if (x.GetPlaybackInfo().PlaybackStatus.ToString() == "Playing") return x; } catch { }
+            }
+            return list.FirstOrDefault();
+        }
+
         static async Task<(string state, string title, string artist, string album, double pos, double dur, string cover)> FetchNowPlayingAsync()
         {
             try
             {
                 var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-                var s = mgr.GetSessions().FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
+                var s = PickSession(mgr);
                 if (s == null) return ("", "", "", "", 0, 0, "");
                 var st = s.GetPlaybackInfo().PlaybackStatus.ToString().ToLowerInvariant();
                 var props = await s.TryGetMediaPropertiesAsync();
@@ -218,7 +320,14 @@ namespace PclBridge
             {
                 if (_npAt != DateTime.MinValue && (DateTime.UtcNow - _npAt).TotalMilliseconds < 450) return _npCache;
             }
-            var r = await FetchNowPlayingAsync();
+            var task = FetchNowPlayingAsync();
+            var done = await Task.WhenAny(task, Task.Delay(1200));
+            if (done != task)
+            {
+                lock (_npLock) { _npCache = ("", "", "", "", 0, 0, ""); _npAt = DateTime.UtcNow; }
+                return _npCache;
+            }
+            var r = await task;
             lock (_npLock) { _npCache = r; _npAt = DateTime.UtcNow; }
             return r;
         }
@@ -227,10 +336,14 @@ namespace PclBridge
         {
             try
             {
-                var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-                var s = mgr.GetSessions().FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
+                var req = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask();
+                if (await Task.WhenAny(req, Task.Delay(1000)) != req) return false;
+                var mgr = await req;
+                var s = PickSession(mgr);
                 if (s == null) return false;
-                var ok = await s.TryTogglePlayPauseAsync();
+                var act = s.TryTogglePlayPauseAsync().AsTask();
+                if (await Task.WhenAny(act, Task.Delay(1000)) != act) return false;
+                var ok = await act;
                 _npAt = DateTime.MinValue;
                 return ok;
             }
@@ -242,7 +355,7 @@ namespace PclBridge
             try
             {
                 var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-                var s = mgr.GetSessions().FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
+                var s = PickSession(mgr);
                 if (s == null) return false;
                 var ok = next ? await s.TrySkipNextAsync() : await s.TrySkipPreviousAsync();
                 _npAt = DateTime.MinValue;
@@ -250,16 +363,30 @@ namespace PclBridge
             }
             catch { return false; }
         }
-        static async Task<bool> SeekToAsync(double sec)
+        static Task<bool> SeekToAsync(double sec, string hint = "")
         {
-            try
+            return OnStaAsync(async () =>
             {
                 var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-                var s = mgr.GetSessions().FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
-                if (s == null) return false;
-                return await s.TryChangePlaybackPositionAsync((long)(Math.Max(0, sec) * 10_000_000));
-            }
-            catch { return false; }
+                var list = mgr.GetSessions();
+                Windows.Media.Control.GlobalSystemMediaTransportControlsSession target = null;
+                if (!string.IsNullOrWhiteSpace(hint))
+                {
+                    foreach (var x in list)
+                    {
+                        try
+                        {
+                            var props = await x.TryGetMediaPropertiesAsync();
+                            if (!string.IsNullOrWhiteSpace(props.Title) && (props.Title.Contains(hint) || hint.Contains(props.Title)))
+                            { target = x; break; }
+                        }
+                        catch { }
+                    }
+                }
+                if (target == null) target = PickSession(mgr);
+                if (target == null) return false;
+                return await target.TryChangePlaybackPositionAsync((long)(Math.Max(0, sec) * 10_000_000));
+            });
         }
 
         static string VolScriptPath()
@@ -288,6 +415,117 @@ namespace PclBridge
             try { File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false)); } catch { }
             return path;
         }
+
+        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
+        class MMDeviceEnumeratorComObject { }
+
+        [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IMMDeviceEnumerator
+        {
+            [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
+            [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+        }
+
+        [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IMMDevice
+        {
+            [PreserveSig] int Activate(ref Guid iid, uint clsCtx, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object iface);
+        }
+
+        [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IAudioEndpointVolume
+        {
+            int RegisterControlChangeNotify(IntPtr p);
+            int UnregisterControlChangeNotify(IntPtr p);
+            [PreserveSig] int GetChannelCount(out uint count);
+            [PreserveSig] int SetMasterVolumeLevel(float level, ref Guid ctx);
+            [PreserveSig] int SetMasterVolumeLevelScalar(float level, ref Guid ctx);
+            [PreserveSig] int GetMasterVolumeLevel(out float level);
+            [PreserveSig] int GetMasterVolumeLevelScalar(out float level);
+        }
+
+        static bool TryGetEndpointVolume(out IAudioEndpointVolume volume)
+        {
+            volume = null;
+            try
+            {
+                var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+                if (en.GetDefaultAudioEndpoint(0, 1, out var dev) != 0 || dev == null) return false;
+                var iid = typeof(IAudioEndpointVolume).GUID;
+                if (dev.Activate(ref iid, 23, IntPtr.Zero, out var obj) != 0) return false;
+                volume = obj as IAudioEndpointVolume;
+                return volume != null;
+            }
+            catch { return false; }
+        }
+
+        static int GetVolumeNative()
+        {
+            if (!TryGetEndpointVolume(out var vp)) return -1;
+            var ctx = Guid.Empty;
+            return vp.GetMasterVolumeLevelScalar(out var level) == 0 ? (int)Math.Round(level * 100) : -1;
+        }
+
+        static int SetVolumeNative(int percent)
+        {
+            if (!TryGetEndpointVolume(out var vp)) return -1;
+            percent = Math.Max(0, Math.Min(100, percent));
+            var ctx = Guid.Empty;
+            if (vp.SetMasterVolumeLevelScalar(percent / 100f, ref ctx) != 0) return -1;
+            return percent;
+        }
+
+                [StructLayout(LayoutKind.Sequential)] struct POINT { public int X; public int Y; }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+        [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr hWnd, ref POINT pt);
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hWnd, StringBuilder name, int count);
+
+        static IntPtr FindRenderWidget(IntPtr parent)
+        {
+            IntPtr child = IntPtr.Zero;
+            while ((child = FindWindowEx(parent, child, null, null)) != IntPtr.Zero)
+            {
+                var sb = new StringBuilder(256);
+                GetClassName(child, sb, sb.Capacity);
+                if (sb.ToString() == "Chrome_RenderWidgetHostHWND") return child;
+                var nested = FindRenderWidget(child);
+                if (nested != IntPtr.Zero) return nested;
+            }
+            return IntPtr.Zero;
+        }
+
+        static bool PostSeek(double ratio)
+        {
+            try
+            {
+                var proc = System.Diagnostics.Process.GetProcessesByName("SPlayer")
+                    .FirstOrDefault(x => x.MainWindowHandle != IntPtr.Zero);
+                if (proc == null) return false;
+                var rect = Uia.RectOf(proc.MainWindowTitle, "Group", "player-slider");
+                if (rect == null || rect.Value.Width < 50) return false;
+                var child = FindRenderWidget(proc.MainWindowHandle);
+                if (child == IntPtr.Zero) return false;
+                var pt = new POINT {
+                    X = (int)(rect.Value.Left + rect.Value.Width * Math.Clamp(ratio, 0, 1)),
+                    Y = rect.Value.Top + rect.Value.Height / 2
+                };
+                if (!ScreenToClient(child, ref pt)) return false;
+                var lp = (IntPtr)((pt.Y << 16) | (pt.X & 0xFFFF));
+                PostMessage(child, 0x0200, IntPtr.Zero, lp);
+                System.Threading.Thread.Sleep(30);
+                PostMessage(child, 0x0201, (IntPtr)1, lp);
+                System.Threading.Thread.Sleep(60);
+                PostMessage(child, 0x0200, (IntPtr)1, lp);
+                System.Threading.Thread.Sleep(40);
+                PostMessage(child, 0x0202, IntPtr.Zero, lp);
+                return true;
+            }
+            catch { return false; }
+        }
+
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
 
         static string RunVol(string arg)
         {
@@ -365,6 +603,7 @@ namespace PclBridge
         }
         static async Task<int> Main(string[] args)
         {
+            try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { try { SetProcessDPIAware(); } catch { } }
             int installIdx = Array.IndexOf(args, "--install");
             if (installIdx >= 0 && installIdx + 1 < args.Length)
             {
@@ -497,7 +736,16 @@ namespace PclBridge
         {
             ctx.Response.Headers["Access-Control-Allow-Origin"] = "*";
             ctx.Response.Headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS";
-            ctx.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type";
+            ctx.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type, X-SP-Token";
+            ctx.Response.Headers["Access-Control-Allow-Private-Network"] = "true";
+        }
+
+        static bool ExtOnly(HttpListenerContext ctx)
+        {
+            var tok = ctx.Request.Headers["X-SP-Token"] ?? ctx.Request.QueryString["token"] ?? "";
+            if (tok == TOKEN) return true;
+            Json(ctx, 403, new { ok = false, error = "未授权的调用" });
+            return false;
         }
 
         static void Json(HttpListenerContext ctx, int code, object obj)
@@ -531,6 +779,188 @@ namespace PclBridge
                     Json(ctx, 200, new { ok = true, id = info.Id, file = info.File, size = info.Total });
                     return;
                 }
+                if (path == "/launch" || path == "/api/launch")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var file = (q["path"] ?? q["app"] ?? "").Trim().Trim('"');
+                    if (string.IsNullOrWhiteSpace(file))
+                    {
+                        Json(ctx, 400, new { ok = false, error = "缺少 path 参数" });
+                        return;
+                    }
+                    try
+                    {
+                        file = Environment.ExpandEnvironmentVariables(file);
+                        var args = Environment.ExpandEnvironmentVariables(q["args"] ?? "");
+                        var wd = q["dir"];
+                        var isShell = file.StartsWith("shell:", StringComparison.OrdinalIgnoreCase);
+                        var bare = file.IndexOf('\\') < 0 && file.IndexOf('/') < 0 && file.IndexOf(':') < 0;
+                        if (!isShell && !bare && !File.Exists(file) && !Directory.Exists(file))
+                        {
+                            Json(ctx, 404, new { ok = false, error = "找不到：" + file });
+                            return;
+                        }
+                        var psi = new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = file,
+                            Arguments = args,
+                            UseShellExecute = true,
+                            WorkingDirectory = string.IsNullOrWhiteSpace(wd)
+                                ? (isShell ? DefaultDir : (Path.GetDirectoryName(file) ?? DefaultDir))
+                                : Environment.ExpandEnvironmentVariables(wd)
+                        };
+                        var p = System.Diagnostics.Process.Start(psi);
+                        Json(ctx, 200, new { ok = true, pid = p?.Id ?? 0, file });
+                    }
+                    catch (Exception ex)
+                    {
+                        Json(ctx, 500, new { ok = false, error = ex.Message });
+                    }
+                    return;
+                }
+                if (path == "/win/list" || path == "/winlist")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    Json(ctx, 200, new { ok = true, windows = Desk.List() });
+                    return;
+                }
+                if (path == "/win/focus" || path == "/focus")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var w = Desk.Focus(q["title"], q["hwnd"]);
+                    if (w == null) { Json(ctx, 404, new { ok = false, error = "找不到窗口" }); return; }
+                    Json(ctx, 200, new { ok = true, window = w });
+                    return;
+                }
+                if (path == "/win/rect")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var w = Desk.Find(q["title"], q["hwnd"]);
+                    if (w == null) { Json(ctx, 404, new { ok = false, error = "找不到窗口" }); return; }
+                    Json(ctx, 200, new { ok = true, window = w });
+                    return;
+                }
+                if (path == "/clipboard")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var text = q["text"] ?? "";
+                    bool ok = false;
+                    var th = new System.Threading.Thread(() => {
+                        try { System.Windows.Clipboard.SetText(text); ok = true; } catch { }
+                    });
+                    th.SetApartmentState(System.Threading.ApartmentState.STA);
+                    th.Start(); th.Join(3000);
+                    Json(ctx, 200, new { ok, error = ok ? "" : "写入剪贴板失败" });
+                    return;
+                }
+                if (path == "/keys" || path == "/type")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var combo = (q["combo"] ?? "").ToLowerInvariant();
+                    var kw = q["title"] ?? q["hwnd"];
+                    if (!string.IsNullOrWhiteSpace(kw))
+                    {
+                        var fw = Desk.Focus(q["title"], q["hwnd"]);
+                        if (fw == null) { Json(ctx, 404, new { ok = false, error = "找不到窗口，未发送按键" }); return; }
+                    }
+                    if (combo == "ctrl+v" || combo == "paste") Desk.CtrlV();
+                    else
+                    {
+                        Desk.TypeText(q["text"] ?? "");
+                        if (q["enter"] == "1" || q["enter"] == "true") Desk.PressEnter();
+                    }
+                    Json(ctx, 200, new { ok = true });
+                    return;
+                }
+                if (path == "/click")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    int x = 0, y = 0;
+                    var w = Desk.Find(q["title"], q["hwnd"]);
+                    if (w != null && (q["rx"] != null || q["ry"] != null))
+                    {
+                        int.TryParse(q["rx"] ?? "0", out var rx);
+                        int.TryParse(q["ry"] ?? "0", out var ry);
+                        x = w.left + rx; y = w.top + ry;
+                    }
+                    else
+                    {
+                        int.TryParse(q["x"] ?? "0", out x);
+                        int.TryParse(q["y"] ?? "0", out y);
+                    }
+                    Desk.Click(x, y);
+                    Json(ctx, 200, new { ok = true, x, y });
+                    return;
+                }
+                if (path == "/uia/tree")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var lim = 300;
+                    int.TryParse(q["limit"] ?? "300", out lim);
+                    lim = Math.Clamp(lim, 1, 1000);
+                    Json(ctx, 200, new { ok = true, controls = Uia.Tree(q["title"], lim) });
+                    return;
+                }
+                if (path == "/uia/act")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var act = Uia.Act(q["action"], q["title"], q["name"], q["type"], q["id"], q["value"], q["cls"], q["at"]);
+                    Json(ctx, 200, act);
+                    return;
+                }
+                if (path == "/uia/pick")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    int sec = 4, px = 0, py = 0;
+                    int.TryParse(q["seconds"] ?? "4", out sec);
+                    int.TryParse(q["x"] ?? "0", out px);
+                    int.TryParse(q["y"] ?? "0", out py);
+                    Json(ctx, 200, Uia.Pick(sec, px, py));
+                    return;
+                }
+                if (path == "/kill")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    var nm = (q["name"] ?? q["process"] ?? "").Trim().Replace(".exe", "");
+                    if (string.IsNullOrWhiteSpace(nm)) { Json(ctx, 400, new { ok = false, error = "缺少 name 参数" }); return; }
+                    int killed = 0;
+                    foreach (var p in System.Diagnostics.Process.GetProcessesByName(nm))
+                    {
+                        try { p.Kill(); killed++; } catch { }
+                    }
+                    Json(ctx, 200, new { ok = true, killed });
+                    return;
+                }
+                if (path == "/cursor")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    int sec = 0;
+                    int.TryParse(q["seconds"] ?? "0", out sec);
+                    if (sec > 0) System.Threading.Thread.Sleep(Math.Clamp(sec, 0, 10) * 1000);
+                    Desk.CursorPos(out int cx, out int cy);
+                    var win = Desk.WindowAt(cx, cy);
+                    if (win == null) Json(ctx, 200, new { ok = true, x = cx, y = cy, window = (object)null });
+                    else Json(ctx, 200, new { ok = true, x = cx, y = cy, window = win, rx = cx - win.left, ry = cy - win.top });
+                    return;
+                }
+                if (path == "/elevate")
+                {
+                    if (!ExtOnly(ctx)) return;
+                    try
+                    {
+                        var selfPath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName ?? "";
+                        var url = "chrome-extension://jbbpipijnhljkkhdbfimmohcdjmlfcnf/";
+                        var ps = "Start-Process -FilePath '" + selfPath.Replace("'", "''") + "' -ArgumentList '" + url + "','--parent-window=0','--elevate-child' -Verb RunAs";
+                        var psi = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"" + ps + "\"");
+                        psi.UseShellExecute = false;
+                        psi.CreateNoWindow = true;
+                        System.Diagnostics.Process.Start(psi);
+                        Json(ctx, 200, new { ok = true, message = "已请求管理员权限，请在 UAC 弹窗点“是”" });
+                        Task.Run(async () => { await Task.Delay(800); Environment.Exit(0); });
+                    }
+                    catch (Exception ex) { Json(ctx, 500, new { ok = false, error = ex.Message }); }
+                    return;
+                }
                 if (path == "/status" || path == "/api/status")
                 {
                     PruneTasks();
@@ -539,11 +969,28 @@ namespace PclBridge
                 }
                 if (path == "/ping")
                 {
-                    Json(ctx, 200, new { ok = true, name = "PclBridge", version = "1.2", dir = DefaultDir, threads = DefaultThreads });
+                    bool elevated = false;
+                    try { using var id = System.Security.Principal.WindowsIdentity.GetCurrent(); var pr = new System.Security.Principal.WindowsPrincipal(id); elevated = pr.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator); } catch { }
+                    Json(ctx, 200, new { ok = true, name = "PclBridge", version = "1.2", dir = DefaultDir, threads = DefaultThreads, elevated });
                     return;
                 }
                 if (path == "/nowplaying" || path == "/api/nowplaying")
                 {
+                    var sp = await FetchSPlayerAsync();
+                    if (sp.ok)
+                    {
+                        Json(ctx, 200, new
+                        {
+                            ok = true, app = "SPlayer", running = true,
+                            title = sp.title, artist = sp.artist, album = sp.album,
+                            state = sp.playing ? "playing" : "paused", playing = sp.playing,
+                            pos = sp.pos, dur = sp.dur,
+                            cover = (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath)) || !string.IsNullOrEmpty(_spCoverUrl) ? 1 : 0,
+                            raw = sp.title + " - " + sp.artist + " | SPlayer"
+                        });
+                        return;
+                    }
+
                     if (q["fresh"] == "1") _npAt = DateTime.MinValue;
                     var (state, psTitle, psArtist, psAlbum, pos, dur, cover) = await GetNowPlayingAsync();
                     var (wtTitle, wtArtist, raw) = ReadPlayerTitle();
@@ -568,6 +1015,27 @@ namespace PclBridge
                 }
                 if (path == "/cover" || path == "/api/cover")
                 {
+                    if (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath))
+                    {
+                        var ext = Path.GetExtension(_spCoverPath).ToLowerInvariant();
+                        Bin(ctx, _spCoverPath, ext == ".png" ? "image/png" : "image/jpeg");
+                        return;
+                    }
+                    if (!string.IsNullOrEmpty(_spCoverUrl))
+                    {
+                        try
+                        {
+                            var bytes = await SpHttp.GetByteArrayAsync(_spCoverUrl);
+                            var tmp = Path.Combine(Path.GetTempPath(), "pclbridge-cover.jpg");
+                            File.WriteAllBytes(tmp, bytes);
+                            _spCoverPath = tmp;
+                            Bin(ctx, tmp, "image/jpeg");
+                            return;
+                        }
+                        catch { }
+                    }
+
+
                     var (_, _, _, _, _, _, coverPath) = await GetNowPlayingAsync();
                     if (!string.IsNullOrEmpty(coverPath) && File.Exists(coverPath)) Bin(ctx, coverPath, "image/jpeg");
                     else Json(ctx, 404, new { ok = false, error = "no cover" });
@@ -576,6 +1044,16 @@ namespace PclBridge
                 if (path == "/volume" || path == "/api/volume")
                 {
                     var set = q["set"] ?? q["level"];
+                    if (string.IsNullOrEmpty(set))
+                    {
+                        var lv0 = GetVolumeNative();
+                        if (lv0 >= 0) { Json(ctx, 200, new { ok = true, level = lv0, action = "get" }); return; }
+                    }
+                    else if (int.TryParse(set.Trim(), out var pv))
+                    {
+                        var lv1 = SetVolumeNative(pv);
+                        if (lv1 >= 0) { Json(ctx, 200, new { ok = true, level = lv1, action = "set" }); return; }
+                    }
                     var outStr = RunVol(string.IsNullOrEmpty(set) ? "" : set.Trim());
                     if (string.IsNullOrEmpty(outStr)) { Json(ctx, 500, new { ok = false, error = "volume unavailable" }); return; }
                     try
@@ -590,6 +1068,13 @@ namespace PclBridge
                 if (path == "/media" || path == "/api/media")
                 {
                     var act = (q["action"] ?? "").Trim().ToLowerInvariant();
+                    var spAct = (act == "playpause" || act == "toggle") ? "toggle" : (act == "play" || act == "pause" || act == "next" || act == "prev") ? act : "";
+                    if (spAct != "")
+                    {
+                        var spRes = await SpApiAsync(spAct);
+                        if (spRes != null) { _npAt = DateTime.MinValue; Json(ctx, 200, new { ok = true, action = spAct, via = "splayer" }); return; }
+                    }
+
                     if (act == "playpause" || act == "toggle" || act == "play" || act == "pause")
                     {
                         var okT = await TogglePlayAsync();
@@ -608,8 +1093,15 @@ namespace PclBridge
                     {
                         double posSec = 0;
                         double.TryParse(q["pos"] ?? "0", out posSec);
-                        var okSeek = await SeekToAsync(Math.Max(0, posSec));
-                        Json(ctx, 200, new { ok = okSeek, action = "seek", pos = posSec });
+                        posSec = Math.Max(0, posSec);
+                        var np = await FetchSPlayerAsync();
+                        bool okSeek = false;
+                        if (np.ok && np.dur > 0.5)
+                        {
+                            var st = SeekToAsync(posSec, np.title);
+                            if (await Task.WhenAny(st, Task.Delay(1200)) == st) okSeek = await st;
+                        }
+                        Json(ctx, 200, new { ok = okSeek, action = "seek", pos = posSec, via = okSeek ? "smtc" : "none" });
                         return;
                     }
                     byte vk = act switch
@@ -624,6 +1116,8 @@ namespace PclBridge
                     Json(ctx, 200, new { ok = true, action = act });
                     return;
                 }
+                
+                
                 if (path == "/clipboard/history" || path == "/api/clipboard/history")
                 {
                     try
