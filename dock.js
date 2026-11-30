@@ -30,8 +30,11 @@
 
 
   var hot = document.createElement("div"); hot.className = "hot";
+  hot.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:10px;pointer-events:auto";
   var wrap = document.createElement("div"); wrap.className = "wrap";
+  wrap.style.cssText = "position:fixed;left:0;right:0;bottom:18px;display:flex;justify-content:center;transform:translateY(140%);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .22s ease;pointer-events:none";
   var dock = document.createElement("div"); dock.className = "dock";
+  dock.style.cssText = "display:flex;flex:0 0 auto;align-items:center;gap:10px;padding:10px 12px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 16px 44px rgba(0,0,0,.28);font-family:\"Microsoft YaHei UI\",system-ui,sans-serif";
   wrap.appendChild(dock);
   root.appendChild(hot); root.appendChild(wrap);
   document.documentElement.appendChild(host);
@@ -50,12 +53,14 @@
     items.slice(0, 12).forEach(function (s) {
       var a = document.createElement("a");
       a.className = "it"; a.setAttribute("role", "link"); a.tabIndex = 0;
+      a.style.cssText = "width:44px;height:44px;border-radius:13px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .16s ease;text-decoration:none";
       a.title = s.name || s.url;
       var fav = "";
       try { fav = "https://" + new URL(s.url).hostname + "/favicon.ico"; } catch (e) {}
       var ic = s.icon || fav;
       if (ic) {
         var img = document.createElement("img"); img.src = ic; img.alt = "";
+        img.style.cssText = "width:26px;height:26px;object-fit:contain;display:block";
         img.onerror = function () {
           if (ic !== fav && fav) { ic = fav; img.src = fav; return; }   // 退一步用 favicon
           img.style.display = "none";
@@ -99,6 +104,9 @@
     if (shown) return;
     shown = true;
     wrap.classList.add("on");
+    wrap.style.transform = "translateY(0)";
+    wrap.style.opacity = "1";
+    wrap.style.pointerEvents = "auto";
     chrome.storage.local.get("spDock", function (r) {
       var d = r && r.spDock ? r.spDock : {};
       dock.classList.toggle("light", !!d.light);
@@ -108,7 +116,13 @@
   }
   function hide(delay) {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(function () { shown = false; wrap.classList.remove("on"); }, delay == null ? 600 : delay);
+    hideTimer = setTimeout(function () {
+      shown = false;
+      wrap.classList.remove("on");
+      wrap.style.transform = "translateY(140%)";
+      wrap.style.opacity = "0";
+      wrap.style.pointerEvents = "none";
+    }, delay == null ? 600 : delay);
   }
   function toggle() { shown ? hide(0) : show(); }
 

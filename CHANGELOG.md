@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.40.5 / build 611
+
+- 全局 Dock 的定位/胶囊背景/图标尺寸直接写到元素 style，构造样式表失败或页面限制样式时也不会掉到左上角
+- 显示/隐藏直接同步修改 inline transform/opacity，不再只依赖 class CSS
+- PclBridge 与全局 Dock 无关；Dock 是纯扩展 content script
+
 ## 2.40.4 / build 610
 
 - 全局 Alt+M 收藏菜单兜底脚本 `menu.js` 同步改为构造样式表 + top-layer dialog
