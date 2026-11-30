@@ -1,5 +1,10 @@
 # 更新记录
 
+## 2.40.4 / build 610
+
+- 全局 Alt+M 收藏菜单兜底脚本 `menu.js` 同步改为构造样式表 + top-layer dialog
+- 避免 Chrome 严格 CSP 页面下菜单样式丢失、位置跑到页面顶部
+
 ## 2.40.3 / build 609
 
 - 全局 Dock 改为构造样式表内联 `dock.css`，Chrome 上不再受页面 CSP 拦截而丢失胶囊背景/定位
