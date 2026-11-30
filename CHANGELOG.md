@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.40.6 / build 612
+
+- 修复 `<dialog>` 不支持 `attachShadow` 导致全局 Dock / Alt+M 菜单完全不注入的问题
+- 改为 dialog 内放子容器，再在子容器上挂 Shadow DOM
+- 实测 Dock 宿主正常进入 top layer，`.wrap` 为 `position:fixed; bottom:18px`，胶囊背景与图标正常渲染
+
 ## 2.40.5 / build 611
 
 - 全局 Dock 的定位/胶囊背景/图标尺寸直接写到元素 style，构造样式表失败或页面限制样式时也不会掉到左上角

@@ -11,7 +11,10 @@
    */
   var host = document.createElement("dialog");
   host.style.cssText = "display:block;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;z-index:2147483646;pointer-events:none;overflow:visible";
-  var root = host.attachShadow({ mode: "open" });
+  var shell = document.createElement("div");
+  shell.style.cssText = "position:fixed;inset:0;pointer-events:none";
+  host.appendChild(shell);
+  var root = shell.attachShadow({ mode: "open" });
   /* __spDockBaseCSS: 关键布局内联，避免图片页 CSP 拦截 dock.css */
   var baseStyle = document.createElement("style");
   baseStyle.textContent = ":host{all:initial}\n.hot{position:fixed;left:0;right:0;bottom:0;height:10px;pointer-events:auto}\n.wrap{position:fixed;left:0;right:0;bottom:18px;display:flex;justify-content:center;transform:translateY(140%);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .22s ease;pointer-events:none}\n.wrap.on{transform:translateY(0);opacity:1;pointer-events:auto}\n.dock{display:flex;flex:0 0 auto;align-items:center;gap:10px;padding:10px 12px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 16px 44px rgba(0,0,0,.28);font-family:\"Microsoft YaHei UI\",system-ui,sans-serif}\n.dock.light{background:rgba(255,255,255,.72);border-color:rgba(0,0,0,.08);box-shadow:0 14px 36px rgba(0,0,0,.16)}\n.it{width:44px;height:44px;border-radius:13px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .16s ease;text-decoration:none}\n.it:hover{transform:translateY(-4px) scale(1.06)}\n.it img{width:26px;height:26px;object-fit:contain;display:block}\n.it span{font-size:16px;font-weight:600;color:#262b36}\n.tip{font-size:11px;color:rgba(255,255,255,.75);margin-left:4px;letter-spacing:.5px}\n.dock.light .tip{color:rgba(20,24,32,.55)}\n.handle{position:fixed;left:50%;bottom:5px;width:44px;height:5px;border-radius:3px;transform:translateX(-50%);background:rgba(255,255,255,.45);box-shadow:0 1px 6px rgba(0,0,0,.25);pointer-events:auto;cursor:pointer;transition:background .18s,opacity .18s;opacity:.55}\n.handle:hover{background:rgba(255,255,255,.85);opacity:1}";
