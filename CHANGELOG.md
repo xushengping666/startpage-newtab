@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.40.3 / build 609
+
+- 全局 Dock 改为构造样式表内联 `dock.css`，Chrome 上不再受页面 CSP 拦截而丢失胶囊背景/定位
+- 全局 Dock 宿主改为 top-layer `<dialog>`，图片查看器缩放/transform 页面下不再跑到顶部
+- 修复 Chrome B 站/图片页全局 Dock 只显示一排图标、无背景的问题
+
 ## 2.39.9 / build 605
 
 - 明确莫奈取色使用官方 `material-color-utilities@0.4.0`
