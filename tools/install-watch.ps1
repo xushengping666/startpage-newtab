@@ -1,9 +1,9 @@
 ﻿param([int]$Port = 0)
 $ErrorActionPreference = "Stop"
 $root   = Split-Path -Parent $PSScriptRoot
-$pclDir = Join-Path $root "pcl"
+$pclDir = Join-Path $root "host"
 $cfg    = Join-Path $pclDir "bridge.json"
-$exe    = Join-Path $pclDir "PclBridge.exe"
+$exe    = Join-Path $pclDir "SPBridge.exe"
 
 if (-not (Test-Path $exe)) { Write-Host "还没安装下载器，先运行 安装下载器.bat" -ForegroundColor Yellow; exit 1 }
 if (-not (Test-Path $cfg))    { Write-Host "缺少 bridge.json，先运行 安装下载器.bat" -ForegroundColor Yellow; exit 1 }
@@ -19,6 +19,6 @@ $line = 'CreateObject("WScript.Shell").Run "powershell -NoProfile -WindowStyle H
 [System.IO.File]::WriteAllText($vbs, $line, (New-Object System.Text.ASCIIEncoding))
 
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
-Set-ItemProperty -Path $key -Name "PclBridgeWatch" -Value ('wscript.exe "' + $vbs + '"')
+Set-ItemProperty -Path $key -Name "SPBridgeWatch" -Value ('wscript.exe "' + $vbs + '"')
 Write-Host ("已安装守护：登录后自动检查，端口 " + $conf.port) -ForegroundColor Green
 Write-Host '卸载：运行 tools\卸载下载器.bat'

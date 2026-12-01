@@ -973,19 +973,20 @@ body:has(.searchblur.on) .sesswrap {
 }
 body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 </style>
-<link rel="stylesheet" href="ui-test.css?v=612">
-<link rel="stylesheet" href="ui-m3.css?v=612">
-<link rel="stylesheet" href="ui-glass.css?v=612">
-<link rel="stylesheet" href="ui-player.css?v=612">
-<script src="boot.js?v=612"></script>
-<link rel="stylesheet" href="ui-contrast.css?v=612">
-<link rel="stylesheet" href="ui-search.css?v=612">
-<link rel="stylesheet" href="ui-dark.css?v=612">
-<link rel="stylesheet" href="ui-final.css?v=612">
+<link rel="stylesheet" href="ui-test.css?v=613">
+<link rel="stylesheet" href="ui-m3.css?v=613">
+<link rel="stylesheet" href="ui-glass.css?v=613">
+<link rel="stylesheet" href="ui-player.css?v=613">
+<script src="boot.js?v=613"></script>
+<link rel="stylesheet" href="ui-contrast.css?v=613">
+<link rel="stylesheet" href="ui-search.css?v=613">
+<link rel="stylesheet" href="ui-dark.css?v=613">
+<link rel="stylesheet" href="ui-final.css?v=613">
 </head>
 <body>
 <div id="stage">
   <div id="fx"></div>
+  <div id="weStage"></div>
   <img id="bgimg" alt="">
   <video id="bgvideo" muted loop playsinline autoplay disablepictureinpicture></video>
   <div class="veil"></div>
@@ -1100,7 +1101,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 612</div>
+      <div class="pnl-foot">本机存储 · build 613</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1108,7 +1109,12 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
     <div class="grp" id="s-bg">背景与壁纸</div>
     <div class="row"><span class="lab">模式</span>
       <button id="mGrad">静态渐变</button>
-      <button id="mImg">图片</button><button id="mVid">视频</button>
+      <button id="mImg">图片</button><button id="mVid">视频</button><button id="mWE">WE 壁纸</button>
+    </div>
+    <div class="row" id="weRow" style="display:none"><span class="lab">WE 壁纸</span>
+      <select id="weSel" style="flex:1;max-width:360px;min-width:200px"></select>
+      <button id="weRefresh">刷新</button>
+      <span id="weStatus" style="font-size:12px;color:#8d96a5"></span>
     </div>
     <div class="row"><span class="lab">来源</span>
       <button id="pickImg">选择图片</button><button id="pickVid">选择视频</button><button id="useBgFile" title="清除浏览器里保存的视频，改用扩展文件夹中的 bg.mp4">用 bg.mp4</button><button id="bgDiag" title="检测图片壁纸的存储是否可用">存储自检</button>
@@ -1195,7 +1201,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
     <div class="list" id="sessList"></div>
 
     <div class="grp" id="s-script">脚本</div>
-    <div class="row"><button id="scriptNew">新建脚本</button><button id="scriptTeach" title="逐步示教，自动生成脚本">示教新脚本</button><button id="scriptManage">运行 / 管理</button><button id="scriptSync" title="重新读取扩展目录下的 scripts.json">同步脚本文件</button><button id="scriptExport" title="复制全部脚本 JSON">导出</button><button id="scriptDiag" title="检查 PclBridge 是否可用">测试桥接</button><button id="scriptElevate" title="以管理员身份重启 PclBridge，用于操作管理员程序">提权重启桥接</button><span class="tip" style="margin:0 0 0 12px;font-size:12px">一键执行：打开网页、填写并发送提示词等</span></div>
+    <div class="row"><button id="scriptNew">新建脚本</button><button id="scriptTeach" title="逐步示教，自动生成脚本">示教新脚本</button><button id="scriptManage">运行 / 管理</button><button id="scriptSync" title="重新读取扩展目录下的 scripts.json">同步脚本文件</button><button id="scriptExport" title="复制全部脚本 JSON">导出</button><button id="scriptDiag" title="检查 SPBridge 是否可用">测试桥接</button><button id="scriptElevate" title="以管理员身份重启 SPBridge，用于操作管理员程序">提权重启桥接</button><span class="tip" style="margin:0 0 0 12px;font-size:12px">一键执行：打开网页、填写并发送提示词等</span></div>
     <div class="list" id="scriptList"></div>
 
     <div class="grp" id="s-dl">下载接管</div>
@@ -1223,8 +1229,8 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
   </div>
 </div>
 
-<script src="vendor/monet.js?v=612"></script>
-<script src="app.js?v=612"></script>
-<script src="extra.js?v=612"></script>
+<script src="vendor/monet.js?v=613"></script>
+<script src="app.js?v=613"></script>
+<script src="extra.js?v=613"></script>
 </body>
 </html>

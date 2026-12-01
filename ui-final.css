@@ -667,3 +667,14 @@ html.monet-boot .boot-veil {
 #pnlMain .mode-card.on .mc-name {
   color: var(--monet-primary, #6750A4) !important;
 }
+
+/* Wallpaper Engine（WebWallGL）背景舞台 */
+#weStage {
+  position: fixed; inset: 0; z-index: 0; display: none;
+  background: #000; overflow: hidden;
+}
+#weStage canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}

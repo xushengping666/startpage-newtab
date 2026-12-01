@@ -16,7 +16,7 @@ Write-Host ("安装到: " + $Target)
 # 1) 复制文件
 New-Item -ItemType Directory -Force -Path $Target | Out-Null
 $excludeDirs = @("bin", "obj", "out", "pub")
-robocopy $src $Target /E /XD (Join-Path $src ".git") (Join-Path $src "tools\PclBridge\bin") (Join-Path $src "tools\PclBridge\obj") (Join-Path $src "tools\PclBridge\out") (Join-Path $src "tools\PclBridge\pub") /XF "*.zip" "*.log" /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy $src $Target /E /XD (Join-Path $src ".git") (Join-Path $src "tools\SPBridge\bin") (Join-Path $src "tools\SPBridge\obj") (Join-Path $src "tools\SPBridge\out") (Join-Path $src "tools\SPBridge\pub") /XF "*.zip" "*.log" /NFL /NDL /NJH /NJS /NP | Out-Null
 if (-not (Test-Path (Join-Path $Target "manifest.json"))) { Write-Host "复制失败：缺少 manifest.json" -ForegroundColor Red; exit 1 }
 
 # 2) 注册原生宿主（下载器 / 音乐联动）

@@ -1,8 +1,8 @@
 ﻿$ErrorActionPreference = "SilentlyContinue"
 $root   = Split-Path -Parent $PSScriptRoot
-$pclDir = Join-Path $root "pcl"
+$pclDir = Join-Path $root "host"
 $cfg    = Join-Path $pclDir "bridge.json"
-$exe    = Join-Path $pclDir "PclBridge.exe"
+$exe    = Join-Path $pclDir "SPBridge.exe"
 $port   = 6806
 $idleSeconds = 20
 
@@ -34,7 +34,7 @@ function Has-ActiveTask {
 while ($true) {
   if (-not (Test-Path $exe)) { exit 1 }
   $edge = Get-Process msedge -ErrorAction SilentlyContinue
-  $bridge = Get-Process PclBridge -ErrorAction SilentlyContinue
+  $bridge = Get-Process SPBridge -ErrorAction SilentlyContinue
   if ($edge) {
     $noEdgeSince = $null
     if (-not $bridge) {
@@ -44,7 +44,7 @@ while ($true) {
   } else {
     if ($null -eq $noEdgeSince) { $noEdgeSince = Get-Date }
     elseif (((Get-Date) - $noEdgeSince).TotalSeconds -gt $idleSeconds) {
-      if (-not (Has-ActiveTask)) { if ($bridge) { Stop-Process -Name PclBridge -Force }; exit 0 }
+      if (-not (Has-ActiveTask)) { if ($bridge) { Stop-Process -Name SPBridge -Force }; exit 0 }
     }
   }
   Start-Sleep -Seconds 5

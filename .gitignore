@@ -1,9 +1,9 @@
 # 构建产物
-tools/PclBridge/bin/
-tools/PclBridge/obj/
-tools/PclBridge/out/
-tools/PclBridge/pub/
-pcl/PclBridge.exe
+tools/SPBridge/bin/
+tools/SPBridge/obj/
+tools/SPBridge/out/
+tools/SPBridge/pub/
+host/SPBridge.exe
 
 # 本地安装生成（含路径/扩展 ID）
 pcl/com.pclbridge.bridge.json
@@ -29,3 +29,12 @@ Thumbs.db
 node_modules/
 pcl/*.exe
 pcl/*.bak*
+
+# SPBridge 宿主
+host/SPBridge.exe
+host/*.pdb
+host/bridge.json
+host/com.spbridge.bridge.json
+host/threads.txt
+host/watch.vbs
+host/*.bak*

@@ -5,8 +5,8 @@
     <Nullable>disable</Nullable>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>PclBridge</AssemblyName>
-    <RootNamespace>PclBridge</RootNamespace>
+    <AssemblyName>SPBridge</AssemblyName>
+    <RootNamespace>SPBridge</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>

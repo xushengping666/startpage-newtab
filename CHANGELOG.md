@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.41.0 / build 613
+
+- PclBridge 改名为 SPBridge：可执行文件、原生消息 ID（com.spbridge.bridge）、安装脚本与文档同步；扩展保留旧 ID 回退
+- 新增 Wallpaper Engine 壁纸模式：读取 Steam 创意工坊 431960 与 WE projects
+- 集成 WebWallGL 3.1.1（MIT）：scene.pkg 场景、web 网页、video 视频壁纸直接在浏览器渲染
+- 本地桥接新增 /we/list、/we/cover、/we/site/<id>/ 路由，支持 Range、CORS 与 WE 根目录围栏
+- 设置 → 背景与壁纸新增「WE 壁纸」选择与刷新
+- vendor 增加 WebWallGL 引擎与 MIT 许可；README 补充来源与用法
+
 ## 2.40.6 / build 612
 
 - 修复 `<dialog>` 不支持 `attachShadow` 导致全局 Dock / Alt+M 菜单完全不注入的问题

@@ -1,4 +1,4 @@
-/* 随浏览器启动：通过原生消息（Native Messaging）拉起 PclBridge，浏览器关闭时由 Chrome 结束它 */
+/* 随浏览器启动：通过原生消息（Native Messaging）拉起 SPBridge，浏览器关闭时由 Chrome 结束它 */
 var nativePort = null;
 var lastPclId = null;
 var nativeErr = "";
@@ -82,16 +82,26 @@ purgeInterruptedDownloads();
 
 function ensureNativeHost() {
   if (nativePort) return true;
-  try {
-    nativePort = chrome.runtime.connectNative("com.pclbridge.bridge");
-    if (chrome.runtime.lastError) { nativeErr = chrome.runtime.lastError.message || ""; }
-    nativePort.onDisconnect.addListener(function () {
-      nativeErr = (chrome.runtime.lastError && chrome.runtime.lastError.message) || "连接已断开";
-      nativePort = null;
-    });
-    setTimeout(function () { pushThreads(); pushDir(); }, 300);
-    return true;
-  } catch (e) { nativeErr = e.message || String(e); return false; }
+  var ids = ["com.spbridge.bridge", "com.spbridge.bridge"];
+  for (var i = 0; i < ids.length; i++) {
+    var p = null;
+    try {
+      p = chrome.runtime.connectNative(ids[i]);
+      if (chrome.runtime.lastError) {
+        nativeErr = chrome.runtime.lastError.message || "";
+        try { p.disconnect(); } catch (e0) {}
+        continue;
+      }
+      nativePort = p;
+      p.onDisconnect.addListener(function () {
+        nativeErr = (chrome.runtime.lastError && chrome.runtime.lastError.message) || "连接已断开";
+        if (nativePort === p) nativePort = null;
+      });
+      setTimeout(function () { pushThreads(); pushDir(); }, 300);
+      return true;
+    } catch (e) { nativeErr = e.message || String(e); }
+  }
+  return false;
 }
 chrome.storage.onChanged.addListener(function (ch, area) {
   if (area === "local" && ch.spDownloader) pushThreads();

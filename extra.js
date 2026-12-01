@@ -6,6 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var D = {
+    weId: "",
     overlay: 18, monet: true, monetVariant: "tonal", bgBlur: 0, glass: 15,
     showSeconds: true, blinkColon: true, showLunar: true,
     showWeather: true, city: "", wcache: null, fgWeather: "", memSave: true, glassMode: "blur", searchStyle: "glass", searchBorder: 2, searchWeight: 400, globalDock: true, globalDockCount: 8, dockHandle: true, dlEnabled: false, dlType: "pcl", dlDir: "", dlFollowBrowser: true, dlThreads: 8, dlEndpoint: "http://127.0.0.1:6800/jsonrpc", dlToken: "",
@@ -1479,7 +1480,7 @@
 
   var dlTypeRow = dlRow("接管下载",
     mkToggle("dlEnabled", "拦截浏览器下载"),
-    mkChoice("dlType", [["pcl", "PclBridge"], ["aria2", "aria2"], ["qb", "qBittorrent"]])
+    mkChoice("dlType", [["pcl", "SPBridge"], ["aria2", "aria2"], ["qb", "qBittorrent"]])
   );
 
   var dlStatusRow = dlRow("当前状态",
@@ -2498,4 +2499,98 @@
     return true;
   }
   if (!mount()) setTimeout(mount, 700);
+
+  /* ===== Wallpaper Engine（WebWallGL + 本机桥接） ===== */
+  (function () {
+  var SP = window.__sp; if (!SP) return;
+  var S = SP.S;
+  var $ = function (id) { return document.getElementById(id); };
+  var weItems = [], weInst = null, weLoading = null;
+  function weStatus(msg) { var el = $("weStatus"); if (el) el.textContent = msg || ""; }
+  function weBase() { return "http://127.0.0.1:6806"; }
+  function weLoadList(force) {
+    var sel = $("weSel"); if (!sel) return;
+    weStatus("读取中…");
+    fetch(weBase() + "/we/list", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      weItems = (j && j.items) || [];
+      sel.innerHTML = "";
+      weItems.forEach(function (it) {
+        var o = document.createElement("option"); o.value = it.id; o.textContent = (it.title || "未命名") + " · " + (it.type || "");
+        sel.appendChild(o);
+      });
+      var pick = S.weId && weItems.some(function (x) { return x.id === S.weId; }) ? S.weId : (weItems[0] && weItems[0].id);
+      if (pick) { sel.value = pick; window.__sp.S.weId = pick; try { SP.save(); } catch (e) {} }
+      weStatus(weItems.length ? (weItems.length + " 张") : "没有找到 WE 壁纸");
+      if (window.__sp.S.bgMode === "we" && pick) window.__spMountWe(pick);
+    }).catch(function () {
+      sel.innerHTML = "";
+      weStatus("SPBridge 未运行，无法读取 WE");
+    });
+  }
+  function loadWeEngine() {
+    if (window.WebWallGL) return Promise.resolve();
+    if (weLoading) return weLoading;
+    weLoading = new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = "vendor/webwallgl.global.min.js?v=613";
+      s.onload = function () { res(); };
+      s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
+      document.head.appendChild(s);
+    });
+    return weLoading;
+  }
+  window.__spMountWe = function (id) {
+    if (window.__sp.S.bgMode !== "we") return;
+    id = id || window.__sp.S.weId || (weItems[0] && weItems[0].id);
+    if (!id) { weLoadList(); return; }
+    var stage = $("weStage"); if (!stage) return;
+    if (!weItems.length) { weLoadList(); return; }
+    var item = weItems.filter(function (x) { return x.id === id; })[0];
+    if (!item) { weStatus("WE 壁纸不存在"); return; }
+    weStatus("加载 " + (item.title || "") + "…");
+    loadWeEngine().then(function () {
+      if (weInst) { try { weInst.destroy({ releasePkgCache: true }); } catch (e) {} weInst = null; }
+      stage.innerHTML = "";
+      return window.WebWallGL.mount(stage, {
+        source: window.WebWallGL.httpSource(weBase() + item.project),
+        fit: "cover"
+      });
+    }).then(function (inst) {
+      weInst = inst;
+      try { inst.setFit("cover"); } catch (e) {}
+      weStatus(item.title || "");
+    }).catch(function (err) {
+      weStatus("加载失败：" + ((err && err.message) || err));
+    });
+  };
+  window.__spUnmountWe = function () {
+    if (!weInst) return;
+    try { weInst.destroy({ releasePkgCache: true }); } catch (e) {}
+    weInst = null;
+    var stage = $("weStage"); if (stage) stage.innerHTML = "";
+  };
+  (function bindWe() {
+    var sel = $("weSel"), btn = $("weRefresh");
+    if (sel) sel.onchange = function () {
+      S.weId = sel.value; try { SP.save(); } catch (e) {}
+      if (S.bgMode === "we") window.__spMountWe(S.weId);
+    };
+    if (btn) btn.onclick = function () { weLoadList(true); };
+    document.addEventListener("visibilitychange", function () {
+      if (!weInst) return;
+      try { document.hidden ? weInst.pause() : weInst.resume(); } catch (e) {}
+    });
+    setTimeout(function () { weLoadList(); }, 600);
+  })();
+  window.addEventListener("load", function () {
+    var sel = $("weSel"), btn = $("weRefresh");
+    if (sel) sel.onchange = function () {
+      S.weId = sel.value; try { SP.save(); } catch (e) {}
+      if (S.bgMode === "we") window.__spMountWe(S.weId);
+    };
+    if (btn) btn.onclick = function () { weLoadList(true); };
+    weLoadList(true);
+  });
+  })();
+
 })();

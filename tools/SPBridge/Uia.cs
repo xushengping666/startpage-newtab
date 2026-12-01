@@ -6,7 +6,7 @@ using FlaUI.Core.AutomationElements;
 using FlaUI.UIA3;
 using FlaUI.Core.Definitions;
 
-namespace PclBridge
+namespace SPBridge
 {
     internal static class Uia
     {
@@ -40,7 +40,7 @@ namespace PclBridge
         {
             var m = msg ?? "";
             if (m.Contains("拒绝访问") || m.Contains("Access is denied") || m.Contains("0x80070005"))
-                return "拒绝访问：目标程序可能以管理员身份运行。UIA 和键鼠都无法跨权限操作，请以管理员身份运行 PclBridge，或改用普通权限的程序。";
+                return "拒绝访问：目标程序可能以管理员身份运行。UIA 和键鼠都无法跨权限操作，请以管理员身份运行 SPBridge，或改用普通权限的程序。";
             return m;
         }
 

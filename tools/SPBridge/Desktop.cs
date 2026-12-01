@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace PclBridge
+namespace SPBridge
 {
     internal static class Desk
     {

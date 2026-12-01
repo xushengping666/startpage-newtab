@@ -8,10 +8,12 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace PclBridge
+namespace SPBridge
 {
     /// <summary>
     /// 本地中转下载器：多线程 Range 分段下载（PCL 风格），通过 127.0.0.1:6806 供浏览器扩展调用。
@@ -252,7 +254,7 @@ namespace PclBridge
         static readonly object _npLock = new object();
         static DateTime _npAt = DateTime.MinValue;
         static (string state, string title, string artist, string album, double pos, double dur, string cover) _npCache = ("", "", "", "", 0, 0, "");
-        static string _coverPath = Path.Combine(Path.GetTempPath(), "pclbridge-cover.bin");
+        static string _coverPath = Path.Combine(Path.GetTempPath(), "spbridge-cover.bin");
 
         static Task<T> OnStaAsync<T>(Func<Task<T>> fn)
         {
@@ -391,7 +393,7 @@ namespace PclBridge
 
         static string VolScriptPath()
         {
-            var path = Path.Combine(Path.GetTempPath(), "pclbridge-vol.ps1");
+            var path = Path.Combine(Path.GetTempPath(), "spbridge-vol.ps1");
             if (File.Exists(path)) return path;
             var sb = new StringBuilder();
             sb.AppendLine("$ErrorActionPreference = 'Stop'");
@@ -569,11 +571,11 @@ namespace PclBridge
             try
             {
                 var dir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-                var exePath = Path.Combine(dir, "PclBridge.exe");
-                var manifestPath = Path.Combine(dir, "com.pclbridge.bridge.json");
+                var exePath = Path.Combine(dir, "SPBridge.exe");
+                var manifestPath = Path.Combine(dir, "com.spbridge.bridge.json");
                 var manifest = new
                 {
-                    name = "com.pclbridge.bridge",
+                    name = "com.spbridge.bridge",
                     description = "PCL 下载中转",
                     path = exePath,
                     type = "stdio",
@@ -588,7 +590,7 @@ namespace PclBridge
                 };
                 foreach (var sub in subs)
                 {
-                    using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(sub + @"\com.pclbridge.bridge");
+                    using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(sub + @"\com.spbridge.bridge");
                     k?.SetValue(null, manifestPath);
                 }
                 try { File.WriteAllText(Path.Combine(dir, "threads.txt"), threads.ToString()); } catch { }
@@ -632,7 +634,7 @@ namespace PclBridge
             try { listener.Start(); }
             catch (Exception ex) { Console.WriteLine("端口占用或无法监听: " + ex.Message); return 1; }
 
-            Console.WriteLine("PclBridge 已启动: http://127.0.0.1:" + port + "/");
+            Console.WriteLine("SPBridge 已启动: http://127.0.0.1:" + port + "/");
             Console.WriteLine("保存目录: " + DefaultDir);
             Console.WriteLine("默认线程数: " + DefaultThreads);
             Console.WriteLine(string.IsNullOrEmpty(_proxy) ? "代理: 未使用" : ("代理: " + _proxy));
@@ -757,6 +759,227 @@ namespace PclBridge
             ctx.Response.ContentLength64 = buf.Length;
             ctx.Response.OutputStream.Write(buf, 0, buf.Length);
             ctx.Response.Close();
+        }
+
+        // ===== Wallpaper Engine 只读素材源 =====
+        static readonly object WeLock = new object();
+        static List<object> _weItems = null;
+        static DateTime _weAt = DateTime.MinValue;
+
+        static string Hex(string s) => Convert.ToHexString(Encoding.UTF8.GetBytes(s)).ToLowerInvariant();
+        static string Unhex(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length % 2 != 0) return "";
+            try { return Encoding.UTF8.GetString(Convert.FromHexString(s)); } catch { return ""; }
+        }
+
+        static string SteamInstall()
+        {
+            try
+            {
+                using var k = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
+                var v = k?.GetValue("SteamPath") as string;
+                if (!string.IsNullOrWhiteSpace(v)) return v.Replace('/', '\\');
+            }
+            catch { }
+            foreach (var d in new[] { @"C:\Program Files (x86)\Steam", @"C:\Program Files\Steam", @"D:\Apps\Steam" })
+                if (Directory.Exists(d)) return d;
+            return "";
+        }
+
+        static List<string> SteamLibraries()
+        {
+            var roots = new List<string>();
+            var steam = SteamInstall();
+            if (!string.IsNullOrWhiteSpace(steam)) roots.Add(steam);
+            try
+            {
+                var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+                if (File.Exists(vdf))
+                {
+                    foreach (Match m in Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s*\"([^\"]+)\""))
+                    {
+                        var x = m.Groups[1].Value.Replace("\\\\", "\\");
+                        if (!roots.Contains(x, StringComparer.OrdinalIgnoreCase)) roots.Add(x);
+                    }
+                }
+            }
+            catch { }
+            return roots;
+        }
+
+        static List<string> WeRoots()
+        {
+            var roots = new List<string>();
+            foreach (var lib in SteamLibraries())
+            {
+                roots.Add(Path.Combine(lib, "steamapps", "workshop", "content", "431960"));
+                var we = Path.Combine(lib, "steamapps", "common", "wallpaper_engine");
+                roots.Add(Path.Combine(we, "projects", "myprojects"));
+                roots.Add(Path.Combine(we, "projects"));
+            }
+            return roots.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        static string WeStr(JsonElement e, string name)
+        {
+            try { return e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : ""; }
+            catch { return ""; }
+        }
+
+        static List<object> ScanWe()
+        {
+            lock (WeLock)
+            {
+                if (_weItems != null && (DateTime.UtcNow - _weAt).TotalSeconds < 3) return _weItems;
+                var items = new List<object>();
+                foreach (var root in WeRoots())
+                {
+                    string[] dirs;
+                    try { dirs = Directory.GetDirectories(root); } catch { continue; }
+                    foreach (var dir in dirs)
+                    {
+                        var pj = Path.Combine(dir, "project.json");
+                        if (!File.Exists(pj)) continue;
+                        try
+                        {
+                            using var doc = JsonDocument.Parse(File.ReadAllText(pj));
+                            var e = doc.RootElement;
+                            var title = WeStr(e, "title");
+                            var type = WeStr(e, "type").ToLowerInvariant();
+                            var file = WeStr(e, "file");
+                            var preview = WeStr(e, "preview");
+                            if (string.IsNullOrWhiteSpace(type)) type = "scene";
+                            if (type == "application") continue;
+                            if (string.IsNullOrWhiteSpace(preview)) preview = "preview.jpg";
+                            var pv = Path.Combine(dir, preview);
+                            var id = Hex(Path.GetFullPath(dir));
+                            items.Add(new
+                            {
+                                id,
+                                title = string.IsNullOrWhiteSpace(title) ? Path.GetFileName(dir) : title,
+                                type,
+                                cover = File.Exists(pv) ? "/we/cover?id=" + id : "",
+                                project = "/we/site/" + id + "/"
+                            });
+                        }
+                        catch { }
+                    }
+                }
+                _weItems = items.OrderBy(x => (string)x.GetType().GetProperty("title")?.GetValue(x) ?? "").ToList();
+                _weAt = DateTime.UtcNow;
+                return _weItems;
+            }
+        }
+
+        static bool WeAllowed(string dir)
+        {
+            var full = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar);
+            foreach (var root in WeRoots())
+            {
+                var r = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
+                if (full.Equals(r, StringComparison.OrdinalIgnoreCase) || full.StartsWith(r + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        static string WeMime(string path)
+        {
+            var e = Path.GetExtension(path).ToLowerInvariant();
+            return e switch
+            {
+                ".png" => "image/png", ".jpg" or ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".webp" => "image/webp",
+                ".mp4" => "video/mp4", ".webm" => "video/webm", ".json" => "application/json; charset=utf-8",
+                ".js" or ".mjs" => "text/javascript; charset=utf-8", ".html" or ".htm" => "text/html; charset=utf-8",
+                ".css" => "text/css; charset=utf-8", ".glb" => "model/gltf-binary", ".gltf" => "model/gltf+json",
+                ".tex" => "application/octet-stream", ".pkg" => "application/octet-stream",
+                _ => "application/octet-stream"
+            };
+        }
+
+        static void ServeWeFile(HttpListenerContext ctx, string full)
+        {
+            if (!File.Exists(full)) { Json(ctx, 404, new { ok = false, error = "file not found" }); return; }
+            var fi = new FileInfo(full);
+            long start = 0, end = fi.Length - 1;
+            bool partial = false;
+            var range = ctx.Request.Headers["Range"] ?? "";
+            if (range.StartsWith("bytes=", StringComparison.OrdinalIgnoreCase))
+            {
+                var parts = range.Substring(6).Split('-');
+                if (parts.Length == 2 && long.TryParse(parts[0], out var s)) start = Math.Max(0, s);
+                if (parts.Length == 2 && long.TryParse(parts[1], out var e2) && e2 >= start) end = Math.Min(fi.Length - 1, e2);
+                if (start > end) { ctx.Response.StatusCode = 416; ctx.Response.Headers["Content-Range"] = "bytes */" + fi.Length; ctx.Response.Close(); return; }
+                partial = true;
+            }
+            try
+            {
+                Cors(ctx);
+                ctx.Response.Headers["Access-Control-Allow-Headers"] = "Range";
+                ctx.Response.Headers["Access-Control-Expose-Headers"] = "Content-Range, Content-Length, Accept-Ranges";
+                ctx.Response.Headers["Accept-Ranges"] = "bytes";
+                ctx.Response.Headers["Cache-Control"] = "no-store";
+                ctx.Response.ContentType = WeMime(full);
+                ctx.Response.StatusCode = partial ? 206 : 200;
+                if (partial) ctx.Response.Headers["Content-Range"] = "bytes " + start + "-" + end + "/" + fi.Length;
+                var len = end - start + 1;
+                ctx.Response.ContentLength64 = len;
+                if (ctx.Request.HttpMethod == "HEAD") { ctx.Response.Close(); return; }
+                using var fs2 = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                fs2.Seek(start, SeekOrigin.Begin);
+                var buf = new byte[64 * 1024];
+                long left = len;
+                while (left > 0)
+                {
+                    int n = fs2.Read(buf, 0, (int)Math.Min(buf.Length, left));
+                    if (n <= 0) break;
+                    ctx.Response.OutputStream.Write(buf, 0, n);
+                    left -= n;
+                }
+                ctx.Response.OutputStream.Close();
+            }
+            catch { try { ctx.Response.Abort(); } catch { } }
+        }
+
+        static async Task HandleWe(HttpListenerContext ctx)
+        {
+            var origin = ctx.Request.Headers["Origin"] ?? "";
+            if (!string.IsNullOrWhiteSpace(origin) && origin != "null" && !origin.StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase) && !origin.StartsWith("edge-extension://", StringComparison.OrdinalIgnoreCase))
+            { Json(ctx, 403, new { ok = false, error = "origin not allowed" }); return; }
+            var raw = ctx.Request.Url!.AbsolutePath;
+            if (raw.Equals("/we/list", StringComparison.OrdinalIgnoreCase))
+            {
+                Json(ctx, 200, new { ok = true, items = ScanWe() });
+                return;
+            }
+            if (raw.Equals("/we/cover", StringComparison.OrdinalIgnoreCase))
+            {
+                var id = ctx.Request.QueryString["id"] ?? "";
+                var dir = Unhex(id);
+                if (!WeAllowed(dir)) { Json(ctx, 403, new { ok = false, error = "forbidden" }); return; }
+                var pj = Path.Combine(dir, "project.json");
+                string preview = "preview.jpg";
+                try { using var doc = JsonDocument.Parse(File.ReadAllText(pj)); var p = WeStr(doc.RootElement, "preview"); if (!string.IsNullOrWhiteSpace(p)) preview = p; } catch { }
+                ServeWeFile(ctx, Path.GetFullPath(Path.Combine(dir, preview)));
+                return;
+            }
+            if (raw.StartsWith("/we/site/", StringComparison.OrdinalIgnoreCase))
+            {
+                var tail = raw.Substring("/we/site/".Length);
+                int slash = tail.IndexOf('/');
+                var id = slash >= 0 ? tail.Substring(0, slash) : tail;
+                var rel = slash >= 0 ? tail.Substring(slash + 1) : "";
+                var dir = Unhex(id);
+                if (!WeAllowed(dir)) { Json(ctx, 403, new { ok = false, error = "forbidden" }); return; }
+                if (string.IsNullOrWhiteSpace(rel)) rel = "project.json";
+                var full = Path.GetFullPath(Path.Combine(dir, Uri.UnescapeDataString(rel)));
+                var baseDir = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar);
+                if (!full.Equals(baseDir, StringComparison.OrdinalIgnoreCase) && !full.StartsWith(baseDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                { Json(ctx, 403, new { ok = false, error = "path escape" }); return; }
+                ServeWeFile(ctx, full);
+                return;
+            }
+            Json(ctx, 404, new { ok = false, error = "unknown we route" });
         }
 
         static async Task Handle(HttpListenerContext ctx)
@@ -961,6 +1184,7 @@ namespace PclBridge
                     catch (Exception ex) { Json(ctx, 500, new { ok = false, error = ex.Message }); }
                     return;
                 }
+                if (path.StartsWith("/we/", StringComparison.OrdinalIgnoreCase)) { await HandleWe(ctx); return; }
                 if (path == "/status" || path == "/api/status")
                 {
                     PruneTasks();
@@ -971,7 +1195,7 @@ namespace PclBridge
                 {
                     bool elevated = false;
                     try { using var id = System.Security.Principal.WindowsIdentity.GetCurrent(); var pr = new System.Security.Principal.WindowsPrincipal(id); elevated = pr.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator); } catch { }
-                    Json(ctx, 200, new { ok = true, name = "PclBridge", version = "1.2", dir = DefaultDir, threads = DefaultThreads, elevated });
+                    Json(ctx, 200, new { ok = true, name = "SPBridge", version = "1.2", dir = DefaultDir, threads = DefaultThreads, elevated });
                     return;
                 }
                 if (path == "/nowplaying" || path == "/api/nowplaying")
@@ -1026,7 +1250,7 @@ namespace PclBridge
                         try
                         {
                             var bytes = await SpHttp.GetByteArrayAsync(_spCoverUrl);
-                            var tmp = Path.Combine(Path.GetTempPath(), "pclbridge-cover.jpg");
+                            var tmp = Path.Combine(Path.GetTempPath(), "spbridge-cover.jpg");
                             File.WriteAllBytes(tmp, bytes);
                             _spCoverPath = tmp;
                             Bin(ctx, tmp, "image/jpeg");
@@ -1183,7 +1407,7 @@ namespace PclBridge
             {
                 Directory.CreateDirectory(dir);
                 using var head = new HttpRequestMessage(HttpMethod.Head, url);
-                head.Headers.UserAgent.ParseAdd("Mozilla/5.0 PclBridge");
+                head.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                 HttpResponseMessage? resp = null;
                 try { resp = await Http.SendAsync(head); } catch { }
 
@@ -1201,7 +1425,7 @@ namespace PclBridge
                     try
                     {
                         using var probe = new HttpRequestMessage(HttpMethod.Get, url);
-                        probe.Headers.UserAgent.ParseAdd("Mozilla/5.0 PclBridge");
+                        probe.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                         probe.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 0);
                         using var pr = await Http.SendAsync(probe, HttpCompletionOption.ResponseHeadersRead);
                         if (pr.StatusCode == System.Net.HttpStatusCode.PartialContent)
@@ -1287,7 +1511,7 @@ namespace PclBridge
             {
                 using var req = new HttpRequestMessage(HttpMethod.Get, url);
                 req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(ranges[idx].Start, ranges[idx].End);
-                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 PclBridge");
+                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                 using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
                 using var ms = new MemoryStream();
                 using var s = await r.Content.ReadAsStreamAsync(ct);

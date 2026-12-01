@@ -29,13 +29,14 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
   - 菜单「已添加」旁有「同步书签」按钮可手动刷新
   - **右键任一菜单项 → 加入 Dock** 即可放到桌面栏
 - 全局 Dock：任何网页都能唤出同一排快捷方式——鼠标在屏幕底部停留 0.3 秒，或按 `Alt + J`；显示 2.5 秒后自动收起，滚动/点击页面立刻隐藏
-- 壁纸：静态渐变 / 图片 / 视频，支持轮播、遮罩、模糊
+- 壁纸：静态渐变 / 图片 / 视频 / Wallpaper Engine，支持轮播、遮罩、模糊
+- Wallpaper Engine：通过本机 SPBridge + WebWallGL 直接渲染 `scene` 场景、`web` 网页、`video` 视频壁纸（Scene 不需要 WE 在后台运行）
 - 主题：深色 / 浅色 / 跟随时间 / 跟随系统
 - 莫奈取色：从图片、视频当前帧或渐变背景提取源色，生成 Material You 深浅色板；可选标准 TonalSpot 或鲜艳 Vibrant
 - 三种页面样式，设置 → 外观 → 页面样式里带预览图切换
 
 **Windows 增强（可选）**
-- 多线程下载：浏览器下载交给本地 `PclBridge`，HTTP Range 分段并发（1–64 线程），带进度/暂停/继续
+- 多线程下载：浏览器下载交给本地 `SPBridge`，HTTP Range 分段并发（1–64 线程），带进度/暂停/继续
 - 音乐组件：屏幕左侧吸一张黑胶唱片，点开有封面、歌名、控制、进度、音量；封面主色会染到卡片
 - 播放控制走 Windows 系统媒体会话（SMTC），暂停抬针、播放旋转
 
@@ -71,9 +72,19 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 - 或者把图片/视频直接**拖到页面上**
 - 或者命名为 **bg.mp4** / **bg.jpg** 放进扩展目录
 
+### Wallpaper Engine 壁纸
+
+需要本机 **SPBridge** 正在运行（安装下载器时会一起注册）。
+
+1. 设置 → 背景与壁纸 → 模式选 **WE 壁纸**
+2. 下拉框会列出 Steam 创意工坊 `431960` 和 WE `projects` 里的项目
+3. 选一个即可：`scene` 场景由 WebWallGL 实时渲染，`web` 网页壁纸和 `video` 视频壁纸也能直接播放
+
+Scene 壁纸不需要 Wallpaper Engine 在后台运行；复杂场景仍受显卡和 WebGL 性能影响。
+
 ### 下载器 / 音乐组件（可选）
 
-需要 **PclBridge.exe**（Windows 原生宿主）：
+需要 **SPBridge.exe**（Windows 原生宿主）：
 
 1. 双击解压目录里的 **tools\安装下载器.bat**
 2. **完全关闭浏览器**（任务管理器确认没有 msedge.exe），重新打开
@@ -130,7 +141,8 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 
 | 项 | 作用 |
 | --- | --- |
-| 模式 | 渐变最省电；图片/视频更有氛围 |
+| 模式 | 渐变最省电；图片/视频更有氛围；WE 壁纸直接读 Wallpaper Engine 创意工坊 |
+| WE 壁纸 | 需要 SPBridge；列出 Wallpaper Engine 的 scene/web/video 项目，选中即实时渲染 |
 | 来源 | 选本地图片/视频，或把 `bg.mp4` / `bg.jpg` 放进扩展文件夹 |
 | 当前壁纸 | 显示当前壁纸；读取失败点「存储自检」 |
 | 壁纸遮罩 | 黑色蒙层浓度，越高文字越清楚 |
@@ -183,7 +195,7 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 | 搜索前缀 | 开启 `!b` `!g` 等临时切换引擎 |
 | 快捷键 | 页面内快捷键总开关 |
 | 后台释放视频内存 | 切走时释放视频解码内存 |
-| 拦截浏览器下载 | 把下载交给本机 PclBridge |
+| 拦截浏览器下载 | 把下载交给本机 SPBridge |
 | 当前状态 / 线程数 / 保存目录 / 下载通知 | 下载器连接与行为 |
 | 接口地址 | 本机下载器地址，默认 `http://127.0.0.1:6806` |
 
@@ -264,7 +276,7 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 
 - 运行器直接在扩展页面里执行（`chrome.tabs` + `chrome.scripting`），不依赖后台 Worker
 - 按 steps 顺序执行；失败步骤记入日志，最后提示「完成 / N 处失败」
-- 桌面步骤（app/uia/win/keys/click）需要 PclBridge 在运行
+- 桌面步骤（app/uia/win/keys/click）需要 SPBridge 在运行
 
 ### 步骤类型
 
@@ -320,7 +332,7 @@ uia 的 `action` 支持：invoke / set / get / toggle / focus / click。
 | click | 点击 `selector` |
 | key | 向 `selector` 发按键（默认 Enter） |
 | js | 在页面里执行一段 JS（受目标网站 CSP 限制） |
-| app | 启动桌面应用：`{"type":"app","path":"calc.exe"}`，可加 `args` / `dir`；需要 PclBridge 在运行 |
+| app | 启动桌面应用：`{"type":"app","path":"calc.exe"}`，可加 `args` / `dir`；需要 SPBridge 在运行 |
 | win | 聚焦窗口：`{"type":"win","title":"计算器"}` |
 | keys | 向窗口发送文字：`{"type":"keys","title":"计算器","text":"1+1","enter":true}` |
 | click | 点击：`{"type":"click","x":100,"y":200}`，或 `title` + `rx`/`ry` 相对窗口 |
@@ -330,14 +342,14 @@ uia 的 `action` 支持：invoke / set / get / toggle / focus / click。
 
 ### 启动桌面应用
 
-脚本里用 `app` 步骤，需要本机 **PclBridge** 在运行（安装下载器后自动启动）：
+脚本里用 `app` 步骤，需要本机 **SPBridge** 在运行（安装下载器后自动启动）：
 
 ```json
 {"type":"app","path":"calc.exe"}
 {"type":"app","path":"C:\\Program Files\\Tencent\\WeChat\\WeChat.exe"}
 ```
 
-PclBridge 的 `/launch` 只接受 `Origin: chrome-extension://` 的调用，普通网页无法调用。
+SPBridge 的 `/launch` 只接受 `Origin: chrome-extension://` 的调用，普通网页无法调用。
 
 ### 示教 → AI 补全 → 导入
 
@@ -378,7 +390,7 @@ PclBridge 的 `/launch` 只接受 `Origin: chrome-extension://` 的调用，普�
 3. 用「+ 打开网页 / + 等待 / + 聚焦窗口」补前置步骤
 4. 保存 → 运行
 
-也可以用 PclBridge 的 `/uia/tree?title=窗口名` 导出控件名，再让 AI 写步骤。
+也可以用 SPBridge 的 `/uia/tree?title=窗口名` 导出控件名，再让 AI 写步骤。
 
 ### UI Automation（推荐）
 
@@ -398,11 +410,11 @@ PclBridge 的 `/launch` 只接受 `Origin: chrome-extension://` 的调用，普�
 
 支持 action：`invoke` / `set` / `get` / `toggle` / `focus` / `click`。
 
-控件名因应用和系统语言而异，可用 PclBridge 的 `/uia/tree?title=窗口名` 查看。
+控件名因应用和系统语言而异，可用 SPBridge 的 `/uia/tree?title=窗口名` 查看。
 
 ### 桌面自动化（键鼠兜底）
 
-需要 PclBridge 在运行。先聚焦窗口再发按键：
+需要 SPBridge 在运行。先聚焦窗口再发按键：
 
 ```json
 [
@@ -472,6 +484,7 @@ AI 直接写扩展根目录的 [scripts.json](scripts.json)：
 
 | 版本 | 内容 |
 |---|---|
+| 2.41.0 | SPBridge 改名；Wallpaper Engine scene/web/video 壁纸（WebWallGL + 本地桥接） |
 | 2.40.3 | 全局 Dock 使用构造样式表与 top-layer dialog，修复 Chrome CSP / 图片页定位 |
 | 2.39.9 | 补充 Material Color Utilities 开源许可与来源说明 |
 | 2.39.8 | 样式三 Material You 重构、莫奈取色（图片/视频/渐变）、TonalSpot/Vibrant、播放器与设置动画、拖拽自动滚动、三样式卡片统一 |
@@ -498,7 +511,7 @@ AI 直接写扩展根目录的 [scripts.json](scripts.json)：
 
 **更新后？** 扩展管理页点卡片上的「重新加载」。
 
-**Chrome 全局 Dock 跑到左上 / 没有胶囊背景？** 2.40.6 起 Dock 关键定位/背景直接内联到元素，并同时使用构造样式表 + top-layer dialog；2.40.4 同步修复 Alt+M 收藏菜单。到扩展管理页重新加载后生效。PclBridge 与全局 Dock 无关。
+**Chrome 全局 Dock 跑到左上 / 没有胶囊背景？** 2.40.6 起 Dock 关键定位/背景直接内联到元素，并同时使用构造样式表 + top-layer dialog；2.40.4 同步修复 Alt+M 收藏菜单。到扩展管理页重新加载后生效。SPBridge 与全局 Dock 无关。
 
 **启动时白屏一下？** 浏览器在新标签页提交前会先画一张空白页，扩展页面无法覆盖这段；项目已移除启动遮罩和启动色缓存，页面会直接渲染。不同 Edge 版本白帧长度不同，目前没有可靠的页面内方案。
 
@@ -509,13 +522,15 @@ AI 直接写扩展根目录的 [scripts.json](scripts.json)：
 | 资源 | 用途 | 说明 |
 |---|---|---|
 | [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) | 莫奈 / Material You 取色 | Apache-2.0，0.4.0，见 `vendor/README.md` |
+| [WebWallGL](https://github.com/oneincase/webwallgl) | Wallpaper Engine scene/web 浏览器渲染 | MIT，3.1.1，见 `vendor/WEBWALLGL-LICENSE` |
+| [dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) | WE 场景/媒体桥接参考 | MIT |
 | [Open-Meteo](https://open-meteo.com/) | 天气 / 城市搜索 | 免费、无需 Key |
 | [今日诗词](https://www.jinrishici.com/) | 每日一句 | v1.jinrishici.com |
 | Bing / 百度搜索建议 | 搜索联想 | 对应官方接口 |
 | [favicon.cccyun.cc](https://favicon.cccyun.cc/) | 站点图标抓取 | 图标版权归各站点 |
 | [SPlayer](https://github.com/imsyy/SPlayer) | 测试用播放器 | 无代码依赖，任何支持系统媒体会话的播放器都行 |
 | PCL2 | 命名与分段下载思路参考 | 无代码关联 |
-| aria2 | 可选下载后端 | 默认用内置 PclBridge |
+| aria2 | 可选下载后端 | 默认用内置 SPBridge |
 
 - 代码为原创，[MIT](LICENSE) 许可；第三方接口各有条款，商业使用请自行确认
 - README 截图里的壁纸、插画、封面是**本地个人素材，不在仓库内**，版权归原作者
@@ -532,13 +547,13 @@ background.js  下载拦截 / 原生消息 / 通知
 ui-*.css       样式一/二玻璃、样式三 Material You、播放器、搜索与深浅覆盖
 vendor/monet.js  Material Color Utilities 离线包
 dock.css dock.js  全局浮动 Dock（Shadow DOM 注入）
-tools/PclBridge   宿主源码（C# / .NET 8）
+tools/SPBridge   宿主源码（C# / .NET 8）
 ~~~
 
 构建宿主：
 
 ~~~
-cd tools/PclBridge
+cd tools/SPBridge
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../../pcl
 ~~~
 

@@ -7,8 +7,8 @@
 )
 $ErrorActionPreference = "Stop"
 $root   = Split-Path -Parent $PSScriptRoot
-$pclDir = Join-Path $root "pcl"
-$exe    = Join-Path $pclDir "PclBridge.exe"
+$pclDir = Join-Path $root "host"
+$exe    = Join-Path $pclDir "SPBridge.exe"
 $cfg    = Join-Path $pclDir "bridge.json"
 
 if (-not (Test-Path $exe)) { Write-Host ("找不到 " + $exe) -ForegroundColor Red; exit 1 }
@@ -63,23 +63,23 @@ if ($busy -gt 0 -and (-not $Force)) {
   Write-Host "等任务结束，或加 -Force 强制安装" -ForegroundColor Yellow
   exit 2
 }
-Get-Process PclBridge -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process SPBridge -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 400
 
 $manifest = @{
-  name = "com.pclbridge.bridge"
-  description = "PclBridge 多线程下载器"
+  name = "com.spbridge.bridge"
+  description = "SPBridge 多线程下载器"
   path = $exe
   type = "stdio"
   allowed_origins = @("chrome-extension://$ExtId/")
 } | ConvertTo-Json -Depth 4
-$mfPath = Join-Path $pclDir "com.pclbridge.bridge.json"
+$mfPath = Join-Path $pclDir "com.spbridge.bridge.json"
 [System.IO.File]::WriteAllText($mfPath, $manifest, (New-Object System.Text.UTF8Encoding($false)))
 
 $keys = @(
-  "HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\com.pclbridge.bridge",
-  "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.pclbridge.bridge",
-  "HKCU:\Software\Chromium\NativeMessagingHosts\com.pclbridge.bridge"
+  "HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\com.spbridge.bridge",
+  "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.spbridge.bridge",
+  "HKCU:\Software\Chromium\NativeMessagingHosts\com.spbridge.bridge"
 )
 foreach ($key in $keys) {
   New-Item -Path $key -Force | Out-Null
