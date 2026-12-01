@@ -808,6 +808,16 @@ namespace SPBridge
             return roots;
         }
 
+        static string WeConfigPath()
+        {
+            foreach (var lib in SteamLibraries())
+            {
+                var c = Path.Combine(lib, "steamapps", "common", "wallpaper_engine", "config.json");
+                if (File.Exists(c)) return c;
+            }
+            return "";
+        }
+
         static List<string> WeRoots()
         {
             var roots = new List<string>();
@@ -853,6 +863,11 @@ namespace SPBridge
                             if (type == "application") continue;
                             if (string.IsNullOrWhiteSpace(preview)) preview = "preview.jpg";
                             var pv = Path.Combine(dir, preview);
+                            var main = file;
+                            if (type == "scene" && main.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                                main = Path.GetFileNameWithoutExtension(main) + ".pkg";
+                            long size = 0;
+                            try { var mf = Path.Combine(dir, main); if (File.Exists(mf)) size = new FileInfo(mf).Length; } catch { }
                             var id = Hex(Path.GetFullPath(dir));
                             items.Add(new
                             {
@@ -860,7 +875,7 @@ namespace SPBridge
                                 title = string.IsNullOrWhiteSpace(title) ? Path.GetFileName(dir) : title,
                                 type,
                                 cover = File.Exists(pv) ? "/we/cover?id=" + id : "",
-                                project = "/we/site/" + id + "/"
+                                size, project = "/we/site/" + id + "/"
                             });
                         }
                         catch { }
@@ -941,6 +956,69 @@ namespace SPBridge
             catch { try { ctx.Response.Abort(); } catch { } }
         }
 
+        static Dictionary<string, object> WeUserProps(string dir)
+        {
+            var result = new Dictionary<string, object>();
+            try
+            {
+                var projectJson = Path.Combine(dir, "project.json");
+                if (!File.Exists(projectJson)) return result;
+                var file = "";
+                using (var doc = JsonDocument.Parse(File.ReadAllText(projectJson)))
+                    file = WeStr(doc.RootElement, "file");
+                var candidates = new List<string>();
+                if (!string.IsNullOrWhiteSpace(file))
+                {
+                    candidates.Add(Path.GetFullPath(Path.Combine(dir, file)));
+                    if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(Path.GetFullPath(Path.Combine(dir, Path.GetFileNameWithoutExtension(file) + ".pkg")));
+                }
+                foreach (var f in Directory.Exists(dir) ? Directory.GetFiles(dir, "*.pkg") : Array.Empty<string>())
+                    candidates.Add(Path.GetFullPath(f));
+                var norm = new HashSet<string>(candidates.Select(x => x.Replace('\\', '/').ToLowerInvariant()));
+
+                var cfg = WeConfigPath();
+                if (!File.Exists(cfg)) return result;
+                using var cdoc = JsonDocument.Parse(File.ReadAllText(cfg));
+                JsonElement wprops;
+                if (!TryFindWeProps(cdoc.RootElement, out wprops)) return result;
+                foreach (var kv in wprops.EnumerateObject())
+                {
+                    var key = kv.Name.Replace('\\', '/').ToLowerInvariant();
+                    if (!norm.Contains(key) || kv.Value.ValueKind != JsonValueKind.Object) continue;
+                    foreach (var mon in kv.Value.EnumerateObject())
+                    {
+                        if (mon.Value.ValueKind != JsonValueKind.Object) continue;
+                        var parsed = JsonSerializer.Deserialize<Dictionary<string, object>>(mon.Value.GetRawText());
+                        if (parsed != null) foreach (var p in parsed) result[p.Key] = p.Value;
+                        break;
+                    }
+                    break;
+                }
+            }
+            catch { }
+            return result;
+        }
+
+        static bool TryFindWeProps(JsonElement el, out JsonElement found)
+        {
+            found = default;
+            if (el.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var p in el.EnumerateObject())
+                {
+                    if (p.Name.Equals("wproperties", StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.Object)
+                    { found = p.Value; return true; }
+                    if (TryFindWeProps(p.Value, out found)) return true;
+                }
+            }
+            else if (el.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var x in el.EnumerateArray()) if (TryFindWeProps(x, out found)) return true;
+            }
+            return false;
+        }
+
         static async Task HandleWe(HttpListenerContext ctx)
         {
             var origin = ctx.Request.Headers["Origin"] ?? "";
@@ -961,6 +1039,14 @@ namespace SPBridge
                 string preview = "preview.jpg";
                 try { using var doc = JsonDocument.Parse(File.ReadAllText(pj)); var p = WeStr(doc.RootElement, "preview"); if (!string.IsNullOrWhiteSpace(p)) preview = p; } catch { }
                 ServeWeFile(ctx, Path.GetFullPath(Path.Combine(dir, preview)));
+                return;
+            }
+            if (raw.Equals("/we/wprops", StringComparison.OrdinalIgnoreCase))
+            {
+                var id = ctx.Request.QueryString["id"] ?? "";
+                var dir = Unhex(id);
+                if (!WeAllowed(dir)) { Json(ctx, 403, new { ok = false, error = "forbidden" }); return; }
+                Json(ctx, 200, new { ok = true, props = WeUserProps(dir) });
                 return;
             }
             if (raw.StartsWith("/we/site/", StringComparison.OrdinalIgnoreCase))

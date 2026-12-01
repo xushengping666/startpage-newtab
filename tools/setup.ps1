@@ -24,6 +24,12 @@ if (-not $SkipHost) {
   try {
     & (Join-Path $Target "tools\install-host.ps1") -Force:$Force | Out-Null
     Write-Host "原生宿主已注册（下载器可用）" -ForegroundColor Green
+    try {
+      & (Join-Path $Target "tools\install-watch.ps1") | Out-Null
+      Write-Host "已安装登录自启守护（SPBridge 随 Edge 启动）" -ForegroundColor Green
+    } catch {
+      Write-Host ("自启守护安装失败：" + $_.Exception.Message) -ForegroundColor Yellow
+    }
   } catch {
     Write-Host ("原生宿主注册失败：" + $_.Exception.Message) -ForegroundColor Yellow
   }

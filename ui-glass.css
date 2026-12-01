@@ -234,7 +234,7 @@ html:not(.ui-test):not(.monet-off) body form.search {
 }
 html:not(.ui-test):not(.monet-off) body .dock {
   background: var(--g-glass-high) !important;
-  backdrop-filter: blur(30px) saturate(185%) !important;
+  backdrop-filter: blur(var(--glass)) saturate(185%) !important;
   box-shadow: 0 20px 50px rgba(8,6,18,.22),
               inset 0 1px 0 rgba(255,255,255,.28),
               inset 0 0 0 1px color-mix(in srgb, var(--monet-outline, #79747E) 18%, transparent) !important;

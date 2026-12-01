@@ -1,7 +1,7 @@
 
 (function () {
   var KEY = "startpage.v2";
-  var DEF = { engine: "bing", monet: true, monetVariant: "tonal", bgMode: "video", weId: "", img: "", clock24: true, theme: "auto", mode: "standard", dockAlpha: 40, font: "system", clockWeight: 400, historyLimit: 12, fgSearch: "", fgClock: "", fgBorder: "", history: [], scripts: [],
+  var DEF = { engine: "bing", monet: true, monetVariant: "tonal", bgMode: "video", weId: "", weProps: {}, weAutoBigIds: [], img: "", clock24: true, theme: "auto", mode: "standard", dockAlpha: 40, dockSize: 50, dockSize2: 50, dockSize3: 50, font: "system", clockWeight: 400, historyLimit: 12, fgSearch: "", fgClock: "", fgBorder: "", history: [], scripts: [],
     shortcuts: [
     { name: "哔哩哔哩", url: "https://www.bilibili.com", icon: "data:image/png;base64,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" },
     { name: "抖音", url: "https://www.douyin.com", icon: "data:image/png;base64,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" },
@@ -334,6 +334,7 @@
 
   function applyBackground() {
     var mode = S.bgMode;
+    if (mode !== "we") { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }
     try {
       var prevMode = document.body.dataset.bgMode || "";
       document.body.dataset.bgMode = mode;
@@ -717,6 +718,7 @@
     });
   }
 
+  /* Dock 图标固定为白色卡片；不要按主题改图标底色，只做投影/边缘统一。 */
   function makeIcon(s) {
     var ic = document.createElement("div");
     ic.className = "icon";
@@ -1032,6 +1034,15 @@
     var light = (0.10 + (v / 100) * 0.55).toFixed(3);
     document.documentElement.style.setProperty("--dock-dark", dark);
     document.documentElement.style.setProperty("--dock-light", light);
+    var ds = Math.max(32, Math.min(80, Number(S.dockSize) || 50));
+    document.documentElement.style.setProperty("--dock-icon-size", ds + "px");
+    document.documentElement.style.setProperty("--dock-gap", Math.max(4, Math.round(ds * .12)) + "px");
+    var ds2 = Math.max(32, Math.min(80, Number(S.dockSize2) || 50));
+    document.documentElement.style.setProperty("--dock-icon-size-2", ds2 + "px");
+    document.documentElement.style.setProperty("--dock-gap-2", Math.max(4, Math.round(ds2 * .12)) + "px");
+    var ds3 = Math.max(32, Math.min(80, Number(S.dockSize3) || 50));
+    document.documentElement.style.setProperty("--dock-icon-size-3", ds3 + "px");
+    document.documentElement.style.setProperty("--dock-gap-3", Math.max(4, Math.round(ds3 * .14)) + "px");
     var el = document.getElementById("dockVal");
     if (el) el.textContent = v + "%";
     var rg = document.getElementById("dockRange");
@@ -1068,14 +1079,39 @@
   function applyMode() {
     if (S.mode === "simple") S.mode = "style2";
     if (!S.mode || S.mode === "standard") S.mode = "style1";
-    var simple = isStyle2();
-    document.body.classList.toggle("mode-simple", simple);
-    document.documentElement.classList.toggle("ui-test", S.mode === "style3");
-    if (simple) renderSimpleApps();
+    var reg = window.SP_MODES || [];
+    var def = null;
+    for (var mi = 0; mi < reg.length; mi++) if (reg[mi].id === S.mode) { def = reg[mi]; break; }
+    if (!def) def = { bodyClass: "mode-simple", bodyOn: false, htmlClass: "ui-test", htmlOn: false };
+    if (reg.length) {
+      var bodyClasses = {}, htmlClasses = {};
+      reg.forEach(function (m) {
+        if (m.bodyClass) bodyClasses[m.bodyClass] = true;
+        if (m.htmlClass) htmlClasses[m.htmlClass] = true;
+      });
+      Object.keys(bodyClasses).forEach(function (c) {
+        document.body.classList.toggle(c, c === def.bodyClass && !!def.bodyOn);
+      });
+      Object.keys(htmlClasses).forEach(function (c) {
+        document.documentElement.classList.toggle(c, c === def.htmlClass && !!def.htmlOn);
+      });
+    } else {
+      document.body.classList.toggle(def.bodyClass, !!def.bodyOn);
+      document.documentElement.classList.toggle(def.htmlClass, !!def.htmlOn);
+    }
+    if (def && def.bodyOn) renderSimpleApps();
     paintStyleCards();
     try { if (window.__applyMonet) setTimeout(function () { window.__applyMonet(S.monet !== false); }, 60); } catch (e) {}
   }
   function paintStyleCards() {
+    var reg = window.SP_MODES || [];
+    if (reg.length) {
+      reg.forEach(function (m) {
+        var el = document.getElementById(m.card);
+        if (el) el.classList.toggle("on", S.mode === m.id);
+      });
+      return;
+    }
     var c1 = document.getElementById("mode1"), c2 = document.getElementById("mode2");
     if (c1) c1.classList.toggle("on", S.mode === "style1" || !S.mode || S.mode === "standard");
     if (c2) c2.classList.toggle("on", isStyle2());
@@ -1107,7 +1143,7 @@
         add.innerHTML = '<div class="sa-add-icon">+</div><span class="sa-name">添加</span>';
         add.onclick = function (ev) {
           ev.preventDefault();
-          try { openPanel(); } catch (e) {}
+          try { openPanel(true); } catch (e) {}
           setTimeout(function () {
             var n = document.querySelector('[data-t="s-data"]');
             if (n) n.click();
@@ -1318,7 +1354,7 @@
             S.shortcuts[iconPickIndex].icon = composeTile(img, 96);
             S.shortcuts[iconPickIndex].custom = true;
             S.shortcuts[iconPickIndex].norm = true;
-            save(); paintDock(); openPanel();
+            save(); paintDock(); openPanel(true);
           };
           img.src = ev.target.result;
         };
@@ -2624,7 +2660,7 @@
       if (!b) return;
       var act = b.getAttribute("data-act");
       panel.classList.remove("on");
-      if (act === "settings") { openPanel(); return; }
+      if (act === "settings") { openPanel(true); return; }
       if (act === "menu") { try { window.__openAppMenu && window.__openAppMenu(); } catch (e) {} return; }
       if (act === "scripts") { openScriptManager(); return; }
       if (act === "session") { openQuick("session"); return; }
@@ -2660,7 +2696,15 @@
       m.classList.remove("closing");
     }, 380);
   }
-  function openPanel() {
+  var panelBuilt = false;
+  function openPanel(force) {
+    var mk0 = document.getElementById("mask");
+    if (panelBuilt && !force && mk0) {
+      if (panelCloseTimer) { clearTimeout(panelCloseTimer); panelCloseTimer = null; }
+      mk0.classList.remove("closing");
+      mk0.classList.add("on");
+      return;
+    }
     try { closeQuick(); } catch (e) {}
     try { var lp = document.getElementById("launchPanel"); if (lp) lp.classList.remove("on"); } catch (e) {}
     setTimeout(function () { try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {} }, 280);
@@ -2687,7 +2731,7 @@
         if (to < 0 || to >= S.shortcuts.length) return;
         var item = S.shortcuts.splice(i, 1)[0];
         S.shortcuts.splice(to, 0, item);
-        save(); paintDock(); openPanel();
+        save(); paintDock(); openPanel(true);
         setTimeout(function () {
           var h = document.querySelectorAll("#list .item")[to];
           var hd = h && h.querySelector("span[title^='拖动']");
@@ -2787,7 +2831,7 @@
           if (to !== i) {
             var item = S.shortcuts.splice(i, 1)[0];
             S.shortcuts.splice(to, 0, item);
-            save(); paintDock(); openPanel();
+            save(); paintDock(); openPanel(true);
             setTimeout(function () {
               var el = document.querySelectorAll("#list .item")[to];
               if (!el) return;
@@ -2814,7 +2858,7 @@
       ub.onclick = function () {
         if (i <= 0) return;
         var t = S.shortcuts[i - 1]; S.shortcuts[i - 1] = S.shortcuts[i]; S.shortcuts[i] = t;
-        save(); paintDock(); openPanel();
+        save(); paintDock(); openPanel(true);
       };
       var db = document.createElement("button");
       db.textContent = "↓"; db.title = "下移";
@@ -2823,17 +2867,18 @@
       db.onclick = function () {
         if (i >= S.shortcuts.length - 1) return;
         var t2 = S.shortcuts[i + 1]; S.shortcuts[i + 1] = S.shortcuts[i]; S.shortcuts[i] = t2;
-        save(); paintDock(); openPanel();
+        save(); paintDock(); openPanel(true);
       };
       mv.appendChild(ub); mv.appendChild(db);
       var up = document.createElement("button");
       up.textContent = "图标"; up.style.cssText = "background:none;border:0;color:#8fb4ff;cursor:pointer;font-size:13px;";
       up.onclick = function () { pickIcon(i); };
       var del = document.createElement("button"); del.className = "del"; del.textContent = "删除";
-      del.onclick = function () { S.shortcuts.splice(i, 1); save(); openPanel(); paintDock(); };
+      del.onclick = function () { S.shortcuts.splice(i, 1); save(); openPanel(true); paintDock(); };
       row.appendChild(mv); row.appendChild(nm); row.appendChild(ur); row.appendChild(up); row.appendChild(del); row.appendChild(dh); l.appendChild(row);
     });
     paintModeBtns(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); renderKeysSection(); annotateSettings(); renderSessions(); renderScripts();
+    panelBuilt = true;
   }
 
   var dockEl = document.getElementById("dock");
@@ -2903,9 +2948,25 @@
 
   var sbBtn = document.getElementById("scriptBtn");
   if (sbBtn) sbBtn.onclick = openScriptManager;
-  document.getElementById("gear").onclick = openPanel;
-  document.getElementById("close").onclick = closePanel;
-  document.getElementById("mask").onclick = function (e) {
+  (function () {
+    var gearBusy = false;
+    (document.getElementById("gear") || {}).onclick = function () {
+      if (gearBusy) return;
+      gearBusy = true;
+      setTimeout(function () { gearBusy = false; }, 320);
+      var mk = document.getElementById("mask");
+      if (mk && mk.classList.contains("on")) closePanel();
+      else openPanel();
+    };
+  })();
+  (document.getElementById("close") || {}).onclick = closePanel;
+  window.__spSettings = {
+    open: function () { openPanel(); },
+    close: closePanel,
+    rebuild: function () { openPanel(true); },
+    isOpen: function () { var m = document.getElementById("mask"); return !!(m && m.classList.contains("on")); }
+  };
+  (document.getElementById("mask") || {}).onclick = function (e) {
     if (e.target.id === "mask") closePanel();
   };
 
@@ -2967,11 +3028,11 @@
     if (qEl2) qEl2.addEventListener("focus", captureClip);
     setTimeout(captureClip, 1500);
   })();
-  document.getElementById("engBtn").onclick = function () {
+  (document.getElementById("engBtn") || {}).onclick = function () {
     S.engine = S.engine === "bing" ? "baidu" : "bing"; save(); paintEngine();
   };
-  document.getElementById("eBing").onclick = function () { S.engine = "bing"; save(); paintEngine(); };
-  document.getElementById("eBaidu").onclick = function () { S.engine = "baidu"; save(); paintEngine(); };
+  (document.getElementById("eBing") || {}).onclick = function () { S.engine = "bing"; save(); paintEngine(); };
+  (document.getElementById("eBaidu") || {}).onclick = function () { S.engine = "baidu"; save(); paintEngine(); };
   function withReveal(el, apply) {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !document.startViewTransition || !el) { apply(); return; }
@@ -2999,12 +3060,14 @@
     });
   }
 
-  var mode1El = document.getElementById("mode1");
-  if (mode1El) mode1El.onclick = function () { switchMode("style1", mode1El); };
-  var mode2El = document.getElementById("mode2");
-  if (mode2El) mode2El.onclick = function () { switchMode("style2", mode2El); };
-  var mode3El = document.getElementById("mode3");
-  if (mode3El) mode3El.onclick = function () { switchMode("style3", mode3El); };
+  (function bindModes() {
+    var reg = window.SP_MODES || [];
+    if (!reg.length) return;
+    reg.forEach(function (m) {
+      var el = document.getElementById(m.card);
+      if (el) el.onclick = function () { switchMode(m.id, el); };
+    });
+  })();
   var tDarkEl = document.getElementById("tDark");
   if (tDarkEl) tDarkEl.onclick = function () { switchTheme("dark", tDarkEl); };
   var tLightEl = document.getElementById("tLight");
@@ -3067,10 +3130,10 @@
     });
   })();
 
-  document.getElementById("h24").onclick = function () { S.clock24 = true; save(); paintClock(); };
-  document.getElementById("h12").onclick = function () { S.clock24 = false; save(); paintClock(); };
+  (document.getElementById("h24") || {}).onclick = function () { S.clock24 = true; save(); paintClock(); };
+  (document.getElementById("h12") || {}).onclick = function () { S.clock24 = false; save(); paintClock(); };
 
-  document.getElementById("bgDiag") && (document.getElementById("bgDiag").onclick = function () {
+  document.getElementById("bgDiag") && ((document.getElementById("bgDiag") || {}).onclick = function () {
     var out = [];
     function done() { toast(out.join(" · ")); }
     var okIdb = false;
@@ -3095,7 +3158,7 @@
       done();
     });
   });
-    document.getElementById("pickImg").onclick = function () { document.getElementById("fileImg").click(); };
+    (document.getElementById("pickImg") || {}).onclick = function () { document.getElementById("fileImg").click(); };
   function updateBgPrev() {
     var im2 = document.getElementById("bgPrev");
     var tip = document.getElementById("bgPrevTip");
@@ -3154,7 +3217,20 @@
           }).then(function () {
             S.imgKey = "bgimage"; S.img = "";
             try { save(); } catch (e) {}
-            render(); updateBgPrev();
+            try {
+              withReveal(document.getElementById("mImg"), function () {
+                try {
+                  var st = document.getElementById("stage");
+                  if (st) {
+                    st.style.backgroundImage = 'url("' + dataUrl + '")';
+                    st.style.backgroundSize = "cover";
+                    st.style.backgroundPosition = "center";
+                    st.style.backgroundRepeat = "no-repeat";
+                  }
+                } catch (e0) {}
+                render(); updateBgPrev();
+              });
+            } catch (e) { render(); updateBgPrev(); }
             toast("图片壁纸已设置（" + dims + "）");
           }).catch(function (err) {
             // IDB 不可用：压到 1280 再塞 localStorage
@@ -3189,7 +3265,7 @@
     e.target.value = "";
   };
 
-  document.getElementById("pickVid").onclick = function () { document.getElementById("fileVid").click(); };
+  (document.getElementById("pickVid") || {}).onclick = function () { document.getElementById("fileVid").click(); };
   function setVideoFile(f) {
     S.bgMode = "video"; save();
     if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (er) {} }
@@ -3307,7 +3383,7 @@
         S.shortcuts.push({ name: nm, url: b.url, fromBookmark: true });
         added++;
       });
-      if (added) { save(); paintDock(); openPanel(); try { refreshSiteIcons(); } catch (e) {} try { applyGlobalDock(); } catch (e) {} }
+      if (added) { save(); paintDock(); openPanel(true); try { refreshSiteIcons(); } catch (e) {} try { applyGlobalDock(); } catch (e) {} }
       toast("已导入 " + added + " 个书签" + (dup ? "，跳过 " + dup + " 个重复" : "") + (added >= cap ? "（单次上限 " + cap + "）" : ""));
     });
   }
@@ -3315,7 +3391,7 @@
   if (bmBar) bmBar.onclick = function () { importBookmarks("bar"); };
   if (bmAll) bmAll.onclick = function () { importBookmarks("all"); };
 
-  document.getElementById("add").onclick = function () {
+  (document.getElementById("add") || {}).onclick = function () {
     var n = document.getElementById("newName").value.trim();
     var u = document.getElementById("newUrl").value.trim();
     if (!n || !u) return;
@@ -3325,10 +3401,10 @@
     if (dupItem) { toast("该站点已在 Dock：" + dupItem.name); return; }
     var item = { name: n, url: u };
     S.shortcuts.push(item);
-    save(); openPanel(); paintDock();
+    save(); openPanel(true); paintDock();
     toast("正在获取 " + n + " 的图标…");
     fetchIconFor(item).then(function () {
-      save(); paintDock(); openPanel();
+      save(); paintDock(); openPanel(true);
       toast("图标已获取并保存到本地");
     }, function () {
       toast("没找到图标，下次打开会再试一次；也可点「图标」手动上传");
@@ -3357,7 +3433,7 @@
     if (ac) ac.onclick = function () { S.fgClock = ""; save(); applyColors(); toast("时间颜色已恢复自动"); };
   })();
 
-  document.getElementById("refetchIcons").onclick = function () {
+  (document.getElementById("refetchIcons") || {}).onclick = function () {
     var defUrls = DEF.shortcuts.map(function (x) { return x.url; });
     var all = (S.shortcuts || []).filter(function (s) { return defUrls.indexOf(s.url) < 0; });
     if (!all.length) { toast("只有内置的 7 个快捷方式，它们用的是内置图标"); return; }
@@ -3377,14 +3453,14 @@
       fetchIconFor(s).then(function () { ok++; }, function () {}).then(function () {
         done++;
         if (done === targets.length) {
-          save(); paintDock(); openPanel();
+          save(); paintDock(); openPanel(true);
           toast("已更新 " + ok + "/" + targets.length + " 个图标" + (ok < targets.length ? "（部分站点没提供高清图）" : ""));
         }
       });
     });
   };
 
-  document.getElementById("exportCfg").onclick = function () {
+  (document.getElementById("exportCfg") || {}).onclick = function () {
     try {
       var slim = {};
       Object.keys(S).forEach(function (k) { if (k !== "playlist" && k.charAt(0) !== "_") slim[k] = S[k]; });
@@ -3400,7 +3476,7 @@
     } catch (e) { toast("导出失败：" + e.message); }
   };
 
-  document.getElementById("importCfg").onclick = function () { document.getElementById("cfgFile").click(); };
+  (document.getElementById("importCfg") || {}).onclick = function () { document.getElementById("cfgFile").click(); };
   document.getElementById("cfgFile").onchange = function (e) {
     var f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -3432,12 +3508,12 @@
     e.target.value = "";
   };
 
-  document.getElementById("reset").onclick = function () {
+  (document.getElementById("reset") || {}).onclick = function () {
     if (!confirm("恢复默认？壁纸和 Dock 都会被重置。")) return;
     var d0 = clone(DEF);
     Object.keys(S).forEach(function (k) { delete S[k]; });
     Object.keys(d0).forEach(function (k) { S[k] = d0[k]; });
-    save(); render(); openPanel();
+    save(); render(); openPanel(true);
   };
 
   var sugEl = document.getElementById("sug");
@@ -3988,6 +4064,7 @@
   window.__sp = {
     syncGlobalDock: syncGlobalDock,
     get S() { return S; },
+    applyDock: applyDock,
     ENG: ENG,
     save: save, render: render, paintDock: paintDock, paintClock: paintClock, applyTheme: applyTheme,
     applyBackground: applyBackground, applyColors: applyColors,
@@ -4071,6 +4148,7 @@
   var lastArgb = 0;
   var lastMode = "";
   var monetRetryTimer = null;
+  var weMonetImg = null, weMonetUrl = "";
   function applyArgb(argb) {
     if (SP.S.monet === false || SP.S.monet === 0) return;
     lastArgb = argb;
@@ -4104,8 +4182,8 @@
       set("secondary-container", s.secondaryContainer);
       set("on-secondary-container", s.onSecondaryContainer);
       set("surface", s.surface);
-      set("surface-2", s.surfaceContainerHigh || s.surfaceVariant || s.surface);
-      set("surface-3", s.surfaceContainerHighest || s.surfaceVariant || s.surface);
+      set("surface-2", s.surfaceContainerHigh || s.surface);
+      set("surface-3", s.surfaceContainerHighest || s.surface);
       set("on-surface", s.onSurface);
       set("on-surface-variant", s.onSurfaceVariant);
       set("outline", s.outline);
@@ -4114,10 +4192,17 @@
       set("secondary", s.secondary);
       set("on-secondary", s.onSecondary);
       set("surface-low", s.surfaceContainerLow || s.surface);
-      set("surface-high", s.surfaceContainerHigh || s.surfaceVariant);
-      set("surface-highest", s.surfaceContainerHighest || s.surfaceVariant);
+      set("surface-high", s.surfaceContainerHigh || s.surface);
+      set("surface-highest", s.surfaceContainerHighest || s.surface);
       set("inverse-surface", s.inverseSurface);
       set("inverse-on-surface", s.inverseOnSurface);
+      if (isDark) {
+        set("surface-2", s.surface);
+        set("surface-3", s.surface);
+        set("surface-low", s.surface);
+        set("surface-high", s.surface);
+        set("surface-highest", s.surface);
+      }
       try { localStorage.setItem("sp.monet", JSON.stringify({ vars: vars })); } catch (e) {}
       root.classList.remove("monet-boot");
     } catch (e) {}
@@ -4212,6 +4297,16 @@
   }
   function source() {
     try {
+      if (SP.S.bgMode === "we" && SP.S.weId) {
+        var weUrl = "http://127.0.0.1:6806/we/cover?id=" + encodeURIComponent(SP.S.weId);
+        if (weUrl !== weMonetUrl) {
+          weMonetUrl = weUrl;
+          weMonetImg = new Image();
+          weMonetImg.crossOrigin = "anonymous";
+          weMonetImg.src = weUrl;
+        }
+        return weMonetImg;
+      }
       if (SP.S.bgMode === "image") {
         var st = document.getElementById("stage");
         var bg = st && st.style.backgroundImage;

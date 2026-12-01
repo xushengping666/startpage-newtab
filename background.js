@@ -82,7 +82,7 @@ purgeInterruptedDownloads();
 
 function ensureNativeHost() {
   if (nativePort) return true;
-  var ids = ["com.spbridge.bridge", "com.spbridge.bridge"];
+  var ids = ["com.spbridge.bridge", "com.pclbridge.bridge"];
   for (var i = 0; i < ids.length; i++) {
     var p = null;
     try {
@@ -96,6 +96,7 @@ function ensureNativeHost() {
       p.onDisconnect.addListener(function () {
         nativeErr = (chrome.runtime.lastError && chrome.runtime.lastError.message) || "连接已断开";
         if (nativePort === p) nativePort = null;
+        setTimeout(function () { try { ensureNativeHost(); } catch (e) {} }, 1500);
       });
       setTimeout(function () { pushThreads(); pushDir(); }, 300);
       return true;

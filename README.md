@@ -10,6 +10,8 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 
 支持 Edge / Chrome（Manifest V3，版本 ≥ 88）。
 
+> 架构、模块边界、全局接口和新增功能指南见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
 ---
 
 ## 功能
@@ -142,7 +144,7 @@ Scene 壁纸不需要 Wallpaper Engine 在后台运行；复杂场景仍受显�
 | 项 | 作用 |
 | --- | --- |
 | 模式 | 渐变最省电；图片/视频更有氛围；WE 壁纸直接读 Wallpaper Engine 创意工坊 |
-| WE 壁纸 | 需要 SPBridge；列出 Wallpaper Engine 的 scene/web/video 项目，选中即实时渲染 |
+| WE 壁纸 | 需要 SPBridge；列出 Wallpaper Engine 的 scene/web/video 项目，带预览图，选中即实时渲染 |
 | 来源 | 选本地图片/视频，或把 `bg.mp4` / `bg.jpg` 放进扩展文件夹 |
 | 当前壁纸 | 显示当前壁纸；读取失败点「存储自检」 |
 | 壁纸遮罩 | 黑色蒙层浓度，越高文字越清楚 |
@@ -484,6 +486,7 @@ AI 直接写扩展根目录的 [scripts.json](scripts.json)：
 
 | 版本 | 内容 |
 |---|---|
+| 2.41.1 | WE 壁纸选择器加入预览图 |
 | 2.41.0 | SPBridge 改名；Wallpaper Engine scene/web/video 壁纸（WebWallGL + 本地桥接） |
 | 2.40.3 | 全局 Dock 使用构造样式表与 top-layer dialog，修复 Chrome CSP / 图片页定位 |
 | 2.39.9 | 补充 Material Color Utilities 开源许可与来源说明 |

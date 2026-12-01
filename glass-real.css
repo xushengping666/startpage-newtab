@@ -1,0 +1,145 @@
+/* 真实感磨砂玻璃：低透明度、定向高光、内边缘、细噪点 */
+:root {
+  --glass-noise: url("glass-noise.png");
+}
+
+html body { --glass-fill: rgba(255,255,255,.62); --glass-edge: rgba(255,255,255,.55); }
+html body.light { --glass-fill: rgba(255,255,255,.64); --glass-edge: rgba(255,255,255,.7); }
+html body:not(.light) { --glass-fill: rgba(28,27,33,.58); --glass-edge: rgba(255,255,255,.16); }
+
+/* Monet 开启：玻璃从壁纸取色，本身保持低饱和 */
+html:not(.monet-off) body.light { --glass-fill: color-mix(in srgb, var(--monet-surface-high, #ffffff) 56%, rgba(255,255,255,.42)); }
+html:not(.monet-off) body:not(.light) { --glass-fill: color-mix(in srgb, var(--monet-surface-high, #1f1e24) 58%, rgba(20,20,25,.42)); }
+
+/* Monet 关闭：中性黑白灰玻璃 */
+html.monet-off body.light { --glass-fill: rgba(255,255,255,.66); --glass-edge: rgba(0,0,0,.10); }
+html.monet-off body:not(.light) { --glass-fill: rgba(26,26,30,.64); --glass-edge: rgba(255,255,255,.14); }
+
+html body:not(.glass-flat) .dock,
+html body:not(.glass-flat) #notes,
+html body:not(.glass-flat) form.search,
+html body:not(.glass-flat) .np,
+html body:not(.glass-flat) .sug,
+html body:not(.glass-flat) .launchpanel,
+html body:not(.glass-flat) .sessmenu,
+html body:not(.glass-flat) .clippanel {
+  background-color: var(--glass-fill) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.055) 34%, rgba(255,255,255,0) 58%),
+    var(--glass-noise) !important;
+  background-size: auto, 96px 96px !important;
+  background-blend-mode: screen, overlay !important;
+  border: 1px solid var(--glass-edge) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(0,0,0,.10),
+    0 18px 44px rgba(0,0,0,.22) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(168%) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(168%) brightness(1.04) !important;
+}
+
+/* 省电模式：保留材质色与边，不使用实时模糊 */
+body.glass-flat .dock,
+body.glass-flat #notes,
+body.glass-flat form.search,
+body.glass-flat .np,
+body.glass-flat .sug,
+body.glass-flat .launchpanel,
+body.glass-flat .sessmenu,
+body.glass-flat .clippanel {
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.18) !important;
+}
+
+/* 提高优先级，压过旧版 Monet 玻璃规则 */
+html body:not(.glass-flat) #dock,
+html body:not(.glass-flat) #notes,
+html body:not(.glass-flat) form#sf,
+html body:not(.glass-flat) .np.np,
+html body:not(.glass-flat) .sug.sug,
+html body:not(.glass-flat) .launchpanel.launchpanel,
+html body:not(.glass-flat) .sessmenu.sessmenu,
+html body:not(.glass-flat) .clippanel.clippanel {
+  background-color: var(--glass-fill) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.055) 34%, rgba(255,255,255,0) 58%),
+    var(--glass-noise) !important;
+  background-size: auto, 96px 96px !important;
+  background-blend-mode: screen, overlay !important;
+  border: 1px solid var(--glass-edge) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(0,0,0,.10),
+    0 18px 44px rgba(0,0,0,.22) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(168%) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(168%) brightness(1.04) !important;
+}
+
+/* Dock 透明度滑块：覆盖静态 glass-fill */
+html:not(.monet-off) body.light #dock {
+  --glass-fill: color-mix(in srgb, var(--monet-primary, #ffffff) 10%, rgb(255 255 255 / var(--dock-light, .32)));
+}
+html:not(.monet-off) body:not(.light) #dock {
+  --glass-fill: color-mix(in srgb, var(--monet-primary, #ffffff) 12%, rgb(24 24 28 / var(--dock-dark, .16)));
+}
+html.monet-off body.light #dock { --glass-fill: rgb(255 255 255 / var(--dock-light, .32)); }
+html.monet-off body:not(.light) #dock { --glass-fill: rgb(24 24 28 / var(--dock-dark, .16)); }
+/* 省电模式压过旧的高优先级玻璃规则 */
+html:not(.ui-test):not(.monet-off) body.glass-flat .dock,
+html:not(.ui-test):not(.monet-off) body.glass-flat #notes,
+html:not(.ui-test):not(.monet-off) body.glass-flat .np,
+html:not(.ui-test):not(.monet-off) body.glass-flat .sug,
+html:not(.ui-test):not(.monet-off) body.glass-flat .panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 去掉 Dock 的第二层渐变描边，只保留毛玻璃自身边缘 */
+html body #dock::after { display: none !important; }
+
+/* Dock 玻璃默认再透一点，让背景模糊/高光更明显 */
+html body:not(.glass-flat) #dock {
+  background-color: color-mix(in srgb, var(--glass-fill) 76%, transparent) !important;
+  backdrop-filter: blur(calc(var(--glass, 15px) * 1.12)) saturate(190%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass, 15px) * 1.12)) saturate(190%) brightness(1.06) !important;
+  border-color: rgba(255,255,255,.34) !important;
+}
+
+/* 有色玻璃：在低透明度基底上加一层壁纸主色，而不是整块实色 */
+html body {
+  --glass-tint: var(--monet-primary, #cfbcff);
+  --glass-tint-strength: 18%;
+}
+html body.light { --glass-tint-strength: 12%; }
+html body:not(.light) { --glass-tint-strength: 22%; }
+html.monet-off body { --glass-tint: transparent; }
+
+html body:not(.glass-flat) #dock,
+html body:not(.glass-flat) #notes,
+html body:not(.glass-flat) form#sf,
+html body:not(.glass-flat) .np.np,
+html body:not(.glass-flat) .sug.sug {
+  background-color: color-mix(
+    in srgb,
+    var(--glass-tint) var(--glass-tint-strength),
+    color-mix(in srgb, var(--glass-fill) 78%, transparent)
+  ) !important;
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--glass-tint) 26%, transparent) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 36%, transparent 62%),
+    var(--glass-noise) !important;
+  background-size: auto, auto, 96px 96px !important;
+  background-blend-mode: screen, screen, overlay !important;
+}
+html.monet-off body:not(.glass-flat) #dock,
+html.monet-off body:not(.glass-flat) #notes,
+html.monet-off body:not(.glass-flat) form#sf,
+html.monet-off body:not(.glass-flat) .np.np,
+html.monet-off body:not(.glass-flat) .sug.sug {
+  background-color: color-mix(in srgb, var(--glass-fill) 80%, transparent) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 36%, transparent 62%),
+    var(--glass-noise) !important;
+}

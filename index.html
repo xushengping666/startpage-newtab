@@ -123,6 +123,7 @@
   .icon { overflow: hidden; width: var(--tile); height: var(--tile); border-radius: var(--tile-r); display: grid; place-items: center;
     font-size: 20px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,.22); border: 0; background-clip: padding-box; }
   .icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  /* Dock 图标固定白色卡片，不跟随 Monet/深浅；这是刻意设计，不要按主题改背景 */
   .icon { background: #fff; }
   .icon.light { background: #fff !important; padding: 18%; }
   .icon { cursor: pointer; }
@@ -973,15 +974,16 @@ body:has(.searchblur.on) .sesswrap {
 }
 body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 </style>
-<link rel="stylesheet" href="ui-test.css?v=613">
-<link rel="stylesheet" href="ui-m3.css?v=613">
-<link rel="stylesheet" href="ui-glass.css?v=613">
-<link rel="stylesheet" href="ui-player.css?v=613">
-<script src="boot.js?v=613"></script>
-<link rel="stylesheet" href="ui-contrast.css?v=613">
-<link rel="stylesheet" href="ui-search.css?v=613">
-<link rel="stylesheet" href="ui-dark.css?v=613">
-<link rel="stylesheet" href="ui-final.css?v=613">
+<link rel="stylesheet" href="ui-test.css?v=681">
+<link rel="stylesheet" href="ui-m3.css?v=681">
+<link rel="stylesheet" href="ui-glass.css?v=681">
+<link rel="stylesheet" href="ui-player.css?v=681">
+<script src="boot.js?v=681"></script>
+<link rel="stylesheet" href="ui-contrast.css?v=681">
+<link rel="stylesheet" href="ui-search.css?v=681">
+<link rel="stylesheet" href="ui-dark.css?v=681">
+<link rel="stylesheet" href="ui-final.css?v=681">
+<link rel="stylesheet" href="glass-real.css?v=40">
 </head>
 <body>
 <div id="stage">
@@ -1101,7 +1103,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 613</div>
+      <div class="pnl-foot">本机存储 · build 681</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1112,9 +1114,19 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
       <button id="mImg">图片</button><button id="mVid">视频</button><button id="mWE">WE 壁纸</button>
     </div>
     <div class="row" id="weRow" style="display:none"><span class="lab">WE 壁纸</span>
-      <select id="weSel" style="flex:1;max-width:360px;min-width:200px"></select>
+      <select id="weSel" style="display:none"></select>
+      <button id="wePickBtn" type="button" style="flex:1;max-width:360px;min-width:200px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">选择 WE 壁纸</button>
+      <img id="wePreview" alt="WE 预览" style="display:none;width:148px;height:84px;object-fit:cover;border-radius:8px;border:1px solid rgba(127,127,127,.25)">
       <button id="weRefresh">刷新</button>
       <span id="weStatus" style="font-size:12px;color:#8d96a5"></span>
+    </div>
+    <div class="row" id="weProps" style="display:none;flex-direction:column;align-items:stretch;gap:8px"></div>
+    <div id="weFrameBar" style="display:none;align-items:center;gap:8px">
+      <button id="weLoad" type="button">加载动态</button>
+      <button id="wePause" type="button">暂停</button>
+      <button id="wePrev" type="button">上一帧</button>
+      <button id="weNext" type="button">下一帧</button>
+      <span id="weFrameTip" style="font-size:11px;color:#8d96a5"></span>
     </div>
     <div class="row"><span class="lab">来源</span>
       <button id="pickImg">选择图片</button><button id="pickVid">选择视频</button><button id="useBgFile" title="清除浏览器里保存的视频，改用扩展文件夹中的 bg.mp4">用 bg.mp4</button><button id="bgDiag" title="检测图片壁纸的存储是否可用">存储自检</button>
@@ -1229,8 +1241,9 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
   </div>
 </div>
 
-<script src="vendor/monet.js?v=613"></script>
-<script src="app.js?v=613"></script>
-<script src="extra.js?v=613"></script>
+<script src="vendor/monet.js?v=681"></script>
+<script src="ui-registry.js?v=26"></script>
+<script src="app.js?v=681"></script>
+<script src="extra.js?v=681"></script>
 </body>
 </html>

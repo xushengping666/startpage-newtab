@@ -644,7 +644,7 @@ html.monet-boot .boot-veil {
   background: var(--monet-surface-2, #F1EFF2) !important;
   box-shadow: none !important;
   outline: none !important;
-  gap: 7px !important;
+  gap: var(--dock-gap, 6px) !important;
 }
 #pnlMain .mode-card img {
   border: 1px solid color-mix(in srgb, var(--monet-outline) 22%, transparent) !important;
@@ -671,10 +671,661 @@ html.monet-boot .boot-veil {
 /* Wallpaper Engine（WebWallGL）背景舞台 */
 #weStage {
   position: fixed; inset: 0; z-index: 0; display: none;
-  background: #000; overflow: hidden;
+  background: transparent; overflow: hidden;
 }
 #weStage canvas {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+/* WE 切换交叉淡化 */
+#weFade {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; opacity: 1;
+  transition: opacity .35s ease;
+}
+#weFade.out { opacity: 0; }
+
+/* 启动阶段用上一帧壁纸垫底，避免重载黑屏 */
+html.sp-boot-we { background: transparent !important; }
+html.sp-boot-we::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--sp-boot-frame);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html.sp-boot-we body { background: transparent !important; }
+
+/* WE 壁纸缩略图选择器 */
+#wePickBtn {
+  cursor: pointer; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--monet-outline, rgba(127,127,127,.35));
+  background: var(--monet-surface-container-high, rgba(255,255,255,.08));
+  color: var(--monet-on-surface, inherit); font-size: 13px;
+}
+#wePickBtn:hover { border-color: var(--monet-primary, #8fb4ff); }
+#wePicker {
+  position: fixed; z-index: 1000; display: none;
+  background: var(--monet-surface-container-high, #1f1f23);
+  color: var(--monet-on-surface, #eee);
+  border: 1px solid var(--monet-outline, rgba(255,255,255,.16));
+  border-radius: 16px; padding: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  overflow: hidden; flex-direction: column;
+}
+#wePicker.on { display: flex; }
+#weSearch {
+  width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 8px 10px;
+  border-radius: 9px; border: 1px solid var(--monet-outline, rgba(127,127,127,.3));
+  background: rgba(127,127,127,.12); color: inherit; outline: none;
+}
+#weGrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+  gap: 10px; overflow: auto; padding: 2px;
+  align-content: start; grid-auto-rows: max-content; min-height: 0;
+}
+.we-card {
+  display: flex; flex: none; flex-direction: column; gap: 6px; min-height: 120px; padding: 0; margin: 0;
+  border: 2px solid transparent; border-radius: 11px; overflow: hidden;
+  background: rgba(127,127,127,.12); cursor: pointer; text-align: left;
+  color: inherit; font: inherit;
+}
+.we-card img { width: 100%; height: auto; aspect-ratio: 16/9; min-height: 74px; object-fit: cover; display: block; background: #111; flex: none; }
+.we-card .t { font-size: 11px; line-height: 1.3; padding: 0 6px; max-height: 2.6em; overflow: hidden; }
+.we-card .m { font-size: 10px; opacity: .6; padding: 0 6px 7px; }
+.we-card.on { border-color: var(--monet-primary, #8fb4ff); }
+
+/* WE 壁纸属性面板 */
+#weProps.we-props {
+  display: flex; flex-direction: column; gap: 0 !important;
+  margin: 8px 0 4px; padding: 12px 14px 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--monet-surface-container-high, #ece6f0) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 26%, transparent);
+  box-shadow: 0 6px 24px rgba(0,0,0,.08);
+}
+.we-props-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 6px; }
+.we-props-title { font-size: 12px; font-weight: 650; letter-spacing: .2px; color: var(--monet-on-surface, inherit); }
+.we-props-reset {
+  border: 0; background: transparent; color: var(--monet-primary, #6750a4);
+  font-size: 11px; cursor: pointer; padding: 4px 6px; border-radius: 6px;
+}
+.we-props-reset:hover { background: color-mix(in srgb, var(--monet-primary, #6750a4) 12%, transparent); }
+.we-prop-group {
+  font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+  opacity: .55; padding: 12px 0 4px;
+}
+.we-prop-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 12%, transparent);
+  min-height: 30px;
+}
+.we-prop-row.text { flex-direction: column; align-items: stretch; gap: 6px; }
+.we-prop-label { font-size: 12px; line-height: 1.35; color: var(--monet-on-surface-variant, #49454f); min-width: 0; flex: 1; }
+.we-prop-row.text .we-prop-label { flex: none; }
+.we-switch { position: relative; width: 38px; height: 22px; flex: none; cursor: pointer; }
+.we-switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.we-knob {
+  position: absolute; inset: 0; border-radius: 999px; background: color-mix(in srgb, var(--monet-outline, #79747e) 45%, transparent);
+  transition: background .18s ease;
+}
+.we-knob::after {
+  content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: transform .18s cubic-bezier(.2,.8,.3,1);
+}
+.we-switch input:checked + .we-knob { background: var(--monet-primary, #6750a4); }
+.we-switch input:checked + .we-knob::after { transform: translateX(16px); }
+.we-switch input:focus-visible + .we-knob { outline: 2px solid var(--monet-primary, #6750a4); outline-offset: 2px; }
+.we-range { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 120px; max-width: 230px; }
+.we-range input[type="range"] { flex: 1; min-width: 80px; accent-color: var(--monet-primary, #6750a4); }
+.we-range output { font-size: 11px; min-width: 30px; text-align: right; opacity: .7; font-variant-numeric: tabular-nums; }
+.we-color { width: 34px; height: 24px; padding: 0 2px; border: 0; background: transparent; cursor: pointer; flex: none; }
+.we-select {
+  max-width: 180px; min-width: 100px; padding: 4px 7px; font-size: 12px; border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 40%, transparent);
+  background: color-mix(in srgb, var(--monet-surface, #fff) 70%, transparent); color: inherit;
+}
+.we-prop-row input[type="text"], .we-prop-row textarea {
+  flex: 1; min-width: 0; max-width: 230px; padding: 5px 8px; font-size: 12px;
+  border-radius: 7px; border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 35%, transparent);
+  background: color-mix(in srgb, var(--monet-surface, #fff) 65%, transparent); color: inherit;
+}
+.we-prop-row.text input[type="text"], .we-prop-row.text textarea { max-width: none; width: 100%; box-sizing: border-box; resize: vertical; }
+
+@keyframes wePickerIn {
+  from { opacity: 0; transform: translateY(-8px) scale(.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes wePickerOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-6px) scale(.985); }
+}
+@keyframes weBtnPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes weCardPulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--monet-primary, #8fb4ff) 55%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
+#wePicker.on { animation: wePickerIn .18s cubic-bezier(.2,.8,.3,1); }
+#wePicker.closing { animation: wePickerOut .14s ease forwards; }
+#wePickBtn.changed { animation: weBtnPop .24s cubic-bezier(.2,.8,.3,1); }
+.we-card { transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.we-card:hover { transform: translateY(-2px) scale(1.015); box-shadow: 0 8px 18px rgba(0,0,0,.22); }
+.we-card:active { transform: translateY(0) scale(.99); }
+.we-card.on { animation: weCardPulse .45s ease-out; }
+.we-card.chosen { transform: scale(.96); }
+.we-card img { opacity: 0; transition: opacity .22s ease; }
+.we-card img.loaded { opacity: 1; }
+
+/* WE 选择器：跟随深浅色与 Monet 开关 */
+#wePicker {
+  --wp-bg: color-mix(in srgb, var(--monet-primary, #6750a4) 12%, #ffffff);
+  --wp-card: color-mix(in srgb, var(--monet-primary, #6750a4) 6%, #ffffff);
+  --wp-on: var(--monet-on-surface, #1b1b1f);
+  --wp-sub: var(--monet-on-surface-variant, #5a5560);
+  --wp-line: color-mix(in srgb, var(--monet-outline, #79747e) 30%, transparent);
+  --wp-primary: var(--monet-primary, #6750a4);
+  background: var(--wp-bg) !important;
+  color: var(--wp-on) !important;
+  border-color: var(--wp-line) !important;
+}
+#weSearch {
+  background: color-mix(in srgb, var(--wp-sub, #5a5560) 10%, transparent);
+  color: var(--wp-on);
+  border-color: var(--wp-line);
+}
+#weSearch::placeholder { color: var(--wp-sub); opacity: .75; }
+.we-card {
+  background: var(--wp-card) !important;
+  color: var(--wp-on) !important;
+  border-color: transparent;
+}
+.we-card .t { color: var(--wp-on); }
+.we-card .m { color: var(--wp-sub); opacity: .85; }
+.we-card.on { border-color: var(--wp-primary, #6750a4); }
+#wePickBtn {
+  background: color-mix(in srgb, var(--monet-primary, #6750a4) 10%, #ffffff);
+  color: var(--monet-on-surface, inherit);
+  border-color: var(--monet-outline, rgba(127,127,127,.35));
+}
+body:not(.light) #wePicker {
+  --wp-bg: color-mix(in srgb, var(--monet-primary, #cfbcff) 16%, #17171b);
+  --wp-card: color-mix(in srgb, var(--monet-primary, #cfbcff) 9%, #1e1d22);
+  --wp-on: var(--monet-on-surface, #f2eef5);
+  --wp-sub: var(--monet-on-surface-variant, #c9c3d0);
+  --wp-line: color-mix(in srgb, var(--monet-outline, #938f99) 32%, transparent);
+  --wp-primary: var(--monet-primary, #cfbcff);
+}
+body.monet-off #wePicker {
+  --wp-bg: #ffffff;
+  --wp-card: #f7f7f8;
+  --wp-on: #1b1b1f;
+  --wp-sub: #5a5560;
+  --wp-line: rgba(0,0,0,.12);
+  --wp-primary: #3b3b40;
+}
+body.monet-off:not(.light) #wePicker {
+  --wp-bg: #1a1a1d;
+  --wp-card: #242427;
+  --wp-on: #f2f2f3;
+  --wp-sub: #b8b8bd;
+  --wp-line: rgba(255,255,255,.12);
+  --wp-primary: #e7e7ea;
+}
+body.monet-off #weProps.we-props {
+  background: rgba(255,255,255,.55);
+  border-color: rgba(0,0,0,.12);
+  box-shadow: none;
+}
+body.monet-off:not(.light) #weProps.we-props {
+  background: rgba(255,255,255,.05);
+  border-color: rgba(255,255,255,.12);
+}
+
+/* Monet 关闭：按钮与控件退回中性色 */
+body.monet-off #wePickBtn {
+  background: #ffffff; color: #1b1b1f; border-color: rgba(0,0,0,.16);
+}
+body.monet-off:not(.light) #wePickBtn {
+  background: #242427; color: #f2f2f3; border-color: rgba(255,255,255,.16);
+}
+body.monet-off .we-props-title,
+body.monet-off .we-prop-label { color: #3b3b40; }
+body.monet-off:not(.light) .we-props-title,
+body.monet-off:not(.light) .we-prop-label { color: #d8d8dc; }
+body.monet-off .we-props-reset { color: #3b3b40; }
+body.monet-off:not(.light) .we-props-reset { color: #e7e7ea; }
+body.monet-off .we-switch input:checked + .we-knob { background: #3b3b40; }
+body.monet-off:not(.light) .we-switch input:checked + .we-knob { background: #e7e7ea; }
+body.monet-off .we-range input[type="range"] { accent-color: #3b3b40; }
+body.monet-off:not(.light) .we-range input[type="range"] { accent-color: #e7e7ea; }
+
+/* WE 属性面板：按 body 深浅强制一套对比度，不依赖残缺的 container 变量 */
+#weProps.we-props {
+  --wpp-bg: color-mix(in srgb, var(--monet-primary, #6750a4) 9%, #ffffff);
+  --wpp-on: #1b1b1f;
+  --wpp-sub: #49454f;
+  --wpp-line: color-mix(in srgb, var(--monet-outline, #79747e) 24%, transparent);
+  background: var(--wpp-bg) !important;
+  color: var(--wpp-on) !important;
+  border-color: var(--wpp-line) !important;
+}
+#weProps .we-props-title { color: var(--wpp-on) !important; }
+#weProps .we-prop-label { color: var(--wpp-sub) !important; }
+#weProps .we-props-reset { color: var(--monet-primary, #6750a4) !important; }
+#weProps .we-prop-group { color: var(--wpp-sub) !important; opacity: .8; }
+#weProps .we-prop-row { border-top-color: var(--wpp-line); }
+#weProps .we-range input[type="range"] { accent-color: var(--monet-primary, #6750a4); }
+#weProps .we-switch input:checked + .we-knob { background: var(--monet-primary, #6750a4); }
+#weProps .we-select,
+#weProps .we-prop-row input[type="text"],
+#weProps .we-prop-row textarea {
+  background: rgba(255,255,255,.55) !important;
+  color: var(--wpp-on) !important;
+  border-color: var(--wpp-line) !important;
+}
+body:not(.light) #weProps.we-props {
+  --wpp-bg: color-mix(in srgb, var(--monet-primary, #cfbcff) 12%, #17171b);
+  --wpp-on: #f2eef5;
+  --wpp-sub: #cfc8d6;
+  --wpp-line: color-mix(in srgb, #ffffff 14%, transparent);
+}
+body:not(.light) #weProps .we-select,
+body:not(.light) #weProps .we-prop-row input[type="text"],
+body:not(.light) #weProps .we-prop-row textarea {
+  background: rgba(255,255,255,.08) !important;
+  color: var(--wpp-on) !important;
+}
+body.monet-off #weProps.we-props {
+  --wpp-bg: #ffffff; --wpp-on: #1b1b1f; --wpp-sub: #49454f; --wpp-line: rgba(0,0,0,.12);
+  background: #ffffff !important; color: #1b1b1f !important;
+}
+body.monet-off:not(.light) #weProps.we-props {
+  --wpp-bg: #1a1a1d; --wpp-on: #f2f2f3; --wpp-sub: #c8c8cd; --wpp-line: rgba(255,255,255,.14);
+  background: #1a1a1d !important; color: #f2f2f3 !important;
+}
+/* Monet 颜色变量插值：切换壁纸时与圆形揭示一起渐变 */
+@property --monet-primary { syntax: "<color>"; inherits: true; initial-value: #6750a4; }
+@property --monet-primary-container { syntax: "<color>"; inherits: true; initial-value: #eaddff; }
+@property --monet-on-primary-container { syntax: "<color>"; inherits: true; initial-value: #21005d; }
+@property --monet-secondary-container { syntax: "<color>"; inherits: true; initial-value: #e8def8; }
+@property --monet-on-secondary-container { syntax: "<color>"; inherits: true; initial-value: #1d192b; }
+@property --monet-surface { syntax: "<color>"; inherits: true; initial-value: #fffbfe; }
+@property --monet-surface-2 { syntax: "<color>"; inherits: true; initial-value: #f3edf7; }
+@property --monet-surface-3 { syntax: "<color>"; inherits: true; initial-value: #ece6f0; }
+@property --monet-on-surface { syntax: "<color>"; inherits: true; initial-value: #1c1b1f; }
+@property --monet-on-surface-variant { syntax: "<color>"; inherits: true; initial-value: #49454f; }
+@property --monet-outline { syntax: "<color>"; inherits: true; initial-value: #79747e; }
+@property --monet-outline-variant { syntax: "<color>"; inherits: true; initial-value: #cac4d0; }
+@property --monet-on-primary { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --monet-secondary { syntax: "<color>"; inherits: true; initial-value: #625b71; }
+@property --monet-on-secondary { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --monet-surface-low { syntax: "<color>"; inherits: true; initial-value: #f7f2fa; }
+@property --monet-surface-high { syntax: "<color>"; inherits: true; initial-value: #ece6f0; }
+@property --monet-surface-highest { syntax: "<color>"; inherits: true; initial-value: #e6e0e9; }
+@property --monet-inverse-surface { syntax: "<color>"; inherits: true; initial-value: #313033; }
+@property --monet-inverse-on-surface { syntax: "<color>"; inherits: true; initial-value: #f4eff4; }
+:root {
+  transition:
+    --monet-primary .45s cubic-bezier(.2,.8,.3,1),
+    --monet-primary-container .45s cubic-bezier(.2,.8,.3,1),
+    --monet-on-primary-container .45s cubic-bezier(.2,.8,.3,1),
+    --monet-secondary-container .45s cubic-bezier(.2,.8,.3,1),
+    --monet-on-secondary-container .45s cubic-bezier(.2,.8,.3,1),
+    --monet-surface .45s cubic-bezier(.2,.8,.3,1),
+    --monet-surface-2 .45s cubic-bezier(.2,.8,.3,1),
+    --monet-surface-3 .45s cubic-bezier(.2,.8,.3,1),
+    --monet-on-surface .45s cubic-bezier(.2,.8,.3,1),
+    --monet-on-surface-variant .45s cubic-bezier(.2,.8,.3,1),
+    --monet-outline .45s cubic-bezier(.2,.8,.3,1),
+    --monet-outline-variant .45s cubic-bezier(.2,.8,.3,1),
+    --monet-on-primary .45s cubic-bezier(.2,.8,.3,1),
+    --monet-secondary .45s cubic-bezier(.2,.8,.3,1),
+    --monet-on-secondary .45s cubic-bezier(.2,.8,.3,1),
+    --monet-surface-low .45s cubic-bezier(.2,.8,.3,1),
+    --monet-surface-high .45s cubic-bezier(.2,.8,.3,1),
+    --monet-surface-highest .45s cubic-bezier(.2,.8,.3,1),
+    --monet-inverse-surface .45s cubic-bezier(.2,.8,.3,1),
+    --monet-inverse-on-surface .45s cubic-bezier(.2,.8,.3,1);
+}
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+
+/* Dock 玻璃透明度与省电模式 */
+html body:not(.light) .dock {
+  background: rgb(24 24 28 / var(--dock-dark, .16)) !important;
+}
+html body.light .dock {
+  background: rgb(255 255 255 / var(--dock-light, .32)) !important;
+}
+body.glass-flat .dock,
+body.glass-flat #notes,
+body.glass-flat .np,
+body.glass-flat .sug,
+body.glass-flat .launchpanel,
+body.glass-flat .sessmenu,
+body.glass-flat .clippanel,
+body.glass-flat form.search {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.glass-flat .dock { background: color-mix(in srgb, var(--monet-surface-high, #ece6f0) 92%, transparent) !important; }
+
+/* Monet 玻璃 vs 无 Monet 中性玻璃 */
+html body:not(.glass-flat) .dock,
+html body:not(.glass-flat) #notes,
+html body:not(.glass-flat) form.search,
+html body:not(.glass-flat) .np,
+html body:not(.glass-flat) .sug,
+html body:not(.glass-flat) .launchpanel,
+html body:not(.glass-flat) .sessmenu,
+html body:not(.glass-flat) .clippanel {
+  backdrop-filter: blur(var(--glass, 15px)) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(160%) !important;
+}
+html.monet-off body.light .dock {
+  background: rgb(255 255 255 / var(--dock-light, .32)) !important;
+  border-color: rgba(0,0,0,.10) !important;
+}
+html.monet-off body:not(.light) .dock {
+  background: rgb(24 24 28 / var(--dock-dark, .16)) !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+html.monet-off body.light #notes,
+html.monet-off body.light form.search,
+html.monet-off body.light .np,
+html.monet-off body.light .sug {
+  background: rgba(255,255,255,.74) !important;
+  border-color: rgba(0,0,0,.10) !important;
+}
+html.monet-off body:not(.light) #notes,
+html.monet-off body:not(.light) form.search,
+html.monet-off body:not(.light) .np,
+html.monet-off body:not(.light) .sug {
+  background: rgba(28,28,32,.72) !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+
+/* 真实感毛玻璃：色调 + 高光 + 细噪点 + 内边缘 */
+html body.light { --sfg-bg: rgba(255,255,255,.66); --sfg-line: rgba(255,255,255,.72); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 10%, transparent); }
+html body:not(.light) { --sfg-bg: rgba(28,28,34,.58); --sfg-line: rgba(255,255,255,.16); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 12%, transparent); }
+html.monet-off body.light { --sfg-bg: rgba(255,255,255,.72); --sfg-line: rgba(0,0,0,.12); --sfg-tint: transparent; }
+html.monet-off body:not(.light) { --sfg-bg: rgba(26,26,30,.62); --sfg-line: rgba(255,255,255,.14); --sfg-tint: transparent; }
+html body:not(.glass-flat) .dock,
+html body:not(.glass-flat) #notes,
+html body:not(.glass-flat) form.search,
+html body:not(.glass-flat) .np,
+html body:not(.glass-flat) .sug,
+html body:not(.glass-flat) .launchpanel,
+html body:not(.glass-flat) .sessmenu,
+html body:not(.glass-flat) .clippanel {
+  background-color: var(--sfg-bg) !important;
+  background-image:
+    linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.045) 34%, transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, var(--sfg-tint), transparent 58%) !important;
+  background-size: auto, 120px 120px, auto !important;
+  background-blend-mode: screen, overlay, normal !important;
+  border: 1px solid var(--sfg-line) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(0,0,0,.10),
+    0 18px 44px rgba(0,0,0,.24) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(175%) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(175%) brightness(1.05) !important;
+}
+body.glass-flat .dock,
+body.glass-flat #notes,
+body.glass-flat form.search,
+body.glass-flat .np,
+body.glass-flat .sug,
+body.glass-flat .launchpanel,
+body.glass-flat .sessmenu,
+body.glass-flat .clippanel {
+  background-image: none !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.18) !important;
+  border-color: var(--sfg-line) !important;
+}
+
+/* 样式一 Dock 更紧凑 */
+html:not(.ui-test) body:not(.mode-simple) #dock {
+  padding: 9px 13px !important;
+  gap: var(--dock-gap, 6px) !important;
+  border-radius: 22px !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon,
+html:not(.ui-test) body:not(.mode-simple) #dock .morebtn,
+html:not(.ui-test) body:not(.mode-simple) #dock .addbtn {
+  width: var(--dock-icon-size, 50px) !important;
+  height: var(--dock-icon-size, 50px) !important;
+  flex: 0 0 var(--dock-icon-size, 50px) !important;
+  border-radius: 14px !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon img {
+  width: 82% !important;
+  height: 82% !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon { font-size: 19px !important; }
+
+/* 样式三：WE 壁纸时去掉底部装饰性紫色/浅色雾层 */
+html.ui-test body[data-bg-mode="we"]::before {
+  background: none !important;
+  opacity: 0 !important;
+}
+
+/* 样式三 Dock 独立尺寸 */
+html.ui-test body #dock { gap: var(--dock-gap-3, 8px) !important; }
+html.ui-test body #dock .tile .icon,
+html.ui-test body #dock .morebtn,
+html.ui-test body #dock .addbtn {
+  width: var(--dock-icon-size-3, 50px) !important;
+  height: var(--dock-icon-size-3, 50px) !important;
+  flex: 0 0 var(--dock-icon-size-3, 50px) !important;
+}
+html.ui-test body #dock .tile .icon img { width: 82% !important; height: 82% !important; }
+
+/* 浅色设置面板：强制可读文字，避免沿用深色 Monet on-surface */
+body.light .panel,
+body.light .panel .pnl-head,
+body.light .panel .grp,
+body.light .panel .row .lab,
+body.light .panel .sub,
+body.light .panel .tip,
+body.light .panel .pnl-nav a,
+body.light .panel .pnl-search input,
+body.light .panel .item,
+body.light .panel button {
+  color: #1d1b20 !important;
+}
+body.light .panel .sub,
+body.light .panel .tip,
+body.light .panel .pnl-nav a { color: #5a5560 !important; }
+body.light .panel .pnl-nav a.on { color: #1d1b20 !important; }
+body.light .panel .grp { color: #6750a4 !important; }
+
+/* 深色设置面板最终兜底：不依赖可能缺失的 Monet container 变量 */
+body:not(.light) .panel {
+  background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 96%, transparent) !important;
+  color: #e6e0e9 !important;
+}
+body:not(.light) .panel .pnl-head,
+body:not(.light) .panel .row .lab,
+body:not(.light) .panel .item,
+body:not(.light) .panel button { color: #e6e0e9 !important; }
+body:not(.light) .panel .sub,
+body:not(.light) .panel .tip,
+body:not(.light) .panel .pnl-nav a { color: #cac4d0 !important; }
+body:not(.light) .panel .grp { color: #d0bcff !important; }
+
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel {
+  background: #1b1b1f !important;
+  color: #e6e0e9 !important;
+}
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .pnl-head,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .row .lab,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .item,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel button { color: #e6e0e9 !important; }
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .sub,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .tip { color: #cac4d0 !important; }
+
+/* Dock 图标：去掉深色模式下像黑圈的投影，只保留细边缘 */
+html body #dock .tile .icon,
+html body #dock .morebtn,
+html body #dock .addbtn {
+  box-shadow: 0 3px 9px rgba(0,0,0,.12) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+}
+body.light #dock .tile .icon,
+body.light #dock .morebtn,
+body.light #dock .addbtn {
+  box-shadow: 0 3px 9px rgba(0,0,0,.08) !important;
+  border-color: rgba(0,0,0,.06) !important;
+}
+
+/* Dock 图标固定白色卡片：不随 Monet 或深浅主题改背景，仅调整投影/细边缘。不要改这条背景。 */
+
+/* Dock 图标/菜单/加号固定白色卡片：压过样式三深色 surface 背景 */
+html body #dock .tile .icon,
+html body #dock .tile .icon.light,
+html body #dock .morebtn,
+html body #dock .addbtn {
+  background: #ffffff !important;
+  color: #1d1b20 !important;
+}
+
+.we-text-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
+.we-text-wrap input, .we-text-wrap textarea { flex: 1; min-width: 0; }
+.we-text-clear {
+  flex: none; font-size: 11px; padding: 4px 8px; border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 35%, transparent);
+  background: transparent; color: var(--monet-primary, #6750a4); cursor: pointer;
+}
+.we-text-clear:hover { background: color-mix(in srgb, var(--monet-primary, #6750a4) 10%, transparent); }
+
+.we-prop-search {
+  width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 7px 9px;
+  font-size: 12px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 30%, transparent);
+  background: color-mix(in srgb, var(--monet-surface, #fff) 55%, transparent);
+  color: var(--monet-on-surface, inherit); outline: none;
+}
+.we-prop-section { border: 0; margin: 0; padding: 0; }
+.we-prop-section > summary {
+  cursor: pointer; list-style: none; padding: 10px 0 5px;
+  font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+  opacity: .62; color: var(--monet-on-surface, inherit);
+}
+.we-prop-section > summary::-webkit-details-marker { display: none; }
+.we-prop-section > summary::before { content: "▾ "; opacity: .7; }
+.we-prop-section:not([open]) > summary::before { content: "▸ "; }
+
+/* 样式二 Dock 独立尺寸 */
+html body.mode-simple #dock { gap: var(--dock-gap-2, 7px) !important; }
+html body.mode-simple #dock .tile .icon,
+html body.mode-simple #dock .morebtn,
+html body.mode-simple #dock .addbtn {
+  width: var(--dock-icon-size-2, 50px) !important;
+  height: var(--dock-icon-size-2, 50px) !important;
+  flex: 0 0 var(--dock-icon-size-2, 50px) !important;
+}
+
+/* 设置关闭按钮：圆形内真正居中，压过 .panel button 的通用内边距 */
+.panel .pnl-x,
+#pnlClose {
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  line-height: 1 !important;
+  font-size: 13px !important;
+  text-align: center !important;
+}
+
+/* 设置面板滚动条：透明轨道 + 细圆角滑块，不抢视觉 */
+.pnl-main {
+  scrollbar-width: thin !important;
+  scrollbar-color: color-mix(in srgb, var(--monet-on-surface, #79747e) 28%, transparent) transparent !important;
+}
+.pnl-main::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+  background: transparent !important;
+}
+.pnl-main::-webkit-scrollbar-track {
+  background: transparent !important;
+  border: 0 !important;
+}
+.pnl-main::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--monet-on-surface, #79747e) 26%, transparent) !important;
+  border: 2px solid transparent !important;
+  background-clip: content-box !important;
+  border-radius: 999px !important;
+}
+.pnl-main::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--monet-on-surface, #79747e) 42%, transparent) !important;
+  background-clip: content-box !important;
+}
+.pnl-main::-webkit-scrollbar-corner { background: transparent !important; }
+
+/* 省电/半透明模式：搜索框、便签、播放器也跟随 Monet 表面色 */
+html body.glass-flat form.search,
+html body.glass-flat #notes,
+html body.glass-flat .np,
+html body.glass-flat .sug {
+  background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 88%, transparent) !important;
+  background-image: none !important;
+  border-color: color-mix(in srgb, var(--monet-on-surface, #e6e0e9) 18%, transparent) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body.glass-flat form.search:focus-within {
+  border-color: color-mix(in srgb, var(--monet-primary, #6750a4) 55%, transparent) !important;
+}
+html.monet-off body.glass-flat form.search,
+html.monet-off body.glass-flat #notes,
+html.monet-off body.glass-flat .np,
+html.monet-off body.glass-flat .sug {
+  background: color-mix(in srgb, var(--glass-fill) 92%, transparent) !important;
+}
+
+/* 半透明模式的搜索框：用 Monet primary-container 染色，跟日期/天气一致 */
+html body.glass-flat form.search {
+  background: color-mix(
+    in srgb,
+    var(--monet-primary-container, #eaddff) 42%,
+    color-mix(in srgb, var(--monet-surface, #fdf8fd) 82%, transparent)
+  ) !important;
+  border-color: color-mix(in srgb, var(--monet-primary, #6750a4) 30%, transparent) !important;
+}
+
+/* 压过 html body:not(.light) form#sf 的固定深色规则 */
+html body.glass-flat form#sf,
+html body.glass-flat form#sf:focus-within {
+  background: color-mix(
+    in srgb,
+    var(--monet-primary-container, #eaddff) 42%,
+    color-mix(in srgb, var(--monet-surface, #fdf8fd) 82%, transparent)
+  ) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--monet-primary, #6750a4) 30%, transparent) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.monet-off body.glass-flat form#sf {
+  background: color-mix(in srgb, var(--glass-fill, rgba(255,255,255,.64)) 92%, transparent) !important;
 }

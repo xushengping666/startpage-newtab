@@ -38,3 +38,5 @@ host/com.spbridge.bridge.json
 host/threads.txt
 host/watch.vbs
 host/*.bak*
+
+host_new/
