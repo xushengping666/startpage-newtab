@@ -2901,10 +2901,7 @@
   function weSyncMedia(inst) {
     if (!inst || !window.WebWallGL || !window.WebWallGL.createMediaSource) return;
     fetch(weBase() + "/nowplaying", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      weAudioActive = !!(j && j.ok && j.running && j.playing);
-      if (weAudioActive) weStartSpectrum();
-      else { weStopSpectrum(); weSpectrumL = null; weSpectrumR = null; }
-      if (!weAudioActive) return;
+      if (!j || !j.ok || !j.running) return;
       var src = window.WebWallGL.createMediaSource({
         hasMedia: true,
         state: j.playing ? 1 : 2,
@@ -2917,7 +2914,7 @@
     }).catch(function () {});
   }
   function weStartMedia(inst) {
-    try { if (inst.setAudio) inst.setAudio(weAudioSource()); } catch (e) {}
+    try { if (inst.setAudio) inst.setAudio(weSyntheticAudio()); } catch (e) {}
     weSyncMedia(inst);
     clearInterval(weMediaTimer);
     weMediaTimer = setInterval(function () { if (weInst === inst) weSyncMedia(inst); }, 2500);
@@ -3153,7 +3150,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=713";
+      s.src = "vendor/webwallgl.global.min.js?v=714";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
