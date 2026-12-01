@@ -1687,3 +1687,6 @@ html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpa
   color: #12141a !important;
   stroke: #12141a !important;
 }
+
+/* [S2] 样式二保留搜索框剪切板按钮；只隐藏播放器挂件 */
+body.mode-simple #clipBtn { display: grid !important; }
