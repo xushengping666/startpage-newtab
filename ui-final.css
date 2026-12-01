@@ -1597,3 +1597,37 @@ html.ui-test body.notes-closing:not(.mode-simple) #notes {
 html.ui-test body:not(.mode-simple) #notes textarea {
   height: 110px !important;
 }
+
+/* [S1+S2] 非取色：恢复样式一/二的蓝黑基础配色，不跟样式三 Material You 走 */
+html:not(.ui-test).monet-off body.light #pnlNav a.on {
+  background: #1b1b1e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html:not(.ui-test).monet-off body:not(.light) #pnlNav a.on {
+  background: #ffffff !important;
+  color: #1b1b1e !important;
+  box-shadow: none !important;
+}
+html:not(.ui-test).monet-off body.light .panel.panel.panel {
+  background: #f7f8fa !important;
+  color: #171a20 !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .panel.panel.panel {
+  background: #18181b !important;
+  color: #f2f2f2 !important;
+}
+html:not(.ui-test).monet-off body.light .pnl-side.pnl-side.pnl-side {
+  background: #ececef !important;
+  border-right-color: rgba(0,0,0,.10) !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .pnl-side.pnl-side.pnl-side {
+  background: #17171a !important;
+  border-right-color: rgba(255,255,255,.08) !important;
+}
+html:not(.ui-test).monet-off body.light .panel button.on,
+html:not(.ui-test).monet-off body.light .panel button.primary {
+  background: #2f6fed !important;
+  border-color: #2f6fed !important;
+  color: #ffffff !important;
+}
