@@ -316,7 +316,10 @@
   function renderNotes() {
     var box = $("notes");
     if (!box) return;
-    box.classList.toggle("on", !!S.showNotes);
+    /* [S2] 样式二不显示样式一的浮层便签 */
+    var noteVisible = !!S.showNotes && S.mode !== "style2";
+    box.classList.toggle("on", noteVisible);
+    if (S.mode === "style2") box.classList.remove("on");
     var ta = $("noteBox");
     if (ta && ta.value !== S.notes) ta.value = S.notes || "";
   }
@@ -3150,7 +3153,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=718";
+      s.src = "vendor/webwallgl.global.min.js?v=719";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);

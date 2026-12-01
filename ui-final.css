@@ -1648,4 +1648,5 @@ html:not(.ui-test).monet-off body:not(.light) #themeBtn:hover {
 }
 
 /* [S2] 样式二不显示样式一的浮层便签；九宫格的便签走 openQuick("note") */
-body.mode-simple #notes { display: none !important; }
+html body.mode-simple #notes,
+html body.mode-simple #notes.on.on { display: none !important; }
