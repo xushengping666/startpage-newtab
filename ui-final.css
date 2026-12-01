@@ -1646,3 +1646,6 @@ html:not(.ui-test).monet-off body:not(.light) #scriptBtn:hover,
 html:not(.ui-test).monet-off body:not(.light) #themeBtn:hover {
   background: rgba(38,38,43,.82) !important;
 }
+
+/* [S2] 样式二不显示样式一的浮层便签；九宫格的便签走 openQuick("note") */
+body.mode-simple #notes { display: none !important; }
