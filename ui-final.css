@@ -1661,3 +1661,18 @@ html:not(.ui-test).monet-off body:not(.light) .applaunch {
 html:not(.ui-test).monet-off body:not(.light) .applaunch:hover {
   background: rgba(38,38,43,.82) !important;
 }
+
+/* [S1+S2] 非取色深色：会话胶囊与顶部按钮统一 */
+html:not(.ui-test).monet-off body:not(.light) .sesswrap {
+  background: rgba(28,28,32,.72) !important;
+  border-color: rgba(255,255,255,.12) !important;
+  box-shadow: none !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .sesswrap .sessbtn,
+html:not(.ui-test).monet-off body:not(.light) .sesswrap .sesscaret {
+  color: #e6e0e9 !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .sesswrap .sess-careat,
+html:not(.ui-test).monet-off body:not(.light) .sesswrap .sesscaret {
+  border-left-color: rgba(255,255,255,.12) !important;
+}
