@@ -3150,7 +3150,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=714";
+      s.src = "vendor/webwallgl.global.min.js?v=715";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
@@ -3215,7 +3215,6 @@
         source: String(item.type || "").toLowerCase() === "scene" ? weCachedSource(item) : window.WebWallGL.httpSource(weBase() + item.project),
         fit: "cover",
         properties: weAppliedProps(item.id),
-        quality: weQualityOpts(),
         mountTimeoutMs: item.size > 40 * 1024 * 1024 ? 180000 : 8000,
         onReady: function () {
           if (token !== weMountToken) return;
