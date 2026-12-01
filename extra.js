@@ -2615,8 +2615,20 @@
     if (q === "medium") return { antiAliasing: "off", particles: "medium", postProcessing: "medium" };
     return { antiAliasing: "off", particles: "high", postProcessing: "high" };
   }
+  var weAudioBarBackup = {};
   function weAppliedProps(id) {
     var st = wePropsFor(id), out = {};
+    /* 音频条关闭：_01=0 或音频条开关关闭时，真正把场景音频条样式切到 0 */
+    if (st && st.hrbigb2braudiobar2 !== undefined && st._01 !== undefined) {
+      var audioOff = Number(st._01) === 0 || st.hrbigb === false;
+      if (audioOff) {
+        if (weAudioBarBackup[id] === undefined) weAudioBarBackup[id] = st.hrbigb2braudiobar2;
+        st.hrbigb2braudiobar2 = "0";
+      } else if (weAudioBarBackup[id] !== undefined) {
+        st.hrbigb2braudiobar2 = weAudioBarBackup[id];
+        delete weAudioBarBackup[id];
+      }
+    }
     Object.keys(st).forEach(function (k) {
       /* SceneScript 常把空字符串当成“没有值”并回退默认文字；用一个零宽字符占位 */
       out[k] = st[k] === "" ? "\u200b" : st[k];
@@ -3153,7 +3165,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=724";
+      s.src = "vendor/webwallgl.global.min.js?v=725";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
