@@ -1695,3 +1695,15 @@ body.mode-simple #clipBtn { display: grid !important; }
 html:not(.monet-off) body .panel input[type=range] {
   accent-color: var(--monet-primary, #6750a4) !important;
 }
+
+/* [S1+S2] Dock 间距随图标尺寸放大，避免悬停放大时重叠 */
+html:not(.ui-test) body:not(.mode-simple) .dock {
+  gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.28)) !important;
+  row-gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.20)) !important;
+  padding: calc(var(--dock-icon-size, 50px) * 0.18 + 8px) !important;
+}
+html:not(.ui-test) body.mode-simple .dock {
+  gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.28)) !important;
+  row-gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.20)) !important;
+  padding: calc(var(--dock-icon-size-2, 50px) * 0.18 + 8px) !important;
+}
