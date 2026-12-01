@@ -1284,6 +1284,16 @@ namespace SPBridge
                     Json(ctx, 200, new { ok = true, name = "SPBridge", version = "1.2", dir = DefaultDir, threads = DefaultThreads, elevated });
                     return;
                 }
+                if (path == "/audio/spectrum")
+                {
+                    var specOrigin = ctx.Request.Headers["Origin"] ?? "";
+                    if (!string.IsNullOrWhiteSpace(specOrigin) && specOrigin != "null" &&
+                        !specOrigin.StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase) &&
+                        !specOrigin.StartsWith("edge-extension://", StringComparison.OrdinalIgnoreCase))
+                    { Json(ctx, 403, new { ok = false, error = "origin not allowed" }); return; }
+                    Json(ctx, 200, AudioSpectrum.Instance.Snapshot());
+                    return;
+                }
                 if (path == "/nowplaying" || path == "/api/nowplaying")
                 {
                     var sp = await FetchSPlayerAsync();

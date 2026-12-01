@@ -1,10 +1,14 @@
 (function () {
   "use strict";
 
-  /* 页面样式注册表：新增样式只改这里 + CSS，不再散落 if/else */
+  /* 页面样式注册表：新增样式只改这里 + CSS，不再散落 if/else
+     [S1] 样式一 / [S2] 样式二 / [S3] 样式三；CSS 注释使用同一标记 */
   var MODES = [
+    // [S1] 样式一
     { id: "style1", label: "样式一", card: "mode1", bodyClass: "mode-simple", bodyOn: false, htmlClass: "ui-test", htmlOn: false, dockSizeKey: "dockSize",  dockVar: "--dock-icon-size" },
+    // [S2] 样式二
     { id: "style2", label: "样式二", card: "mode2", bodyClass: "mode-simple", bodyOn: true,  htmlClass: "ui-test", htmlOn: false, dockSizeKey: "dockSize2", dockVar: "--dock-icon-size-2" },
+    // [S3] 样式三
     { id: "style3", label: "样式三", card: "mode3", bodyClass: "mode-simple", bodyOn: false, htmlClass: "ui-test", htmlOn: true,  dockSizeKey: "dockSize3", dockVar: "--dock-icon-size-3" }
   ];
 

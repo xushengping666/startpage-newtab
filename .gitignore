@@ -43,3 +43,5 @@ host_new/
 tools/SPBridge/out_pub*/
 out_asset/
 SPBridge-*.exe
+host/*.old.exe
+tools/SPBridge/out_test/

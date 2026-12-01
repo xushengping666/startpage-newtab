@@ -1,3 +1,11 @@
+/*
+ * 样式作用域标注（改控件前先看）：
+ * [S1]     样式一专用：html:not(.ui-test) body:not(.mode-simple)
+ * [S2]     样式二专用：html:not(.ui-test) body.mode-simple
+ * [S3]     样式三专用：html.ui-test
+ * [S1+S2]  样式一/二共用，不影响样式三
+ * [ALL]    所有样式共用
+ */
 /* 最终搜索框：只按 body.light 决定，不再被莫奈/其他层覆盖 */
 html.ui-test body:not(.light):not(.search-outline) form.search {
   background: rgba(43, 41, 48, .94) !important;
@@ -1097,7 +1105,7 @@ body.glass-flat .clippanel {
   border-color: var(--sfg-line) !important;
 }
 
-/* 样式一 Dock 更紧凑 */
+/* [S1] 样式一 Dock 更紧凑；样式二/三不要用 */
 html:not(.ui-test) body:not(.mode-simple) #dock {
   padding: 9px 13px !important;
   gap: var(--dock-gap, 6px) !important;
@@ -1229,7 +1237,7 @@ html body #dock .addbtn {
 .we-prop-section > summary::before { content: "▾ "; opacity: .7; }
 .we-prop-section:not([open]) > summary::before { content: "▸ "; }
 
-/* 样式二 Dock 独立尺寸 */
+/* [S2] 样式二 Dock 独立尺寸；样式一/三不要用 */
 html body.mode-simple #dock { gap: var(--dock-gap-2, 7px) !important; }
 html body.mode-simple #dock .tile .icon,
 html body.mode-simple #dock .morebtn,
@@ -1280,7 +1288,7 @@ html body.mode-simple #dock .addbtn {
 }
 .pnl-main::-webkit-scrollbar-corner { background: transparent !important; }
 
-/* 省电/半透明模式：搜索框、便签、播放器也跟随 Monet 表面色 */
+/* [ALL] 省电/半透明模式：搜索框、便签、播放器也跟随 Monet 表面色 */
 html body.glass-flat form.search,
 html body.glass-flat #notes,
 html body.glass-flat .np,
@@ -1328,4 +1336,264 @@ html body.glass-flat form#sf:focus-within {
 }
 html.monet-off body.glass-flat form#sf {
   background: color-mix(in srgb, var(--glass-fill, rgba(255,255,255,.64)) 92%, transparent) !important;
+}
+
+/* [S1+S2] 深色便签：完整卡面，不要改到样式三 */
+html:not(.ui-test) body:not(.light) #notes {
+  background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 92%, transparent) !important;
+  color: #f4eff4 !important;
+  border-color: rgba(255,255,255,.16) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,.32) !important;
+}
+html:not(.ui-test) body:not(.light) #notes .note-title { color: rgba(244,239,244,.62) !important; }
+html:not(.ui-test) body:not(.light) #notes .note-tab { color: rgba(244,239,244,.58) !important; }
+html:not(.ui-test) body:not(.light) #notes .note-tab.on { background: rgba(255,255,255,.14) !important; color: #fff !important; }
+html:not(.ui-test) body:not(.light) #notes textarea { color: #f4eff4 !important; }
+html:not(.ui-test) body:not(.light) #notes textarea::placeholder { color: rgba(244,239,244,.46) !important; }
+html:not(.ui-test) body:not(.light) #notes .note-grip { background: rgba(255,255,255,.28) !important; }
+html.monet-off:not(.ui-test) body:not(.light) #notes {
+  background: rgba(29,27,32,.92) !important;
+}
+
+/* [S1+S2] 深色便签输入区：透明，只保留横线，不要内框 */
+html:not(.ui-test) body:not(.light) #notes textarea,
+html:not(.ui-test) body:not(.light).glass-flat #notes textarea {
+  background-color: transparent !important;
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0px, transparent 21px,
+    rgba(255,255,255,.16) 21px, rgba(255,255,255,.16) 22px) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+
+/* [S3] 便签：Material 3 卡片，不要影响样式一/二 */
+html.ui-test body:not(.mode-simple) #notes {
+  background: color-mix(in srgb, var(--monet-surface, #fdf8fd) 96%, transparent) !important;
+  color: var(--monet-on-surface, #1d1b20) !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 16%, transparent) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 20px 48px rgba(0,0,0,.16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.ui-test body:not(.mode-simple):not(.light) #notes {
+  background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 96%, transparent) !important;
+  color: var(--monet-on-surface, #e6e0e9) !important;
+  border-color: color-mix(in srgb, var(--monet-outline, #938f99) 22%, transparent) !important;
+  box-shadow: 0 20px 48px rgba(0,0,0,.34) !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-title {
+  color: var(--monet-on-surface-variant, #49454f) !important;
+  letter-spacing: .6px;
+}
+html.ui-test body:not(.mode-simple) #notes .note-tabs {
+  gap: 3px; padding: 3px; border-radius: 999px;
+  background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 6%, transparent) !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-tab {
+  border: 0 !important; border-radius: 999px !important;
+  padding: 5px 10px !important;
+  color: var(--monet-on-surface-variant, #49454f) !important;
+  background: transparent !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-tab.on {
+  background: var(--monet-primary-container, #eaddff) !important;
+  color: var(--monet-on-primary-container, #21005d) !important;
+  border: 0 !important;
+}
+html.ui-test body:not(.mode-simple) #notes textarea {
+  color: var(--monet-on-surface, #1d1b20) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important; box-shadow: none !important;
+}
+html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: var(--monet-on-surface-variant, #49454f) !important; opacity: .7; }
+html.ui-test body:not(.mode-simple) #notes .note-grip { background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 18%, transparent) !important; }
+
+/* [S3] 便签：浅色 Monet 染色 + 横向胶囊标签 */
+html.ui-test body:not(.mode-simple) #notes {
+  background: color-mix(
+    in srgb,
+    var(--monet-surface, #fdf8fd) 78%,
+    var(--monet-primary-container, #eaddff) 22%
+  ) !important;
+  color: var(--monet-on-surface, #1d1b20) !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  box-shadow: 0 16px 40px rgba(20,12,36,.16) !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 4px 8px !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-title {
+  flex: 0 0 auto !important; white-space: nowrap !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  flex: 1 1 auto !important;
+  width: auto !important; height: auto !important;
+  gap: 3px !important; padding: 3px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 7%, transparent) !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-tab {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important; height: auto !important;
+  white-space: nowrap !important;
+  writing-mode: horizontal-tb !important;
+  padding: 5px 9px !important;
+  border: 0 !important; border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--monet-on-surface-variant, #49454f) !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-tab.on {
+  background: var(--monet-primary, #6750a4) !important;
+  color: var(--monet-on-primary, #ffffff) !important;
+  border: 0 !important;
+}
+html.ui-test body:not(.mode-simple) #notes textarea {
+  width: 100% !important;
+  height: 120px !important;
+  margin-top: 6px !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+html.ui-test body:not(.mode-simple) #notes .pin {
+  flex: 0 0 auto !important;
+}
+
+html.ui-test body.light:not(.mode-simple) #notes {
+  background: color-mix(in srgb, #fffdfa 80%, var(--monet-primary-container, #eaddff) 20%) !important;
+  color: #1d1b20 !important;
+}
+html.ui-test body.light:not(.mode-simple) #notes .note-title { color: #5f5a66 !important; }
+html.ui-test body.light:not(.mode-simple) #notes .note-tab { color: #5f5a66 !important; }
+html.ui-test body.light:not(.mode-simple) #notes .note-tab.on { color: var(--monet-on-primary, #fff) !important; }
+html.ui-test body.light:not(.mode-simple) #notes textarea { color: #1d1b20 !important; }
+html.ui-test body.light:not(.mode-simple) #notes textarea::placeholder { color: #827a86 !important; }
+
+html.ui-test body:not(.mode-simple) #notes .note-tab.on {
+  background: var(--monet-primary-container, #eaddff) !important;
+  color: var(--monet-on-primary-container, #21005d) !important;
+}
+html.ui-test body:not(.light):not(.mode-simple) #notes .note-tab.on {
+  background: var(--monet-primary-container, #4a4458) !important;
+  color: var(--monet-on-primary-container, #e8def8) !important;
+}
+
+/* 样式三宽屏下曾被 flex row 横排，强制纵向卡片 */
+html.ui-test body:not(.mode-simple) #notes {
+  flex-direction: column !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-bar {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+html.ui-test body:not(.mode-simple) #notes textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html.ui-test body.notes-pop:not(.mode-simple) #notes {
+  display: block !important;
+  flex-direction: column !important;
+}
+
+/* [S3] 阅读模式和笔记模式互斥，别同时显示输入框和列表 */
+html.ui-test body:not(.mode-simple) #notes.read-mode textarea { display: none !important; }
+html.ui-test body:not(.mode-simple) #notes:not(.read-mode) .readlist { display: none !important; }
+html.ui-test body:not(.mode-simple) #notes.read-mode .readlist { display: block !important; }
+html.ui-test body:not(.mode-simple) #notes .note-tabs::after { display: none !important; }
+
+/* [S3] 便签标签只包住内容，不拉满整行 */
+html.ui-test body:not(.mode-simple) #notes .note-tabs {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: max-content !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-bar {
+  justify-content: flex-start !important;
+}
+html.ui-test body:not(.mode-simple) #notes .pin {
+  margin-left: auto !important;
+}
+
+/* [S3] 窄窗口下便签不要压在播放器上 */
+@media (max-width: 999px) {
+  html.ui-test body.notes-pop:not(.mode-simple) #notes {
+    left: max(12px, calc(50% - 420px)) !important;
+    right: auto !important;
+    bottom: 222px !important;
+    top: auto !important;
+    transform: none !important;
+  }
+}
+
+/* [S3] 便签固定到右上，不再被旧响应式规则拉到播放器上 */
+@media (min-width: 900px) {
+  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
+    position: fixed !important;
+    left: auto !important;
+    right: 4vw !important;
+    top: 150px !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 899px) {
+  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
+    position: fixed !important;
+    left: auto !important;
+    right: 3vw !important;
+    top: 132px !important;
+    bottom: auto !important;
+    transform: none !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
+
+/* [S3] 便签：显隐只切换 visibility，动画全部交给 Web Animations */
+html.ui-test body:not(.mode-simple) #notes {
+  visibility: hidden;
+  pointer-events: none;
+}
+html.ui-test body.notes-pop:not(.mode-simple) #notes,
+html.ui-test body.notes-closing:not(.mode-simple) #notes {
+  visibility: visible;
+}
+html.ui-test body.notes-pop:not(.mode-simple) #notes {
+  pointer-events: auto;
+}
+html.ui-test body.notes-closing:not(.mode-simple) #notes {
+  pointer-events: none;
+}
+
+
+/* [S1+S2] 样式一/二便签显式开关，避免被样式三的隐藏规则影响 */
+html:not(.ui-test) #notes.on {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* [S3] 便签按内容收缩高度，不再留大片空白 */
+html.ui-test body:not(.mode-simple) #notes,
+html.ui-test body.notes-pop:not(.mode-simple) #notes,
+html.ui-test body.notes-closing:not(.mode-simple) #notes {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+html.ui-test body:not(.mode-simple) #notes textarea {
+  height: 110px !important;
 }
