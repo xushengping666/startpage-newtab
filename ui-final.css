@@ -1650,3 +1650,14 @@ html:not(.ui-test).monet-off body:not(.light) #themeBtn:hover {
 /* [S2] 样式二不显示样式一的浮层便签；九宫格的便签走 openQuick("note") */
 html body.mode-simple #notes,
 html body.mode-simple #notes.on.on { display: none !important; }
+
+/* [S1+S2] 非取色深色：九宫格启动器与顶部工具按钮统一 */
+html:not(.ui-test).monet-off body:not(.light) .applaunch {
+  background: rgba(28,28,32,.72) !important;
+  border-color: rgba(255,255,255,.12) !important;
+  color: #e6e0e9 !important;
+  box-shadow: none !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .applaunch:hover {
+  background: rgba(38,38,43,.82) !important;
+}
