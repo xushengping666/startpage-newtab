@@ -1676,3 +1676,14 @@ html:not(.ui-test).monet-off body:not(.light) .sesswrap .sess-careat,
 html:not(.ui-test).monet-off body:not(.light) .sesswrap .sesscaret {
   border-left-color: rgba(255,255,255,.12) !important;
 }
+
+/* [S1+S2] 非取色深色：播放器暂停键强制高对比 */
+html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpause] {
+  background: #ffffff !important;
+  color: #12141a !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.32) !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpause] svg {
+  color: #12141a !important;
+  stroke: #12141a !important;
+}
