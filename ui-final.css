@@ -1631,3 +1631,18 @@ html:not(.ui-test).monet-off body.light .panel button.primary {
   border-color: #2f6fed !important;
   color: #ffffff !important;
 }
+
+/* [S1+S2] 非取色深色：顶部工具按钮与搜索/便签同一深色玻璃 */
+html:not(.ui-test).monet-off body:not(.light) .gear,
+html:not(.ui-test).monet-off body:not(.light) #scriptBtn,
+html:not(.ui-test).monet-off body:not(.light) #themeBtn {
+  background: rgba(28,28,32,.72) !important;
+  border-color: rgba(255,255,255,.12) !important;
+  color: #e6e0e9 !important;
+  box-shadow: none !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .gear:hover,
+html:not(.ui-test).monet-off body:not(.light) #scriptBtn:hover,
+html:not(.ui-test).monet-off body:not(.light) #themeBtn:hover {
+  background: rgba(38,38,43,.82) !important;
+}
