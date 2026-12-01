@@ -1690,3 +1690,8 @@ html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpa
 
 /* [S2] 样式二保留搜索框剪切板按钮；只隐藏播放器挂件 */
 body.mode-simple #clipBtn { display: grid !important; }
+
+/* [ALL] 取色开启时设置页滑块跟随 Monet 主色（覆盖内联 accent-color） */
+html:not(.monet-off) body .panel input[type=range] {
+  accent-color: var(--monet-primary, #6750a4) !important;
+}
