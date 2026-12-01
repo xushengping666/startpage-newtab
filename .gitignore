@@ -40,3 +40,6 @@ host/watch.vbs
 host/*.bak*
 
 host_new/
+tools/SPBridge/out_pub*/
+out_asset/
+SPBridge-*.exe
