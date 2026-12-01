@@ -1707,3 +1707,10 @@ html:not(.ui-test) body.mode-simple .dock {
   row-gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.20)) !important;
   padding: calc(var(--dock-icon-size-2, 50px) * 0.18 + 8px) !important;
 }
+
+/* [S3] Dock 间距随样式三图标尺寸放大 */
+html.ui-test body #dock.dock {
+  gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.28)) !important;
+  row-gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.20)) !important;
+  padding: calc(var(--dock-icon-size-3, 50px) * 0.18 + 8px) !important;
+}
