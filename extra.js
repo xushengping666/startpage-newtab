@@ -2244,14 +2244,24 @@
   }
 
   var seeking = false;
+  var lastRefreshAt = 0;
+  var refreshSeq = 0;
 
   function refresh(force) {
+    var mySeq = ++refreshSeq;
     fetch(HOST + "/nowplaying" + (force ? "?fresh=1" : ""), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
+        if (mySeq !== refreshSeq) return;
         hostDown = false;
         var prev = data;
         var known = !!(d.state && String(d.state).trim()) || Number(d.dur) > 0 || Number(d.pos) > 0;
+        var nextPos = known ? (Number(d.pos) || 0) : (prev ? prev.pos : 0);
+        if (seeking && prev) nextPos = prev.pos;
+        else if (prev && prev.playing && d.playing && lastRefreshAt && prev.dur) {
+          if (nextPos > prev.pos - 1.5 && nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+        }
+        lastRefreshAt = Date.now();
         data = {
           title: fixMojibake(d.title || ""),
           artist: fixMojibake(d.artist || ""),
@@ -2259,13 +2269,14 @@
           state: d.state || "",
           playing: known ? !!d.playing : (prev ? !!prev.playing : false),
           running: !!d.running,
-          pos: seeking ? (prev ? prev.pos : 0) : (known ? (Number(d.pos) || 0) : (prev ? prev.pos : 0)),
+          pos: nextPos,
           dur: known ? (Number(d.dur) || 0) : (prev ? prev.dur : 0),
           cover: !!d.cover
         };
         render();
       })
       .catch(function () {
+        if (mySeq !== refreshSeq) return;
         data = null;
         var was = hostDown;
         hostDown = true;
@@ -3168,7 +3179,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=726";
+      s.src = "vendor/webwallgl.global.min.js?v=727";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
