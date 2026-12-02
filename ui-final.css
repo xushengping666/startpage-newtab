@@ -1893,3 +1893,13 @@ html.ui-test body .np.big {
     var(--monet-primary, #6750A4) 16%,
     transparent) !important;
 }
+
+/* [ALL] 主题揭示前冻结所有局部过渡/毛玻璃，降低旧快照截取耗时，让颜色和圆形同步开始 */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
