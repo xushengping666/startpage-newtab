@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.42.26 / build 739
+
+- WE 渲染帧率统一限制为 30fps，降低重特效壁纸的 GPU 压力
+
 ## 2.42.25 / build 738
 
 - WE 性能档位接入 renderDpr/sceneFps：高60fps/中45fps/低30fps，降低重特效壁纸卡顿
