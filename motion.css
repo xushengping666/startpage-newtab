@@ -131,7 +131,9 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .np .btns button:active { transform: scale(.9); }
 
-/* ===== 09. Dock 图标：只加弹簧回弹，不改放大逻辑 =====
+/* ===== 09. [DOCK-ICON] Dock 图标：只加弹簧回弹，不改放大逻辑 =====
+   颜色契约：图标卡永远白底，悬停不取色；仅 #dock 长条容器跟随 Monet。
+   详见 ui-final.css 的 [DOCK] 视觉契约。
    放大逻辑在 app.js（applyMagnify + springStep）。
    这里负责图标自身的按压缩放与过滤过渡。 */
 .dock .tile {

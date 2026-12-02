@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.42.42 / build 755
+
+- 增加 Dock 视觉契约注释与 docs/DOCK.md：明确 [DOCK-BAR] 长条取色、[DOCK-ICON] 图标卡永远白底
+
 ## 2.42.41 / build 754
 
 - Dock 长条背景改用 Monet primary-container 着色，不再使用偏中性 surface 导致看不出取色

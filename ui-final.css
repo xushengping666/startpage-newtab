@@ -1715,7 +1715,30 @@ html.ui-test body #dock.dock {
   padding: calc(var(--dock-icon-size-3, 50px) * 0.18 + 8px) !important;
 }
 
-/* [ALL] Dock 图标悬停保持白底，不出现取色光晕 */
+/* ==========================================================================
+   [DOCK] Dock 最终视觉契约 —— 修改前先读这里，勿再加图标取色
+   --------------------------------------------------------------------------
+   三层结构，职责严格分开：
+
+   [DOCK-BAR]   #dock 本身 = 图标下面的长条容器
+                唯一允许跟随取色的层。
+                使用 --monet-primary-container 着色；
+                边框/阴影保持中性，不要加彩色光晕。
+
+   [DOCK-ICON]  .tile .icon = 白底图标卡
+                永远白底；悬停不换色、不加彩色 box-shadow/outline。
+
+   [DOCK-META]  .morebtn / .addbtn
+                同图标卡，白底；悬停不取色。
+
+   禁止：
+   1. 不要写 #dock .tile:hover .icon { background: var(--monet-*) }
+   2. 不要给图标卡加 color-mix(primary) 的 box-shadow/outline
+   3. 不要用 --monet-surface 给 [DOCK-BAR] 上色（surface 近灰，看起来像没生效）
+   4. 不要用低特异性规则覆盖这里的 ID 规则；这里就是最终覆盖层
+   ========================================================================== */
+
+/* [DOCK-ICON] 图标卡悬停保持白底，无取色、无光晕 */
 html body #dock .tile:hover .icon,
 html body #dock .morebtn:hover,
 html body #dock .addbtn:hover {
@@ -1725,7 +1748,7 @@ html body #dock .addbtn:hover {
   outline: none !important;
 }
 
-/* [S1+S2] 取色：只改变图标下面长条的底色，不加彩色边框/光晕 */
+/* [DOCK-BAR] 取色只作用于长条容器：primary-container 着色 + 中性边框 */
 html:not(.ui-test):not(.monet-off) body #dock {
   background: color-mix(in srgb,
     var(--monet-primary-container, #EADDFF) 64%,
@@ -1736,7 +1759,7 @@ html:not(.ui-test):not(.monet-off) body #dock {
     inset 0 1px 0 rgba(255,255,255,.18) !important;
 }
 
-/* [S3] 同样只保留中性容器边缘，不出现彩色光晕 */
+/* [DOCK-BAR] 样式三同样只给容器上色，不加彩色光晕 */
 html.ui-test body #dock {
   background: color-mix(in srgb,
     var(--m3-primary-container, var(--monet-primary-container, #EADDFF)) 64%,
