@@ -4309,93 +4309,32 @@
       root.classList.remove("monet-boot");
     } catch (e) {}
   }
+  function quantizeSmall(src, w, h) {
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(src, 0, 0, w, h);
+    var data = ctx.getImageData(0, 0, w, h).data;
+    if (!window.MCU || !window.MCU.QuantizerCelebi || !window.MCU.Score) return 0;
+    var q = window.MCU.QuantizerCelebi.quantize(data, 96);
+    var ranked = window.MCU.Score.score(q);
+    return ranked && ranked.length ? ranked[0] : 0;
+  }
   function sample(src) {
     var my = ++token;
-    if (window.MCU && window.MCU.sourceColorFromImage && src && src.tagName === "IMG") {
-      try {
-        window.MCU.sourceColorFromImage(src).then(function (argb) { if (my === token) applyArgb(argb); }).catch(function () {});
+    if (!src) return;
+    /* 统一先缩到 96×96 再量化：避免对 4K 封面/画布做全量 Celebi 量化造成 1-2 秒冻结 */
+    if (src.tagName === "IMG" || src.tagName === "CANVAS" || src.tagName === "VIDEO") {
+      if (src.tagName === "IMG" && (!src.complete || !src.naturalWidth)) {
+        if (monetRetryTimer) clearTimeout(monetRetryTimer);
+        monetRetryTimer = setTimeout(function () { try { window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 320);
         return;
-      } catch (e) {}
-    }
-    if (src && src.tagName === "CANVAS" && window.MCU && window.MCU.QuantizerCelebi && window.MCU.Score) {
-      try {
-        var gx = src.getContext("2d", { willReadFrequently: true });
-        var gd = gx.getImageData(0, 0, src.width, src.height).data;
-        var gq = window.MCU.QuantizerCelebi.quantize(gd, 96);
-        var gr = window.MCU.Score.score(gq);
-        if (gr && gr.length) { applyArgb(gr[0]); return; }
-      } catch (e) {}
-    }
-    if (src && src.tagName === "VIDEO") {
-      try {
-        if (src.readyState < 2 || !src.videoWidth) return;
-        var vc = document.createElement("canvas");
-        vc.width = 64; vc.height = 36;
-        var vx = vc.getContext("2d", { willReadFrequently: true });
-        vx.drawImage(src, 0, 0, 64, 36);
-        if (window.MCU && window.MCU.QuantizerCelebi && window.MCU.Score) {
-          var vd = vx.getImageData(0, 0, 64, 36).data;
-          var q = window.MCU.QuantizerCelebi.quantize(vd, 128);
-          var ranked = window.MCU.Score.score(q);
-          if (ranked && ranked.length) { applyArgb(ranked[0]); return; }
-        }
-      } catch (e) {}
-    }
-    try {
-      var c = document.createElement("canvas");
-      c.width = 36; c.height = 24;
-      var ctx = c.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(src, 0, 0, 36, 24);
-      var data = ctx.getImageData(0, 0, 36, 24).data;
-      var bins = {};
-      for (var i = 0; i < data.length; i += 4) {
-        if (data[i + 3] < 160) continue;
-        var r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
-        var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-        var l = (mx + mn) / 2, d = mx - mn;
-        var s = mx === 0 ? 0 : d / mx;
-        if (l < 0.10 || l > 0.94 || s < 0.10) continue;
-        var h = 0;
-        if (d > 0) {
-          if (mx === r) h = ((g - b) / d) % 6;
-          else if (mx === g) h = (b - r) / d + 2;
-          else h = (r - g) / d + 4;
-          h *= 60; if (h < 0) h += 360;
-        }
-        var k = Math.floor(h / 15) % 24;
-        if (!bins[k]) bins[k] = { n: 0, r: 0, g: 0, b: 0, s: 0 };
-        var bin = bins[k];
-        bin.n++; bin.r += r; bin.g += g; bin.b += b; bin.s += s;
       }
-      var best = null, bestScore = 0;
-      Object.keys(bins).forEach(function (k) {
-        var bin = bins[k];
-        var score = bin.n * (bin.s / bin.n) * (1 - Math.abs(((bin.r + bin.g + bin.b) / (3 * bin.n)) - 0.5));
-        if (score > bestScore) { bestScore = score; best = bin; }
-      });
-      if (!best) { clear(); return; }
-      var rr = best.r / best.n, gg = best.g / best.n, bb = best.b / best.n;
-      var mx2 = Math.max(rr, gg, bb), mn2 = Math.min(rr, gg, bb), dd = mx2 - mn2;
-      var hh = 0, ss = mx2 === 0 ? 0 : dd / mx2;
-      if (dd > 0) {
-        if (mx2 === rr) hh = ((gg - bb) / dd) % 6;
-        else if (mx2 === gg) hh = (bb - rr) / dd + 2;
-        else hh = (rr - gg) / dd + 4;
-        hh *= 60; if (hh < 0) hh += 360;
-      }
-      ss = clamp(ss, 0.32, 0.58);
-      root.style.setProperty("--monet-primary", hsl(hh, ss, 0.36));
-      root.style.setProperty("--monet-primary-container", hsl(hh, ss * 0.52, 0.90));
-      root.style.setProperty("--monet-on-primary-container", hsl(hh, ss * 0.55, 0.17));
-      root.style.setProperty("--monet-secondary-container", hsl(hh + 32, ss * 0.42, 0.90));
-      root.style.setProperty("--monet-on-secondary-container", hsl(hh, ss * 0.30, 0.18));
-      root.style.setProperty("--monet-surface", hsl(hh, 0.26, 0.985));
-      root.style.setProperty("--monet-surface-2", hsl(hh, 0.22, 0.955));
-      root.style.setProperty("--monet-surface-3", hsl(hh, 0.19, 0.915));
-      root.style.setProperty("--monet-on-surface", hsl(hh, 0.12, 0.12));
-      root.style.setProperty("--monet-on-surface-variant", hsl(hh, 0.08, 0.38));
-      root.style.setProperty("--monet-outline", hsl(hh, 0.06, 0.55));
-    } catch (e) { clear(); }
+      try {
+        var argb = quantizeSmall(src, 96, 96);
+        if (argb && my === token) { applyArgb(argb); return; }
+      } catch (e) {}
+    }
   }
   function source() {
     try {
@@ -4499,6 +4438,7 @@
       });
     }
   } catch (e) {}
-  setInterval(function () { if (document.hidden) return; try { window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 5000);
-  setInterval(function () { if (document.hidden) return; try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 1500);
+  /* 定期只复用已算好的 ARGB，不再每 5 秒对 4K 封面做全量量化 */
+  setInterval(function () { if (document.hidden) return; try { window.__reapplyMonet(); } catch (e) {} }, 5000);
+  setInterval(function () { if (document.hidden) return; try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 5000);
 })();
