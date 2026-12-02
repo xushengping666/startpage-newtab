@@ -2961,13 +2961,28 @@
   function weStartSpectrum() {
     if (weSpectrumTimer) return;
     weFetchSpectrum();
-    weSpectrumTimer = setInterval(weFetchSpectrum, 50);
+    weSpectrumTimer = setInterval(weFetchSpectrum, 33);
   }
+  /* 频谱数组更新 30fps，但场景可能每帧取 snapshot：
+     这里做时间常数平滑并复用数组，避免阶梯感和每帧 slice 的 GC。 */
+  var weAudL = new Float32Array(64), weAudR = new Float32Array(64);
+  var weAudAt = 0, weAudInit = false;
+  var weSilentSnapshot = { left: new Float32Array(64), right: new Float32Array(64) };
   function weAudioSource() {
     return {
       snapshot: function () {
-        if (!weAudioActive || !weSpectrumL) return weSilentAudio();
-        return { left: weSpectrumL.slice(), right: (weSpectrumR || weSpectrumL).slice() };
+        if (!weAudioActive || !weSpectrumL) return weSilentSnapshot;
+        var now = performance.now();
+        var dt = weAudAt ? Math.min(0.05, Math.max(0.001, (now - weAudAt) / 1000)) : 1;
+        weAudAt = now;
+        var k = weAudInit ? (1 - Math.exp(-dt * 22)) : 1;
+        weAudInit = true;
+        var srcL = weSpectrumL, srcR = weSpectrumR || weSpectrumL;
+        for (var i = 0; i < 64; i++) {
+          weAudL[i] += ((Number(srcL[i]) || 0) - weAudL[i]) * k;
+          weAudR[i] += ((Number(srcR[i]) || 0) - weAudR[i]) * k;
+        }
+        return { left: weAudL, right: weAudR };
       }
     };
   }
@@ -3232,7 +3247,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=759";
+      s.src = "vendor/webwallgl.global.min.js?v=760";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
