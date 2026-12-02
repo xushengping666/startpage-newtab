@@ -1714,3 +1714,21 @@ html.ui-test body #dock.dock {
   row-gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.20)) !important;
   padding: calc(var(--dock-icon-size-3, 50px) * 0.18 + 8px) !important;
 }
+
+/* [S1+S2] 取色开启时 Dock 容器与图标悬停跟随 Monet；图标卡仍保持白色可读性 */
+html:not(.ui-test):not(.monet-off) body #dock {
+  border-color: color-mix(in srgb, var(--monet-primary) 22%, rgba(255,255,255,.16)) !important;
+  box-shadow:
+    0 18px 44px rgba(0,0,0,.20),
+    0 0 0 2px color-mix(in srgb, var(--monet-primary) 12%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+html:not(.ui-test):not(.monet-off) body #dock .tile:hover .icon,
+html:not(.ui-test):not(.monet-off) body #dock .morebtn:hover,
+html:not(.ui-test):not(.monet-off) body #dock .addbtn:hover {
+  background: var(--monet-primary-container, #EADDFF) !important;
+  color: var(--monet-on-primary-container, #21005D) !important;
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--monet-primary) 20%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--monet-primary) 28%, transparent) !important;
+}
