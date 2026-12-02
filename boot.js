@@ -22,8 +22,20 @@
     }
   } catch (e) {}
   try {
+    var cfg2 = JSON.parse(localStorage.getItem("startpage.v2") || "null") || {};
+    var theme = cfg2.theme || "auto";
+    var light = theme === "light" ? true : theme === "dark" ? false :
+      theme === "system" ? !(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) :
+      (new Date().getHours() >= 7 && new Date().getHours() < 19);
+    d.dataset.bootLight = light ? "1" : "0";
     var m = JSON.parse(localStorage.getItem("sp.monet") || "null");
-    if (m && m.vars) {
+    var sig = m && m.sig;
+    var same = !!(m && m.vars && sig &&
+      !!sig.light === light &&
+      (sig.bgMode || "") === (cfg2.bgMode || "") &&
+      (sig.weId || "") === (cfg2.weId || "") &&
+      (sig.imgKey || "") === (cfg2.imgKey || ""));
+    if (same) {
       d.classList.add("monet-cached");
       for (var k in m.vars) d.style.setProperty("--monet-" + k, m.vars[k]);
     } else {

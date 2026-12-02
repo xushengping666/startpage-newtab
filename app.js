@@ -4334,7 +4334,18 @@
         set("surface-high", s.surface);
         set("surface-highest", s.surface);
       }
-      try { localStorage.setItem("sp.monet", JSON.stringify({ vars: vars })); } catch (e) {}
+      try {
+        localStorage.setItem("sp.monet", JSON.stringify({
+          vars: vars,
+          sig: {
+            light: !document.body.classList.contains("light"),
+            theme: SP.S.theme || "auto",
+            bgMode: SP.S.bgMode || "",
+            weId: SP.S.weId || "",
+            imgKey: SP.S.imgKey || ""
+          }
+        }));
+      } catch (e) {}
       root.classList.remove("monet-boot");
     } catch (e) {}
   }
