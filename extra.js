@@ -2476,7 +2476,7 @@
   disc.addEventListener("pointercancel", function (ev) { drag = null; disc.classList.remove("dragging"); });
 
   el.addEventListener("click", function (ev) {
-    if (ev.target.closest("button")) return;
+    if (ev.target.closest("button,.vol,.pbar,.progline,.foot,input")) return;
     if (document.documentElement.classList.contains("ui-test")) return;
     applyBig(!big);
   });
@@ -3190,7 +3190,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=736";
+      s.src = "vendor/webwallgl.global.min.js?v=737";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
