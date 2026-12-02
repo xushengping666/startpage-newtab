@@ -1,5 +1,10 @@
 # 更新记录
 
+## 2.42.21 / build 734
+
+- 动效层结构与参数标注：motion.css 分段、motion.js CONFIG、Dock 弹簧 DOCK_SPRING
+- 新增 docs/MOTION.md 说明扩展点与调参规范
+
 ## 2.42.20 / build 733
 
 - 新增统一动效层：CSS 弹簧缓动、按钮按压回弹、开关弹性、卡片抬升

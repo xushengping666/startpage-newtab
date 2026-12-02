@@ -1,16 +1,40 @@
-/* [ALL] 统一动效层：弹簧、缓动、按压、开关回弹 */
+/* ==========================================================================
+   [ALL] motion.css — 全站动效令牌与组件交互动效
+   --------------------------------------------------------------------------
+   职责：
+   1. 定义统一的缓动/时长令牌（:root）
+   2. 按钮、导航、卡片、开关、滑块、Dock 的 CSS 按压/回弹
+   3. 只改 transform / opacity / 颜色，避免触发布局
+   4. 不负责 Canvas 涟漪（见 motion.js）
+
+   加载顺序：
+   ui-final.css → glass-real.css → motion.css
+   因此这里的规则用于最终覆盖，但不要滥用 !important。
+
+   调参入口：
+   - 时长/曲线：:root 下的 --sp-* 变量
+   - 组件幅度：各段注释后的 transform 数值
+   - Dock 弹簧：app.js 的 DOCK_SPRING
+   ========================================================================== */
+
+/* ===== 01. 动效令牌 ===== */
 :root {
-  --sp-ease-out: cubic-bezier(.16, 1, .3, 1);
-  --sp-ease-standard: cubic-bezier(.2, 0, 0, 1);
-  --sp-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* 曲线 */
+  --sp-ease-out: cubic-bezier(.16, 1, .3, 1);          /* 大位移出场 */
+  --sp-ease-standard: cubic-bezier(.2, 0, 0, 1);       /* 按压 */
+  --sp-ease-spring: cubic-bezier(.34, 1.56, .64, 1);   /* 回弹 */
   --sp-ease-spring-soft: cubic-bezier(.2, 1.35, .35, 1);
-  --sp-ease-bounce: linear(0, .009, .035, .082, .161, .266, .389, .519, .645, .758, .849, .916, .96, .986, .998, 1.004, 1.006, 1.004, 1.001, 1);
-  --sp-dur-press: 90ms;
-  --sp-dur-fast: 140ms;
-  --sp-dur-base: 220ms;
-  --sp-dur-spring: 420ms;
+  --sp-ease-bounce: linear(0, .009, .035, .082, .161, .266, .389, .519, .645,
+    .758, .849, .916, .96, .986, .998, 1.004, 1.006, 1.004, 1.001, 1);
+
+  /* 时长 */
+  --sp-dur-press: 90ms;    /* 按下 */
+  --sp-dur-fast: 140ms;    /* 颜色/边框 */
+  --sp-dur-base: 220ms;    /* 常规 */
+  --sp-dur-spring: 420ms;  /* 回弹 */
 }
 
+/* 减少动效：保留状态变化，去掉弹性位移 */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --sp-dur-press: 1ms;
@@ -20,7 +44,7 @@
   }
 }
 
-/* 普通按钮：按下压缩、松开弹回 */
+/* ===== 02. 通用按钮：按下压缩，松开回弹 ===== */
 button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob) {
   transition:
     transform var(--sp-dur-spring) var(--sp-ease-spring),
@@ -37,7 +61,7 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
   transition-timing-function: var(--sp-ease-standard);
 }
 
-/* 设置左侧导航 */
+/* ===== 03. 设置左侧导航：轻推 + 压缩 ===== */
 .pnl-nav a {
   transition:
     background-color var(--sp-dur-fast) ease,
@@ -46,7 +70,7 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
 }
 .pnl-nav a:active { transform: translateX(2px) scale(.985); }
 
-/* 样式卡片：悬停抬起、按下压缩 */
+/* ===== 04. 样式卡片：悬停抬升，按下压缩 ===== */
 .mode-card {
   transition:
     transform var(--sp-dur-spring) var(--sp-ease-spring),
@@ -54,6 +78,7 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
 }
 .mode-card:hover { transform: translateY(-3px); }
 .mode-card:active { transform: translateY(-1px) scale(.985); }
+
 .mode-card img {
   transition:
     border-color var(--sp-dur-base) var(--sp-ease-out),
@@ -62,7 +87,7 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
 }
 .mode-card.on img { transform: translateY(-1px); }
 
-/* WE 开关：滑块弹性回弹 */
+/* ===== 05. WE 开关：滑块弹性回弹 ===== */
 .we-switch .we-knob {
   transition: background-color var(--sp-dur-fast) ease;
 }
@@ -70,9 +95,11 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
   transition: transform var(--sp-dur-spring) var(--sp-ease-spring);
 }
 .we-switch:active .we-knob::after { transform: scale(.92); }
-.we-switch input:checked:active + .we-knob::after { transform: translateX(16px) scale(.92); }
+.we-switch input:checked:active + .we-knob::after {
+  transform: translateX(16px) scale(.92);
+}
 
-/* 所有 .on 状态按钮：切换时轻弹 */
+/* ===== 06. 设置里的 .on/.primary 按钮 ===== */
 .panel button.on,
 .panel button.primary {
   transition:
@@ -82,31 +109,43 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
     color var(--sp-dur-fast) ease;
 }
 
-/* 范围滑块：拖拽时轻微放大拇指 */
+/* ===== 07. 范围滑块：拖拽时拇指放大 ===== */
 input[type="range"]::-webkit-slider-thumb {
-  transition: transform var(--sp-dur-fast) var(--sp-ease-out), box-shadow var(--sp-dur-fast) ease;
+  transition:
+    transform var(--sp-dur-fast) var(--sp-ease-out),
+    box-shadow var(--sp-dur-fast) ease;
 }
 input[type="range"]:active::-webkit-slider-thumb {
   transform: scale(1.18);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--monet-primary, #2f6fed) 18%, transparent);
 }
 
-/* 便签、播放器、面板仍用原有动画，这里只加按压反馈 */
+/* ===== 08. 便签 / 播放器：保留原有动画，只加按压反馈 ===== */
 #notes.on { transition: box-shadow var(--sp-dur-base) var(--sp-ease-out); }
-.np .btns button { transition: transform var(--sp-dur-spring) var(--sp-ease-spring), background-color var(--sp-dur-fast) ease, color var(--sp-dur-fast) ease; }
+
+.np .btns button {
+  transition:
+    transform var(--sp-dur-spring) var(--sp-ease-spring),
+    background-color var(--sp-dur-fast) ease,
+    color var(--sp-dur-fast) ease;
+}
 .np .btns button:active { transform: scale(.9); }
 
-/* Dock 图标：只加弹簧回弹，不改放大逻辑 */
+/* ===== 09. Dock 图标：只加弹簧回弹，不改放大逻辑 =====
+   放大逻辑在 app.js（applyMagnify + springStep）。
+   这里负责图标自身的按压缩放与过滤过渡。 */
 .dock .tile {
   transition: filter var(--sp-dur-base) var(--sp-ease-out);
   will-change: transform;
 }
 .dock .tile:active .icon { transform: scale(.94); }
 .dock .tile .icon {
-  transition: transform var(--sp-dur-spring) var(--sp-ease-spring), box-shadow var(--sp-dur-base) ease;
+  transition:
+    transform var(--sp-dur-spring) var(--sp-ease-spring),
+    box-shadow var(--sp-dur-base) ease;
 }
 
-/* 顶部工具栏（div 按钮）按压弹簧 */
+/* ===== 10. 顶部工具栏（div 按钮）按压弹簧 ===== */
 .gear, #scriptBtn, #themeBtn, .sesswrap {
   transition:
     transform var(--sp-dur-spring) var(--sp-ease-spring),

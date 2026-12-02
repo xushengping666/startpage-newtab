@@ -2905,6 +2905,9 @@
     });
   }
 
+  /* ===== Dock 放大：弹簧物理 =====
+     鼠标只更新目标位置，springStep 用刚度/阻尼平滑追赶；
+     静止后停止 rAF。调参入口在下方 DOCK_SPRING。 */
   function applyMagnify(e) {
     if (!bases || !bases.length) measureDock();
     var box = dockEl.getBoundingClientRect();
@@ -2938,16 +2941,24 @@
     }
   }
 
+  var DOCK_SPRING = {
+    stiffness: 21,      // 刚度：越大跟随越快
+    damping: 0.78,      // 阻尼：越小回弹越明显
+    settleDist: 0.12,   // 静止判定距离（px）
+    settleVel: 0.8,     // 静止判定速度（px/s）
+    maxDt: 0.034        // 单帧最大步长，避免掉帧后爆炸
+  };
+
   var springX = null, springV = 0, springTarget = 0, springRaf = 0, springLast = 0;
   function springStep(now) {
     springRaf = 0;
-    var dt = Math.min(0.034, Math.max(0.001, (now - springLast) / 1000));
+    var dt = Math.min(DOCK_SPRING.maxDt, Math.max(0.001, (now - springLast) / 1000));
     springLast = now;
-    var w = 21, z = 0.78;
+    var w = DOCK_SPRING.stiffness, z = DOCK_SPRING.damping;
     var f = (springTarget - springX) * w * w - 2 * z * w * springV;
     springV += f * dt;
     springX += springV * dt;
-    if (Math.abs(springTarget - springX) < 0.12 && Math.abs(springV) < 0.8) {
+    if (Math.abs(springTarget - springX) < DOCK_SPRING.settleDist && Math.abs(springV) < DOCK_SPRING.settleVel) {
       springX = springTarget;
       springV = 0;
       applyMagnify({ clientX: springX });
