@@ -1831,3 +1831,27 @@ html:not(.monet-off) body:not(.search-outline) form#sf .eng {
 html:not(.monet-off) body:not(.search-outline) form#sf .clipbtn {
   color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 58%, transparent) !important;
 }
+
+/* [ALL] 设置分组卡片：把同类设置收进同一个框，行之间只留分隔线 */
+.settings-card {
+  margin: 0 0 10px !important;
+  padding: 3px 14px !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--monet-surface, #f7f8fa) 95%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #8d96a5) 14%, transparent) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;
+}
+html.monet-off body.light .settings-card { background: #ffffff !important; }
+html.monet-off body:not(.light) .settings-card { background: #1b1b1f !important; }
+
+.settings-card > .row {
+  margin: 0 !important;
+  padding: 12px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--monet-outline, #8d96a5) 12%, transparent) !important;
+}
+.settings-card > .row:last-child { border-bottom: 0 !important; }
+.settings-card > .row:hover { background: transparent !important; }

@@ -1636,6 +1636,38 @@
   })();
 /* ---- 数据 ---- */
     add("ex-data", mkRow("书签", btn("从书签栏导入", importBookmarks)));
+    try { groupSettingsCards(); } catch (e) {}
+  }
+
+  function groupSettingsCards() {
+    if (window.__spSettingsCards) return;
+    window.__spSettingsCards = true;
+    var main = document.getElementById("pnlMain");
+    if (!main) return;
+    function makeCard(rows) {
+      if (!rows.length || rows.length < 2) return;
+      var card = document.createElement("div");
+      card.className = "settings-card";
+      rows[0].parentNode.insertBefore(card, rows[0]);
+      rows.forEach(function (row) { card.appendChild(row); });
+    }
+    function wrapHost(id) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      var rows = Array.prototype.filter.call(host.children, function (el) { return el.classList && el.classList.contains("row"); });
+      makeCard(rows);
+    }
+    ["ex-bg", "ex-search", "ex-look", "ex-widget", "ex-dock", "ex-input", "ex-keys", "ex-snap", "ex-script", "ex-dl", "ex-data"].forEach(wrapHost);
+    function wrapLabels(labels) {
+      var rows = Array.prototype.filter.call(main.children, function (el) {
+        if (!el.classList || !el.classList.contains("row")) return false;
+        var lab = el.querySelector(".lab");
+        return lab && labels.indexOf(lab.textContent.trim()) >= 0;
+      });
+      makeCard(rows);
+    }
+    wrapLabels(["主题", "页面样式"]);
+    wrapLabels(["时钟格式", "字体", "字重", "时间颜色"]);
   }
 
   function bindPanelNav() {
@@ -3247,7 +3279,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=761";
+      s.src = "vendor/webwallgl.global.min.js?v=762";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
