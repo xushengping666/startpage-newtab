@@ -2313,6 +2313,8 @@
 
   var loopAt = 0;
   function checkLoop() {
+    /* 应用层不再自动 seek；循环交给 SPlayer 自身模式，避免扩展重复触发重播 */
+    return;
     if (playMode !== "one" || !data || !data.playing || !data.dur) return;
     if (Date.now() - loopAt < 3000) return;
     if (data.pos >= data.dur - 1.2) {
@@ -3240,7 +3242,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=741";
+      s.src = "vendor/webwallgl.global.min.js?v=742";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
