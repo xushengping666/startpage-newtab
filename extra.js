@@ -3279,7 +3279,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=785";
+      s.src = "vendor/webwallgl.global.min.js?v=786";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
@@ -3406,6 +3406,14 @@
   var wePropsClearTimer = null;
   window.addEventListener("sp:panel-open", function () {
     if (wePropsClearTimer) { clearTimeout(wePropsClearTimer); wePropsClearTimer = null; }
+    /* 只有当前停在「背景与壁纸」时才重建 WE 属性面板，避免重开设置跳到 WE 页 */
+    var activeTab = document.querySelector("#pnlNav a.on");
+    if (!activeTab || activeTab.getAttribute("data-t") !== "s-bg") {
+      var pbh = $("weProps"), fbh = $("weFrameBar");
+      if (pbh) pbh.style.display = "none";
+      if (fbh) fbh.style.display = "none";
+      return;
+    }
     if (!window.__sp || window.__sp.S.bgMode !== "we" || !window.__sp.S.weId) return;
     var item = weItems.filter(function (x) { return x.id === window.__sp.S.weId; })[0];
     if (item) buildWeProps(item);
