@@ -2480,7 +2480,7 @@
   function mkRow() {
     var r = document.createElement("div"); r.className = "row";
     var lab = document.createElement("span"); lab.className = "lab"; lab.textContent = "正在播放";
-    var b = document.createElement("button"); b.textContent = "显示 SPlayer 卡片";
+    var b = document.createElement("button"); b.textContent = "显示音乐播放器";
     var sync = function () { b.classList.toggle("on", !!S.showNowPlaying); };
     b.onclick = function () { S.showNowPlaying = !S.showNowPlaying; try { SP.save(); } catch (e) {} sync(); render(); };
     sync(); r.appendChild(lab); r.appendChild(b);
@@ -3179,7 +3179,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=734";
+      s.src = "vendor/webwallgl.global.min.js?v=735";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);

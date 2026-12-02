@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.42.22 / build 735
+
+- 设置文案：「显示 SPlayer 卡片」改为「显示音乐播放器」
+
 ## 2.42.21 / build 734
 
 - 动效层结构与参数标注：motion.css 分段、motion.js CONFIG、Dock 弹簧 DOCK_SPRING
