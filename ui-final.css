@@ -1778,3 +1778,18 @@ html body #dock .addbtn {
     color var(--sp-dur-fast, 140ms) ease,
     box-shadow var(--sp-dur-base, 220ms) ease !important;
 }
+
+/* [ALL] 设置 / Dock / 顶栏属于界面控件，禁止拖选文字；输入框保持可选中 */
+.panel, .pnl-side, .pnl-nav, .pnl-main, .pnl-head, .pnl-foot,
+.panel button, .pnl-nav a, .pnl-x, .row, .row .lab, .grp, .tip, .sub,
+.dock, .dock .tile, .dock .morebtn, .dock .addbtn,
+.topbar, .gear, #scriptBtn, #themeBtn, .sesswrap, .sessbtn, .sesscaret,
+.np, .np .btns, .np .pbar, .np .times {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+.panel input, .panel textarea, .panel select,
+#notes textarea, form.search input {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
