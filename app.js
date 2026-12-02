@@ -381,6 +381,8 @@
       return;
     }
     if (mode === "image") {
+      /* 图片可能异步解码，稍后重新取一次色；96×96 采样成本很低 */
+      setTimeout(function () { try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {} }, 360);
       // 图片模式下由 #stage 的 background-image 承担显示，隐藏渐变层避免盖住
       fx.style.display = "none"; fx.className = ""; stopFxMotion();
       im.onerror = function () { im.style.display = "none"; fallbackToAnim("图片加载失败，已切回渐变"); toast("壁纸图片加载失败，请换一张 jpg/png 再试"); };
@@ -3019,8 +3021,12 @@
 
   function switchBg(mode, el) {
     if (S.bgMode === mode) return;
-    withReveal(el, function () { S.bgMode = mode; save(); render(); });
-    [120, 350, 900].forEach(function (ms) {
+    withReveal(el, function () {
+      S.bgMode = mode; save(); render();
+      try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {}
+      setTimeout(function () { try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {} }, 220);
+    });
+    [120, 350, 900, 1800].forEach(function (ms) {
       setTimeout(function () { try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {} }, ms);
     });
   }
