@@ -30,14 +30,16 @@
     d.dataset.bootLight = light ? "1" : "0";
     var m = JSON.parse(localStorage.getItem("sp.monet") || "null");
     var sig = m && m.sig;
-    var same = !!(m && m.vars && sig &&
-      !!sig.light === light &&
-      (sig.bgMode || "") === (cfg2.bgMode || "") &&
-      (sig.weId || "") === (cfg2.weId || "") &&
-      (sig.imgKey || "") === (cfg2.imgKey || ""));
-    if (same) {
+    var pal = null;
+    if (m && cfg2.monet !== false) {
+      /* 明暗分开缓存：先按当前明暗取，旧缓存没有再退回 vars，保证首帧有颜色 */
+      pal = light ? (m.lightVars || (sig && sig.light === true ? m.vars : null))
+                  : (m.darkVars || (sig && sig.light === false ? m.vars : null));
+      if (!pal && m.vars && sig) pal = m.vars;
+    }
+    if (pal) {
       d.classList.add("monet-cached");
-      for (var k in m.vars) d.style.setProperty("--monet-" + k, m.vars[k]);
+      for (var k in pal) d.style.setProperty("--monet-" + k, pal[k]);
     } else {
       d.classList.add("monet-boot");
     }

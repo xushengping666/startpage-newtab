@@ -4235,7 +4235,6 @@
   var KEYS = ["primary","primary-container","on-primary-container","secondary-container","on-secondary-container","surface","surface-2","surface-3","on-surface","on-surface-variant","outline"];
   function clear() {
     token++;
-    try { localStorage.removeItem("sp.monet"); } catch (e) {}
     root.classList.remove("monet-boot");
     for (var i = root.style.length - 1; i >= 0; i--) {
       var nm = root.style[i];
@@ -4335,16 +4334,19 @@
         set("surface-highest", s.surface);
       }
       try {
-        localStorage.setItem("sp.monet", JSON.stringify({
-          vars: vars,
-          sig: {
-            light: !document.body.classList.contains("light"),
-            theme: SP.S.theme || "auto",
-            bgMode: SP.S.bgMode || "",
-            weId: SP.S.weId || "",
-            imgKey: SP.S.imgKey || ""
-          }
-        }));
+        var cached = {};
+        try { cached = JSON.parse(localStorage.getItem("sp.monet") || "{}") || {}; } catch (e2) {}
+        var isLightNow = !document.body.classList.contains("light");
+        cached.vars = vars;
+        cached.sig = {
+          light: isLightNow,
+          theme: SP.S.theme || "auto",
+          bgMode: SP.S.bgMode || "",
+          weId: SP.S.weId || "",
+          imgKey: SP.S.imgKey || ""
+        };
+        if (isLightNow) cached.lightVars = vars; else cached.darkVars = vars;
+        localStorage.setItem("sp.monet", JSON.stringify(cached));
       } catch (e) {}
       root.classList.remove("monet-boot");
     } catch (e) {}
@@ -4502,7 +4504,7 @@
     document.body.classList.remove("monet-off");
     var src = source();
     if (!src) {
-      if (lastMode !== SP.S.bgMode) { lastMode = SP.S.bgMode; clear(); }
+      if (lastMode !== SP.S.bgMode) { lastMode = SP.S.bgMode; }
       if ((SP.S.bgMode === "video" || SP.S.bgMode === "image") && !monetRetryTimer) {
         monetRetryTimer = setTimeout(function () {
           monetRetryTimer = null;
