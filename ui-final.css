@@ -1793,3 +1793,41 @@ html body #dock .addbtn {
   -webkit-user-select: text !important;
   user-select: text !important;
 }
+
+/* [ALL] 取色开启：搜索框三样式统一用 Monet primary-container 着色，不再走固定深/浅底 */
+html:not(.monet-off) body:not(.search-outline) form#sf,
+html:not(.monet-off) body:not(.search-outline) form.search {
+  background: color-mix(in srgb,
+    var(--monet-primary-container, #EADDFF) 58%,
+    transparent) !important;
+  border: 1px solid color-mix(in srgb,
+    var(--monet-primary, #6750A4) 30%,
+    transparent) !important;
+  box-shadow:
+    0 12px 34px rgba(0,0,0,.16),
+    inset 0 1px 0 rgba(255,255,255,.22) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+}
+html:not(.monet-off) body:not(.search-outline) form#sf:focus-within,
+html:not(.monet-off) body:not(.search-outline) form.search:focus-within {
+  border-color: color-mix(in srgb, var(--monet-primary, #6750A4) 62%, transparent) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--monet-primary, #6750A4) 22%, transparent),
+    0 14px 38px rgba(0,0,0,.20) !important;
+}
+html:not(.monet-off) body:not(.search-outline) form#sf input {
+  color: var(--monet-on-surface, #1D1B20) !important;
+  -webkit-text-fill-color: var(--monet-on-surface, #1D1B20) !important;
+}
+html:not(.monet-off) body:not(.search-outline) form#sf input::placeholder {
+  color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 56%, transparent) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 56%, transparent) !important;
+  opacity: 1 !important;
+}
+html:not(.monet-off) body:not(.search-outline) form#sf .eng {
+  color: var(--monet-primary, #6750A4) !important;
+}
+html:not(.monet-off) body:not(.search-outline) form#sf .clipbtn {
+  color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 58%, transparent) !important;
+}
