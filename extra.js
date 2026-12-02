@@ -2292,14 +2292,19 @@
 
   /* 本地推进进度：用 rAF 而不是 setInterval，前台更平滑，后台自动暂停 */
   var progressLast = 0;
+  var progressUiAt = 0;
   function progressTick(ts) {
     if (progressLast && data && data.playing && data.dur) {
       var dt = Math.min(0.12, Math.max(0, (ts - progressLast) / 1000));
       data.pos = Math.min(data.dur, data.pos + dt);
-      var pct = data.dur > 0 ? (data.pos / data.dur * 100) : 0;
-      pfill.style.width = Math.min(100, pct) + "%";
-      if (pthumb) pthumb.style.left = Math.min(100, pct) + "%";
-      tcur.textContent = fmt(data.pos);
+      /* DOM 写入降到约 6fps，位置计算仍逐帧；避免每帧改 textContent 引发重排 */
+      if (ts - progressUiAt > 160) {
+        progressUiAt = ts;
+        var pct = data.dur > 0 ? (data.pos / data.dur * 100) : 0;
+        pfill.style.width = Math.min(100, pct) + "%";
+        if (pthumb) pthumb.style.left = Math.min(100, pct) + "%";
+        tcur.textContent = fmt(data.pos);
+      }
     }
     progressLast = ts;
     requestAnimationFrame(progressTick);
@@ -2580,28 +2585,59 @@
       fr.readAsDataURL(blob);
     });
   }
+  function weCapturedKey(key) {
+    if (!key) return true;
+    if (!weCaptureDone) weCaptureDone = {};
+    if (weCaptureDone[key]) return true;
+    weCaptureDone[key] = true;
+    return false;
+  }
+  function weSaveBootThumb(d) {
+    /* 首帧占位只保存缩略图，避免同步写入 0.5–1MB 阻塞主线程 */
+    if (!d || !window.requestIdleCallback) return;
+    requestIdleCallback(function () {
+      try {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var cv = document.createElement("canvas");
+            var w = Math.min(720, im.width || 720);
+            cv.width = w;
+            cv.height = Math.max(1, Math.round((im.height || 1) * w / (im.width || 1)));
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            var thumb = cv.toDataURL("image/jpeg", .72);
+            localStorage.setItem("sp.we.bootFrame", thumb);
+            localStorage.setItem("sp.we.bootFrameId", window.__sp.S.weId || "");
+            localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(window.__sp.S.weId)));
+          } catch (e) {}
+        };
+        im.src = d;
+      } catch (e) {}
+    }, { timeout: 5000 });
+  }
   function weCapture(inst, key) {
-    if (!inst || !inst.canvas || key !== weCurrentKey) return;
+    if (!inst || !inst.canvas || key !== weCurrentKey || weCapturedKey(key)) return;
     var save = function (d) {
       if (!d || d.length <= 5000) return;
       weLastFrame = d;
       weFrameSet(key, d);
-      try {
-        localStorage.setItem("sp.we.bootFrame", d);
-        localStorage.setItem("sp.we.bootFrameId", window.__sp.S.weId || "");
-        localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(window.__sp.S.weId)));
-      } catch (e) {}
+      weSaveBootThumb(d);
       var img = $("wePreview");
       if (img && window.__sp.S.weId === key.split(":")[0]) img.src = d;
     };
     if (typeof inst.capture === "function") {
-      inst.capture({ type: "image/jpeg", quality: .82 }).then(weBlobUrl).then(save).catch(function () {
-        try { save(inst.canvas.toDataURL("image/jpeg", .82)); } catch (e) {}
-      });
+      inst.capture({ type: "image/jpeg", quality: .82 }).then(weBlobUrl).then(save).catch(function () {});
       return;
     }
-    try { save(inst.canvas.toDataURL("image/jpeg", .82)); } catch (e) {}
+    /* 不再用同步 toDataURL；toBlob 编解码在后台线程之外执行 */
+    if (inst.canvas.toBlob) {
+      inst.canvas.toBlob(function (blob) {
+        if (!blob) return;
+        weBlobUrl(blob).then(save).catch(function () {});
+      }, "image/jpeg", .82);
+    }
   }
+  var weCaptureDone = null;
   function wePropsFor(id) {
     if (!S.weProps) S.weProps = {};
     if (!S.weProps[id]) S.weProps[id] = {};
@@ -2932,7 +2968,7 @@
   function weStartSpectrum() {
     if (weSpectrumTimer) return;
     weFetchSpectrum();
-    weSpectrumTimer = setInterval(weFetchSpectrum, 33);
+    weSpectrumTimer = setInterval(weFetchSpectrum, 50);
   }
   function weAudioSource() {
     return {
@@ -3197,7 +3233,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=739";
+      s.src = "vendor/webwallgl.global.min.js?v=740";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
