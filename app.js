@@ -2905,7 +2905,7 @@
     });
   }
 
-  function magnify(e) {
+  function applyMagnify(e) {
     if (!bases || !bases.length) measureDock();
     var box = dockEl.getBoundingClientRect();
     var x = e.clientX - box.left;
@@ -2938,7 +2938,37 @@
     }
   }
 
+  var springX = null, springV = 0, springTarget = 0, springRaf = 0, springLast = 0;
+  function springStep(now) {
+    springRaf = 0;
+    var dt = Math.min(0.034, Math.max(0.001, (now - springLast) / 1000));
+    springLast = now;
+    var w = 21, z = 0.78;
+    var f = (springTarget - springX) * w * w - 2 * z * w * springV;
+    springV += f * dt;
+    springX += springV * dt;
+    if (Math.abs(springTarget - springX) < 0.12 && Math.abs(springV) < 0.8) {
+      springX = springTarget;
+      springV = 0;
+      applyMagnify({ clientX: springX });
+      return;
+    }
+    applyMagnify({ clientX: springX });
+    springRaf = requestAnimationFrame(springStep);
+  }
+  function magnify(e) {
+    springTarget = e.clientX;
+    if (springX === null) springX = springTarget;
+    if (DOCK_REDUCE) { applyMagnify(e); return; }
+    if (!springRaf) {
+      springLast = performance.now();
+      springRaf = requestAnimationFrame(springStep);
+    }
+  }
   function resetMagnify() {
+    if (springRaf) { cancelAnimationFrame(springRaf); springRaf = 0; }
+    springX = null;
+    springV = 0;
     if (bases) bases.forEach(function (b) { b.el.style.transform = ""; b.el.style.zIndex = ""; });
     tipEl.classList.remove("on");
   }
@@ -2946,12 +2976,9 @@
   var lastDragEnd = 0;
 
   dockEl.addEventListener("mouseenter", function () { measureDock(); });
-  var mraf = null;
   dockEl.addEventListener("mousemove", function (e) {
-    if (mraf) return;
-    var x = e.clientX;
-    mraf = requestAnimationFrame(function () { mraf = null; magnify({ clientX: x }); });
-  });
+    magnify({ clientX: e.clientX });
+  }, { passive: true });
   dockEl.addEventListener("mouseleave", resetMagnify);
   window.addEventListener("resize", function () { bases = null; });
 
