@@ -1325,7 +1325,7 @@
     window.__spUiReady = true;
     if (S.bgMode === "anim") { S.bgMode = "grad"; try { save(); } catch (e) {} }
     paintClock(); paintDock(); paintEngine(); paintModeBtns(); applyMode(); applyTheme(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); applyBackground();
-    try { if (window.__applyMonet) setTimeout(function () { window.__applyMonet(S.monet !== false); }, 300); } catch (e) {}
+    try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {}
   }
 
   function resolveIconOnce(s, done) {
@@ -4400,6 +4400,16 @@
       if (SP.S.bgMode === "we" && SP.S.weId) {
         /* 冷启动优先用本机已保存的 WE 首帧取色，不依赖宿主/封面接口先就绪 */
         try {
+          var thumb = localStorage.getItem("sp.we.bootThumb");
+          var thumbId = localStorage.getItem("sp.we.bootThumbId") || "";
+          if (thumb && thumbId === SP.S.weId) {
+            if (weMonetUrl !== thumb) {
+              weMonetUrl = thumb;
+              weMonetImg = new Image();
+              weMonetImg.src = thumb;
+            }
+            return weMonetImg;
+          }
           var boot = localStorage.getItem("sp.we.bootFrame");
           var bootId = localStorage.getItem("sp.we.bootFrameId") || "";
           if (boot && bootId === SP.S.weId) {

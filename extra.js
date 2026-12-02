@@ -2634,6 +2634,19 @@
         localStorage.setItem("sp.we.bootFrame", d);
         localStorage.setItem("sp.we.bootFrameId", window.__sp.S.weId || "");
         localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(window.__sp.S.weId)));
+        /* 另存 192x108 缩略图，冷启动取色只解码小图，速度更快 */
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var c = document.createElement("canvas");
+            c.width = 192; c.height = 108;
+            var cx = c.getContext("2d");
+            cx.drawImage(im, 0, 0, 192, 108);
+            localStorage.setItem("sp.we.bootThumb", c.toDataURL("image/jpeg", .72));
+            localStorage.setItem("sp.we.bootThumbId", window.__sp.S.weId || "");
+          } catch (e) {}
+        };
+        im.src = d;
       } catch (e) {}
     };
     if (window.requestIdleCallback) requestIdleCallback(write, { timeout: 5000 });
@@ -3279,7 +3292,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=788";
+      s.src = "vendor/webwallgl.global.min.js?v=789";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
