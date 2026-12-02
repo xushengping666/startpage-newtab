@@ -283,6 +283,11 @@
           localStorage.setItem("sp.bootImageThumb", t2.toDataURL("image/jpeg", .72));
           localStorage.setItem("sp.bootImageThumbId", sig);
         } catch (e2) {}
+        try {
+          /* 同一张原图只算一次 ARGB，之后启动/运行时都用这一份 */
+          var argb = quantizeSmall(img, 96, 96);
+          if (argb) localStorage.setItem("sp.imgArgb", JSON.stringify({ sig: sig, argb: argb }));
+        } catch (e3) {}
       } catch (e) {}
     };
     img.src = url;
@@ -4570,6 +4575,13 @@
     }
     document.documentElement.classList.remove("monet-off");
     document.body.classList.remove("monet-off");
+    /* 图片：命中一次性 ARGB 缓存就不再从不同尺寸的图重复采样 */
+    if (SP.S.bgMode === "image") {
+      try {
+        var ca = JSON.parse(localStorage.getItem("sp.imgArgb") || "null");
+        if (ca && ca.argb && ca.sig === imageSigValue()) { applyArgb(ca.argb); return; }
+      } catch (e) {}
+    }
     var src = source();
     if (!src) {
       if (lastMode !== SP.S.bgMode) { lastMode = SP.S.bgMode; }
