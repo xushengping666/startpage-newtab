@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.42.43 / build 756
+
+- Dock 菜单/添加按钮纳入统一弹簧放大，并移除其 transform CSS 过渡，悬停速度与普通图标一致
+
 ## 2.42.42 / build 755
 
 - 增加 Dock 视觉契约注释与 docs/DOCK.md：明确 [DOCK-BAR] 长条取色、[DOCK-ICON] 图标卡永远白底

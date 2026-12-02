@@ -2902,7 +2902,8 @@
   function measureDock() {
     bases = [];
     Array.prototype.forEach.call(dockEl.children, function (t) {
-      if (!t.dataset) return;
+      /* Dock 放大统一覆盖：普通图标 + 菜单/更多 + 添加按钮 */
+      if (!t.classList || !(t.classList.contains("tile") || t.classList.contains("morebtn") || t.classList.contains("addbtn"))) return;
       bases.push({ el: t, c: t.offsetLeft + t.offsetWidth / 2, cy: t.offsetTop + t.offsetHeight / 2, w: t.offsetWidth });
     });
   }

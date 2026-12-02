@@ -1769,3 +1769,12 @@ html.ui-test body #dock {
     0 18px 44px rgba(0,0,0,.20),
     inset 0 1px 0 rgba(255,255,255,.18) !important;
 }
+
+/* [DOCK] 菜单/添加按钮的 transform 由 app.js 弹簧逐帧控制，禁止 CSS transform 过渡拖慢 */
+html body #dock .morebtn,
+html body #dock .addbtn {
+  transition:
+    background-color var(--sp-dur-fast, 140ms) ease,
+    color var(--sp-dur-fast, 140ms) ease,
+    box-shadow var(--sp-dur-base, 220ms) ease !important;
+}
