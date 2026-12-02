@@ -159,3 +159,33 @@ input[type="range"]:active::-webkit-slider-thumb {
   transform: scale(.94);
   transition-duration: var(--sp-dur-press);
 }
+
+/* ===== 11. 设置页按钮/导航悬停动效 ===== */
+.panel button:not(.pnl-x):not(.mode-card):not(:disabled):hover {
+  transform: translateY(-1px) scale(1.012);
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--monet-primary, #2f6fed) 14%, rgba(0,0,0,.10)),
+    0 0 0 1px color-mix(in srgb, var(--monet-primary, #2f6fed) 18%, transparent);
+  transition:
+    transform var(--sp-dur-base) var(--sp-ease-spring),
+    background-color var(--sp-dur-fast) ease,
+    border-color var(--sp-dur-fast) ease,
+    color var(--sp-dur-fast) ease,
+    box-shadow var(--sp-dur-base) var(--sp-ease-out);
+}
+/* 按下时压过 hover，保证按压仍然明显 */
+.panel button:not(.pnl-x):not(.mode-card):not(:disabled):active {
+  transform: scale(.955);
+  transition-duration: var(--sp-dur-press);
+  transition-timing-function: var(--sp-ease-standard);
+}
+.pnl-nav a:hover {
+  transform: translateX(2px);
+  transition:
+    transform var(--sp-dur-base) var(--sp-ease-out),
+    background-color var(--sp-dur-fast) ease,
+    color var(--sp-dur-fast) ease;
+}
+.pnl-nav a:active {
+  transform: translateX(2px) scale(.985);
+}
