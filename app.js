@@ -3111,6 +3111,8 @@
 
   function switchTheme(theme, el) {
     if (S.theme === theme) return;
+    document.documentElement.classList.add("theme-switching");
+    setTimeout(function () { document.documentElement.classList.remove("theme-switching"); }, 900);
     withReveal(el, function () {
       S.theme = theme; save(); applyTheme(); paintThemeBtns();
     });

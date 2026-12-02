@@ -1855,3 +1855,21 @@ html.monet-off body:not(.light) .settings-card { background: #1b1b1f !important;
 }
 .settings-card > .row:last-child { border-bottom: 0 !important; }
 .settings-card > .row:hover { background: transparent !important; }
+
+/* [S3] 主题揭示期间冻结播放器内部动画/透明度过渡，避免按钮在 View Transition 快照中闪烁 */
+html.theme-switching .np,
+html.theme-switching .np * {
+  transition: none !important;
+  animation: none !important;
+}
+html.theme-switching .np .btns button,
+html.theme-switching .np .pbar,
+html.theme-switching .np .pthumb,
+html.theme-switching .np .foot {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html.theme-switching .np {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
