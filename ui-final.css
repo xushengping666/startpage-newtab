@@ -1882,11 +1882,3 @@ html.theme-switching .np {
 ::view-transition-new(root) {
   background: var(--monet-surface, #1b1b1f) !important;
 }
-html.theme-switching body:not(.light) .np,
-html.theme-switching body:not(.light) .np.big {
-  background: #1b1b1f !important;
-}
-html.theme-switching body.light .np,
-html.theme-switching body.light .np.big {
-  background: #fbf8fd !important;
-}

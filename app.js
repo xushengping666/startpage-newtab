@@ -1064,6 +1064,7 @@
       catch (e) { light = false; }
     } else { var hr = new Date().getHours(); light = (hr >= 7 && hr < 19); }
     document.body.classList.toggle("light", light);
+    try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
     try { setTimeout(function () { if (window.__reapplyMonet) window.__reapplyMonet(); }, 0); } catch (e) {}
     try { if (window.chrome && chrome.storage && chrome.storage.local) chrome.storage.local.set({ spUi: { light: light } }); } catch (e) {}
   }
@@ -3115,6 +3116,7 @@
     setTimeout(function () { document.documentElement.classList.remove("theme-switching"); }, 900);
     withReveal(el, function () {
       S.theme = theme; save(); applyTheme(); paintThemeBtns();
+      try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
     });
   }
 
@@ -4408,6 +4410,9 @@
     } catch (e) {}
     return null;
   }
+  window.__spApplyMonetSync = function () {
+    try { if (lastArgb) applyArgb(lastArgb); } catch (e) {}
+  };
   window.__monetReset = function () {
     lastArgb = 0;
     lastMode = SP.S.bgMode;
