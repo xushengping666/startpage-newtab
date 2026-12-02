@@ -4398,6 +4398,19 @@
   function source() {
     try {
       if (SP.S.bgMode === "we" && SP.S.weId) {
+        /* 冷启动优先用本机已保存的 WE 首帧取色，不依赖宿主/封面接口先就绪 */
+        try {
+          var boot = localStorage.getItem("sp.we.bootFrame");
+          var bootId = localStorage.getItem("sp.we.bootFrameId") || "";
+          if (boot && bootId === SP.S.weId) {
+            if (weMonetUrl !== boot) {
+              weMonetUrl = boot;
+              weMonetImg = new Image();
+              weMonetImg.src = boot;
+            }
+            return weMonetImg;
+          }
+        } catch (e) {}
         var weUrl = "http://127.0.0.1:6806/we/cover?id=" + encodeURIComponent(SP.S.weId);
         if (weUrl !== weMonetUrl) {
           weMonetUrl = weUrl;
