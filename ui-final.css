@@ -3442,3 +3442,14 @@ html:not(.ui-test):not(.monet-off) body #dock .addbtn:hover {
     0 10px 24px color-mix(in srgb, var(--monet-primary) 20%, transparent),
     0 0 0 1px color-mix(in srgb, var(--monet-primary) 28%, transparent) !important;
 }
+
+/* [S1+S2] 取色开启：Dock 图标悬停回到 Monet primary-container */
+html:not(.ui-test):not(.monet-off) body #dock .tile:hover .icon,
+html:not(.ui-test):not(.monet-off) body #dock .morebtn:hover,
+html:not(.ui-test):not(.monet-off) body #dock .addbtn:hover {
+  background: var(--monet-primary-container, #EADDFF) !important;
+  color: var(--monet-on-primary-container, #21005D) !important;
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--monet-primary) 20%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--monet-primary) 28%, transparent) !important;
+}
