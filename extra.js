@@ -2257,9 +2257,14 @@
         var prev = data;
         var known = !!(d.state && String(d.state).trim()) || Number(d.dur) > 0 || Number(d.pos) > 0;
         var nextPos = known ? (Number(d.pos) || 0) : (prev ? prev.pos : 0);
+        var sameTrack = !!(prev && prev.dur && Number(d.dur || 0) === prev.dur && fixMojibake(d.title || "") === prev.title);
         if (seeking && prev) nextPos = prev.pos;
         else if (prev && prev.playing && d.playing && lastRefreshAt && prev.dur) {
-          if (nextPos > prev.pos - 1.5 && nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+          if (sameTrack) {
+            /* 同一首歌后端 pos 回退到 0/旧值是 SPlayer 的已知抖动，保留本地进度 */
+            if (nextPos < prev.pos - 1.5) nextPos = prev.pos;
+            else if (nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+          }
         }
         lastRefreshAt = Date.now();
         data = {
@@ -2285,15 +2290,21 @@
       });
   }
 
-  /* 本地推进进度，避免 2 秒一跳 */
-  setInterval(function () {
-    if (!data || !data.playing || !data.dur) return;
-    data.pos = Math.min(data.dur, data.pos + 0.5);
-    var pct = data.dur > 0 ? (data.pos / data.dur * 100) : 0;
-    pfill.style.width = Math.min(100, pct) + "%";
-    if (pthumb) pthumb.style.left = Math.min(100, pct) + "%";
-    tcur.textContent = fmt(data.pos);
-  }, 500);
+  /* 本地推进进度：用 rAF 而不是 setInterval，前台更平滑，后台自动暂停 */
+  var progressLast = 0;
+  function progressTick(ts) {
+    if (progressLast && data && data.playing && data.dur) {
+      var dt = Math.min(0.12, Math.max(0, (ts - progressLast) / 1000));
+      data.pos = Math.min(data.dur, data.pos + dt);
+      var pct = data.dur > 0 ? (data.pos / data.dur * 100) : 0;
+      pfill.style.width = Math.min(100, pct) + "%";
+      if (pthumb) pthumb.style.left = Math.min(100, pct) + "%";
+      tcur.textContent = fmt(data.pos);
+    }
+    progressLast = ts;
+    requestAnimationFrame(progressTick);
+  }
+  requestAnimationFrame(progressTick);
 
   var loopAt = 0;
   function checkLoop() {
@@ -3179,7 +3190,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=735";
+      s.src = "vendor/webwallgl.global.min.js?v=736";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
