@@ -4,18 +4,13 @@
   try {
     var cfg = JSON.parse(localStorage.getItem("startpage.v2") || "null");
     if (cfg && cfg.bgMode === "we") {
-      var f = localStorage.getItem("sp.we.bootFrame");
-      var sid = localStorage.getItem("sp.we.bootFrameId") || "";
-      var savedProps = localStorage.getItem("sp.we.bootFrameProps") || "{}";
-      var nowProps = JSON.stringify(cfg.weProps && cfg.weProps[cfg.weId] || {});
-      var norm = function (s) {
-        try {
-          var o = JSON.parse(s), k = Object.keys(o).sort(), r = {};
-          k.forEach(function (x) { r[x] = o[x]; });
-          return JSON.stringify(r);
-        } catch (e) { return "{}"; }
-      };
-      if (f && sid === cfg.weId && norm(savedProps) === norm(nowProps)) {
+      /* 首帧优先用缩略图，体积小、解码快；不再要求属性完全一致，避免首帧空白 */
+      var thumb = localStorage.getItem("sp.we.bootThumb");
+      var thumbId = localStorage.getItem("sp.we.bootThumbId") || "";
+      var full = localStorage.getItem("sp.we.bootFrame");
+      var fullId = localStorage.getItem("sp.we.bootFrameId") || "";
+      var f = (thumb && thumbId === cfg.weId) ? thumb : (full && fullId === cfg.weId ? full : "");
+      if (f) {
         d.classList.add("sp-boot-we");
         d.style.setProperty("--sp-boot-frame", 'url("' + f + '")');
       }
