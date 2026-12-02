@@ -3443,13 +3443,21 @@ html:not(.ui-test):not(.monet-off) body #dock .addbtn:hover {
     0 0 0 1px color-mix(in srgb, var(--monet-primary) 28%, transparent) !important;
 }
 
-/* [S1+S2] 取色开启：Dock 图标悬停回到 Monet primary-container */
-html:not(.ui-test):not(.monet-off) body #dock .tile:hover .icon,
-html:not(.ui-test):not(.monet-off) body #dock .morebtn:hover,
-html:not(.ui-test):not(.monet-off) body #dock .addbtn:hover {
-  background: var(--monet-primary-container, #EADDFF) !important;
-  color: var(--monet-on-primary-container, #21005D) !important;
+
+/* [S1+S2] 取色开启：只让 Dock 容器（图标下面的长条）跟随 Monet，图标卡不随悬停变色 */
+html:not(.ui-test):not(.monet-off) body #dock {
+  background: color-mix(in srgb, var(--monet-surface-high, var(--monet-surface, #FEF7FF)) 68%, transparent) !important;
+  border-color: color-mix(in srgb, var(--monet-primary) 22%, rgba(255,255,255,.16)) !important;
   box-shadow:
-    0 10px 24px color-mix(in srgb, var(--monet-primary) 20%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--monet-primary) 28%, transparent) !important;
+    0 18px 44px rgba(0,0,0,.20),
+    0 0 0 2px color-mix(in srgb, var(--monet-primary) 12%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+/* 图标卡悬停保持原白底，不参与取色 */
+html:not(.ui-test) body #dock .tile:hover .icon,
+html:not(.ui-test) body #dock .morebtn:hover,
+html:not(.ui-test) body #dock .addbtn:hover {
+  background: #ffffff !important;
+  color: #1d1b20 !important;
+  box-shadow: 0 3px 9px rgba(0,0,0,.12) !important;
 }
