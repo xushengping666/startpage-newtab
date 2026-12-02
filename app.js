@@ -1376,6 +1376,11 @@
 
   function render() {
     window.__spUiReady = true;
+    try {
+      if (S.bgMode === "image" && document.documentElement.classList.contains("monet-cached")) {
+        imageLockSig = imageSig();
+      }
+    } catch (e) {}
     if (S.bgMode === "anim") { S.bgMode = "grad"; try { save(); } catch (e) {} }
     paintClock(); paintDock(); paintEngine(); paintModeBtns(); applyMode(); applyTheme(); paintThemeBtns(); applyDock(); applyFont(); applyHistoryLimit(); applyColors(); applyBackground();
     try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {}
@@ -3181,6 +3186,7 @@
 
   function switchTheme(theme, el) {
     if (S.theme === theme) return;
+    imageLockSig = "";
     document.documentElement.classList.add("theme-switching");
     setTimeout(function () { document.documentElement.classList.remove("theme-switching"); }, 900);
     withReveal(el, function () {
@@ -4534,6 +4540,7 @@
     try { if (lastArgb) applyArgb(lastArgb); } catch (e) {}
   };
   window.__monetReset = function () {
+    imageLockSig = "";
     lastArgb = 0;
     lastMode = SP.S.bgMode;
     clear();
@@ -4562,6 +4569,8 @@
     }
   } catch (e) {}
   window.__applyMonet = function (on) {
+    /* 静态图片启动时先锁住启动缓存色，避免缩略图/完整图先后采样造成橙绿跳动 */
+    if (SP.S.bgMode === "image" && imageLockSig && imageLockSig === imageSig()) return;
     if (on === false || on === 0 || SP.S.monet === false || SP.S.monet === 0) {
       document.documentElement.classList.add("monet-off");
       document.body.classList.add("monet-off");
