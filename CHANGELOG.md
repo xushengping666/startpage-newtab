@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.42.72 / build 785
+
+- 移除 :root 的 Monet 变量 0.45s 补间；揭示期间变量无过渡，颜色与圆形揭示同帧切换
+
 ## 2.42.71 / build 784
 
 - 揭示前全局冻结 transition/animation/backdrop-filter，降低旧快照耗时，让取色和圆形揭幕同步开始

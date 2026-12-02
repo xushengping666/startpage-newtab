@@ -984,30 +984,10 @@ body.monet-off:not(.light) #weProps.we-props {
 @property --monet-surface-highest { syntax: "<color>"; inherits: true; initial-value: #e6e0e9; }
 @property --monet-inverse-surface { syntax: "<color>"; inherits: true; initial-value: #313033; }
 @property --monet-inverse-on-surface { syntax: "<color>"; inherits: true; initial-value: #f4eff4; }
-:root {
-  transition:
-    --monet-primary .45s cubic-bezier(.2,.8,.3,1),
-    --monet-primary-container .45s cubic-bezier(.2,.8,.3,1),
-    --monet-on-primary-container .45s cubic-bezier(.2,.8,.3,1),
-    --monet-secondary-container .45s cubic-bezier(.2,.8,.3,1),
-    --monet-on-secondary-container .45s cubic-bezier(.2,.8,.3,1),
-    --monet-surface .45s cubic-bezier(.2,.8,.3,1),
-    --monet-surface-2 .45s cubic-bezier(.2,.8,.3,1),
-    --monet-surface-3 .45s cubic-bezier(.2,.8,.3,1),
-    --monet-on-surface .45s cubic-bezier(.2,.8,.3,1),
-    --monet-on-surface-variant .45s cubic-bezier(.2,.8,.3,1),
-    --monet-outline .45s cubic-bezier(.2,.8,.3,1),
-    --monet-outline-variant .45s cubic-bezier(.2,.8,.3,1),
-    --monet-on-primary .45s cubic-bezier(.2,.8,.3,1),
-    --monet-secondary .45s cubic-bezier(.2,.8,.3,1),
-    --monet-on-secondary .45s cubic-bezier(.2,.8,.3,1),
-    --monet-surface-low .45s cubic-bezier(.2,.8,.3,1),
-    --monet-surface-high .45s cubic-bezier(.2,.8,.3,1),
-    --monet-surface-highest .45s cubic-bezier(.2,.8,.3,1),
-    --monet-inverse-surface .45s cubic-bezier(.2,.8,.3,1),
-    --monet-inverse-on-surface .45s cubic-bezier(.2,.8,.3,1);
-}
-@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+/* [ALL] 主题切换不使用 Monet 变量补间，颜色必须跟圆形揭示同帧切换 */
+html.theme-switching { transition: none !important; }
+
+
 
 /* Dock 玻璃透明度与省电模式 */
 html.monet-off body:not(.light) .dock {
