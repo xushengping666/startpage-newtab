@@ -55,7 +55,7 @@
     if (key === "slideshow" || key === "slideSec") startSlideshow();
     if (key === "dockLimit" || key === "dockMenu") applyOverflow();
     if (key === "dockSize" || key === "dockSize2" || key === "dockSize3") { try { SP.applyDock && SP.applyDock(); } catch (e) {} }
-    if (key === "weQuality") { try { if (weInst && weInst.setQuality) weInst.setQuality(weQualityOpts()); SP.toast("WE 画质已切换"); } catch (e) {} }
+    if (key === "weQuality") { try { window.__spSetWeQuality && window.__spSetWeQuality(); SP.toast("WE 性能档位已切换（帧率下次加载生效）"); } catch (e) {} }
   }
 
   /* ---------------- 变量 ---------------- */
@@ -1297,7 +1297,7 @@
     /* ---- 背景与壁纸 ---- */
     add("ex-bg", mkRow("壁纸遮罩", mkRange("overlay", 0, 80, "%")));
     add("ex-bg", mkRow("壁纸模糊", mkRange("bgBlur", 0, 24, "px")));
-    add("ex-bg", mkRow("WE 渲染质量", mkChoice("weQuality", [["high", "高"], ["medium", "中"], ["low", "低"]])));
+    add("ex-bg", mkRow("WE 渲染质量", mkChoice("weQuality", [["high", "高 60fps"], ["medium", "中 45fps"], ["low", "低 30fps"]])));
     add("ex-bg", mkRow("轮播",
       mkToggle("slideshow", "启用轮播"), mkRange("slideSec", 10, 300, "s"),
       btn("添加图片", function () { $("slideFile").click(); }),
@@ -2631,6 +2631,13 @@
     if (st && (st.bigb === false || st.promptbox === false || st.prompt === false)) return 1200;
     return 6000;
   }
+  function wePerfOpts() {
+    var q = window.__sp && window.__sp.S ? window.__sp.S.weQuality : "high";
+    var dpr = window.devicePixelRatio || 1;
+    if (q === "low") return { renderDpr: 1, sceneFps: 30 };
+    if (q === "medium") return { renderDpr: Math.min(dpr, 1.25), sceneFps: 45 };
+    return { renderDpr: Math.min(dpr, 1.5), sceneFps: 60 };
+  }
   function weQualityOpts() {
     var q = window.__sp && window.__sp.S ? window.__sp.S.weQuality : "high";
     if (q === "low") return { antiAliasing: "off", particles: "low", postProcessing: "off" };
@@ -3190,7 +3197,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=737";
+      s.src = "vendor/webwallgl.global.min.js?v=738";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
@@ -3255,6 +3262,8 @@
         source: String(item.type || "").toLowerCase() === "scene" ? weCachedSource(item) : window.WebWallGL.httpSource(weBase() + item.project),
         fit: "cover",
         properties: weAppliedProps(item.id),
+        renderDpr: wePerfOpts().renderDpr,
+        sceneFps: wePerfOpts().sceneFps,
         mountTimeoutMs: item.size > 40 * 1024 * 1024 ? 180000 : 8000,
         onReady: function () {
           if (token !== weMountToken) return;
