@@ -2594,28 +2594,18 @@
     weCaptureDone[key] = true;
     return false;
   }
-  function weSaveBootThumb(d) {
-    /* 首帧占位只保存缩略图，避免同步写入 0.5–1MB 阻塞主线程 */
-    if (!d || !window.requestIdleCallback) return;
-    requestIdleCallback(function () {
+  function weSaveBootFrame(d) {
+    /* 首帧占位保存完整画面，而不是缩略图；写入放到空闲时，避免抓帧当下阻塞 */
+    if (!d) return;
+    var write = function () {
       try {
-        var im = new Image();
-        im.onload = function () {
-          try {
-            var cv = document.createElement("canvas");
-            var w = Math.min(720, im.width || 720);
-            cv.width = w;
-            cv.height = Math.max(1, Math.round((im.height || 1) * w / (im.width || 1)));
-            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-            var thumb = cv.toDataURL("image/jpeg", .72);
-            localStorage.setItem("sp.we.bootFrame", thumb);
-            localStorage.setItem("sp.we.bootFrameId", window.__sp.S.weId || "");
-            localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(window.__sp.S.weId)));
-          } catch (e) {}
-        };
-        im.src = d;
+        localStorage.setItem("sp.we.bootFrame", d);
+        localStorage.setItem("sp.we.bootFrameId", window.__sp.S.weId || "");
+        localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(window.__sp.S.weId)));
       } catch (e) {}
-    }, { timeout: 5000 });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(write, { timeout: 5000 });
+    else write();
   }
   function weCapture(inst, key) {
     if (!inst || !inst.canvas || key !== weCurrentKey || weCapturedKey(key)) return;
@@ -2623,7 +2613,7 @@
       if (!d || d.length <= 5000) return;
       weLastFrame = d;
       weFrameSet(key, d);
-      weSaveBootThumb(d);
+      weSaveBootFrame(d);
       var img = $("wePreview");
       if (img && window.__sp.S.weId === key.split(":")[0]) img.src = d;
     };
@@ -3242,7 +3232,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=742";
+      s.src = "vendor/webwallgl.global.min.js?v=743";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
