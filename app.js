@@ -4323,6 +4323,18 @@
     var data = ctx.getImageData(0, 0, w, h).data;
     if (!window.MCU || !window.MCU.QuantizerCelebi || !window.MCU.Score) return 0;
     var q = window.MCU.QuantizerCelebi.quantize(data, 96);
+    /* 优先取画面中占比最高的主色（通常是背景），避免只取到人物发色等高饱和小面积颜色 */
+    var best = 0, bestN = 0, total = 0;
+    if (q && q.forEach) {
+      q.forEach(function (n, argb) {
+        total += n;
+        var r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        if (mx < 28 || mn > 242) return;
+        if (n > bestN) { bestN = n; best = argb; }
+      });
+    }
+    if (best && total && bestN / total > 0.12) return best;
     var ranked = window.MCU.Score.score(q);
     return ranked && ranked.length ? ranked[0] : 0;
   }
