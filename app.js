@@ -4322,7 +4322,14 @@
     ctx.drawImage(src, 0, 0, w, h);
     var data = ctx.getImageData(0, 0, w, h).data;
     if (!window.MCU || !window.MCU.QuantizerCelebi || !window.MCU.Score) return 0;
-    var q = window.MCU.QuantizerCelebi.quantize(data, 96);
+    /* Celebi 接受的是 ARGB uint32 数组，不是 RGBA 字节；直接传 bytes 会得到错误主色 */
+    var pixels = [];
+    for (var i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 255) continue;
+      pixels.push(((255 << 24) | (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]) >>> 0);
+    }
+    if (!pixels.length) return 0;
+    var q = window.MCU.QuantizerCelebi.quantize(pixels, 96);
     /* 优先取画面中占比最高的主色（通常是背景），避免只取到人物发色等高饱和小面积颜色 */
     var best = 0, bestN = 0, total = 0;
     if (q && q.forEach) {
