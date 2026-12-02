@@ -4,12 +4,17 @@
   try {
     var cfg = JSON.parse(localStorage.getItem("startpage.v2") || "null");
     if (cfg && cfg.bgMode === "we") {
-      /* 首帧显示只用完整壁纸帧，缩略图仅用于取色，避免首屏发糊 */
+      /* 首帧显示按 1600×900 中图 → 完整帧 → 宿主封面 回退；缩略图只用于取色 */
+      var mid = localStorage.getItem("sp.we.bootMid");
+      var midId = localStorage.getItem("sp.we.bootMidId") || "";
       var full = localStorage.getItem("sp.we.bootFrame");
       var fullId = localStorage.getItem("sp.we.bootFrameId") || "";
-      if (full && fullId === cfg.weId) {
+      var frame = (mid && midId === cfg.weId) ? ('url("' + mid + '")') :
+        (full && fullId === cfg.weId ? ('url("' + full + '")') :
+        (cfg.weId ? ('url("http://127.0.0.1:6806/we/cover?id=' + encodeURIComponent(cfg.weId) + '")') : ""));
+      if (frame) {
         d.classList.add("sp-boot-we");
-        d.style.setProperty("--sp-boot-frame", 'url("' + full + '")');
+        d.style.setProperty("--sp-boot-frame", frame);
       }
     }
   } catch (e) {}

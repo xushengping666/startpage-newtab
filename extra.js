@@ -2630,24 +2630,33 @@
     /* 首帧占位保存完整画面，而不是缩略图；写入放到空闲时，避免抓帧当下阻塞 */
     if (!d) return;
     var write = function () {
+      var id = window.__sp.S.weId || "";
       try {
         localStorage.setItem("sp.we.bootFrame", d);
-        localStorage.setItem("sp.we.bootFrameId", window.__sp.S.weId || "");
-        localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(window.__sp.S.weId)));
-        /* 另存 192x108 缩略图，冷启动取色只解码小图，速度更快 */
-        var im = new Image();
-        im.onload = function () {
-          try {
-            var c = document.createElement("canvas");
-            c.width = 192; c.height = 108;
-            var cx = c.getContext("2d");
-            cx.drawImage(im, 0, 0, 192, 108);
-            localStorage.setItem("sp.we.bootThumb", c.toDataURL("image/jpeg", .72));
-            localStorage.setItem("sp.we.bootThumbId", window.__sp.S.weId || "");
-          } catch (e) {}
-        };
-        im.src = d;
+        localStorage.setItem("sp.we.bootFrameId", id);
+        localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(id)));
       } catch (e) {}
+      /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var mid = document.createElement("canvas");
+          mid.width = 1600; mid.height = 900;
+          mid.getContext("2d").drawImage(im, 0, 0, 1600, 900);
+          try {
+            localStorage.setItem("sp.we.bootMid", mid.toDataURL("image/jpeg", .78));
+            localStorage.setItem("sp.we.bootMidId", id);
+          } catch (e) {}
+        } catch (e) {}
+        try {
+          var c = document.createElement("canvas");
+          c.width = 192; c.height = 108;
+          c.getContext("2d").drawImage(im, 0, 0, 192, 108);
+          localStorage.setItem("sp.we.bootThumb", c.toDataURL("image/jpeg", .72));
+          localStorage.setItem("sp.we.bootThumbId", id);
+        } catch (e) {}
+      };
+      im.src = d;
     };
     if (window.requestIdleCallback) requestIdleCallback(write, { timeout: 5000 });
     else write();
@@ -3292,7 +3301,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=793";
+      s.src = "vendor/webwallgl.global.min.js?v=794";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
