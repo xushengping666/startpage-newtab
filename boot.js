@@ -3,6 +3,12 @@
   try { localStorage.removeItem("sp.bootBg"); } catch (e) {}
   try {
     var cfg = JSON.parse(localStorage.getItem("startpage.v2") || "null");
+    function setBoot(data) {
+      if (!data) return false;
+      d.classList.add("sp-boot-we");
+      d.style.setProperty("--sp-boot-frame", 'url("' + data + '")');
+      return true;
+    }
     if (cfg && cfg.bgMode === "we") {
       /* 首帧显示按 1600×900 中图 → 完整帧 → 宿主封面 回退；缩略图只用于取色 */
       var mid = localStorage.getItem("sp.we.bootMid");
@@ -16,6 +22,13 @@
         d.classList.add("sp-boot-we");
         d.style.setProperty("--sp-boot-frame", frame);
       }
+    } else if (cfg && cfg.bgMode === "image") {
+      var sig = cfg.imgKey ? ("k:" + cfg.imgKey) : (cfg.img ? ("f:" + cfg.img.length + ":" + cfg.img.slice(-18)) : "file");
+      var bimg = localStorage.getItem("sp.bootImage");
+      if (bimg && (localStorage.getItem("sp.bootImageId") || "") === sig) setBoot(bimg);
+    } else if (cfg && cfg.bgMode === "video") {
+      var bvid = localStorage.getItem("sp.bootVideo");
+      if (bvid) setBoot(bvid);
     }
   } catch (e) {}
   try {

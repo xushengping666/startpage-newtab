@@ -258,6 +258,28 @@
 
   window.__spApplyBg = function () { try { applyBackground(); } catch (e) {} };
 
+  var lastBootStill = "";
+  function bootStillSig() {
+    if (S.imgKey) return "k:" + S.imgKey;
+    if (S.img) return "f:" + S.img.length + ":" + S.img.slice(-18);
+    return "file";
+  }
+  function saveBootStill(url) {
+    var sig = bootStillSig();
+    if (!url || !sig || url === lastBootStill) return;
+    lastBootStill = url;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement("canvas");
+        c.width = 1600; c.height = 900;
+        c.getContext("2d").drawImage(img, 0, 0, 1600, 900);
+        localStorage.setItem("sp.bootImage", c.toDataURL("image/jpeg", .8));
+        localStorage.setItem("sp.bootImageId", sig);
+      } catch (e) {}
+    };
+    img.src = url;
+  }
   function setStageWall(url) {
     try {
       var st = document.getElementById("stage");
@@ -267,6 +289,7 @@
         st.style.backgroundSize = "cover";
         st.style.backgroundPosition = "center";
         st.style.backgroundRepeat = "no-repeat";
+        if (S.bgMode === "image") saveBootStill(url);
       } else {
         st.style.backgroundImage = "";
       }
@@ -334,9 +357,22 @@
     if (msg) toast(msg);
   }
 
+  var lastVideoPosterAt = 0;
+  function saveBootVideoPoster(v) {
+    try {
+      if (!v || !v.videoWidth || !v.videoHeight) return;
+      if (Date.now() - lastVideoPosterAt < 5000) return;
+      lastVideoPosterAt = Date.now();
+      var c = document.createElement("canvas");
+      c.width = 1600; c.height = 900;
+      c.getContext("2d").drawImage(v, 0, 0, 1600, 900);
+      localStorage.setItem("sp.bootVideo", c.toDataURL("image/jpeg", .8));
+      localStorage.setItem("sp.bootVideoId", "video");
+    } catch (e) {}
+  }
   function applyBackground() {
     var mode = S.bgMode;
-    if (mode !== "we") { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }
+    if (mode === "grad" || mode === "anim") { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }
     try {
       var prevMode = document.body.dataset.bgMode || "";
       document.body.dataset.bgMode = mode;
@@ -368,7 +404,11 @@
             fallbackToAnim("");
           }
         };
-        v.onloadeddata = function () { hideAll(); v.style.display = "block"; refreshContrast(); var pp = v.play(); if (pp && pp.catch) pp.catch(function () { armGesturePlay(); }); };
+        v.onloadeddata = function () {
+          hideAll(); v.style.display = "block"; refreshContrast(); saveBootVideoPoster(v);
+          try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {}
+          var pp = v.play(); if (pp && pp.catch) pp.catch(function () { armGesturePlay(); });
+        };
         v.oncanplay = function () { ensurePlaying(); };
         v.src = "bg.mp4";
         v.style.display = "block";
