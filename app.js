@@ -1064,6 +1064,22 @@
       catch (e) { light = false; }
     } else { var hr = new Date().getHours(); light = (hr >= 7 && hr < 19); }
     document.body.classList.toggle("light", light);
+    /* 同步兜底：目标明暗先落一整套语义色，保证揭示快照里的组件立刻变色 */
+    try {
+      var pal = light ? {
+        surface: "#FDF8FD", "surface-2": "#F3EDF7", "surface-3": "#ECE6F0",
+        "on-surface": "#1D1B20", "on-surface-variant": "#49454F",
+        primary: "#6750A4", "primary-container": "#EADDFF",
+        "on-primary-container": "#21005D", outline: "#79747E"
+      } : {
+        surface: "#1B1B1F", "surface-2": "#211F26", "surface-3": "#2B2930",
+        "on-surface": "#E6E0E9", "on-surface-variant": "#CAC4D0",
+        primary: "#D0BCFF", "primary-container": "#4A4458",
+        "on-primary-container": "#E8DEF8", outline: "#938F99"
+      };
+      var rs = document.documentElement.style;
+      Object.keys(pal).forEach(function (k) { rs.setProperty("--monet-" + k, pal[k]); });
+    } catch (e) {}
     try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
     try { setTimeout(function () { if (window.__reapplyMonet) window.__reapplyMonet(); }, 0); } catch (e) {}
     try { if (window.chrome && chrome.storage && chrome.storage.local) chrome.storage.local.set({ spUi: { light: light } }); } catch (e) {}
