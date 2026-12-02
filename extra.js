@@ -2925,6 +2925,7 @@
   }
   function weBase() { return "http://127.0.0.1:6806"; }
   var weMediaTimer = 0;
+  var weMediaSig = "", weMediaAt = 0;
   var weSpectrumTimer = 0;
   var weSpectrumBusy = false;
   var weSpectrumL = null, weSpectrumR = null;
@@ -2985,6 +2986,12 @@
       if (weAudioActive) weStartSpectrum();
       else { weStopSpectrum(); weSpectrumL = null; weSpectrumR = null; }
       if (!weAudioActive) return;
+      /* 只在歌曲/播放态/封面变化或每 8 秒更新进度，避免 2.5 秒重建媒体纹理造成规律卡顿 */
+      var mediaSig = [j.title || "", j.artist || "", j.album || "", j.playing ? 1 : 0, j.cover ? 1 : 0, Math.floor((Number(j.pos) || 0) / 10)].join("|");
+      var now = Date.now();
+      if (mediaSig === weMediaSig && now - weMediaAt < 8000) return;
+      weMediaSig = mediaSig;
+      weMediaAt = now;
       var src = window.WebWallGL.createMediaSource({
         hasMedia: true,
         state: j.playing ? 1 : 2,
@@ -3233,7 +3240,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=740";
+      s.src = "vendor/webwallgl.global.min.js?v=741";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
