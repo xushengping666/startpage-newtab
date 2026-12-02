@@ -1727,7 +1727,9 @@ html body #dock .addbtn:hover {
 
 /* [S1+S2] 取色：只改变图标下面长条的底色，不加彩色边框/光晕 */
 html:not(.ui-test):not(.monet-off) body #dock {
-  background: color-mix(in srgb, var(--monet-surface-high, var(--monet-surface, #FEF7FF)) 68%, transparent) !important;
+  background: color-mix(in srgb,
+    var(--monet-primary-container, #EADDFF) 64%,
+    transparent) !important;
   border-color: rgba(255,255,255,.16) !important;
   box-shadow:
     0 18px 44px rgba(0,0,0,.20),
@@ -1736,6 +1738,9 @@ html:not(.ui-test):not(.monet-off) body #dock {
 
 /* [S3] 同样只保留中性容器边缘，不出现彩色光晕 */
 html.ui-test body #dock {
+  background: color-mix(in srgb,
+    var(--m3-primary-container, var(--monet-primary-container, #EADDFF)) 64%,
+    transparent) !important;
   border-color: rgba(255,255,255,.16) !important;
   box-shadow:
     0 18px 44px rgba(0,0,0,.20),
