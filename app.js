@@ -276,6 +276,13 @@
         c.getContext("2d").drawImage(img, 0, 0, 1600, 900);
         localStorage.setItem("sp.bootImage", c.toDataURL("image/jpeg", .8));
         localStorage.setItem("sp.bootImageId", sig);
+        try {
+          var t2 = document.createElement("canvas");
+          t2.width = 192; t2.height = 108;
+          t2.getContext("2d").drawImage(img, 0, 0, 192, 108);
+          localStorage.setItem("sp.bootImageThumb", t2.toDataURL("image/jpeg", .72));
+          localStorage.setItem("sp.bootImageThumbId", sig);
+        } catch (e2) {}
       } catch (e) {}
     };
     img.src = url;
@@ -368,6 +375,12 @@
       c.getContext("2d").drawImage(v, 0, 0, 1600, 900);
       localStorage.setItem("sp.bootVideo", c.toDataURL("image/jpeg", .8));
       localStorage.setItem("sp.bootVideoId", "video");
+      try {
+        var tc = document.createElement("canvas");
+        tc.width = 192; tc.height = 108;
+        tc.getContext("2d").drawImage(v, 0, 0, 192, 108);
+        localStorage.setItem("sp.bootVideoThumb", tc.toDataURL("image/jpeg", .72));
+      } catch (e2) {}
     } catch (e) {}
   }
   function applyBackground() {
@@ -4473,6 +4486,14 @@
         return weMonetImg;
       }
       if (SP.S.bgMode === "image") {
+        try {
+          var sig = SP.S.imgKey ? ("k:" + SP.S.imgKey) : (SP.S.img ? ("f:" + SP.S.img.length + ":" + SP.S.img.slice(-18)) : "file");
+          var ith = localStorage.getItem("sp.bootImageThumb");
+          if (ith && (localStorage.getItem("sp.bootImageThumbId") || "") === sig) {
+            if (weMonetUrl !== ith) { weMonetUrl = ith; weMonetImg = new Image(); weMonetImg.src = ith; }
+            return weMonetImg;
+          }
+        } catch (e) {}
         var st = document.getElementById("stage");
         var bg = st && st.style.backgroundImage;
         var m = bg && /url\(["']?(.*?)["']?\)/.exec(bg);
@@ -4481,6 +4502,13 @@
         if (im && im.naturalWidth > 0) return im;
       }
       if (SP.S.bgMode === "video") {
+        try {
+          var vth = localStorage.getItem("sp.bootVideoThumb");
+          if (vth) {
+            if (weMonetUrl !== vth) { weMonetUrl = vth; weMonetImg = new Image(); weMonetImg.src = vth; }
+            return weMonetImg;
+          }
+        } catch (e) {}
         var v = document.getElementById("bgvideo");
         if (v && v.readyState >= 2 && v.videoWidth) return v;
       }
