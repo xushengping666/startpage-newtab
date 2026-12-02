@@ -1882,3 +1882,14 @@ html.theme-switching .np {
 ::view-transition-new(root) {
   background: var(--monet-surface, #1b1b1f) !important;
 }
+
+/* [S3] 播放器背景提高取色混色比例，避免 surface 太接近白色看起来没适配 */
+html.ui-test body .np,
+html.ui-test body .np.big {
+  background: color-mix(in srgb,
+    var(--monet-primary-container, #EADDFF) 30%,
+    var(--monet-surface-2, #F3EDF7)) !important;
+  border: 1px solid color-mix(in srgb,
+    var(--monet-primary, #6750A4) 16%,
+    transparent) !important;
+}
