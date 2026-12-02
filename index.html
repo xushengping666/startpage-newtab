@@ -988,9 +988,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 <link rel="stylesheet" href="motion.css?v=787">
 </head>
 <body>
-<script>/* 首帧主题：body 一出现就打上 light，避免启动时先按深色渲染再切浅色 */
-(function(){try{var c=JSON.parse(localStorage.getItem("startpage.v2")||"null")||{};var t=c.theme||"auto";var l=t==="light"?true:t==="dark"?false:t==="system"?(window.matchMedia&&!window.matchMedia("(prefers-color-scheme: dark)").matches):(new Date().getHours()>=7&&new Date().getHours()<19);if(l)document.body.classList.add("light");}catch(e){}})();
-</script>
+<script src="boot-theme.js?v=787"></script>
 <div id="stage">
   <div id="fx"></div>
   <div id="weStage"></div>
