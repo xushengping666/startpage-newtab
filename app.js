@@ -280,8 +280,8 @@
     img.onload = function () {
       try {
         var c = document.createElement("canvas");
-        c.width = 1600; c.height = 900;
-        drawBootCover(c.getContext("2d"), img, 1600, 900);
+        c.width = 1600; c.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
+        drawBootCover(c.getContext("2d"), img, c.width, c.height);
         localStorage.setItem("sp.bootImage", c.toDataURL("image/jpeg", .8));
         localStorage.setItem("sp.bootImageId", sig);
         try {
@@ -384,8 +384,8 @@
       if (Date.now() - lastVideoPosterAt < 5000) return;
       lastVideoPosterAt = Date.now();
       var c = document.createElement("canvas");
-      c.width = 1600; c.height = 900;
-      drawBootCover(c.getContext("2d"), v, 1600, 900);
+      c.width = 1600; c.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
+      drawBootCover(c.getContext("2d"), v, c.width, c.height);
       localStorage.setItem("sp.bootVideo", c.toDataURL("image/jpeg", .8));
       localStorage.setItem("sp.bootVideoId", "video");
       try {
