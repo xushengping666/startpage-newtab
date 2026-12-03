@@ -2642,7 +2642,7 @@
         try {
           var mid = document.createElement("canvas");
           mid.width = 1600; mid.height = 900;
-          mid.getContext("2d").drawImage(im, 0, 0, 1600, 900);
+          (function(ctx,src){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(1600/sw,900/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(1600-dw)/2,(900-dh)/2,dw,dh);})(mid.getContext("2d"),im);
           try {
             localStorage.setItem("sp.we.bootMid", mid.toDataURL("image/jpeg", .78));
             localStorage.setItem("sp.we.bootMidId", id);
@@ -2651,7 +2651,7 @@
         try {
           var c = document.createElement("canvas");
           c.width = 192; c.height = 108;
-          c.getContext("2d").drawImage(im, 0, 0, 192, 108);
+          (function(ctx,src){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(192/sw,108/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(192-dw)/2,(108-dh)/2,dw,dh);})(c.getContext("2d"),im);
           localStorage.setItem("sp.we.bootThumb", c.toDataURL("image/jpeg", .72));
           localStorage.setItem("sp.we.bootThumbId", id);
         } catch (e) {}
@@ -3301,7 +3301,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=800";
+      s.src = "vendor/webwallgl.global.min.js?v=801";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);

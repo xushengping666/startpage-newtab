@@ -264,6 +264,14 @@
     if (S.img) return "f:" + S.img.length + ":" + S.img.slice(-18);
     return "file";
   }
+  function drawBootCover(ctx, src, W, H) {
+    var sw = src.videoWidth || src.naturalWidth || src.width || 0;
+    var sh = src.videoHeight || src.naturalHeight || src.height || 0;
+    if (!sw || !sh) return;
+    var s = Math.max(W / sw, H / sh);
+    var dw = sw * s, dh = sh * s;
+    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
   function saveBootStill(url) {
     var sig = bootStillSig();
     if (!url || !sig || url === lastBootStill) return;
@@ -273,13 +281,13 @@
       try {
         var c = document.createElement("canvas");
         c.width = 1600; c.height = 900;
-        c.getContext("2d").drawImage(img, 0, 0, 1600, 900);
+        drawBootCover(c.getContext("2d"), img, 1600, 900);
         localStorage.setItem("sp.bootImage", c.toDataURL("image/jpeg", .8));
         localStorage.setItem("sp.bootImageId", sig);
         try {
           var t2 = document.createElement("canvas");
           t2.width = 192; t2.height = 108;
-          t2.getContext("2d").drawImage(img, 0, 0, 192, 108);
+          drawBootCover(t2.getContext("2d"), img, 192, 108);
           localStorage.setItem("sp.bootImageThumb", t2.toDataURL("image/jpeg", .72));
           localStorage.setItem("sp.bootImageThumbId", sig);
         } catch (e2) {}
@@ -377,13 +385,13 @@
       lastVideoPosterAt = Date.now();
       var c = document.createElement("canvas");
       c.width = 1600; c.height = 900;
-      c.getContext("2d").drawImage(v, 0, 0, 1600, 900);
+      drawBootCover(c.getContext("2d"), v, 1600, 900);
       localStorage.setItem("sp.bootVideo", c.toDataURL("image/jpeg", .8));
       localStorage.setItem("sp.bootVideoId", "video");
       try {
         var tc = document.createElement("canvas");
         tc.width = 192; tc.height = 108;
-        tc.getContext("2d").drawImage(v, 0, 0, 192, 108);
+        drawBootCover(tc.getContext("2d"), v, 192, 108);
         localStorage.setItem("sp.bootVideoThumb", tc.toDataURL("image/jpeg", .72));
       } catch (e2) {}
     } catch (e) {}
