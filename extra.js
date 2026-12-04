@@ -3575,7 +3575,7 @@
 (function () {
   if (location.search.indexOf("perf=1") < 0) return;
   var box = document.createElement("div");
-  box.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#000e;color:#0f0;font:11px monospace;padding:8px;white-space:pre;pointer-events:none";
+  box.style.cssText = "all:initial;position:fixed;left:8px;top:120px;z-index:2147483647;background:#000;color:#0f0;font:12px/1.5 monospace;padding:8px;white-space:pre;pointer-events:none;display:block;width:auto;height:auto;letter-spacing:0;text-align:left";
   box.textContent = "perf...";
   document.body.appendChild(box);
   var long = [], ev = [], maxGap = 0, gaps = 0, last = performance.now();
