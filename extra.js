@@ -3570,4 +3570,33 @@
   });
   })();
 
+
+/* 临时性能诊断：?perf=1 */
+(function () {
+  if (location.search.indexOf("perf=1") < 0) return;
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#000e;color:#0f0;font:11px monospace;padding:8px;white-space:pre;pointer-events:none";
+  box.textContent = "perf...";
+  document.body.appendChild(box);
+  var long = [], ev = [], maxGap = 0, gaps = 0, last = performance.now();
+  try { new PerformanceObserver(function (l) {
+    l.getEntries().forEach(function (x) { if (x.duration > 50) long.push(Math.round(x.duration)); });
+    if (long.length > 4) long = long.slice(-4);
+  }).observe({ type: "longtask", buffered: true }); } catch (e) {}
+  try { new PerformanceObserver(function (l) {
+    l.getEntries().forEach(function (x) { if (x.duration > 24) ev.push(x.name + ":" + Math.round(x.duration)); });
+    if (ev.length > 4) ev = ev.slice(-4);
+  }).observe({ type: "event", durationThreshold: 24, buffered: true }); } catch (e) {}
+  function frame(now) {
+    var d = now - last; last = now;
+    if (d > maxGap) maxGap = d;
+    if (d > 34) gaps++;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setInterval(function () {
+    box.textContent = "long=" + (long.join(",") || "-") + "\nevent=" + (ev.join(",") || "-") + "\nmaxGap=" + Math.round(maxGap) + " gaps>34=" + gaps + "\nhidden=" + document.hidden + " bd=" + document.body.className;
+    maxGap = 0; gaps = 0;
+  }, 1000);
+})();
 })();
