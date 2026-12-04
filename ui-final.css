@@ -2083,3 +2083,40 @@ html body:not(.glass-flat) :is(
   color: var(--frost-icon, #ffffff) !important;
   stroke: var(--frost-icon, #ffffff) !important;
 }
+
+/* ===================== [REALTIME-ALL-STYLES] =====================
+   样式一/二/三的所有顶部按钮统一实时玻璃
+   ================================================================ */
+html:not(.ui-test) body:not(.glass-flat) #scriptBtn,
+html:not(.ui-test) body:not(.glass-flat) #themeBtn,
+html:not(.ui-test) body:not(.glass-flat) #gear,
+html:not(.ui-test) body:not(.glass-flat) .gear {
+  background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,var(--glass-border-a, .18)) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+}
+html.ui-test body:not(.glass-flat) #scriptBtn,
+html.ui-test body:not(.glass-flat) #themeBtn,
+html.ui-test body:not(.glass-flat) #gear,
+html.ui-test body:not(.glass-flat) #noteFab,
+html.ui-test body:not(.glass-flat) .note-fab {
+  background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,var(--glass-border-a, .18)) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+}
+html:not(.ui-test) body:not(.glass-flat) #scriptBtn svg,
+html:not(.ui-test) body:not(.glass-flat) #themeBtn svg,
+html:not(.ui-test) body:not(.glass-flat) #gear svg,
+html.ui-test body:not(.glass-flat) #scriptBtn svg,
+html.ui-test body:not(.glass-flat) #themeBtn svg,
+html.ui-test body:not(.glass-flat) #gear svg,
+html.ui-test body:not(.glass-flat) #noteFab svg {
+  color: var(--frost-icon, #ffffff) !important;
+  stroke: var(--frost-icon, #ffffff) !important;
+}
