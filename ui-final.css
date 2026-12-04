@@ -2177,3 +2177,13 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
   from { opacity: 0; transform: translateY(-16px) scale(.94); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* [SUG-MOTION] 悬停位移不能触发横向滚动条 */
+#sug#sug {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+#sug#sug .it {
+  max-width: 100%;
+  min-width: 0;
+}
