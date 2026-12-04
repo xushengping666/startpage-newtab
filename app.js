@@ -1708,13 +1708,22 @@
     if (!notes) return;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
+    var noteRect = null, noteRaf = 0, noteMx = 0, noteMy = 0;
+    function measureNote() { noteRect = notes.getBoundingClientRect(); }
+    notes.addEventListener("pointerenter", measureNote);
+    window.addEventListener("resize", function () { noteRect = null; });
     notes.addEventListener("pointermove", function (e) {
-      var r = notes.getBoundingClientRect();
-      var mx = (e.clientX - r.left) / r.width;
-      var my = (e.clientY - r.top) / r.height;
-      notes.style.setProperty("--mx", (mx * 100).toFixed(1) + "%");
-      notes.style.setProperty("--my", (my * 100).toFixed(1) + "%");
-    });
+      if (!noteRect) measureNote();
+      if (!noteRect || !noteRect.width || !noteRect.height) return;
+      noteMx = (e.clientX - noteRect.left) / noteRect.width * 100;
+      noteMy = (e.clientY - noteRect.top) / noteRect.height * 100;
+      if (noteRaf) return;
+      noteRaf = requestAnimationFrame(function () {
+        noteRaf = 0;
+        notes.style.setProperty("--mx", noteMx.toFixed(1) + "%");
+        notes.style.setProperty("--my", noteMy.toFixed(1) + "%");
+      });
+    }, { passive: true });
   }
 
   function moveNoteInk() {
@@ -2984,8 +2993,10 @@
   var bases = null;
   var DOCK_REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
+  var dockBox = null;
   function measureDock() {
     bases = [];
+    dockBox = dockEl.getBoundingClientRect();
     Array.prototype.forEach.call(dockEl.children, function (t) {
       /* Dock 放大统一覆盖：普通图标 + 菜单/更多 + 添加按钮 */
       if (!t.classList || !(t.classList.contains("tile") || t.classList.contains("morebtn") || t.classList.contains("addbtn"))) return;
@@ -2998,30 +3009,27 @@
      静止后停止 rAF。调参入口在下方 DOCK_SPRING。 */
   function applyMagnify(e) {
     if (!bases || !bases.length) measureDock();
-    var box = dockEl.getBoundingClientRect();
+    var box = dockBox;
+    if (!box) return;
     var x = e.clientX - box.left;
     var maxD = 170;
+    var hovered = null, best = 0.02;
     bases.forEach(function (b) {
       var d = Math.abs(x - b.c);
       var k = Math.max(0, 1 - d / maxD);
       var s = 1 + 0.24 * k * k;
       b.el.style.transform = "translateY(" + (-(s - 1) * 30).toFixed(1) + "px) scale(" + s.toFixed(3) + ")";
       b.el.style.zIndex = k > 0.02 ? "4" : "";
-    });
-    var hovered = null, best = 0.02;
-    bases.forEach(function (b) {
-      var d = Math.abs(x - b.c);
-      var k = Math.max(0, 1 - d / (b.w * 0.9));
-      if (k > best) { best = k; hovered = b; }
+      var kh = Math.max(0, 1 - d / (b.w * 0.9));
+      if (kh > best) { best = kh; hovered = b; }
     });
     if (hovered) {
       var name = hovered.el.getAttribute("title") || "";
       if (name) {
-        var bb = hovered.el.getBoundingClientRect();
         tipEl.textContent = name;
-        tipEl.style.left = (bb.left + bb.width / 2) + "px";
+        tipEl.style.left = (box.left + hovered.c) + "px";
         tipEl.style.top = "auto";
-        tipEl.style.bottom = (window.innerHeight - bb.top + 10) + "px";
+        tipEl.style.bottom = (window.innerHeight - box.top + 10) + "px";
         tipEl.classList.add("on");
       }
     } else {
