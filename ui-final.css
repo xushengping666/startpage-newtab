@@ -2032,3 +2032,25 @@ html body:not(.glass-flat) .panel.panel {
   backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
   -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
 }
+
+/* [REALTIME-ALL] 样式三日期/天气胶囊 */
+html body:not(.glass-flat) .date,
+html body:not(.glass-flat) #weather {
+  background: rgba(255,255,255,0) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  box-shadow: none !important;
+}
+/* [REALTIME-ALL] 样式三四圆确保可见 */
+html.ui-test body:not(.mode-simple):not(.glass-flat) #themeBtn,
+html.ui-test body:not(.mode-simple):not(.glass-flat) #gear,
+html.ui-test body:not(.mode-simple):not(.glass-flat) #scriptBtn,
+html.ui-test body:not(.mode-simple):not(.glass-flat) #noteFab,
+html.ui-test body:not(.mode-simple):not(.glass-flat) .note-fab {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
