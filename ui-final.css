@@ -1936,3 +1936,99 @@ html body:not(.glass-flat) .sesswrap .sesscaret {
 html body:not(.glass-flat) .sesswrap .sesscaret {
   border-left: 1px solid rgba(255,255,255,.18) !important;
 }
+
+/* ===================== [REALTIME-ALL] =====================
+   实时模糊完整组件层
+   边界：只匹配 body:not(.glass-flat)
+   半透明模式不读取、不继承这里的任何规则
+   ========================================================= */
+html body:not(.glass-flat) :is(
+  #dock,
+  #notes,
+  #sf,
+  #sug,
+  .clipPanel,
+  .clippanel,
+  #launchPanel,
+  #appmenu,
+  .am-panel,
+  #ctxmenu,
+  #moremenu,
+  #sessWrap,
+  #sessMenu,
+  .np,
+  .gear,
+  #gear,
+  #scriptBtn,
+  #themeBtn,
+  #noteFab,
+  .note-fab,
+  #appLaunch,
+  .applaunch,
+  .sa-dots,
+  #weFrameBar,
+  #weProps,
+  #wePicker,
+  .qmodal .qm-panel,
+  .panel.pnl
+) {
+  background: rgba(255,255,255,0) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+}
+
+/* 弹出层需要边界阴影，仍然保持透明 */
+html body:not(.glass-flat) :is(#sessMenu, #ctxmenu, #moremenu, #appmenu, .am-panel, .qmodal .qm-panel, #wePicker, .clipPanel, .clippanel, #launchPanel) {
+  box-shadow: 0 20px 56px rgba(0,0,0,.20) !important;
+}
+
+/* 会话胶囊：只保留外层边框 */
+html body:not(.glass-flat) .sesswrap .sessbtn,
+html body:not(.glass-flat) .sesswrap .sesscaret {
+  background: transparent !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body:not(.glass-flat) .sesswrap .sesscaret {
+  border-left: 1px solid rgba(255,255,255,.18) !important;
+}
+
+/* 样式三四个圆钮：压过 ui-m3 的 ID 容器色 */
+html.ui-test body:not(.glass-flat) :is(#themeBtn, #gear, #scriptBtn, #noteFab, .note-fab) {
+  background: rgba(255,255,255,0) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+}
+
+/* 播放器卡面不要动封面图，只让外壳透明 */
+html body:not(.glass-flat) .np .cv,
+html body:not(.glass-flat) .np .cover,
+html body:not(.glass-flat) .np img {
+  background-color: transparent !important;
+}
+
+/* 搜索框与联想面板：透明底、细边 */
+html body:not(.glass-flat) #sf#sf,
+html body:not(.glass-flat) #sug#sug {
+  border-color: rgba(255,255,255,.18) !important;
+}
+
+/* 设置面板外框：只做玻璃，不碰内部卡片，保证可读性 */
+html body:not(.glass-flat) .panel.pnl {
+  background-color: rgba(255,255,255,0) !important;
+}
+
+/* 设置面板（无 ID）补充：玻璃外框，内部行保持原样 */
+html body:not(.glass-flat) .panel.panel {
+  background-color: rgba(255,255,255,0) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+}
