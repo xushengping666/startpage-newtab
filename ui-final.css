@@ -2033,16 +2033,6 @@ html body:not(.glass-flat) .panel.panel {
   -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
 }
 
-/* [REALTIME-ALL] 样式三日期/天气胶囊 */
-html body:not(.glass-flat) .date,
-html body:not(.glass-flat) #weather {
-  background: rgba(255,255,255,0) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255,255,255,.18) !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-  box-shadow: none !important;
-}
 /* [REALTIME-ALL] 样式三四圆确保可见 */
 html.ui-test body:not(.mode-simple):not(.glass-flat) #themeBtn,
 html.ui-test body:not(.mode-simple):not(.glass-flat) #gear,
@@ -2063,7 +2053,7 @@ html body:not(.glass-flat) :is(
   #appmenu, .am-panel, #ctxmenu, #moremenu, #sessWrap, #sessMenu,
   .np, .gear, #gear, #scriptBtn, #themeBtn, #noteFab, .note-fab,
   #appLaunch, .applaunch, .sa-dots, #weFrameBar, #weProps, #wePicker,
-  .qmodal .qm-panel, .panel.pnl, .panel.panel, .date, #weather
+  .qmodal .qm-panel, .panel.pnl, .panel.panel
 ) {
   background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
   background-image: none !important;
@@ -2077,7 +2067,7 @@ html body:not(.glass-flat) :is(
   .sesswrap, .sessbtn, .sesscaret, .sessmenu .si, .sessmenu small,
   #notes, #notes .note-title, #notes .note-tab, #notes textarea,
   .np .tt, .np .ar, .np .al, .np .times, .np .btns button,
-  .date, #weather
+
 ) {
   color: var(--frost-ink, #ffffff) !important;
   -webkit-text-fill-color: var(--frost-ink, #ffffff) !important;
