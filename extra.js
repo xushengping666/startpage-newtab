@@ -1710,6 +1710,8 @@
     }
     wrapLabels(["主题", "页面样式"]);
     wrapLabels(["时钟格式", "字体", "字重", "时间颜色"]);
+    /* 背景页顶部与外观页一致：模式 + WE 壁纸收进同一张设置卡 */
+    wrapLabels(["模式", "WE 壁纸"]);
   }
 
   function bindPanelNav() {
