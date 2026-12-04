@@ -21,6 +21,13 @@
     Object.keys(D).forEach(function (k) { if (S[k] === undefined) S[k] = D[k]; });
   }
   ensureDefaults();
+  /* 应用实时渲染：当前版本默认强制实时模糊，半透明仍可手动切换 */
+  try {
+    if (!S.glassRealtimeApplied) {
+      S.glassMode = "blur";
+      S.glassRealtimeApplied = true;
+    }
+  } catch (e) {}
   SP.save();
 
   var syncers = [];
