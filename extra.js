@@ -11,7 +11,7 @@
     weAutoBigIds: [],
     overlay: 18, monet: true, monetVariant: "tonal", bgBlur: 0, glass: 15, glassSat: 140, glassBright: 100, glassBorder: 18, glassFill: 0, frostTextInk: "#ffffff", frostIconInk: "#ffffff",
     showSeconds: true, blinkColon: true, showLunar: true,
-    showWeather: true, city: "", wcache: null, fgWeather: "", memSave: true, glassMode: "blur", searchStyle: "glass", searchBorder: 2, searchWeight: 400, globalDock: true, globalDockCount: 8, dockHandle: true, dlEnabled: false, dlType: "pcl", dlDir: "", dlFollowBrowser: true, dlThreads: 8, dlEndpoint: "http://127.0.0.1:6800/jsonrpc", dlToken: "",
+    showWeather: true, city: "", wcache: null, fgWeather: "", memSave: true, glassMode: "flat", searchStyle: "glass", searchBorder: 2, searchWeight: 400, globalDock: true, globalDockCount: 8, dockHandle: true, dlEnabled: false, dlType: "pcl", dlDir: "", dlFollowBrowser: true, dlThreads: 8, dlEndpoint: "http://127.0.0.1:6800/jsonrpc", dlToken: "",
     showNotes: true, notes: "", notesPinned: false,
     ctxMenu: true, prefix: true, hotkeys: true, clipHistory: true, intro: true, dockLimit: 11, dockSize: 50, dockSize2: 50, dockSize3: 50, weQuality: "high", dockMenu: true, menuLinks: [],
     slideshow: false, slideSec: 60,
@@ -21,11 +21,11 @@
     Object.keys(D).forEach(function (k) { if (S[k] === undefined) S[k] = D[k]; });
   }
   ensureDefaults();
-  /* 应用实时渲染：当前版本默认强制实时模糊，半透明仍可手动切换 */
+  /* 默认半透明；用户仍可在设置里切回实时模糊 */
   try {
-    if (!S.glassRealtimeApplied) {
-      S.glassMode = "blur";
-      S.glassRealtimeApplied = true;
+    if (!S.glassDefaultFlatApplied) {
+      S.glassMode = "flat";
+      S.glassDefaultFlatApplied = true;
     }
   } catch (e) {}
   SP.save();
