@@ -139,6 +139,7 @@
     r.setProperty("--glass-fill-a", String((S.glassFill == null ? 0 : S.glassFill) / 100));
     r.setProperty("--frost-ink", S.frostTextInk || "#ffffff");
     r.setProperty("--frost-icon", S.frostIconInk || S.frostTextInk || "#ffffff");
+    document.body.classList.toggle("glass-flat", S.glassMode === "flat");
   }
 
   function applyLayout() {
