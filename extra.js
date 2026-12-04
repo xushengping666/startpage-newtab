@@ -1363,6 +1363,7 @@
     add("ex-look", mkRow("玻璃填充", mkRange("glassFill", 0, 40, "%")));
     add("ex-look", mkRow("玻璃字体颜色", mkColor("frostTextInk", "实时毛玻璃字体颜色")));
     add("ex-look", mkRow("玻璃图标颜色", mkColor("frostIconInk", "实时毛玻璃图标颜色")));
+    try { syncRealtimeOpts(); } catch (e) {}
     add("ex-look", mkRow("莫奈取色", mkToggle("monet", "跟随壁纸取色")));
     add("ex-look", mkRow("莫奈风格", mkChoice("monetVariant", [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]])));
 
