@@ -2130,7 +2130,7 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-6px) scale(.985);
+  transform: translateY(-10px) scale(.97);
   transform-origin: top center;
   transition:
     opacity .16s ease,
@@ -2151,11 +2151,11 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
     box-shadow .18s ease;
 }
 @media (hover: hover) {
-  #sug .it:hover { transform: translateX(4px); }
+  #sug .it:hover { transform: translateX(6px) scale(1.006); }
   #sug .it .rm { transition: transform .15s ease, color .15s ease; }
   #sug .it .rm:hover { transform: scale(1.2); }
 }
-#sug.on .it { animation: sugItemIn .22s cubic-bezier(.18,.9,.28,1) both; }
+#sug.on .it { animation: sugItemIn .22s cubic-bezier(.18,.9,.28,1) backwards; }
 #sug.on .it:nth-child(2) { animation-delay: .015s; }
 #sug.on .it:nth-child(3) { animation-delay: .03s; }
 #sug.on .it:nth-child(4) { animation-delay: .045s; }
@@ -2167,6 +2167,10 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
   from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-@media (prefers-reduced-motion: reduce) {
-  #sug#sug, #sug .it { transition: none !important; animation: none !important; }
+
+/* 面板本身也做一次关键帧入场，避免只靠 class 切换时浏览器跳过 transition */
+#sug#sug.on { animation: sugPanelIn .18s cubic-bezier(.18,.9,.28,1) backwards; }
+@keyframes sugPanelIn {
+  from { opacity: 0; transform: translateY(-10px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
