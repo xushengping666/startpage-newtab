@@ -996,7 +996,7 @@
       if (!b) return;
       if (!b.getAttribute("src") && (S.img || S.imgKey)) applyBackground();
     } catch (e) {}
-  }, 4000);
+  }, 15000);
 
   function refreshContrast() {
     var mode = S.bgMode;
@@ -4614,6 +4614,9 @@
     }
   } catch (e) {}
   /* 定期只复用已算好的 ARGB，不再每 5 秒对 4K 封面做全量量化 */
-  setInterval(function () { if (document.hidden) return; try { window.__reapplyMonet(); } catch (e) {} }, 5000);
-  setInterval(function () { if (document.hidden) return; try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {} }, 5000);
+  setInterval(function () {
+    if (document.hidden) return;
+    try { window.__reapplyMonet(); } catch (e) {}
+    try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {}
+  }, 10000);
 })();

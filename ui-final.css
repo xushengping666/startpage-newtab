@@ -2136,7 +2136,6 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
     opacity .16s ease,
     transform .3s cubic-bezier(.18,.9,.28,1),
     visibility .2s;
-  will-change: opacity, transform;
 }
 #sug#sug.on {
   visibility: visible;

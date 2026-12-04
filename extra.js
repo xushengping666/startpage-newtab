@@ -1505,7 +1505,7 @@
         try { window.__spCtxWatch = true; } catch (e) {}
         SP.toast("扩展已更新：请按 Ctrl+R 刷新页面");
       }
-    }, 4000);
+    }, 15000);
   })();
 
   var dlBox = document.getElementById("ex-dl");
@@ -1555,7 +1555,7 @@
   }
   if (dlStatusRow) { dlStatusRow.style.cursor = "pointer"; dlStatusRow.title = "点击刷新"; dlStatusRow.addEventListener("click", refreshDlStatus); }
   setTimeout(refreshDlStatus, 600);
-  setInterval(refreshDlStatus, 5000);
+  setInterval(function () { if (!document.hidden) refreshDlStatus(); }, 5000);
 
   var dlPcl = [];
 
@@ -3044,7 +3044,7 @@
     if (weSpectrumTimer) { clearInterval(weSpectrumTimer); weSpectrumTimer = 0; }
   }
   function weFetchSpectrum() {
-    if (!weAudioActive || weSpectrumBusy) return;
+    if (!weAudioActive || weSpectrumBusy || document.hidden) return;
     weSpectrumBusy = true;
     fetch(weBase() + "/audio/spectrum", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok && Array.isArray(j.left)) {
@@ -3056,7 +3056,7 @@
   function weStartSpectrum() {
     if (weSpectrumTimer) return;
     weFetchSpectrum();
-    weSpectrumTimer = setInterval(weFetchSpectrum, 33);
+    weSpectrumTimer = setInterval(weFetchSpectrum, 50);
   }
   /* 频谱数组更新 30fps，但场景可能每帧取 snapshot：
      这里做时间常数平滑并复用数组，避免阶梯感和每帧 slice 的 GC。 */
@@ -3109,7 +3109,7 @@
     try { if (inst.setAudio) inst.setAudio(weAudioSource()); } catch (e) {}
     weSyncMedia(inst);
     clearInterval(weMediaTimer);
-    weMediaTimer = setInterval(function () { if (weInst === inst) weSyncMedia(inst); }, 2500);
+    weMediaTimer = setInterval(function () { if (weInst === inst) weSyncMedia(inst); }, 5000);
   }
   function weCachedSource(item) {
     var base = weBase() + item.project;
