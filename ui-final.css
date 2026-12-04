@@ -1901,3 +1901,38 @@ html.sp-booting .panel {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ===================== [REALTIME-ONLY] =====================
+   v2.42.89 基础版上应用实时毛玻璃；半透明模式完全不受影响
+   ========================================================= */
+html body:not(.glass-flat) #dock#dock,
+html body:not(.glass-flat) #notes#notes,
+html body:not(.glass-flat) #sf#sf,
+html body:not(.glass-flat) #sug#sug,
+html body:not(.glass-flat) .np,
+html body:not(.glass-flat) .sesswrap,
+html body:not(.glass-flat) .sessmenu,
+html body:not(.glass-flat) .clippanel,
+html body:not(.glass-flat) .launchpanel,
+html body:not(.glass-flat) .gear,
+html body:not(.glass-flat) #scriptBtn,
+html body:not(.glass-flat) #themeBtn,
+html body:not(.glass-flat) #gear,
+html body:not(.glass-flat) .note-fab {
+  background: rgba(255,255,255,0) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+}
+html body:not(.glass-flat) .sesswrap .sessbtn,
+html body:not(.glass-flat) .sesswrap .sesscaret {
+  background: transparent !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body:not(.glass-flat) .sesswrap .sesscaret {
+  border-left: 1px solid rgba(255,255,255,.18) !important;
+}
