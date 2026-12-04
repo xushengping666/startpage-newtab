@@ -2130,11 +2130,11 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-10px) scale(.97);
+  transform: translateY(-16px) scale(.94);
   transform-origin: top center;
   transition:
     opacity .16s ease,
-    transform .2s cubic-bezier(.18,.9,.28,1),
+    transform .3s cubic-bezier(.18,.9,.28,1),
     visibility .2s;
   will-change: opacity, transform;
 }
@@ -2151,11 +2151,14 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
     box-shadow .18s ease;
 }
 @media (hover: hover) {
-  #sug .it:hover { transform: translateX(6px) scale(1.006); }
+  #sug .it:hover {
+    transform: translateX(10px) scale(1.012);
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
   #sug .it .rm { transition: transform .15s ease, color .15s ease; }
   #sug .it .rm:hover { transform: scale(1.2); }
 }
-#sug.on .it { animation: sugItemIn .22s cubic-bezier(.18,.9,.28,1) backwards; }
+#sug.on .it { animation: sugItemIn .32s cubic-bezier(.18,.9,.28,1) backwards; }
 #sug.on .it:nth-child(2) { animation-delay: .015s; }
 #sug.on .it:nth-child(3) { animation-delay: .03s; }
 #sug.on .it:nth-child(4) { animation-delay: .045s; }
@@ -2164,13 +2167,13 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
 #sug.on .it:nth-child(7) { animation-delay: .09s; }
 #sug.on .it:nth-child(8) { animation-delay: .105s; }
 @keyframes sugItemIn {
-  from { opacity: 0; transform: translateY(-4px); }
+  from { opacity: 0; transform: translateY(-12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 /* 面板本身也做一次关键帧入场，避免只靠 class 切换时浏览器跳过 transition */
-#sug#sug.on { animation: sugPanelIn .18s cubic-bezier(.18,.9,.28,1) backwards; }
+#sug#sug.on { animation: sugPanelIn .3s cubic-bezier(.18,.9,.28,1) backwards; }
 @keyframes sugPanelIn {
-  from { opacity: 0; transform: translateY(-10px) scale(.97); }
+  from { opacity: 0; transform: translateY(-16px) scale(.94); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
