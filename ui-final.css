@@ -2120,3 +2120,53 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
   color: var(--frost-icon, #ffffff) !important;
   stroke: var(--frost-icon, #ffffff) !important;
 }
+
+/* ===================== [SUG-MOTION] =====================
+   搜索联想框：开合过渡 + 条目悬停/入场
+   与毛玻璃模式无关，实时/半透明共用
+   ======================================================== */
+#sug#sug {
+  display: block !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px) scale(.985);
+  transform-origin: top center;
+  transition:
+    opacity .16s ease,
+    transform .2s cubic-bezier(.18,.9,.28,1),
+    visibility .2s;
+  will-change: opacity, transform;
+}
+#sug#sug.on {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+#sug .it {
+  transition:
+    transform .18s cubic-bezier(.18,.9,.28,1),
+    background-color .14s ease,
+    box-shadow .18s ease;
+}
+@media (hover: hover) {
+  #sug .it:hover { transform: translateX(4px); }
+  #sug .it .rm { transition: transform .15s ease, color .15s ease; }
+  #sug .it .rm:hover { transform: scale(1.2); }
+}
+#sug.on .it { animation: sugItemIn .22s cubic-bezier(.18,.9,.28,1) both; }
+#sug.on .it:nth-child(2) { animation-delay: .015s; }
+#sug.on .it:nth-child(3) { animation-delay: .03s; }
+#sug.on .it:nth-child(4) { animation-delay: .045s; }
+#sug.on .it:nth-child(5) { animation-delay: .06s; }
+#sug.on .it:nth-child(6) { animation-delay: .075s; }
+#sug.on .it:nth-child(7) { animation-delay: .09s; }
+#sug.on .it:nth-child(8) { animation-delay: .105s; }
+@keyframes sugItemIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sug#sug, #sug .it { transition: none !important; animation: none !important; }
+}
