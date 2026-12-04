@@ -179,6 +179,7 @@
       el.__dragOn = true;
       el.addEventListener("pointerdown", function (ev) {
         var isNote = (k === "notes");
+        if (isNote && S.notesPinned) return;
         if (!S.freeLayout && !isNote) return;
         if (ev.target.closest && ev.target.closest("button,a")) return;
         if (ev.target.closest && ev.target.closest("input,textarea")) {
