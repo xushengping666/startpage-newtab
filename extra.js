@@ -131,7 +131,7 @@
   /* [GLASS-ONLY] 实时毛玻璃独立设置更新，不触碰布局/便签/主题 */
   var RT_KEYS = { glass: 1, glassSat: 1, glassBright: 1, glassBorder: 1, glassFill: 1, glassMode: 1, frostTextInk: 1, frostIconInk: 1 };
   function syncRealtimeOpts() {
-    var labels = ["Dock 玻璃", "玻璃强度", "玻璃饱和度", "玻璃亮度", "玻璃描边", "玻璃填充", "玻璃字体颜色", "玻璃图标颜色"];
+    var labels = ["玻璃强度", "玻璃饱和度", "玻璃亮度", "玻璃描边", "玻璃填充", "玻璃字体颜色", "玻璃图标颜色"];
     Array.prototype.forEach.call(document.querySelectorAll("#pnlMain .row"), function (r) {
       var l = r.querySelector(".lab");
       if (l && labels.indexOf(l.textContent.trim()) >= 0) r.style.display = S.glassMode === "blur" ? "" : "none";
