@@ -3580,11 +3580,22 @@
   document.body.appendChild(box);
   var long = [], ev = [], maxGap = 0, gaps = 0, last = performance.now();
   try { new PerformanceObserver(function (l) {
-    l.getEntries().forEach(function (x) { if (x.duration > 50) long.push(Math.round(x.duration)); });
+    l.getEntries().forEach(function (x) {
+      if (x.duration > 50) {
+        var a = (x.attribution && x.attribution[0]) || {};
+        long.push(Math.round(x.duration) + ":" + String(a.name || a.containerType || "?").slice(0, 24));
+      }
+    });
     if (long.length > 4) long = long.slice(-4);
   }).observe({ type: "longtask", buffered: true }); } catch (e) {}
   try { new PerformanceObserver(function (l) {
-    l.getEntries().forEach(function (x) { if (x.duration > 24) ev.push(x.name + ":" + Math.round(x.duration)); });
+    l.getEntries().forEach(function (x) {
+      if (x.duration > 24) {
+        var t = x.target;
+        var tg = t ? (t.id || t.className || t.tagName || "?") : "?";
+        ev.push(x.name + ":" + Math.round(x.duration) + ":" + String(tg).slice(0, 20));
+      }
+    });
     if (ev.length > 4) ev = ev.slice(-4);
   }).observe({ type: "event", durationThreshold: 24, buffered: true }); } catch (e) {}
   function frame(now) {
