@@ -2216,19 +2216,3 @@ html body:not(.glass-flat) .qm-panel.qm-panel {
   backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
   -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
 }
-
-/* [PERF] 设置面板是最大的模糊层，实时模式下改为实色，避免整块重采样 */
-html body:not(.glass-flat) .panel.panel {
-  background: var(--monet-surface, #1b1b1f) !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-/* [PERF] 全屏背景模糊提升为独立合成层，减少鼠标移动时的重绘 */
-body.bg-blur #stage::after,
-body.bg-blur #bgimg,
-body.bg-blur #bgvideo,
-body.bg-blur #fx {
-  will-change: filter;
-  transform: translateZ(0) scale(1.02);
-}
