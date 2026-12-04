@@ -2054,3 +2054,42 @@ html.ui-test body:not(.mode-simple):not(.glass-flat) .note-fab {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
+
+/* ===================== [REALTIME-CONFIG] =====================
+   实时毛玻璃设置最终应用层；只匹配非半透明
+   ========================================================= */
+html body:not(.glass-flat) :is(
+  #dock, #notes, #sf, #sug, .clipPanel, .clippanel, #launchPanel,
+  #appmenu, .am-panel, #ctxmenu, #moremenu, #sessWrap, #sessMenu,
+  .np, .gear, #gear, #scriptBtn, #themeBtn, #noteFab, .note-fab,
+  #appLaunch, .applaunch, .sa-dots, #weFrameBar, #weProps, #wePicker,
+  .qmodal .qm-panel, .panel.pnl, .panel.panel, .date, #weather
+) {
+  background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,var(--glass-border-a, .18)) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+}
+html body:not(.glass-flat) :is(
+  #sf input, #sf input::placeholder, #sf .eng, #sf .clipbtn,
+  #sug .it, #sug .hd, #sug .clr, #sug .rm,
+  .sesswrap, .sessbtn, .sesscaret, .sessmenu .si, .sessmenu small,
+  #notes, #notes .note-title, #notes .note-tab, #notes textarea,
+  .np .tt, .np .ar, .np .al, .np .times, .np .btns button,
+  .date, #weather
+) {
+  color: var(--frost-ink, #ffffff) !important;
+  -webkit-text-fill-color: var(--frost-ink, #ffffff) !important;
+}
+html body:not(.glass-flat) :is(
+  .gear, #scriptBtn, #themeBtn, #noteFab, .note-fab, #sf .clipbtn
+) {
+  color: var(--frost-icon, #ffffff) !important;
+}
+html body:not(.glass-flat) :is(
+  .gear svg, #scriptBtn svg, #themeBtn svg, #noteFab svg, .note-fab svg, #sf .clipbtn svg
+) {
+  color: var(--frost-icon, #ffffff) !important;
+  stroke: var(--frost-icon, #ffffff) !important;
+}

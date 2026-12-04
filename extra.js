@@ -9,7 +9,7 @@
     weId: "",
     weProps: {},
     weAutoBigIds: [],
-    overlay: 18, monet: true, monetVariant: "tonal", bgBlur: 0, glass: 15,
+    overlay: 18, monet: true, monetVariant: "tonal", bgBlur: 0, glass: 15, glassSat: 140, glassBright: 100, glassBorder: 18, glassFill: 0, frostTextInk: "#ffffff", frostIconInk: "#ffffff",
     showSeconds: true, blinkColon: true, showLunar: true,
     showWeather: true, city: "", wcache: null, fgWeather: "", memSave: true, glassMode: "blur", searchStyle: "glass", searchBorder: 2, searchWeight: 400, globalDock: true, globalDockCount: 8, dockHandle: true, dlEnabled: false, dlType: "pcl", dlDir: "", dlFollowBrowser: true, dlThreads: 8, dlEndpoint: "http://127.0.0.1:6800/jsonrpc", dlToken: "",
     showNotes: true, notes: "", notesPinned: false,
@@ -78,6 +78,10 @@
     r.setProperty("--overlay", String(S.overlay / 100));
     r.setProperty("--bg-blur", S.bgBlur + "px");
     r.setProperty("--glass", S.glass + "px");
+    r.setProperty("--glass-sat", (S.glassSat == null ? 140 : S.glassSat) + "%");
+    r.setProperty("--glass-bright", String((S.glassBright == null ? 100 : S.glassBright) / 100));
+    r.setProperty("--glass-border-a", String((S.glassBorder == null ? 18 : S.glassBorder) / 100));
+    r.setProperty("--glass-fill-a", String((S.glassFill == null ? 0 : S.glassFill) / 100));
     if (S.fgWeather) {
       r.setProperty("--fg-weather", S.fgWeather);
       r.setProperty("--fg-weather-shadow", hexLum(S.fgWeather) > 0.6
@@ -115,6 +119,7 @@
     applyLayout();
     renderNotes();
     syncTimers();
+    try { applyRealtimeGlassOnly(); } catch (e) {}
   }
 
   /* ---------------- 布局拖动 ---------------- */
@@ -123,6 +128,19 @@
     clock: function () { return document.querySelector(".center"); },   // 时钟+日期+天气 整块
     notes: function () { return $("notes"); }
   };
+  /* [GLASS-ONLY] 实时毛玻璃独立设置更新，不触碰布局/便签/主题 */
+  var RT_KEYS = { glass: 1, glassSat: 1, glassBright: 1, glassBorder: 1, glassFill: 1, glassMode: 1, frostTextInk: 1, frostIconInk: 1 };
+  function applyRealtimeGlassOnly() {
+    var r = document.documentElement.style;
+    r.setProperty("--glass", (S.glass == null ? 15 : S.glass) + "px");
+    r.setProperty("--glass-sat", (S.glassSat == null ? 140 : S.glassSat) + "%");
+    r.setProperty("--glass-bright", String((S.glassBright == null ? 100 : S.glassBright) / 100));
+    r.setProperty("--glass-border-a", String((S.glassBorder == null ? 18 : S.glassBorder) / 100));
+    r.setProperty("--glass-fill-a", String((S.glassFill == null ? 0 : S.glassFill) / 100));
+    r.setProperty("--frost-ink", S.frostTextInk || "#ffffff");
+    r.setProperty("--frost-icon", S.frostIconInk || S.frostTextInk || "#ffffff");
+  }
+
   function applyLayout() {
     var wEl = $("weather");
     if (wEl) { wEl.style.position = ""; wEl.style.left = ""; wEl.style.top = ""; wEl.style.transform = ""; wEl.style.zIndex = ""; }
@@ -208,7 +226,7 @@
     var v = document.createElement("span");
     v.style.cssText = "font-size:12.5px;color:#8d96a5;width:52px;text-align:right";
     var sync = function () { r.value = S[key]; v.textContent = S[key] + suffix; };
-    r.addEventListener("input", function () { S[key] = parseInt(r.value, 10); v.textContent = S[key] + suffix; applyVars(); });
+    r.addEventListener("input", function () { S[key] = parseInt(r.value, 10); v.textContent = S[key] + suffix; if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); });
     r.addEventListener("change", function () { persist(); onChange(key); });
     sync(); syncers.push(sync);
     wrap.appendChild(r); wrap.appendChild(v);
@@ -222,7 +240,7 @@
     opts.forEach(function (o) {
       var b = document.createElement("button");
       b.textContent = o[1];
-      b.onclick = function () { S[key] = o[0]; persist(); btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); applyVars(); };
+      b.onclick = function () { S[key] = o[0]; persist(); btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); };
       btns.push(b);
       wrap.appendChild(b);
     });
@@ -244,9 +262,9 @@
       if (S[key]) inp.value = S[key];
       auto.classList.toggle("on", !S[key]);
     };
-    inp.addEventListener("input", function () { S[key] = inp.value; persist(); applyVars(); });
+    inp.addEventListener("input", function () { S[key] = inp.value; persist(); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); });
     inp.addEventListener("change", function () { persist(); applyVars(); });
-    auto.onclick = function () { S[key] = ""; persist(); applyVars(); sync(); };
+    auto.onclick = function () { S[key] = ""; persist(); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); sync(); };
     sync(); syncers.push(sync);
     wrap.appendChild(inp); wrap.appendChild(auto);
     return wrap;
@@ -1330,6 +1348,12 @@
     /* ---- 外观 ---- */
     add("ex-look", mkRow("玻璃强度", mkRange("glass", 0, 40, "px")));
     add("ex-look", mkRow("玻璃渲染", mkChoice("glassMode", [["blur", "实时模糊"], ["flat", "半透明（省电）"]])));
+    add("ex-look", mkRow("玻璃饱和度", mkRange("glassSat", 100, 220, "%")));
+    add("ex-look", mkRow("玻璃亮度", mkRange("glassBright", 60, 140, "%")));
+    add("ex-look", mkRow("玻璃描边", mkRange("glassBorder", 0, 60, "%")));
+    add("ex-look", mkRow("玻璃填充", mkRange("glassFill", 0, 40, "%")));
+    add("ex-look", mkRow("玻璃字体颜色", mkColor("frostTextInk", "实时毛玻璃字体颜色")));
+    add("ex-look", mkRow("玻璃图标颜色", mkColor("frostIconInk", "实时毛玻璃图标颜色")));
     add("ex-look", mkRow("莫奈取色", mkToggle("monet", "跟随壁纸取色")));
     add("ex-look", mkRow("莫奈风格", mkChoice("monetVariant", [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]])));
 
