@@ -2187,3 +2187,33 @@ html.ui-test body:not(.glass-flat) #noteFab svg {
   max-width: 100%;
   min-width: 0;
 }
+
+/* [REALTIME-CONFIG] 高优先级覆盖全部玻璃表面 */
+html body:not(.glass-flat) #sug#sug,
+html body:not(.glass-flat) #sf#sf,
+html body:not(.glass-flat) #dock#dock,
+html body:not(.glass-flat) #notes#notes,
+html body:not(.glass-flat) #sessWrap#sessWrap,
+html body:not(.glass-flat) #sessMenu#sessMenu,
+html body:not(.glass-flat) #clipPanel#clipPanel,
+html body:not(.glass-flat) #launchPanel#launchPanel,
+html body:not(.glass-flat) #appmenu#appmenu,
+html body:not(.glass-flat) #ctxmenu#ctxmenu,
+html body:not(.glass-flat) #moremenu#moremenu,
+html body:not(.glass-flat) #wePicker#wePicker,
+html body:not(.glass-flat) #weFrameBar#weFrameBar,
+html body:not(.glass-flat) #weProps#weProps,
+html body:not(.glass-flat) #noteFab#noteFab,
+html body:not(.glass-flat) #scriptBtn#scriptBtn,
+html body:not(.glass-flat) #themeBtn#themeBtn,
+html body:not(.glass-flat) #gear#gear,
+html body:not(.glass-flat) .np.np,
+html body:not(.glass-flat) .panel.panel,
+html body:not(.glass-flat) .am-panel.am-panel,
+html body:not(.glass-flat) .qm-panel.qm-panel {
+  background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,var(--glass-border-a, .18)) !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+}

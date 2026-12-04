@@ -130,6 +130,13 @@
   };
   /* [GLASS-ONLY] 实时毛玻璃独立设置更新，不触碰布局/便签/主题 */
   var RT_KEYS = { glass: 1, glassSat: 1, glassBright: 1, glassBorder: 1, glassFill: 1, glassMode: 1, frostTextInk: 1, frostIconInk: 1 };
+  function syncRealtimeOpts() {
+    var labels = ["玻璃饱和度", "玻璃亮度", "玻璃描边", "玻璃填充", "玻璃字体颜色", "玻璃图标颜色"];
+    Array.prototype.forEach.call(document.querySelectorAll("#ex-look .row"), function (r) {
+      var l = r.querySelector(".lab");
+      if (l && labels.indexOf(l.textContent.trim()) >= 0) r.style.display = S.glassMode === "blur" ? "" : "none";
+    });
+  }
   function applyRealtimeGlassOnly() {
     var r = document.documentElement.style;
     r.setProperty("--glass", (S.glass == null ? 15 : S.glass) + "px");
@@ -140,6 +147,7 @@
     r.setProperty("--frost-ink", S.frostTextInk || "#ffffff");
     r.setProperty("--frost-icon", S.frostIconInk || S.frostTextInk || "#ffffff");
     document.body.classList.toggle("glass-flat", S.glassMode === "flat");
+    try { syncRealtimeOpts(); } catch (e) {}
   }
 
   function applyLayout() {
