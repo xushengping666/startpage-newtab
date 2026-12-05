@@ -278,21 +278,22 @@ html.sp-booting.sp-intro body .addbtn {
   opacity: 0 !important;
 }
 
-/* ===== 14. WE 壁纸入场：启动静帧推近 + 画布纯淡入 =====
-   画布与静帧交叉时不再缩放，避免两层几何不一致产生漂移感。 */
+/* ===== 14. WE 壁纸入场：启动静帧轻推 + 画布短淡入 =====
+   交叉时间越短，静态帧与动态画面的“双重曝光”越轻；
+   静帧推近收小，交叉时已基本落定，避免叠影漂移。 */
 @keyframes spBootFrame {
-  from { transform: scale(1.04); opacity: .88; }
+  from { transform: scale(1.035); opacity: .9; }
   to   { transform: scale(1); opacity: 1; }
 }
 @keyframes spWeReveal {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-html.sp-boot-we::before { animation: spBootFrame 1.4s var(--sp-ease-out) both; }
+html.sp-boot-we::before { animation: spBootFrame 1.15s var(--sp-ease-out) both; }
 /* !important：sp-booting 期间全局禁动画；若不豁免，boot 结束后会从 0 重播淡入 */
-#weStage canvas.we-reveal { animation: spWeReveal .8s var(--sp-ease-out) both !important; }
+#weStage canvas.we-reveal { animation: spWeReveal .55s cubic-bezier(.4, 0, .2, 1) both !important; }
 #weFade {
-  transition: opacity .5s ease;
+  transition: opacity .4s ease;
 }
 
 /* WE 下主题切换保留圆形揭示；快照透明处用启动静帧垫底，避免深→浅闪白 */
