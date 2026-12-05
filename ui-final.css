@@ -713,6 +713,11 @@ html.sp-boot-we::before {
   background-repeat: no-repeat;
 }
 html.sp-boot-we body { background: transparent !important; }
+/* 回退到宿主封面时只做模糊氛围底，避免竖图局部清晰出现 */
+html.sp-boot-cover::before {
+  filter: blur(28px) brightness(.72);
+  transform: scale(1.1);
+}
 
 /* WE 壁纸缩略图选择器 */
 #wePickBtn {

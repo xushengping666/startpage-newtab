@@ -4420,7 +4420,7 @@
       try {
         var cached = {};
         try { cached = JSON.parse(localStorage.getItem("sp.monet") || "{}") || {}; } catch (e2) {}
-        var isLightNow = !document.body.classList.contains("light");
+        var isLightNow = !isDark;
         cached.vars = vars;
         cached.sig = {
           light: isLightNow,

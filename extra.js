@@ -2691,12 +2691,10 @@
       im.onload = function () {
         try {
           var mid = document.createElement("canvas");
-          /* 按窗口像素生成，避免大屏把 1600 中图二次放大变糊 */
-          var midW = Math.min(2560, Math.max(1600, Math.round((window.innerWidth || 1600) * Math.min(window.devicePixelRatio || 1, 2))));
-          mid.width = midW; mid.height = Math.max(400, Math.round(midW * window.innerHeight / Math.max(1, window.innerWidth)));
+          mid.width = 1600; mid.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
           (function(ctx,src,W,H){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(W/sw,H/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);})(mid.getContext("2d"),im,mid.width,mid.height);
           try {
-            localStorage.setItem("sp.we.bootMid", mid.toDataURL("image/jpeg", .85));
+            localStorage.setItem("sp.we.bootMid", mid.toDataURL("image/jpeg", .78));
             localStorage.setItem("sp.we.bootMidId", id);
           } catch (e) {}
         } catch (e) {}

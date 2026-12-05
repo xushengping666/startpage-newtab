@@ -23,11 +23,15 @@
       var midId = localStorage.getItem("sp.we.bootMidId") || "";
       var full = localStorage.getItem("sp.we.bootFrame");
       var fullId = localStorage.getItem("sp.we.bootFrameId") || "";
-      var frame = (mid && midId === cfg.weId) ? ('url("' + mid + '")') :
-        (full && fullId === cfg.weId ? ('url("' + full + '")') :
+      var fromMid = !!(mid && midId === cfg.weId);
+      var fromFull = !!(full && fullId === cfg.weId);
+      var frame = fromMid ? ('url("' + mid + '")') :
+        (fromFull ? ('url("' + full + '")') :
         (cfg.weId ? ('url("http://127.0.0.1:6806/we/cover?id=' + encodeURIComponent(cfg.weId) + '")') : ""));
       if (frame) {
         d.classList.add("sp-boot-we");
+        /* 封面通常是竖图，cover 铺满会只剩局部；标记后走模糊垫底 */
+        if (!fromMid && !fromFull) d.classList.add("sp-boot-cover");
         d.style.setProperty("--sp-boot-frame", frame);
       }
     } else if (cfg && cfg.bgMode === "image") {
@@ -55,6 +59,15 @@
                   : (m.darkVars || (sig && sig.light === false ? m.vars : null));
       if (!pal && m.vars && sig) pal = m.vars;
     }
+    /* 旧缓存可能把明暗写反；和当前主题不一致就丢弃，等重新取色 */
+    function palDark(v) {
+      var mm = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v || "");
+      if (!mm) return null;
+      var lum = (parseInt(mm[1], 16) * .2126 + parseInt(mm[2], 16) * .7152 + parseInt(mm[3], 16) * .0722) / 255;
+      return lum < .45;
+    }
+    var palIsDark = pal && pal.surface ? palDark(pal.surface) : null;
+    if (palIsDark !== null && palIsDark === light) pal = null;
     if (pal) {
       d.classList.add("monet-cached");
       for (var k in pal) d.style.setProperty("--monet-" + k, pal[k]);
