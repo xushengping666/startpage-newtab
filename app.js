@@ -889,6 +889,8 @@
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
         ev.preventDefault();
         var href = a.href;
+        /* 用户开始点击，入场规则立即退出，避免覆盖 tilebounce 点击动画 */
+        document.body.classList.add("intro-tiles-done");
         a.classList.remove("press");
         void a.offsetWidth;
         a.classList.add("press");

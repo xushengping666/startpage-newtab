@@ -102,7 +102,7 @@
     flex: none; will-change: transform;
     transition: transform .09s cubic-bezier(.2,.8,.3,1); }
   .tile:active { transform: translateY(-1px) scale(.9); transition-duration: .08s; }
-  .tile.press { transform-origin: 50% 100%; animation: tilebounce 1.45s cubic-bezier(.4,0,.6,1) both; }
+  .tile.press { transform-origin: 50% 100%; animation: tilebounce 1.45s cubic-bezier(.4,0,.6,1) both !important; }
   @keyframes tilebounce {
     0%   { transform: translateY(0) scale(1, 1); }
     14%  { transform: translateY(-38px) scale(.985, 1.03); }
@@ -397,9 +397,9 @@
     outline: 1px dashed rgba(120,190,255,.8); outline-offset: 6px; border-radius: 14px; cursor: move; }
 
   @keyframes tileIntro { from { opacity: 0; translate: 0 14px; scale: .9; } to { opacity: 1; translate: none; scale: 1; } }
-  body.intro .tile { animation: tileIntro .56s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
-  body.intro .morebtn { animation: tileIntro .56s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: 0s; }
-  body.intro .addbtn  { animation: tileIntro .56s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: .45s; }
+  body.intro:not(.intro-tiles-done) .tile { animation: tileIntro .56s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  body.intro:not(.intro-tiles-done) .morebtn { animation: tileIntro .56s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: 0s; }
+  body.intro:not(.intro-tiles-done) .addbtn  { animation: tileIntro .56s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: .45s; }
 
 
   /* ===== 设置面板：分组与输入框 ===== */
@@ -992,13 +992,13 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 <link rel="stylesheet" href="ui-contrast.css?v=802">
 <link rel="stylesheet" href="ui-search.css?v=802">
 <link rel="stylesheet" href="ui-dark.css?v=802">
-<link rel="stylesheet" href="ui-final.css?v=871">
+<link rel="stylesheet" href="ui-final.css?v=872">
 <link rel="stylesheet" href="glass-real.css?v=72">
 <!-- 动效层：CSS 令牌与组件交互动效；结构见 docs/MOTION.md -->
-<link rel="stylesheet" href="motion.css?v=871">
+<link rel="stylesheet" href="motion.css?v=872">
 </head>
 <body>
-<script src="boot-theme.js?v=871"></script>
+<script src="boot-theme.js?v=872"></script>
 <div id="stage">
   <div id="fx"></div>
   <div id="weStage"></div>
@@ -1116,7 +1116,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 871</div>
+      <div class="pnl-foot">本机存储 · build 872</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1252,8 +1252,8 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 
 <script src="vendor/monet.js?v=802"></script>
 <script src="ui-registry.js?v=58"></script>
-<script src="app.js?v=871"></script>
-<script src="extra.js?v=871"></script>
+<script src="app.js?v=872"></script>
+<script src="extra.js?v=872"></script>
 <!-- 动效层：Canvas 涟漪与按钮弹簧脉冲；Dock 弹簧在 app.js -->
 <script src="motion.js?v=802"></script>
 </body>
