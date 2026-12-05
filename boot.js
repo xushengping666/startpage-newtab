@@ -10,6 +10,14 @@
       return true;
     }
     if (cfg && cfg.bgMode === "we") {
+      /* 提前预取渲染引擎，挂载时不用再等 1.1MB 脚本 */
+      try {
+        var pl = document.createElement("link");
+        pl.rel = "preload";
+        pl.as = "script";
+        pl.href = "vendor/webwallgl.global.min.js?v=802";
+        document.head.appendChild(pl);
+      } catch (e0) {}
       /* 首帧显示按 1600×900 中图 → 完整帧 → 宿主封面 回退；缩略图只用于取色 */
       var mid = localStorage.getItem("sp.we.bootMid");
       var midId = localStorage.getItem("sp.we.bootMidId") || "";

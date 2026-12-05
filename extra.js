@@ -109,10 +109,14 @@
     var pn = document.querySelector(".panel");
     if (pn) { pn.style.backdropFilter = "blur(" + S.glass + "px) saturate(150%)"; pn.style.webkitBackdropFilter = "blur(" + S.glass + "px) saturate(150%)"; }
     document.body.classList.toggle("layout-edit", !!S.freeLayout);
-    if (S.intro && !body.__introDone) {
-      body.classList.add("intro");
-      body.__introDone = true;
-      setTimeout(function () { body.classList.remove("intro"); }, 1500);
+    if (S.intro) {
+      /* 只加一次；后续 applyVars 不能走 else 把正在播放的入场动画移除 */
+      if (!body.__introDone) {
+        body.classList.add("intro");
+        body.__introDone = true;
+        /* booting 最晚 1500ms + 24 个图标的延迟 1320ms + 动画 620ms，留余量 */
+        setTimeout(function () { body.classList.remove("intro"); }, 3600);
+      }
     } else {
       body.classList.remove("intro");
     }
@@ -1556,7 +1560,7 @@
   }
   if (dlStatusRow) { dlStatusRow.style.cursor = "pointer"; dlStatusRow.title = "点击刷新"; dlStatusRow.addEventListener("click", refreshDlStatus); }
   setTimeout(refreshDlStatus, 600);
-  setInterval(function () { if (!document.hidden) refreshDlStatus(); }, 5000);
+  setInterval(function () { if (!document.hidden && S.dlEnabled) refreshDlStatus(); }, 5000);
 
   var dlPcl = [];
 
@@ -1910,6 +1914,8 @@
         buildPanel();
         syncers.forEach(function (f) { try { f(); } catch (e) {} });
         applyVars();
+        // 面板打开时再加载 WE 预览图，避免启动期无谓请求
+        try { if (window.__spWePreview) window.__spWePreview(); } catch (e) {}
       }, 30);
     });
   }
@@ -1975,7 +1981,7 @@
     "padding:10px 10px 12px;border-radius:18px;background:rgba(20,20,24,.88);color:#fff;",
     "backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);",
     "box-shadow:0 12px 34px rgba(0,0,0,.28);font:12.5px/1.45 'Microsoft YaHei',system-ui;",
-    "opacity:0;pointer-events:none;transform:translate(-12px,8px) scale(.86);transform-origin:left bottom;transition:opacity .18s ease,transform .32s cubic-bezier(.34,1.56,.64,1);overflow:hidden}",
+    "opacity:0;pointer-events:none;transform:translate(-10px,6px) scale(.9);transform-origin:left bottom;transition:opacity .22s ease,transform .36s cubic-bezier(.2,.8,.3,1);overflow:hidden}",
     "body.light .np{background:rgba(252,252,253,.95);color:#1d2026;box-shadow:0 12px 34px rgba(0,0,0,.14)}",
     ".np.big{opacity:1;pointer-events:auto;transform:none}",
     ".np .row{display:flex;align-items:center;gap:10px}",
@@ -2099,7 +2105,7 @@
     ".np.big .btns button{width:44px;height:44px}",
     ".np.big .btns button[data-a=playpause]{width:56px;height:56px}",
     ".np.big .btns button[data-a=playpause] svg{width:24px;height:24px}",
-        ".np.flip{left:auto;right:calc(var(--np-size,120px) + 40px);transform-origin:right bottom;transform:translate(12px,8px) scale(.86)}",
+        ".np.flip{left:auto;right:calc(var(--np-size,120px) + 40px);transform-origin:right bottom;transform:translate(10px,6px) scale(.9)}",
     ".np.big.flip{transform:none}",
         ".disc::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:.95;background:linear-gradient(122deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.20) 45%,rgba(255,255,255,.06) 51%,rgba(255,255,255,0) 60%),linear-gradient(302deg,rgba(255,255,255,0) 66%,rgba(255,255,255,.10) 75%,rgba(255,255,255,0) 84%),conic-gradient(from 205deg at 50% 50%,rgba(255,255,255,0) 0deg,rgba(255,255,255,.08) 42deg,rgba(255,255,255,0) 92deg,rgba(255,255,255,0) 245deg,rgba(255,255,255,.06) 300deg,rgba(255,255,255,0) 360deg),radial-gradient(120% 95% at 24% 10%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 46%)}",
     ".disc::before{content:'';position:absolute;inset:-1px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(255,255,255,.05),inset 0 0 20px rgba(0,0,0,.6)}",
@@ -2626,7 +2632,7 @@
   var SP = window.__sp; if (!SP) return;
   var S = SP.S;
   var $ = function (id) { return document.getElementById(id); };
-  var weItems = [], weInst = null, weLoading = null, weMountToken = 0, weLastCover = "", weCurrentKey = "", weCurrentSize = 0, weCaptureTimer = 0, weLastFrame = "", weMountedId = "", weMountingId = "", weDiag = [], weListRetry = 0, weListTimer = 0;
+  var weItems = [], weInst = null, weLoading = null, weMountToken = 0, weLastCover = "", weCurrentKey = "", weCurrentSize = 0, weCaptureTimer = 0, weLastFrame = "", weMountedId = "", weMountingId = "", weDiag = [], weListRetry = 0, weListTimer = 0, weListBusy = false;
   function weStatus(msg) { var el = $("weStatus"); if (el) el.textContent = msg || ""; }
   function weSnapshot() {
     try {
@@ -3004,6 +3010,9 @@
   function wePreview(item) {
     var img = $("wePreview");
     if (!img) return;
+    // 设置面板未开时不加载预览图，减少启动期请求与图片解码
+    var mk = $("mask");
+    if (!mk || !mk.classList.contains("on")) return;
     if (!item || !item.cover) { img.style.display = "none"; img.removeAttribute("src"); return; }
     img.style.display = "block";
     img.onerror = function () { img.style.display = "none"; };
@@ -3059,7 +3068,8 @@
   function weStartSpectrum() {
     if (weSpectrumTimer) return;
     weFetchSpectrum();
-    weSpectrumTimer = setInterval(weFetchSpectrum, 50);
+    // 12.5Hz 足够；weAudioSource.snapshot 内已做时间常数平滑
+    weSpectrumTimer = setInterval(weFetchSpectrum, 80);
   }
   /* 频谱数组更新 30fps，但场景可能每帧取 snapshot：
      这里做时间常数平滑并复用数组，避免阶梯感和每帧 slice 的 GC。 */
@@ -3112,7 +3122,8 @@
     try { if (inst.setAudio) inst.setAudio(weAudioSource()); } catch (e) {}
     weSyncMedia(inst);
     clearInterval(weMediaTimer);
-    weMediaTimer = setInterval(function () { if (weInst === inst) weSyncMedia(inst); }, 5000);
+    // 纹理更新在 weSyncMedia 内有 8s 节流；轮询保持 5s，避免音频启停延迟过久
+    weMediaTimer = setInterval(function () { if (!document.hidden && weInst === inst) weSyncMedia(inst); }, 5000);
   }
   function weCachedSource(item) {
     var base = weBase() + item.project;
@@ -3275,6 +3286,12 @@
     }
     if (weGrid) weGrid.querySelectorAll(".we-card").forEach(function (c) { c.classList.toggle("on", c.dataset.id === window.__sp.S.weId); });
   }
+  window.__spWePreview = function () {
+    if (!weItems.length || window.__sp.S.bgMode !== "we") return;
+    var cur = weItems.filter(function (x) { return x.id === window.__sp.S.weId; })[0];
+    if (cur) wePreview(cur);
+  };
+
   function weBuildGrid() {
     weEnsurePicker();
     if (!weGrid || !weItems.length) return;
@@ -3296,10 +3313,40 @@
     });
     weSyncPicker();
   }
+  /* 大场景初始化会长时间占用主线程；等入场动画结束再挂载，避免动画掉帧 */
+  function whenIntroSettled(fn) {
+    var bootTries = 0, animTries = 0, done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      /* 搜索/时钟落位后留一点余量，其余组件的尾部动画不必阻塞引擎初始化 */
+      setTimeout(fn, 80);
+    }
+    function check() {
+      if (document.documentElement.classList.contains("sp-booting")) {
+        if (bootTries++ > 40) return finish();
+        return setTimeout(check, 50);
+      }
+      if (!document.body.classList.contains("intro")) return finish();
+      /* 只等搜索框与时钟的主视觉动画 */
+      var running = document.getAnimations().filter(function (a) {
+        try {
+          return a.playState === "running" && /^spIntro(Search|Clock)$/.test(a.animationName || "");
+        } catch (e) { return false; }
+      });
+      if (!running.length || animTries++ > 60) return finish();
+      setTimeout(check, 50);
+    }
+    if (window.__sp.S.intro === false) { setTimeout(fn, 0); return; }
+    check();
+  }
   function weLoadList(force) {
     var sel = $("weSel"); if (!sel) return;
+    if (weListBusy) return;
+    weListBusy = true;
     weStatus("读取中…");
     fetch(weBase() + "/we/list", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      weListBusy = false;
       weListRetry = 0;
       clearTimeout(weListTimer);
       weItems = (j && j.items) || [];
@@ -3322,14 +3369,15 @@
       if (window.__sp.S.bgMode === "we" && pick) {
         if (cur && cur.size > 40 * 1024 * 1024) {
           weStatus("大场景 " + weSize(cur.size) + "，自动加载中…");
-          setTimeout(function () {
+          whenIntroSettled(function () {
             if (window.__sp.S.bgMode === "we" && window.__sp.S.weId === pick) window.__spMountWe(pick);
-          }, 900);
+          });
         } else {
           window.__spMountWe(pick);
         }
       }
     }).catch(function (err) {
+      weListBusy = false;
       sel.innerHTML = "";
       weStatus("等待 SPBridge…（" + String((err && err.message) || err).slice(0, 60) + "）");
       try { console.error("[WE list]", err); } catch (e) {}
@@ -3355,16 +3403,21 @@
   window.__spRevealWe = function (inst, item, cacheKey, stage) {
     if (!inst || !inst.canvas) return;
     var cv = inst.canvas;
+    if (cv.__weRevealed) return;
+    cv.__weRevealed = true;
     setTimeout(function () {
-      try { cv.style.opacity = "1"; } catch (e) {}
+      try { cv.classList.add("we-reveal"); cv.style.opacity = "1"; } catch (e) {}
       weEndFade();
       setTimeout(function () {
+        /* 等画布淡入完成再清缓存帧，避免中间层提前消失造成闪动 */
         try { if (window.__sp.S.weId === item.id) stage.style.backgroundImage = ""; } catch (e) {}
-      }, 380);
+      }, 900);
+      // 交叉淡化完成后再移除启动静帧，避免首帧闪黑
+      setTimeout(function () { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }, 1200);
       setTimeout(function () { weCapture({ canvas: cv }, cacheKey); }, weCaptureDelay(item.id));
       weStatus(item.title || "");
       try { window.__applyMonet(true); } catch (e) {}
-    }, 260);
+    }, 180);
   };
   window.__spMountWe = function (id) {
     if (window.__sp.S.bgMode !== "we") return;
@@ -3418,7 +3471,7 @@
           setTimeout(function () {
             var cv = stage.querySelector("canvas");
             if (cv && !cv.__weRevealed) window.__spRevealWe({ canvas: cv }, item, cacheKey, stage);
-          }, 180);
+          }, 120);
         },
         onDiagnostic: function (msg, lvl) {
           if (token !== weMountToken) return;
@@ -3507,7 +3560,6 @@
       if (!weInst) return;
       try { document.hidden ? weInst.pause() : weInst.resume(); } catch (e) {}
     });
-    setTimeout(function () { weLoadList(); }, 600);
   })();
   window.__spWeDebug = function () {
     try {

@@ -1947,7 +1947,6 @@ html body:not(.glass-flat) :is(
   #notes,
   #sf,
   #sug,
-  .clipPanel,
   .clippanel,
   #launchPanel,
   #appmenu,
@@ -1969,8 +1968,7 @@ html body:not(.glass-flat) :is(
   #weFrameBar,
   #weProps,
   #wePicker,
-  .qmodal .qm-panel,
-  .panel.pnl
+  .qmodal .qm-panel
 ) {
   background: rgba(255,255,255,0) !important;
   background-image: none !important;
@@ -1980,7 +1978,7 @@ html body:not(.glass-flat) :is(
 }
 
 /* 弹出层需要边界阴影，仍然保持透明 */
-html body:not(.glass-flat) :is(#sessMenu, #ctxmenu, #moremenu, #appmenu, .am-panel, .qmodal .qm-panel, #wePicker, .clipPanel, .clippanel, #launchPanel) {
+html body:not(.glass-flat) :is(#sessMenu, #ctxmenu, #moremenu, #appmenu, .am-panel, .qmodal .qm-panel, #wePicker, .clippanel, #launchPanel) {
   box-shadow: 0 20px 56px rgba(0,0,0,.20) !important;
 }
 
@@ -2020,11 +2018,6 @@ html body:not(.glass-flat) #sug#sug {
 }
 
 /* 设置面板外框：只做玻璃，不碰内部卡片，保证可读性 */
-html body:not(.glass-flat) .panel.pnl {
-  background-color: rgba(255,255,255,0) !important;
-}
-
-/* 设置面板（无 ID）补充：玻璃外框，内部行保持原样 */
 html body:not(.glass-flat) .panel.panel {
   background-color: rgba(255,255,255,0) !important;
   background-image: none !important;
@@ -2049,11 +2042,11 @@ html.ui-test body:not(.mode-simple):not(.glass-flat) .note-fab {
    实时毛玻璃设置最终应用层；只匹配非半透明
    ========================================================= */
 html body:not(.glass-flat) :is(
-  #dock, #notes, #sf, #sug, .clipPanel, .clippanel, #launchPanel,
+  #dock, #notes, #sf, #sug, .clippanel, #launchPanel,
   #appmenu, .am-panel, #ctxmenu, #moremenu, #sessWrap, #sessMenu,
   .np, .gear, #gear, #scriptBtn, #themeBtn, #noteFab, .note-fab,
   #appLaunch, .applaunch, .sa-dots, #weFrameBar, #weProps, #wePicker,
-  .qmodal .qm-panel, .panel.pnl, .panel.panel
+  .qmodal .qm-panel, .panel.panel
 ) {
   background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
   background-image: none !important;
@@ -2215,4 +2208,149 @@ html body:not(.glass-flat) .qm-panel.qm-panel {
   border: 1px solid rgba(255,255,255,var(--glass-border-a, .18)) !important;
   backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
   -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
+}
+
+/* ===================== [READABILITY-FIX] =====================
+   实时模糊下设置面板与功能菜单使用 96% 主题表面，保证文字可读。
+   权重说明：REALTIME-CONFIG 的 :is() 参数含 #ID，规则权重 (1,1,2)；
+   高优先级覆盖使用双 ID，权重 (2,1,2)；frost 文字规则权重 (1,2,2)。
+   本块在其后加载并使用同/更高权重，普通 class 兜底无法获胜。
+   Dock、搜索、联想、便签、播放器不在本块范围内，保持原有玻璃外观。
+   ============================================================ */
+html body:not(.glass-flat) #mask .panel.panel,
+html body:not(.glass-flat) #sessMenu#sessMenu,
+html body:not(.glass-flat) #ctxmenu#ctxmenu,
+html body:not(.glass-flat) #moremenu#moremenu,
+html body:not(.glass-flat) #wePicker#wePicker,
+html body:not(.glass-flat) #clipPanel#clipPanel,
+html body:not(.glass-flat) #launchPanel#launchPanel,
+html body:not(.glass-flat) #appmenu .am-panel,
+html body:not(.glass-flat) #qmodal .qm-panel {
+  background: color-mix(in srgb, var(--monet-surface, #fffbfe) 96%, transparent) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 22%, transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 应用菜单整屏遮罩：高优先级透明规则把它也置为全透明，这里恢复暗底和模糊 */
+html body:not(.glass-flat) #appmenu#appmenu {
+  background: rgba(8, 10, 16, .42) !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* 会话菜单项原先被 frost 白字规则强制为白色，实底上改回主题色 */
+html body:not(.glass-flat) #sessMenu#sessMenu .si {
+  color: var(--monet-on-surface) !important;
+  -webkit-text-fill-color: var(--monet-on-surface) !important;
+}
+html body:not(.glass-flat) #sessMenu#sessMenu small {
+  color: var(--monet-on-surface-variant) !important;
+  -webkit-text-fill-color: var(--monet-on-surface-variant) !important;
+}
+html body:not(.glass-flat) #sessMenu#sessMenu .si:hover {
+  background: color-mix(in srgb, var(--monet-on-surface) 8%, transparent) !important;
+}
+
+/* 剪贴板：固定灰字/蓝字在实底上对比不足，改用主题色 */
+html body:not(.glass-flat) #clipPanel#clipPanel .cp-head,
+html body:not(.glass-flat) #clipPanel#clipPanel .cp-foot,
+html body:not(.glass-flat) #clipPanel#clipPanel .cp-tm,
+html body:not(.glass-flat) #clipPanel#clipPanel .cp-empty {
+  color: var(--monet-on-surface-variant) !important;
+}
+html body:not(.glass-flat) #clipPanel#clipPanel .cp-clear {
+  color: var(--monet-primary) !important;
+}
+
+/* ===================== [NOTE-TAB-MONET] =====================
+   便签标签取色适配（样式一/二，深色与浅色）。
+   实时模式下 frost 规则把文字填充固定为白色，只改 color 不生效；
+   这里统一让填充跟随 color，样式一的 color/背景再用 Monet 角色覆盖。
+   样式三与取色关的颜色规则不变；文字填充统一跟随 color。
+   ============================================================ */
+html body:not(.glass-flat) #notes .note-tab.note-tab {
+  -webkit-text-fill-color: currentColor !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes .note-tab.note-tab {
+  color: var(--monet-on-surface-variant, #49454f) !important;
+  background: transparent !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes .note-tab.note-tab.on {
+  background: var(--monet-primary-container, #eaddff) !important;
+  color: var(--monet-on-primary-container, #21005d) !important;
+  border-bottom-color: transparent !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes .note-tabs.note-tabs::after {
+  background: var(--monet-primary, #6750a4) !important;
+}
+/* 悬停：默认 button:hover 是固定蓝灰，改为主题取色；选中标签保持主色容器 */
+html:not(.ui-test):not(.monet-off) body #notes .note-tab.note-tab:hover {
+  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 12%, transparent) !important;
+  color: var(--monet-on-surface, #1c1b1f) !important;
+}
+html:not(.ui-test):not(.monet-off) body #notes .note-tab.note-tab.on:hover {
+  background: var(--monet-primary-container, #eaddff) !important;
+  color: var(--monet-on-primary-container, #21005d) !important;
+}
+
+/* ===================== [QMODAL-MONET] =====================
+   弹窗内容（脚本管理/编辑器/示教/AI 导入/运行结果等）跟随 Monet 取色。
+   覆盖固定按钮色、行文字与编辑器内联输入框样式。
+   仅样式一/二 + 取色开；样式三已有自己的 Monet 规则。
+   ============================================================ */
+html:not(.ui-test):not(.monet-off) body .qmodal button:not(.qm-close) {
+  background: var(--monet-secondary-container, #e8def8) !important;
+  color: var(--monet-on-secondary-container, #1d192b) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal button:not(.qm-close):hover {
+  background: color-mix(in srgb, var(--monet-secondary-container, #e8def8) 86%, var(--monet-on-secondary-container, #1d192b) 14%) !important;
+  color: var(--monet-on-secondary-container, #1d192b) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-close {
+  background: transparent !important;
+  color: var(--monet-on-surface-variant, #49454f) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-close:hover {
+  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 8%, transparent) !important;
+  color: var(--monet-on-surface, #1c1b1f) !important;
+  border-radius: 50% !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-item {
+  color: var(--monet-on-surface, #1c1b1f) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-item:hover {
+  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 8%, transparent) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-item .meta,
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-item .x,
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-empty {
+  color: var(--monet-on-surface-variant, #49454f) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-item .x:hover {
+  color: var(--monet-primary, #6750a4) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal input[type="text"],
+html:not(.ui-test):not(.monet-off) body .qmodal input:not([type]) {
+  background: var(--monet-surface-2, #f1eff2) !important;
+  color: var(--monet-on-surface, #1c1b1f) !important;
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 30%, transparent) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal input::placeholder,
+html:not(.ui-test):not(.monet-off) body .qmodal .qm-note::placeholder {
+  color: var(--monet-on-surface-variant, #49454f) !important;
+}
+html:not(.ui-test):not(.monet-off) body .qmodal .tip {
+  color: var(--monet-on-surface-variant, #49454f) !important;
+}
+
+/* 样式三 qmodal 保持原有的无边框设计 */
+html.ui-test body:not(.glass-flat) #qmodal .qm-panel {
+  border: 0 !important;
 }

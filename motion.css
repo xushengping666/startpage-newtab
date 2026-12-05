@@ -189,3 +189,149 @@ input[type="range"]:active::-webkit-slider-thumb {
 .pnl-nav a:active {
   transform: translateX(2px) scale(.985);
 }
+
+/* ===== 12. 弹窗条目 / toast 入场 ===== */
+@keyframes spQmItemIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.qmodal.on .qm-item { animation: spQmItemIn .28s var(--sp-ease-out) both; }
+.qmodal.on .qm-item:nth-child(2) { animation-delay: 18ms; }
+.qmodal.on .qm-item:nth-child(3) { animation-delay: 36ms; }
+.qmodal.on .qm-item:nth-child(4) { animation-delay: 54ms; }
+.qmodal.on .qm-item:nth-child(5) { animation-delay: 72ms; }
+.qmodal.on .qm-item:nth-child(6) { animation-delay: 90ms; }
+.qmodal.on .qm-item:nth-child(7) { animation-delay: 108ms; }
+.qmodal.on .qm-item:nth-child(8) { animation-delay: 126ms; }
+
+@keyframes spToastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.98); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.pill.on { animation: spToastIn var(--sp-dur-base) var(--sp-ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qmodal.on .qm-item,
+  .pill.on {
+    animation: none !important;
+  }
+}
+
+/* ===== 13. 首屏入场：有方向的分组编排 =====
+   搜索从上方落下、时钟从下方托起、工具弹性归位、Dock 上浮；
+   只改 translate/scale/opacity：不写 transform，避免覆盖样式三的居中
+   transform 和 Dock 图标的 JS 弹簧 transform。 */
+@keyframes spIntroSearch {
+  from { opacity: 0; translate: 0 -12px; scale: .985; }
+  to   { opacity: 1; translate: none; scale: 1; }
+}
+@keyframes spIntroClock {
+  from { opacity: 0; translate: 0 16px; scale: .98; }
+  to   { opacity: 1; translate: none; scale: 1; }
+}
+@keyframes spIntroTools {
+  from { opacity: 0; translate: 0 -8px; scale: .9; }
+  to   { opacity: 1; translate: none; scale: 1; }
+}
+@keyframes spIntroDock {
+  from { opacity: 0; translate: 0 18px; scale: .985; }
+  to   { opacity: 1; translate: none; scale: 1; }
+}
+/* backwards：延迟期间保持初始态，动画结束后交还基础样式，避免锁死 hover/active */
+body.intro .topbar { animation: spIntroSearch .72s var(--sp-ease-out) 30ms backwards; }
+body.intro .center { animation: spIntroClock .74s var(--sp-ease-out) 90ms backwards; }
+body.intro .sesswrap { animation: spIntroTools .6s var(--sp-ease-spring-soft) 150ms backwards; }
+body.intro .gear { animation: spIntroTools .6s var(--sp-ease-spring-soft) 170ms backwards; }
+body.intro #noteFab { animation: spIntroTools .6s var(--sp-ease-spring-soft) 200ms backwards; }
+body.intro .dockwrap { animation: spIntroDock .68s var(--sp-ease-out) 190ms backwards; }
+/* 音乐唱片机与样式一常驻便签：transition + @starting-style，
+   避免 display:none 切换时 CSS 动画 pending 首帧按不透明度 1 闪出。 */
+html:not(.sp-booting) body.intro .disc {
+  opacity: 1; translate: none; scale: 1;
+  transition: opacity .8s cubic-bezier(.32, 0, .24, 1) 180ms,
+              translate .8s cubic-bezier(.32, 0, .24, 1) 180ms,
+              scale .8s cubic-bezier(.32, 0, .24, 1) 180ms;
+}
+html:not(.sp-booting):not(.ui-test) body.intro #notes {
+  opacity: 1; translate: none; scale: 1;
+  transition: opacity .8s cubic-bezier(.32, 0, .24, 1) 195ms,
+              translate .8s cubic-bezier(.32, 0, .24, 1) 195ms,
+              scale .8s cubic-bezier(.32, 0, .24, 1) 195ms;
+}
+@starting-style {
+  html:not(.sp-booting) body.intro .disc { opacity: 0; translate: 0 -6px; scale: .94; }
+  html:not(.sp-booting):not(.ui-test) body.intro #notes { opacity: 0; translate: 0 -6px; scale: .94; }
+}
+
+/* sp-booting 期间先藏住即将入场的组件，避免“先显示→再隐藏→再入场”的闪动 */
+html.sp-booting.sp-intro body .topbar,
+html.sp-booting.sp-intro body .center,
+html.sp-booting.sp-intro body .sesswrap,
+html.sp-booting.sp-intro body .gear,
+html.sp-booting.sp-intro body #noteFab,
+html.sp-booting.sp-intro body .dockwrap,
+html.sp-booting.sp-intro body .disc,
+html.sp-booting.sp-intro body #notes.on,
+html.sp-booting.sp-intro body .tile,
+html.sp-booting.sp-intro body .morebtn,
+html.sp-booting.sp-intro body .addbtn {
+  opacity: 0 !important;
+}
+
+/* ===== 14. WE 壁纸入场：启动静帧推近 + 画布纯淡入 =====
+   画布与静帧交叉时不再缩放，避免两层几何不一致产生漂移感。 */
+@keyframes spBootFrame {
+  from { transform: scale(1.04); opacity: .88; }
+  to   { transform: scale(1); opacity: 1; }
+}
+@keyframes spWeReveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+html.sp-boot-we::before { animation: spBootFrame 1.4s var(--sp-ease-out) both; }
+/* !important：sp-booting 期间全局禁动画；若不豁免，boot 结束后会从 0 重播淡入 */
+#weStage canvas.we-reveal { animation: spWeReveal .8s var(--sp-ease-out) both !important; }
+#weFade {
+  transition: opacity .5s ease;
+}
+
+/* WE 下主题切换保留圆形揭示；快照透明处用启动静帧垫底，避免深→浅闪白 */
+html.we-bg::view-transition-group(root),
+html.we-bg::view-transition-old(root),
+html.we-bg::view-transition-new(root) {
+  background-color: #121218 !important;
+  background-image: var(--sp-boot-frame, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.intro .topbar,
+  body.intro .center,
+  body.intro .sesswrap,
+  body.intro .gear,
+  body.intro #noteFab,
+  body.intro .dockwrap,
+  body.intro .disc,
+  html:not(.ui-test) body.intro #notes,
+  body.intro .tile,
+  body.intro .morebtn,
+  body.intro .addbtn,
+  html.sp-boot-we::before,
+  #weStage canvas.we-reveal {
+    animation: none !important;
+  }
+  #weStage canvas,
+  #weFade {
+    transition: none !important;
+  }
+  /* 减动效时不靠过渡接管，直接显示 */
+  body.intro .disc,
+  html:not(.ui-test) body.intro #notes {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: 1 !important;
+    transition: none !important;
+  }
+}

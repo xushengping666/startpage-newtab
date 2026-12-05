@@ -186,6 +186,7 @@
   }
 
   function paintClock() {
+    if (document.hidden) return;
     var d = new Date(), h = d.getHours(), m = two(d.getMinutes());
     var secPart = S.showSeconds ? (":" + two(d.getSeconds())) : "";
     var txt = S.clock24
@@ -205,7 +206,10 @@
         if (st) st.textContent = txt;
         if (sd) sd.textContent = dateStr;
       }
-      applyTheme();
+      // 自动主题只在跨过昼夜分界时重算，避免每次时钟变化重复计算主题与写存储
+      if ((S.theme || "auto") === "auto") {
+        if (autoLight(h) !== document.body.classList.contains("light")) applyTheme();
+      }
     }
   }
 
@@ -402,6 +406,7 @@
     try {
       var prevMode = document.body.dataset.bgMode || "";
       document.body.dataset.bgMode = mode;
+      document.documentElement.classList.toggle("we-bg", mode === "we");
       if (prevMode && prevMode !== mode && window.__monetReset) window.__monetReset();
     } catch (e) {}
     if (mode !== "image") setStageWall("");
@@ -861,13 +866,13 @@
     });
   }
 
-  var dockIntroPlayed = false;
   function playDockIntro() {
-    if (dockIntroPlayed || document.body.classList.contains("mode-simple")) return;
-    dockIntroPlayed = true;
+    /* 与 extra.js 共用 __introDone：先到者负责添加和计时，避免两处计时器竞态 */
+    if (document.body.classList.contains("mode-simple") || document.body.__introDone || S.intro === false) return;
     document.body.classList.add("intro");
-    var n = document.querySelectorAll("#dock .tile").length;
-    setTimeout(function () { document.body.classList.remove("intro"); }, 1000 + n * 55);
+    document.body.__introDone = true;
+    /* booting 最晚 1500ms + 24 个图标的延迟 1320ms + 动画 620ms，留余量 */
+    setTimeout(function () { document.body.classList.remove("intro"); }, 3600);
   }
 
   function paintDock() {
@@ -968,6 +973,7 @@
         vid.dataset.wasPlaying = "";
         var p = vid.play(); if (p && p.catch) p.catch(function () {});
       }
+      try { paintClock(); } catch (e) {}
       refreshContrast();
       setTimeout(ensurePlaying, 120);
       // 回到页面时修复壁纸（窗口切换/通知抢焦点后偶发丢图）
@@ -1119,6 +1125,8 @@
     if (rg && parseInt(rg.value, 10) !== v) rg.value = v;
   }
 
+  function autoLight(h) { return h >= 7 && h < 19; }
+
   function applyTheme() {
     setTimeout(function () { try { if (typeof paintThemeQuick === "function") paintThemeQuick(); } catch (e) {} }, 0);
     var t = S.theme || "auto";
@@ -1128,7 +1136,7 @@
     else if (t === "system") {
       try { light = !window.matchMedia("(prefers-color-scheme: dark)").matches; }
       catch (e) { light = false; }
-    } else { var hr = new Date().getHours(); light = (hr >= 7 && hr < 19); }
+    } else { light = autoLight(new Date().getHours()); }
     document.body.classList.toggle("light", light);
     /* 同步兜底：目标明暗先落一整套语义色，保证揭示快照里的组件立刻变色 */
     try {
@@ -2424,7 +2432,7 @@
     body.innerHTML = ""; foot.innerHTML = "";
 
     var guide = document.createElement("div");
-    guide.style.cssText = "font-size:12px;line-height:1.8;background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.25);border-radius:10px;padding:9px 12px;margin-bottom:10px";
+    guide.style.cssText = "font-size:12px;line-height:1.8;background:color-mix(in srgb, var(--monet-primary, #6750a4) 10%, transparent);border:1px solid color-mix(in srgb, var(--monet-primary, #6750a4) 25%, transparent);border-radius:10px;padding:9px 12px;margin-bottom:10px";
     guide.innerHTML = "<b>三步生成脚本：</b><br>① 用下面的按钮加步骤（打开应用 / 点击控件 / 输入文字）<br>② 点「复制给 AI 补全」，把内容发给 AI，并告诉它你要做什么<br>③ 把 AI 返回的 JSON 粘到最下面的输入框，点「导入并保存」";
     body.appendChild(guide);
 
@@ -2439,17 +2447,17 @@
       listWrap.innerHTML = "";
       if (!steps.length) {
         listWrap.textContent = "还没有步骤：点上面的按钮开始示教";
-        listWrap.style.color = "#8d96a5";
+        listWrap.style.color = "var(--monet-on-surface-variant, #8d96a5)";
         return;
       }
       listWrap.style.color = "";
       steps.forEach(function (s, idx) {
         var d = document.createElement("div");
-        d.style.cssText = "display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)";
+        d.style.cssText = "display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid color-mix(in srgb, var(--monet-outline, #79747e) 24%, transparent)";
         var t = document.createElement("span");
         t.style.flex = "1"; t.style.fontSize = "12px";
         t.textContent = (idx + 1) + ". " + s.type + "  " + (s.name || s.title || s.path || s.value || s.ms || "");
-        var x = document.createElement("span"); x.textContent = "×"; x.style.cssText = "cursor:pointer;color:#8d96a5;padding:0 4px";
+        var x = document.createElement("span"); x.textContent = "×"; x.style.cssText = "cursor:pointer;color:var(--monet-on-surface-variant, #8d96a5);padding:0 4px";
         x.onclick = function () { steps.splice(idx, 1); renderList(); };
         d.appendChild(t); d.appendChild(x); listWrap.appendChild(d);
       });
@@ -2539,7 +2547,7 @@
     body.appendChild(row);
 
     var status = document.createElement("div");
-    status.style.cssText = "font-size:12px;color:#8d96a5;min-height:18px;margin-bottom:6px";
+    status.style.cssText = "font-size:12px;color:var(--monet-on-surface-variant, #8d96a5);min-height:18px;margin-bottom:6px";
     status.textContent = "选择上面的按钮开始示教";
     body.appendChild(status);
 
@@ -4257,10 +4265,10 @@
     notes.style.transition = "none";
     notes.style.visibility = "visible";
     notes.style.opacity = "0";
-    notes.style.transform = "translateY(18px) scale(.94)";
+    notes.style.transform = "translateY(12px) scale(.97)";
     void notes.offsetWidth;
     nextFrame(function () {
-      notes.style.transition = "opacity .28s ease, transform .32s cubic-bezier(.2,.8,.3,1)";
+      notes.style.transition = "opacity .3s ease, transform .4s cubic-bezier(.2,.8,.3,1)";
       notes.style.opacity = "1";
       notes.style.transform = "translateY(0) scale(1)";
     });
@@ -4271,10 +4279,10 @@
     document.body.classList.add("notes-closing");
     notes.style.animation = "none";
     notes.style.willChange = "opacity, transform";
-    notes.style.transition = "opacity .22s ease, transform .24s cubic-bezier(.2,.8,.3,1)";
+    notes.style.transition = "opacity .24s ease, transform .28s cubic-bezier(.2,.8,.3,1)";
     notes.style.visibility = "visible";
     notes.style.opacity = "0";
-    notes.style.transform = "translateY(18px) scale(.94)";
+    notes.style.transform = "translateY(12px) scale(.97)";
     function hide() {
       notes.style.visibility = "hidden";
       notes.style.willChange = "";
@@ -4282,7 +4290,7 @@
       closeTimer = null;
     }
     if (closeTimer) clearTimeout(closeTimer);
-    closeTimer = setTimeout(hide, 300);
+    closeTimer = setTimeout(hide, 320);
   }
   fab.addEventListener("click", function (e) {
     e.stopPropagation();
@@ -4591,6 +4599,8 @@
     }
     document.documentElement.classList.remove("monet-off");
     document.body.classList.remove("monet-off");
+    /* 入场期间复用已算好的色板，避免重复量化抢主线程 */
+    if (document.body.classList.contains("intro") && lastArgb) { applyArgb(lastArgb); return; }
     /* 图片：命中一次性 ARGB 缓存就不再从不同尺寸的图重复采样 */
     if (SP.S.bgMode === "image") {
       try {
