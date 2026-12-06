@@ -1,0 +1,327 @@
+/* 测试版：编辑纸张（Editorial Paper） */
+html.ui-test {
+  --paper: #faf7f0;
+  --ink: #1b1712;
+  --ink-2: rgba(27,23,18,.58);
+  --line: rgba(27,23,18,.16);
+  --accent: #c8402a;
+}
+
+html.ui-test body:not(.mode-simple)::before {
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(20,16,12,.10), rgba(20,16,12,.02) 40%, rgba(20,16,12,.22));
+}
+
+html.ui-test body:not(.mode-simple) .ui { position: relative; z-index: 2; }
+
+/* 纸张主卡 */
+html.ui-test body:not(.mode-simple) .ui::before {
+  content: ""; position: fixed; left: 50%; top: 9vh; transform: translateX(-50%);
+  width: min(760px, 88vw); height: 560px;
+  background: rgba(250,247,240,.94);
+  border: 1px solid rgba(27,23,18,.14);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(20,14,10,.22);
+  z-index: 0;
+}
+
+/* 搜索 */
+html.ui-test body:not(.mode-simple) .topbar { position: fixed; top: 14vh; left: 50%; transform: translateX(-50%); width: min(620px, 76vw); padding: 0; z-index: 3; }
+html.ui-test body:not(.mode-simple) .searchwrap { width: 100%; }
+html.ui-test body:not(.mode-simple) form.search {
+  border-radius: 2px !important;
+  background: #fffdf8 !important;
+  border: 1px solid rgba(27,23,18,.22) !important;
+  box-shadow: 0 2px 0 rgba(27,23,18,.04);
+}
+html.ui-test body:not(.mode-simple) form.search:focus-within {
+  border-color: var(--ink) !important;
+  box-shadow: 0 0 0 3px rgba(27,23,18,.06);
+}
+html.ui-test body:not(.mode-simple) form.search input { color: var(--ink); }
+html.ui-test body:not(.mode-simple) form.search input::placeholder { color: rgba(27,23,18,.38); }
+html.ui-test body:not(.mode-simple) form.search .eng { color: var(--accent); letter-spacing: 1px; }
+
+/* 时钟与日期 */
+html.ui-test body:not(.mode-simple) .center {
+  position: fixed; left: 50%; top: 24vh; transform: translateX(-50%);
+  width: min(620px, 76vw); align-items: flex-start; text-align: left;
+  padding: 0; gap: 14px; z-index: 3;
+}
+html.ui-test body:not(.mode-simple) .clock {
+  font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif !important;
+  font-size: clamp(84px, 8.4vw, 132px) !important;
+  font-weight: 300 !important; letter-spacing: -3px; line-height: .92;
+  color: var(--ink) !important; text-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+html.ui-test body:not(.mode-simple) .date {
+  color: var(--ink-2) !important;
+  font-size: 13px; letter-spacing: 3px; text-transform: none;
+  text-shadow: none !important;
+  padding-top: 12px; border-top: 1px solid var(--line); width: 100%;
+}
+html.ui-test body:not(.mode-simple) .date::after {
+  content: ""; display: inline-block; width: 26px; height: 2px;
+  margin-left: 12px; vertical-align: 3px; background: var(--accent);
+}
+
+/* Dock */
+html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center; bottom: 28px; padding: 0 20px; z-index: 4; }
+html.ui-test body:not(.mode-simple) .dock {
+  border-radius: 4px !important;
+  background: rgba(250,247,240,.92) !important;
+  border: 1px solid rgba(27,23,18,.16) !important;
+  box-shadow: 0 16px 40px rgba(20,14,10,.20) !important;
+  padding: 12px 14px;
+  backdrop-filter: blur(10px);
+}
+html.ui-test body:not(.mode-simple) .tile .icon {
+  border-radius: 6px !important;
+  box-shadow: 0 2px 8px rgba(20,14,10,.16) !important;
+}
+html.ui-test body:not(.mode-simple) .tile:hover .icon {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(20,14,10,.22) !important;
+}
+html.ui-test body:not(.mode-simple) .addbtn {
+  border-radius: 6px !important;
+  border-color: rgba(27,23,18,.28) !important;
+  color: var(--ink) !important;
+  background: rgba(27,23,18,.04) !important;
+}
+
+/* 便签 */
+html.ui-test body:not(.mode-simple) #notes {
+  border-radius: 4px !important;
+  background: rgba(255,253,248,.97) !important;
+  border: 1px solid rgba(27,23,18,.18) !important;
+  box-shadow: 8px 8px 0 rgba(27,23,18,.05), 0 18px 40px rgba(20,14,10,.12) !important;
+}
+html.ui-test body:not(.mode-simple) #notes .note-title { color: var(--ink-2) !important; letter-spacing: 2px; }
+html.ui-test body:not(.mode-simple) #notes .note-tab { color: rgba(27,23,18,.5) !important; background: transparent !important; border-radius: 0 !important; }
+html.ui-test body:not(.mode-simple) #notes .note-tab.on {
+  color: var(--ink) !important; background: transparent !important;
+  border-bottom: 2px solid var(--accent) !important;
+}
+html.ui-test body:not(.mode-simple) #notes textarea {
+  color: var(--ink) !important;
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0px, transparent 25px,
+    rgba(27,23,18,.10) 25px, rgba(27,23,18,.10) 26px) !important;
+}
+html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: rgba(27,23,18,.32) !important; }
+html.ui-test body:not(.mode-simple) #notes .note-grip { background: rgba(27,23,18,.24) !important; }
+
+/* 工具 */
+html.ui-test body:not(.mode-simple) .gear,
+html.ui-test body:not(.mode-simple) #scriptBtn {
+  border-radius: 3px !important;
+  background: rgba(250,247,240,.92) !important;
+  border: 1px solid rgba(27,23,18,.16) !important;
+  color: var(--ink) !important;
+  box-shadow: 3px 3px 0 rgba(27,23,18,.05);
+}
+html.ui-test body:not(.mode-simple) .gear { top: 20px; right: 6vw; }
+html.ui-test body:not(.mode-simple) #scriptBtn { top: 64px; right: 6vw; }
+html.ui-test body:not(.mode-simple) .sesswrap { background: rgba(250,247,240,.9); border: 1px solid rgba(27,23,18,.16); border-radius: 3px; }
+html.ui-test body:not(.mode-simple) .sessbtn { color: var(--ink); }
+html.ui-test body:not(.mode-simple) .sess-count { background: var(--accent); color: #fff; }
+
+/* 动效统一 */
+html.ui-test body:not(.mode-simple) form.search { transition: border-color .18s ease, box-shadow .18s ease; }
+html.ui-test body:not(.mode-simple) .gear,
+html.ui-test body:not(.mode-simple) #scriptBtn,
+html.ui-test body:not(.mode-simple) .tile .icon { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+
+/* 天气放进纸张卡内 */
+html.ui-test body:not(.mode-simple) #weather {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+  margin-top: 2px;
+}
+html.ui-test body:not(.mode-simple) #weather .w-main { color: var(--ink) !important; font-weight: 400; }
+html.ui-test body:not(.mode-simple) #weather .w-city { color: var(--ink-2) !important; }
+html.ui-test body:not(.mode-simple) #weather .w-days { color: var(--ink-2) !important; opacity: .8; }
+
+@media (max-height: 760px) {
+  html.ui-test body:not(.mode-simple) .ui::before { height: 500px; }
+  html.ui-test body:not(.mode-simple) .center { top: 22vh; }
+  html.ui-test body:not(.mode-simple) #weather .w-days { display: none; }
+}
+
+/* ===== 样式三精修 ===== */
+html.ui-test body:not(.mode-simple) .ui::before {
+  width: min(780px, 90vw);
+  height: 520px;
+  top: 8vh;
+  border-radius: 2px;
+  background: #fbf8f1;
+  border: 1px solid rgba(27,23,18,.14);
+  box-shadow: 0 34px 90px rgba(20,14,10,.26), 0 0 0 1px rgba(255,255,255,.35) inset;
+}
+html.ui-test body:not(.mode-simple) .ui::after {
+  content: "START PAGE · 个人首页";
+  position: fixed;
+  left: 50%; transform: translateX(-50%);
+  top: calc(8vh + 24px);
+  width: min(780px, 90vw);
+  box-sizing: border-box;
+  padding: 0 36px 14px;
+  border-left: 0;
+  border-bottom: 1px solid rgba(27,23,18,.12);
+  font: 500 10px/1 "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 3px;
+  color: rgba(27,23,18,.48);
+  pointer-events: none;
+  z-index: 3;
+  text-align: left;
+}
+html.ui-test body:not(.mode-simple) .ui::after { text-indent: 0; }
+
+html.ui-test body:not(.mode-simple) .topbar {
+  top: 15vh;
+  width: min(640px, 80vw);
+}
+html.ui-test body:not(.mode-simple) form.search {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(27,23,18,.24) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 2px;
+  backdrop-filter: none;
+}
+html.ui-test body:not(.mode-simple) form.search:focus-within {
+  border-bottom-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+html.ui-test body:not(.mode-simple) form.search input { font-size: 15px; letter-spacing: .2px; }
+
+html.ui-test body:not(.mode-simple) .center {
+  top: 23vh;
+  width: min(640px, 80vw);
+  gap: 10px;
+}
+html.ui-test body:not(.mode-simple) .clock {
+  font-size: clamp(92px, 7.9vw, 124px) !important;
+  letter-spacing: -4px;
+  line-height: .94;
+}
+html.ui-test body:not(.mode-simple) .date {
+  font-size: 12px;
+  letter-spacing: 2.4px;
+  padding-top: 10px;
+}
+html.ui-test body:not(.mode-simple) .date::after {
+  width: 22px; height: 2px; margin-left: 10px; vertical-align: 2px;
+}
+html.ui-test body:not(.mode-simple) #weather {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;
+  margin-top: 4px;
+}
+html.ui-test body:not(.mode-simple) #weather .w-main { font-size: 20px !important; }
+html.ui-test body:not(.mode-simple) #weather .w-city { font-size: 12px !important; }
+html.ui-test body:not(.mode-simple) #weather .w-days { font-size: 11px !important; letter-spacing: .3px; }
+
+html.ui-test body:not(.mode-simple) #notes {
+  width: 300px;
+  top: 17vh;
+  right: 5vw;
+  border-radius: 2px;
+  background: #fffdf8 !important;
+  box-shadow: 10px 10px 0 rgba(27,23,18,.05), 0 24px 60px rgba(20,14,10,.16) !important;
+}
+html.ui-test body:not(.mode-simple) #notes::after {
+  content: ""; position: absolute; top: 0; right: 0;
+  border-style: solid; border-width: 0 16px 16px 0;
+  border-color: transparent rgba(27,23,18,.07) transparent transparent;
+  pointer-events: none;
+}
+html.ui-test body:not(.mode-simple) #notes .note-title { letter-spacing: 2.2px; font-size: 11px; }
+html.ui-test body:not(.mode-simple) #notes textarea { font-size: 13px; }
+
+html.ui-test body:not(.mode-simple) .dock {
+  border-radius: 2px;
+  padding: 10px 14px;
+  background: #fbf8f1 !important;
+  border: 1px solid rgba(27,23,18,.14);
+  box-shadow: 0 22px 54px rgba(20,14,10,.22);
+}
+html.ui-test body:not(.mode-simple) .tile .icon { border-radius: 4px !important; }
+html.ui-test body:not(.mode-simple) .tile:hover .icon {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(20,14,10,.24), 0 0 0 2px rgba(200,64,42,.18) !important;
+}
+html.ui-test body:not(.mode-simple) .addbtn { border-radius: 4px !important; }
+
+html.ui-test body:not(.mode-simple) .gear,
+html.ui-test body:not(.mode-simple) #scriptBtn {
+  border-radius: 2px !important;
+  background: rgba(251,248,241,.96) !important;
+  border: 1px solid rgba(27,23,18,.16) !important;
+  color: var(--ink) !important;
+  box-shadow: 3px 3px 0 rgba(27,23,18,.04);
+}
+html.ui-test body:not(.mode-simple) .sesswrap {
+  border-radius: 2px;
+  background: rgba(251,248,241,.92);
+  border: 1px solid rgba(27,23,18,.14);
+}
+
+/* ===== 样式三：非对称编辑版 ===== */
+@media (min-width: 900px) {
+  html.ui-test body:not(.mode-simple) .ui::before {
+    left: 8vw; transform: none;
+    width: min(720px, 54vw);
+    height: 560px;
+    border-left: 4px solid var(--accent);
+  }
+  html.ui-test body:not(.mode-simple) .ui::after {
+    left: 8vw; transform: none;
+    width: min(720px, 54vw);
+    top: calc(8vh + 22px);
+  }
+  html.ui-test body:not(.mode-simple) .topbar {
+    left: 8vw; transform: none;
+    width: min(600px, 46vw);
+    top: 14.5vh;
+  }
+  html.ui-test body:not(.mode-simple) .center {
+    left: 8vw; transform: none;
+    width: min(600px, 46vw);
+    top: 23vh;
+  }
+  html.ui-test body:not(.mode-simple) .clock {
+    font-family: "Bodoni MT", Didot, Georgia, "Songti SC", serif !important;
+    font-weight: 400 !important;
+    font-size: clamp(96px, 8.1vw, 128px) !important;
+    letter-spacing: -3px;
+  }
+  html.ui-test body:not(.mode-simple) .dockwrap {
+    justify-content: flex-start;
+    padding-left: 8vw;
+  }
+}
+
+/* 卡片内区块标签 */
+html.ui-test body:not(.mode-simple) .ui::after {
+  content: "START PAGE — ISSUE 01";
+  letter-spacing: 4px;
+}
+html.ui-test body:not(.mode-simple) #weather::before {
+  content: "WEATHER";
+  font: 500 9px/1 "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 2px;
+  color: rgba(27,23,18,.36);
+  margin-right: 4px;
+  align-self: center;
+}
+html.ui-test body:not(.mode-simple) .date { border-top: 0; padding-top: 6px; }
+html.ui-test body:not(.mode-simple) .date::before {
+  content: "TODAY";
+  font: 500 9px/1 "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 2px;
+  color: rgba(27,23,18,.36);
+  margin-right: 12px;
+}

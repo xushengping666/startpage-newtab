@@ -1,0 +1,12 @@
+/*
+ * 样式一专属覆盖层。
+ *
+ * 现状：
+ * - 样式一不加 body/html 状态类（html 不含 ui-test，body 不含 mode-simple）；
+ * - 大量规则仍共用 ui-glass.css（玻璃基座）和 ui-final.css（最终覆盖）。
+ *
+ * 迁移约定：
+ * - 只放“只属于样式一”的规则；选择器请带 `html:not(.ui-test):not(.mode-simple)`；
+ * - 与样式二共用的玻璃基座继续留在 ui-glass.css，不要复制；
+ * - 本文件在 ui-final.css 之后加载，用于逐步接管样式一专属覆盖。
+ */

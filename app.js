@@ -1173,47 +1173,19 @@
   } catch (e) {}
 
   function isStyle2() { return (S.mode || "style1") === "style2" || S.mode === "simple"; }
-  function applyMode() {
-    if (S.mode === "simple") S.mode = "style2";
-    if (!S.mode || S.mode === "standard") S.mode = "style1";
-    var reg = window.SP_MODES || [];
-    var def = null;
-    for (var mi = 0; mi < reg.length; mi++) if (reg[mi].id === S.mode) { def = reg[mi]; break; }
-    if (!def) def = { bodyClass: "mode-simple", bodyOn: false, htmlClass: "ui-test", htmlOn: false };
-    if (reg.length) {
-      var bodyClasses = {}, htmlClasses = {};
-      reg.forEach(function (m) {
-        if (m.bodyClass) bodyClasses[m.bodyClass] = true;
-        if (m.htmlClass) htmlClasses[m.htmlClass] = true;
-      });
-      Object.keys(bodyClasses).forEach(function (c) {
-        document.body.classList.toggle(c, c === def.bodyClass && !!def.bodyOn);
-      });
-      Object.keys(htmlClasses).forEach(function (c) {
-        document.documentElement.classList.toggle(c, c === def.htmlClass && !!def.htmlOn);
-      });
-    } else {
-      document.body.classList.toggle(def.bodyClass, !!def.bodyOn);
-      document.documentElement.classList.toggle(def.htmlClass, !!def.htmlOn);
+  /* 模式切换委托给 modules/modes.js；脚本缺失时保持原状，避免样式类被误清空 */
+  var modModes = null;
+  function ensureModes() {
+    if (!modModes && window.SPModules && window.SPModules.modes) {
+      modModes = window.SPModules.modes.init({ S: S, renderSimpleApps: renderSimpleApps });
     }
-    if (def && def.bodyOn) renderSimpleApps();
-    paintStyleCards();
-    try { if (window.__applyMonet) setTimeout(function () { window.__applyMonet(S.monet !== false); }, 60); } catch (e) {}
+    return modModes;
+  }
+  function applyMode() {
+    if (ensureModes()) modModes.apply();
   }
   function paintStyleCards() {
-    var reg = window.SP_MODES || [];
-    if (reg.length) {
-      reg.forEach(function (m) {
-        var el = document.getElementById(m.card);
-        if (el) el.classList.toggle("on", S.mode === m.id);
-      });
-      return;
-    }
-    var c1 = document.getElementById("mode1"), c2 = document.getElementById("mode2");
-    if (c1) c1.classList.toggle("on", S.mode === "style1" || !S.mode || S.mode === "standard");
-    if (c2) c2.classList.toggle("on", isStyle2());
-    var c3 = document.getElementById("mode3");
-    if (c3) c3.classList.toggle("on", S.mode === "style3");
+    if (ensureModes()) modModes.paintCards();
   }
   function renderSimpleApps() {
     var track = document.getElementById("saTrack");

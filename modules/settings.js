@@ -1,0 +1,549 @@
+/*
+ * 设置面板模块。
+ *
+ * 职责：
+ * - 构建设置面板的所有行、开关、按钮（buildPanel）；
+ * - 设置卡片分组（groupSettingsCards）；
+ * - 页面导航与切换动画（bindPanelNav）；
+ * - 下载配置恢复、下载类型同步（restoreDlConfig / applyDlType）。
+ *
+ * 依赖 ctx：S、$、SP、persist、toast、syncers、applyVars、onChange、
+ *   applyLayout、applyOverflow、mkRow/mkRange/mkChoice/mkColor/mkToggle、
+ *   modSlideshow/modWeather/modBookmarks。
+ * 对外：init(ctx) -> { build(), bindNav(), restoreDl() }。
+ */
+(function () {
+  var M = window.SPModules = window.SPModules || {};
+  M.settings = {
+    init: function (ctx) {
+      var S = ctx.S, $ = ctx.$, SP = ctx.SP, persist = ctx.persist, syncers = ctx.syncers;
+      var toast = ctx.toast, applyVars = ctx.applyVars, onChange = ctx.onChange;
+      var applyLayout = ctx.applyLayout, applyOverflow = ctx.applyOverflow;
+      var mkRow = ctx.mkRow, mkRange = ctx.mkRange, mkChoice = ctx.mkChoice, mkColor = ctx.mkColor, mkToggle = ctx.mkToggle;
+      var modSlideshow = ctx.modSlideshow, modWeather = ctx.modWeather, modBookmarks = ctx.modBookmarks;
+  var panelBuilt = false;
+  function buildPanel() {
+    if (panelBuilt) return;
+    panelBuilt = true;
+    var box = document.getElementById("extras");
+    if (box && box.__built) return;
+    if (box) box.__built = true;
+    var add = function (id, el) {
+      var host = document.getElementById(id);
+      if (!host) { try { console.warn("[settings] missing host", id); } catch (e) {} return; }
+      if (el) host.appendChild(el);
+    };
+    var btn = function (text, fn) {
+      var b = document.createElement("button"); b.textContent = text; b.onclick = fn; return b;
+    };
+
+    /* ---- 背景与壁纸 ---- */
+    add("ex-bg", mkRow("壁纸遮罩", mkRange("overlay", 0, 80, "%")));
+    add("ex-bg", mkRow("壁纸模糊", mkRange("bgBlur", 0, 24, "px")));
+    add("ex-bg", mkRow("WE 渲染质量", mkChoice("weQuality", [["high", "高"], ["medium", "中"], ["low", "低"]])));
+    add("ex-bg", mkRow("轮播",
+      mkToggle("slideshow", "启用轮播"), mkRange("slideSec", 10, 300, "s"),
+      btn("添加图片", function () { $("slideFile").click(); }),
+      btn("清空", function () { S._plMeta = []; SP.idbPut("plCount", 0); modSlideshow && modSlideshow.start(); SP.toast("轮播已清空"); }),
+      (function () {
+        var i = document.createElement("input");
+        i.type = "file"; i.accept = "image/*"; i.multiple = true; i.id = "slideFile"; i.style.display = "none";
+        i.addEventListener("change", function () {
+          Array.prototype.forEach.call(i.files, function (f) { modSlideshow && modSlideshow.addFile(f); });
+          i.value = "";
+        });
+        return i;
+      })()
+    ));
+
+    /* ---- 搜索 ---- */
+    add("ex-search", mkRow("搜索框样式", mkChoice("searchStyle", [["glass", "玻璃（同 Dock）"], ["outline", "描边"]])));
+    add("ex-search", mkRow("描边粗细", mkRange("searchBorder", 1, 6, "px", 160)));
+    add("ex-search", mkRow("搜索框字重", mkChoice("searchWeight", [[300, "细"], [400, "常规"], [600, "较粗"], [700, "粗"]])));
+    add("ex-search", mkRow("剪贴板历史", mkToggle("clipHistory", "记录（类似 Win+V）")));
+    add("ex-search", mkRow("垂直位置", mkChoice("searchPos", [["top", "顶部"], ["center", "页面居中"]])));
+
+    /* ---- 外观 ---- */
+    add("ex-look", mkRow("玻璃强度", mkRange("glass", 0, 40, "px")));
+    add("ex-look", mkRow("玻璃渲染", mkChoice("glassMode", [["blur", "实时模糊"], ["flat", "半透明（省电）"]])));
+    add("ex-look", mkRow("玻璃饱和度", mkRange("glassSat", 100, 220, "%")));
+    add("ex-look", mkRow("玻璃亮度", mkRange("glassBright", 60, 140, "%")));
+    add("ex-look", mkRow("玻璃描边", mkRange("glassBorder", 0, 60, "%")));
+    add("ex-look", mkRow("玻璃填充", mkRange("glassFill", 0, 40, "%")));
+    add("ex-look", mkRow("玻璃字体颜色", mkColor("frostTextInk", "实时毛玻璃字体颜色")));
+    add("ex-look", mkRow("玻璃图标颜色", mkColor("frostIconInk", "实时毛玻璃图标颜色")));
+    try { syncRealtimeOpts(); } catch (e) {}
+    add("ex-look", mkRow("莫奈取色", mkToggle("monet", "跟随壁纸取色")));
+    add("ex-look", mkRow("莫奈风格", mkChoice("monetVariant", [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]])));
+
+    /* ---- 组件 ---- */
+    add("ex-widget", mkRow("天气", mkToggle("showWeather", "显示天气"),
+      mkColor("fgWeather", "天气颜色"),
+      (function () {
+        var inp = document.createElement("input");
+        inp.type = "text"; inp.placeholder = "城市，如 上海";
+        inp.value = S.city || "";
+        inp.className = "txt";
+        inp.style.width = "130px";
+        inp.addEventListener("change", function () { S.city = inp.value.trim(); persist(); modWeather && modWeather.load(true); });
+        return inp;
+      })()
+    ));
+    add("ex-widget", mkRow("时钟",
+      mkToggle("showSeconds", "显示秒数"),
+      mkToggle("blinkColon", "冒号呼吸"),
+      mkToggle("showLunar", "农历")
+    ));
+    add("ex-widget", mkRow("便签", mkToggle("showNotes", "显示便签")));
+
+    /* ---- Dock 与菜单 ---- */
+    add("ex-dock", mkRow("样式一图标大小", mkRange("dockSize", 32, 80, "px", 180)));
+    add("ex-dock", mkRow("样式二图标大小", mkRange("dockSize2", 32, 80, "px", 180)));
+    add("ex-dock", mkRow("样式三图标大小", mkRange("dockSize3", 32, 80, "px", 180)));
+    add("ex-dock", mkRow("图标上限", mkRange("dockLimit", 4, 24, " 个"),
+      btn("全部显示", function () { S.dockLimit = 24; persist(); syncers.forEach(function (f) { try { f(); } catch (e) {} }); applyOverflow(); })));
+    add("ex-dock", mkRow("首位菜单", mkToggle("dockMenu", "显示菜单按钮"),
+      btn("编辑链接", function () {
+        var ta = document.getElementById("menuLinksBox");
+        if (ta) { ta.style.display = ta.style.display === "none" ? "block" : "none"; if (ta.style.display === "block") ta.focus(); }
+      })));
+    (function () {
+      var wrap = document.createElement("div");
+      wrap.className = "row";
+      wrap.style.cssText = "align-items:stretch;flex-direction:column;gap:8px";
+      var tip = document.createElement("div");
+      tip.style.cssText = "font-size:12px;color:#8d96a5;line-height:1.6";
+      tip.innerHTML = "每行一个链接，格式：<b>名称|网址</b>（省略名称就用域名）";
+      var ta = document.createElement("textarea");
+      ta.id = "menuLinksBox";
+      ta.className = "txt";
+      ta.style.cssText = "display:none;width:100%;height:110px;resize:vertical;font-family:Consolas,monospace";
+      ta.value = (S.menuLinks || []).map(function (l) { return l.name + "|" + l.url; }).join(String.fromCharCode(10));
+      ta.addEventListener("change", function () {
+        S.menuLinks = parseLinks(ta.value);
+        persist(); applyOverflow();
+        SP.toast("菜单已更新（" + S.menuLinks.length + " 项）");
+      });
+      wrap.appendChild(tip); wrap.appendChild(ta);
+      add("ex-dock", wrap);
+    })();
+    add("ex-dock", mkRow("全局 Dock",
+      mkToggle("globalDock", "在任意网页启用"),
+      mkRange("globalDockCount", 4, 12, " 个", 150),
+      mkToggle("dockHandle", "底部把手")
+    ));
+    add("ex-dock", mkRow("快捷键",
+      (function () {
+        var b = document.createElement("button");
+        b.textContent = "修改 Alt+J";
+        b.onclick = function () { window.open("edge://extensions/shortcuts", "_blank"); };
+        return b;
+      })()
+    ));
+    add("ex-dock", mkRow("Dock 行为",
+      mkToggle("ctxMenu", "右键菜单"),
+      mkToggle("intro", "入场动画")
+    ));
+
+    /* ---- 交互 ---- */
+    add("ex-input", mkRow("布局",
+      mkToggle("freeLayout", "自由拖动组件"),
+      btn("重置位置", function () { S.layout = {}; persist(); applyLayout(); SP.toast("位置已重置"); })
+    ));
+    add("ex-input", mkRow("输入",
+      mkToggle("prefix", "搜索前缀 !b !g"),
+      mkToggle("hotkeys", "快捷键")
+    ));
+    add("ex-input", mkRow("性能",
+      mkToggle("memSave", "后台释放视频内存")
+    ));
+
+    /* ---- 下载接管 ---- */
+  function sendBg(msg, cb) {
+    try {
+      chrome.runtime.sendMessage(msg, function (res) {
+        var err = chrome.runtime.lastError;
+        if (err) {
+          var m = err.message || "";
+          if (m.indexOf("Receiving end does not exist") >= 0 || m.indexOf("context invalidated") >= 0 || m.indexOf("Extension context") >= 0) {
+            SP.toast("页面是更新前的旧版本：按 Ctrl+R 刷新后再试");
+            return;
+          }
+          SP.toast("后台无响应：" + m);
+          return;
+        }
+        cb(res);
+      });
+    } catch (e) {
+      SP.toast("页面需刷新（Ctrl+R）后才能调用后台");
+    }
+  }
+
+  (function autoUpdate() {
+    try {
+      var cur = (document.body.innerHTML.match(/build (\d+)/) || [])[1] || "";
+      var last = localStorage.getItem("spBuildReloaded") || "";
+      if (cur && cur !== last) {
+        localStorage.setItem("spBuildReloaded", cur);
+        setTimeout(function () {
+          try { chrome.runtime.reload(); } catch (e) {}
+        }, 800);
+      }
+    } catch (e) {}
+  })();
+
+  (function ensureHost() {
+    var tries = 0;
+    function ping() {
+      tries++;
+      try {
+        chrome.runtime.sendMessage({ type: "sp-ensure-host" }, function () { void chrome.runtime.lastError; });
+      } catch (e) {}
+    }
+    ping();
+    var t = setInterval(function () { if (tries >= 3) { clearInterval(t); return; } ping(); }, 15000);
+  })();
+
+  (function ctxWatch() {
+    var warned = false;
+    setInterval(function () {
+      var ok = false;
+      try { ok = !!(chrome && chrome.runtime && chrome.runtime.id); } catch (e) {}
+      if (!ok && !warned) {
+        warned = true;
+        try { window.__spCtxWatch = true; } catch (e) {}
+        SP.toast("扩展已更新：请按 Ctrl+R 刷新页面");
+      }
+    }, 15000);
+  })();
+
+  var dlBox = document.getElementById("ex-dl");
+  function dlRow() {
+    var r = mkRow.apply(null, arguments);
+    if (dlBox) dlBox.appendChild(r);
+    return r;
+  }
+  function dlTitle(text) {
+    var d = document.createElement("div");
+    d.className = "row";
+    d.style.cssText = "padding:14px 0 4px;font-size:12px;letter-spacing:1px;color:#8d96a5";
+    d.textContent = text;
+    if (dlBox) dlBox.appendChild(d);
+    return d;
+  }
+
+  var dlTypeRow = dlRow("接管下载",
+    mkToggle("dlEnabled", "拦截浏览器下载"),
+    mkChoice("dlType", [["pcl", "SPBridge"], ["aria2", "aria2"], ["qb", "qBittorrent"]])
+  );
+
+  var dlStatusRow = dlRow("当前状态",
+    (function () {
+      var s = document.createElement("span");
+      s.id = "dlStatus";
+      s.style.cssText = "font-size:12.5px;color:#e0a04a";
+      s.textContent = "检测中…";
+      return s;
+    })()
+  );
+
+  function refreshDlStatus() {
+    var el = document.getElementById("dlStatus");
+    if (!el) return;
+    fetch("http://127.0.0.1:6806/ping", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var on = !!S.dlEnabled;
+        el.style.color = on ? "#3ecf8e" : "#e0a04a";
+        el.textContent = j.threads + " 线程 · " + (on ? "接管已开启" : "接管未开启");
+      })
+      .catch(function () {
+        el.style.color = "#e06c6c";
+        el.textContent = "下载器未运行（双击 tools\\安装下载器.bat 后重启 Edge）";
+      });
+  }
+  if (dlStatusRow) { dlStatusRow.style.cursor = "pointer"; dlStatusRow.title = "点击刷新"; dlStatusRow.addEventListener("click", refreshDlStatus); }
+  setTimeout(refreshDlStatus, 600);
+  setInterval(function () { if (!document.hidden && S.dlEnabled) refreshDlStatus(); }, 5000);
+
+  var dlPcl = [];
+
+  dlPcl.push(dlRow("线程数", mkRange("dlThreads", 1, 64, " 线程", 170),
+    (function () {
+      var s = document.createElement("span");
+      s.style.cssText = "font-size:12px;color:#8d96a5";
+      s.textContent = "1 = 单线程";
+      return s;
+    })()
+  ));
+
+  dlPcl.push(dlRow("保存目录", (function () {
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.className = "txt"; inp.style.width = "250px";
+    inp.value = S.dlDir || "";
+    inp.placeholder = "留空 = 下载\\PCL扩展下载";
+    inp.addEventListener("change", function () {
+      S.dlDir = inp.value.trim(); persist();
+      SP.toast(S.dlDir ? ("保存到：" + S.dlDir) : "已恢复默认目录");
+    });
+    return inp;
+  })()));
+
+  dlPcl.push(dlRow("下载通知",
+    mkChoice("dlNotify", [["done", "仅完成"], ["steps", "每 25%"], ["steps10", "每 10%"]])
+  ));
+
+  dlPcl.push(dlRow("操作",
+    (function () {
+      var b = document.createElement("button");
+      b.textContent = "检查状态";
+      b.onclick = function () { refreshDlStatus(); SP.toast("已刷新状态"); };
+      return b;
+    })(),
+    (function () {
+      var b = document.createElement("button");
+      b.textContent = "强制启动";
+      b.onclick = function () {
+        SP.toast("正在尝试启动…");
+        try {
+          chrome.runtime.sendMessage({ type: "sp-force-start" }, function (res) {
+            var err = chrome.runtime.lastError;
+            if (err) { SP.toast(err.message.indexOf("Receiving end") >= 0 ? "页面是旧版本，按 Ctrl+R" : ("后台无响应：" + err.message)); return; }
+            if (res && res.ok) {
+              S.dlEnabled = true; S.dlType = "pcl"; persist();
+              try { var tg = document.querySelector('[data-k="dlEnabled"]'); if (tg) tg.classList.add("on"); } catch (e) {}
+              refreshDlStatus();
+              SP.toast("已启动 · " + (res.info || "") + " · 接管已开启");
+            } else {
+              SP.toast("启动失败：" + ((res && res.err) || "未知"));
+            }
+          });
+        } catch (e) { SP.toast("页面需刷新（Ctrl+R）后再试"); }
+      };
+      return b;
+    })(),
+    (function () {
+      var b = document.createElement("button");
+      b.textContent = "打开目录";
+      b.onclick = function () {
+        try { chrome.runtime.sendMessage({ type: "sp-open-dl-folder" }, function () { void chrome.runtime.lastError; }); } catch (e) {}
+        SP.toast("正在打开下载目录…");
+      };
+      return b;
+    })()
+  ));
+
+  var dlExt = [];
+  dlExt.push(dlTitle("外部下载器"));
+  dlExt.push(dlRow("接口地址", (function () {
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.className = "txt"; inp.style.width = "250px";
+    inp.value = S.dlEndpoint || "http://127.0.0.1:6800/jsonrpc";
+    inp.addEventListener("change", function () { S.dlEndpoint = inp.value.trim(); persist(); });
+    return inp;
+  })()));
+  dlExt.push(dlRow("密钥 / Token", (function () {
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.className = "txt"; inp.style.width = "170px";
+    inp.value = S.dlToken || "";
+    inp.placeholder = "可留空";
+    inp.addEventListener("change", function () { S.dlToken = inp.value.trim(); persist(); });
+    return inp;
+  })()));
+
+  function applyDlType() {
+    var isPcl = (S.dlType || "pcl") === "pcl";
+    dlPcl.forEach(function (el) { if (el) el.style.display = isPcl ? "" : "none"; });
+    dlExt.forEach(function (el) { if (el) el.style.display = isPcl ? "none" : ""; });
+  }
+  try { window.__spApplyDlType = applyDlType; } catch (e) {}
+  applyDlType();
+  syncers.push(applyDlType);
+  if (dlTypeRow) {
+    dlTypeRow.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.tagName === "BUTTON") setTimeout(applyDlType, 0);
+    }, false);
+  }
+
+  // 教程
+  (function () {
+    var wrap = document.createElement("div");
+    wrap.className = "row";
+    wrap.style.cssText = "align-items:stretch;flex-direction:column;gap:5px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)";
+    var h = document.createElement("div");
+    h.style.cssText = "font-size:12px;letter-spacing:1px;color:#8d96a5";
+    h.textContent = "使用说明";
+    var body = document.createElement("div");
+    body.style.cssText = "font-size:12.5px;line-height:1.8;color:#b9c3d2";
+    body.innerHTML = [
+      "① 双击扩展目录里 <b>tools\\安装下载器.bat</b>（一次即可）",
+      "② 完全退出 Edge 后重新打开",
+      "③ 上面「当前状态」显示线程数即为成功",
+      "④ 打开「拦截浏览器下载」后，下载自动走多线程"
+    ].join("<br>");
+    wrap.appendChild(h); wrap.appendChild(body);
+    if (dlBox) dlBox.appendChild(wrap);
+  })();
+/* ---- 数据 ---- */
+    add("ex-data", mkRow("书签", btn("从书签栏导入", function () { modBookmarks && modBookmarks.importFromBar(); })));
+    try { groupSettingsCards(); } catch (e) {}
+  }
+
+  function groupSettingsCards() {
+    if (window.__spSettingsCards) return;
+    window.__spSettingsCards = true;
+    var main = document.getElementById("pnlMain");
+    if (!main) return;
+    function makeCard(rows) {
+      if (!rows.length || rows.length < 2) return;
+      var card = document.createElement("div");
+      card.className = "settings-card";
+      rows[0].parentNode.insertBefore(card, rows[0]);
+      rows.forEach(function (row) { card.appendChild(row); });
+    }
+    function wrapHost(id) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      var rows = Array.prototype.filter.call(host.children, function (el) { return el.classList && el.classList.contains("row"); });
+      makeCard(rows);
+    }
+    ["ex-bg", "ex-search", "ex-look", "ex-widget", "ex-dock", "ex-input", "ex-keys", "ex-snap", "ex-script", "ex-dl", "ex-data"].forEach(wrapHost);
+    function wrapLabels(labels) {
+      var rows = Array.prototype.filter.call(main.children, function (el) {
+        if (!el.classList || !el.classList.contains("row")) return false;
+        var lab = el.querySelector(".lab");
+        return lab && labels.indexOf(lab.textContent.trim()) >= 0;
+      });
+      makeCard(rows);
+    }
+    wrapLabels(["主题", "页面样式"]);
+    wrapLabels(["时钟格式", "字体", "字重", "时间颜色"]);
+    /* 背景页顶部与外观页一致：模式 + WE 壁纸收进同一张设置卡 */
+    wrapLabels(["模式", "WE 壁纸"]);
+  }
+
+  function bindPanelNav() {
+    var nav = document.getElementById("pnlNav");
+    var main = document.getElementById("pnlMain");
+    if (!nav || !main || nav.__on) return;
+    nav.__on = true;
+    var closeBtn = document.getElementById("pnlClose");
+    if (closeBtn) closeBtn.style.display = "";
+
+    // 按 .grp 切分内容区
+    var groups = [];
+    var cur = null;
+    [].slice.call(main.children).forEach(function (el) {
+      if (el.id === "pnlClose") return;
+      if (el.classList && el.classList.contains("grp")) {
+        cur = { id: el.id, els: [el] };
+        groups.push(cur);
+      } else if (cur) {
+        cur.els.push(el);
+      } else {
+        if (!groups.length) { groups.push({ id: "", els: [] }); cur = groups[0]; }
+        groups[0].els.push(el);
+      }
+    });
+
+    var switchTimer = null;
+    function show(id) {
+      var mk = document.getElementById("mask");
+      var animate = !!(mk && mk.classList.contains("on") && !mk.classList.contains("closing"));
+      function applyNow() {
+        groups.forEach(function (g) {
+          g.els.forEach(function (el) { el.style.display = (g.id === id) ? "" : "none"; });
+        });
+        // [S1/S2/S3] WE 属性面板只属于「背景与壁纸」，不能出现在组件等其它页
+        var wp = document.getElementById("weProps");
+        var wf = document.getElementById("weFrameBar");
+        if (id !== "s-bg") {
+          if (wp) wp.style.display = "none";
+          if (wf) wf.style.display = "none";
+        } else if (wp && wp.childElementCount) {
+          wp.style.display = "";
+        }
+        main.scrollTop = 0;
+      }
+      [].slice.call(nav.querySelectorAll("a")).forEach(function (a) {
+        a.classList.toggle("on", a.getAttribute("data-t") === id);
+      });
+      if (!animate) {
+        if (switchTimer) clearTimeout(switchTimer);
+        main.classList.remove("pnl-switching", "pnl-enter");
+        applyNow();
+        return;
+      }
+      if (switchTimer) clearTimeout(switchTimer);
+      main.classList.remove("pnl-enter");
+      main.classList.add("pnl-switching");
+      switchTimer = setTimeout(function () {
+        applyNow();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            main.classList.remove("pnl-switching");
+            main.classList.add("pnl-enter");
+            setTimeout(function () { main.classList.remove("pnl-enter"); }, 420);
+          });
+        });
+      }, 150);
+    }
+
+    nav.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[data-t]") : null;
+      if (!a) return;
+      e.preventDefault();
+      show(a.getAttribute("data-t"));
+    });
+
+    // 侧栏搜索过滤
+    var box = document.getElementById("pnlFilter");
+    if (box && !box.__on) {
+      box.__on = true;
+      box.addEventListener("input", function () {
+        var q = (box.value || "").trim().toLowerCase();
+        [].slice.call(nav.querySelectorAll("a")).forEach(function (a) {
+          a.style.display = (!q || a.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+        });
+      });
+    }
+
+    // 右上角关闭
+    var x = document.getElementById("pnlClose");
+    if (x && !x.__on) {
+      x.__on = true;
+      x.addEventListener("click", function () {
+        var c = document.getElementById("close");
+        if (c) c.click();
+      });
+    }
+
+    var first = (nav.querySelector("a.on") || nav.querySelector("a"));
+    if (first) show(first.getAttribute("data-t"));
+  }
+
+  function restoreDlConfig() {
+    try {
+      if (!window.chrome || !chrome.storage || !chrome.storage.local) return;
+      chrome.storage.local.get("spDownloader", function (r) {
+        var d = r && r.spDownloader;
+        if (!d) return;
+        var S = window.__sp && window.__sp.S;
+        if (!S) return;
+        if (typeof d.enabled === "boolean") S.dlEnabled = d.enabled;
+        if (d.type) S.dlType = d.type;
+        if (d.notify) S.dlNotify = d.notify;
+        if (d.threads) S.dlThreads = d.threads;
+        if (typeof d.dir === "string") S.dlDir = d.dir;
+        try {
+          var tg = document.querySelector('[data-k="dlEnabled"]');
+          if (tg) tg.classList.toggle("on", !!S.dlEnabled);
+        } catch (e) {}
+        try { window.__spRefreshDl && window.__spRefreshDl(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+      return { build: buildPanel, bindNav: bindPanelNav, restoreDl: restoreDlConfig };
+    }
+  };
+})();

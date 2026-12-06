@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.66 / build 878
+
+- 渐进式模块化：`extra.js` 从 3626 行降到约 1176 行，新增 `modules/`（registry、modes、weather、notes、hotkeys、search-prefix、ctx-menu、slideshow、bookmarks、dock-density、now-playing、we、settings）。
+- 模块协议：每个模块只定义 `SPModules.<name>.init(ctx)`，由 `app.js`/`extra.js` 注入依赖；模块顶部注释写清职责、依赖、对外 API。
+- 样式拆分：新增 `styles/style1.css`、`style2.css` 入口；样式三迁入 `styles/style3/base.css`、`material.css`；`modules/modes.js` 统一管理三套样式的 class 与卡片选中态。
+- 全量回归通过：12 个模块、三样式切换、设置面板 11 页、便签/快捷键/右键菜单/正在播放/WE 均正常，无 JS 错误。
+
 ## 2.43.65 / build 877
 
 - 修复 Monet 调色板缓存明暗写反：浅色主题的 vars 被存进 darkVars、深色存进 lightVars，导致设置侧栏深底深字；修正 `isLightNow` 判断。

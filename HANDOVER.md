@@ -1,0 +1,282 @@
+# StartPage 交接文档
+
+更新时间：2026-12-05
+
+## 1. 项目位置
+
+- 工作区：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
+- 扩展实际加载目录：`C:\Users\25039\Documents\StartPage`
+- 类型：Edge/Chrome Manifest V3，未打包扩展
+- 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
+- 仓库：https://github.com/xushengping666/startpage-newtab
+- 宿主：`SPBridge`，HTTP `http://127.0.0.1:6806`
+
+## 2. 当前状态
+
+- 版本：`2.43.65 / build 877`
+- 当前 HEAD：`be68d68`（release: v2.43.65）
+- GitHub 最新 Release：`v2.43.65`
+- `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
+- `v2.43.63` 未发布，相关改动已回滚
+- 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
+
+### 最近的重要修复
+
+- 2.43.24–2.43.59：设置面板/菜单/剪贴板/启动面板可读性；便签标签、脚本面板、示教向导取色；首屏入场；WE 启动链路；性能轮询
+- 2.43.60：Dock 点击动画被入场动画覆盖
+- 2.43.61：WE 交叉淡化缩短（画布 0.55s、静帧 1.15s→后续静止）
+- 2.43.64：回退到宿主封面时模糊压暗，避免竖版封面被裁成清晰局部
+- 2.43.65：修复 Monet 调色板缓存明暗写反（`isLightNow`）；`boot.js` 丢弃明暗不符的旧缓存
+
+## 3. 关键架构
+
+### 入口
+
+- `manifest.json`：MV3 清单、版本
+- `index.html`：页面骨架、内联基础样式、脚本入口
+- `boot.js`：首帧壁纸/主题前置（含 WE 启动帧选择）
+- `boot-theme.js`：首帧主题类，避免先深后浅
+
+### 核心
+
+- `app.js`：搜索、Dock、设置面板、播放器、时钟、壁纸、Monet 取色
+- `extra.js`：设置构建、主题、WE、菜单、下载、脚本、快捷方式；同时负责模块初始化
+- `background.js`：service worker
+
+### 模块协议（渐进式）
+
+`modules/` 下每个文件只做两件事：
+
+1. 在 `window.SPModules` 上注册 `{ init(ctx) }`；
+2. 通过 `init(ctx)` 返回本模块对外的 API（如 `{ load, reset }`、`{ render, bind }`）。
+
+`extra.js` 在 IIFE 顶部统一初始化：
+
+```js
+var MODULES = window.SPModules || {};
+var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : null;
+```
+
+调用点只通过 `modWeather.load(...)`、`modNotes.render()` 访问，模块不直接依赖 `extra.js` 的闭包。
+`index.html` 中模块脚本在 `app.js` 之后、`extra.js` 之前加载。
+
+已拆出：
+
+- `modules/modes.js`：样式一/二/三的状态类切换与样式卡片选中态（app.js 的 `applyMode` 委托给它）
+- `modules/weather.js`：天气（缓存、重试）
+- `modules/notes.js`：样式一/二常驻便签
+- `modules/hotkeys.js`：全局快捷键
+- `modules/search-prefix.js`：搜索前缀
+- `modules/ctx-menu.js`：Dock 图标右键菜单
+- `modules/slideshow.js`：壁纸轮播
+- `modules/bookmarks.js`：书签导入
+- `modules/dock-density.js`：Dock 密度 class
+- `modules/now-playing.js`：正在播放（SPlayer 胶囊/卡片、拖动、尺寸、设置项）
+- `modules/we.js`：Wallpaper Engine（列表、挂载、缓存帧、抓帧、属性面板、帧栏、频谱）
+- `modules/settings.js`：设置面板构建、卡片分组、页面导航、下载配置同步
+
+### 样式目录
+
+```text
+styles/
+  style1.css                 样式一专属覆盖层（入口已建，规则逐步迁入）
+  style2.css                 样式二专属覆盖层（body.mode-simple）
+  style3/
+    base.css                 原 ui-test.css（样式三基础布局）
+    material.css             原 ui-m3.css（样式三 Material）
+```
+
+加载顺序：`styles/style3/base.css` → `styles/style3/material.css` → `ui-glass.css`（样式一/二共用玻璃基座）→ `ui-final.css` → `styles/style1.css` → `styles/style2.css` → `glass-real.css` → `motion.css`。
+
+样式一/二目前仍共用 `ui-glass.css` 和 `ui-final.css`；专属规则迁移时只放各自文件，不要复制共用基座。
+
+待拆：
+
+- 样式一/二专属规则从 `ui-final.css` 迁入 `styles/style1.css`、`styles/style2.css`
+- `extra.js` 剩余的布局拖动、下载、启动核心
+- `app.js` 的取色/主题/背景/Dock（需先抽 core）
+
+当前行数（拆完设置面板后）：`app.js` 约 4614 行、`extra.js` 约 1176 行、`modules/settings.js` 约 549 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行。
+
+拆新模块时：
+
+- 顶部注释写职责、依赖的 `ctx` 字段、对外 API、调用方；
+- 模块只依赖 `ctx`，不要直接访问 `extra.js` 内部变量；
+- 在 `index.html` 加脚本、在 `extra.js` 顶部实例化、修改所有调用点；
+- 跑 `node --check`、两处 preflight，并做冒烟（模块、便签、快捷键、设置面板）。
+
+### 样式加载顺序
+
+```text
+ui-test.css
+ui-m3.css        ← 样式三
+ui-glass.css
+ui-player.css
+ui-contrast.css
+ui-search.css
+ui-dark.css
+ui-final.css     ← 大多数最终覆盖
+glass-real.css   ← 在 ui-final 之后
+motion.css       ← 最后
+```
+
+`ui-final.css` 不是最后加载；规则不生效时先查 `glass-real.css`、`motion.css` 和 DevTools 的获胜规则，不要继续叠 `!important`。
+
+### 状态与主题
+
+- 设置：`localStorage` 的 `startpage.v2`
+- 大对象（图片/视频）：IndexedDB
+- Monet 变量：`--monet-*`；玻璃变量：`--g-*`
+- 玻璃模式：`body:not(.glass-flat)` 实时模糊；`body.glass-flat` 半透明
+- 默认 `glassMode: "flat"`
+- 样式：style1（无 `ui-test`/`mode-simple`）、style2（`body.mode-simple`）、style3（`html.ui-test`）
+
+## 4. 设置面板
+
+```html
+<div class="mask" id="mask">
+  <div class="panel">
+    <aside class="pnl-side">…导航…</aside>
+    <main class="pnl-main" id="pnlMain">…内容…</main>
+  </div>
+</div>
+```
+
+- 导航：`#pnlNav`；内容区：`#pnlMain`
+- 设置项：`mkRow/mkRange/mkChoice/mkColor` 动态生成
+- 页面切换：`bindPanelNav()`
+- 侧栏配色由 `ui-glass.css` 的 `--g-surface-low`/`--g-variant` 决定；若侧栏深底深字，先查 `--monet-surface-low/high` 是否和当前明暗一致
+- 旧版 Monet 缓存可能明暗写反；2.43.65 起 `boot.js` 会按 `surface` 亮度丢弃不符的缓存；仍异常时清 `localStorage["sp.monet"]`
+
+## 5. WE 壁纸
+
+- 宿主列表：`GET http://127.0.0.1:6806/we/list`
+- 挂载：`window.__spMountWe(id)`
+- 渲染：`vendor/webwallgl.global.min.js`
+- 代码位置：`extra.js` 的 `Wallpaper Engine` 段
+
+### 启动帧行为（2.43.65）
+
+1. `boot.js` 依次选择启动静帧：`sp.we.bootMid` → `sp.we.bootFrame` → 宿主封面。
+2. 使用宿主封面时给 `html` 加 `sp-boot-cover`，`ui-final.css` 对 `::before` 做 `blur(28px) brightness(.72) scale(1.1)`，只作氛围底。
+3. `bootMid`/`bootFrame` 的 `Id` 必须等于当前 `S.weId`，否则视为不匹配。
+4. `__spMountWe` 会读取 IndexedDB 缓存帧设置 `weStage` 背景；画布 reveal 后 0.55s 淡入；旧帧 `#weFade` 0.4s 淡出。
+5. 揭示后约 6 秒 `weCapture` 抓帧，保存完整帧、中图和缩略图，并更新缓存。
+6. 启动静帧在 reveal 后 1200ms 移除。
+
+### 已知问题 / 可继续优化
+
+- 启动静帧（`bootMid`）和缓存帧（6 秒抓帧）可能是不同画面，启动时可能看到两次内容变化。
+- 2.43.63 曾尝试“揭示后 1.6 秒抓早期帧、5 秒抓帧不覆盖首帧、启动跳过缓存帧”，因启动泛白/两帧体验回滚；后续要改可参考该思路。
+- SPBridge 未启动时 `cover?id=...` 会 `ERR_CONNECTION_REFUSED`，WE 不可用；先启动 `host/SPBridge.exe`。
+- 大场景初始化会占用主线程；`whenIntroSettled` 只等搜索/时钟主视觉动画结束，避免和入场叠加。
+
+## 6. 入场动效
+
+- 首屏组：搜索/时钟/工具/Dock；关键帧在 `motion.css` 与 `index.html` 的 `tileIntro`
+- 动画只用独立 `translate`/`scale`/`opacity`，不要写 `transform`，否则会覆盖样式三居中与 Dock 弹簧
+- `body.intro` 生命周期：`extra.js` / `app.js` 共用 `__introDone`，3600ms 后移除
+- 便签/唱片机：`transition + @starting-style`，避免 `display:none` 切换时动画首帧闪出
+- Dock 点击：`.tile.press` 的 `tilebounce` 为 `!important`；点击时给 body 加 `intro-tiles-done` 让 `tileIntro` 退出
+- 动效清单：`docs/MOTION.md`
+
+## 7. 发布流程
+
+### 7.1 版本
+
+同步：
+
+- `manifest.json` 的 `version`
+- `index.html` 的 `build N`
+- `index.html` 资源查询：`app.js?v=N`、`extra.js?v=N`、`ui-final.css?v=N`、`boot-theme.js?v=N`、`motion.css?v=N`
+
+### 7.2 门禁
+
+```bash
+node tools/preflight.js
+```
+
+检查 JS 语法、版本/build、四个必需资源查询、临时诊断残留。
+
+### 7.3 打包
+
+发布 zip 白名单（不含 `HANDOVER.md`、`docs/`、`tools/`、`CHANGELOG.md`）：
+
+```text
+app.js background.js boot.js boot-theme.js dock.js extra.js menu.js motion.js ui-registry.js
+dock.css glass-real.css motion.css ui-*.css
+index.html manifest.json
+glass-noise.png icon*.png LICENSE README.md scripts.json .gitignore 一键安装.bat
+host/SPBridge.exe host/以管理员身份运行桥接.bat
+vendor/ previews/
+modules/ styles/
+```
+
+同时把 `host/SPBridge.exe` 复制为 `SPBridge-<ver>.exe` 作为单独资产。
+
+### 7.4 包内二次检查
+
+解压 zip 后检查：
+
+- `manifest.json` 版本
+- `index.html` build 与资源查询
+- `node --check` 包内 `app.js`/`extra.js`/`boot.js`
+- 无 `临时性能诊断` / `临时错误捕获` / `spErrBox`
+- 关键修复存在（必要时 grep）
+
+### 7.5 发布
+
+```bash
+git add <明确文件>            # 不要 git add -A，避免带上 HANDOVER.md
+git commit -m "release: vX.Y.Z (build N)"
+git push origin main
+git tag vX.Y.Z && git push origin vX.Y.Z
+gh release create vX.Y.Z StartPage-X.Y.Z.zip SPBridge-X.Y.Z.exe \
+  --title "vX.Y.Z · build N" --notes-file release.md
+```
+
+发布后下载校验：
+
+```bash
+gh release download vX.Y.Z -p "StartPage-X.Y.Z.zip" -D /tmp/check
+sha256sum /tmp/check/StartPage-X.Y.Z.zip
+```
+
+网络不通时走 7897 代理：`export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897`。
+
+## 8. 调试方法
+
+- 调试实例：`C:\tmp\edge-debug-profile`，启动 Edge 时必须用正斜杠路径 + 端口：
+
+```bash
+"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
+  --user-data-dir="C:/tmp/edge-debug-profile" \
+  --remote-debugging-port=9334 \
+  --no-first-run --no-default-browser-check about:blank
+```
+
+- 常用 CDP 脚本在 `C:\Users\25039\AppData\Local\Temp\sp-audit`（临时目录，不是仓库）
+- 页内诊断：F12 Console 读 `--monet-*`、`getComputedStyle`、`window.__spWeDebug()`
+- 取色缓存：`localStorage["sp.monet"]`；异常时删除后重载
+- 发布前必须重载扩展并确认页脚 build
+
+## 9. 已知容易踩的坑
+
+- `ui-final.css` 不是最后加载
+- 大量 `!important` 和 ID 选择器互相覆盖，改前查获胜规则
+- 扩展页强缓存；资源 query 必须随 build 更新
+- 删除代码前先 `git diff`，不要按标记截断到文件末尾（曾删掉 `extra.js` 外层闭包）
+- 发布前只检查源码不够，必须检查 zip 内文件
+- `extra.js`/`app.js` 的版本查询必须与 build 同步
+- Monet 调色板明暗缓存：`applyArgb` 的 `isLightNow` 必须是 `!isDark`（已修，勿回退）
+- `boot.js` 的启动帧/封面回退会影响首帧观感；改 WE 抓帧时同时测“启动两帧”和“封面竖图”
+- `HANDOVER.md` 不进入发布 zip，且不要用 `git add -A`
+
+## 10. 快速验证清单
+
+- [ ] 新标签页能打开，页脚 build 正确
+- [ ] 设置面板能打开，左侧导航每一项文字清晰
+- [ ] 样式一/二/三，取色开/关，浅色/深色下设置面板与菜单可读
+- [ ] 便签、唱片机入场不闪、不割裂
+- [ ] Dock 点击动画完整（`tilebounce`）
+- [ ] WE 启动：有本地帧时正常；无帧时封面模糊底；无 SPBridge 时提示/回退正常
