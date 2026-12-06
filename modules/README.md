@@ -19,6 +19,9 @@
 | `core.js` | 核心状态与存储（KEY/DEF/load/save/toast/syncGlobalDock） | 自执行，app.js 前 |
 | `component-template.js` | 新增组件模板（不加载，复制使用） | 不加载 |
 | `modes.js` | 样式一/二/三的 class 切换与样式卡片 | `app.js` |
+| `clock.js` | 时钟：时间/日期/农历、自动主题跨昼夜 | `app.js` |
+| `theme.js` | 主题：深浅色、前景色、字体、主题按钮 | `app.js`（FONTS 定义后） |
+| `search.js` | 搜索：前缀、联想、历史、聚焦虚化与每日引用 | `app.js` |
 | `weather.js` | 天气缓存与重试 | `extra.js` |
 | `notes.js` | 样式一/二常驻便签 | `extra.js` |
 | `notes-fab.js` | 样式三便签浮层（`#noteFab`） | 自执行，app.js 后 |
@@ -56,6 +59,9 @@ modules/weather.js
 modules/notes.js
 modules/hotkeys.js
 modules/search-prefix.js
+modules/clock.js
+modules/theme.js
+modules/search.js
 app.js
 modules/notes-fab.js
 modules/monet.js

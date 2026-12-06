@@ -14,100 +14,11 @@
     taobao: { n: "淘宝", u: "https://s.taobao.com/search?q=" },
     github: { n: "GitHub", u: "https://github.com/search?q=" }
   };
-  var PREFIX_ENG = { g: "google", gg: "google", b: "bing", bd: "baidu", z: "zhihu", tb: "taobao", gh: "github" };
-  var sugLabel = null;
-  function parseSearchPrefix(text) {
-    if (S && S.prefix === false) return null;
-    var raw = String(text || "").trim().replace(/^！/, "!");
-    var m = /^!\s*([a-zＡ-Ｚａ-ｚ]{1,8})([\s\S]*)$/i.exec(raw);
-    if (!m) return null;
-    var letters = m[1].replace(/[Ａ-Ｚａ-ｚ]/g, function (ch) {
-      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
-    }).toLowerCase();
-    var rest = m[2] || "";
-    // 取“最长且已知”的别名：!ghrust -> gh + rust，!grust -> g + rust
-    var alias = null;
-    for (var len = Math.min(letters.length, 3); len >= 1; len--) {
-      var a = letters.slice(0, len);
-      if (PREFIX_ENG[a]) { alias = a; break; }
-    }
-    if (!alias) return { alias: letters, engine: null, query: ((rest ? letters.slice(0) + rest : letters)).trim() };
-    var query = (letters.slice(alias.length) + rest).trim();
-    return { alias: alias, engine: PREFIX_ENG[alias], query: query };
-  }
-
-
-  function two(n) { return n < 10 ? "0" + n : "" + n; }
-
-  var _lastStamp = "";
-  var _seg = [], _lunarCache = { key: "", v: "" };
-
-  function renderClockText(txt) {
-    var el = document.getElementById("clock");
-    if (!S.blinkColon) { if (el.textContent !== txt) el.textContent = txt; _seg = []; return; }
-    var parts = txt.split(":");
-    if (_seg.length !== parts.length) {
-      el.innerHTML = "";
-      _seg = [];
-      parts.forEach(function (p, i) {
-        if (i) { var c = document.createElement("span"); c.className = "colon"; c.textContent = ":"; el.appendChild(c); }
-        var s = document.createElement("span"); s.textContent = p; el.appendChild(s); _seg.push(s);
-      });
-    } else {
-      parts.forEach(function (p, i) { if (_seg[i].textContent !== p) _seg[i].textContent = p; });
-    }
-  }
-
-  function paintClock() {
-    if (document.hidden) return;
-    var d = new Date(), h = d.getHours(), m = two(d.getMinutes());
-    var secPart = S.showSeconds ? (":" + two(d.getSeconds())) : "";
-    var txt = S.clock24
-      ? (two(h) + ":" + m + secPart)
-      : ((h % 12 || 12) + ":" + m + secPart + (h < 12 ? " AM" : " PM"));
-    var wd = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"][d.getDay()];
-    var lunar = S.showLunar ? lunarStr(d) : "";
-    var dateStr = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 · " + wd + (lunar ? " · " + lunar : "");
-    var stamp = txt + "|" + dateStr;
-    if (stamp !== _lastStamp) {
-      _lastStamp = stamp;
-      renderClockText(txt);
-      document.getElementById("date").textContent = dateStr;
-      var sc = document.getElementById("simpleClock");
-      if (sc) {
-        var st = sc.querySelector(".sc-time"), sd = sc.querySelector(".sc-date");
-        if (st) st.textContent = txt;
-        if (sd) sd.textContent = dateStr;
-      }
-      // 自动主题只在跨过昼夜分界时重算，避免每次时钟变化重复计算主题与写存储
-      if ((S.theme || "auto") === "auto") {
-        if (autoLight(h) !== document.body.classList.contains("light")) applyTheme();
-      }
-    }
-  }
-
-  function cnDayNum(n) {
-    var dg = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
-    if (n <= 0) return "";
-    if (n <= 10) return "初" + dg[n];
-    if (n < 20) return "十" + dg[n - 10];
-    if (n === 20) return "二十";
-    if (n < 30) return "廿" + dg[n - 20];
-    return "三十";
-  }
-
-  function lunarStr(d) {
-    var key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
-    if (_lunarCache.key === key) return _lunarCache.v;
-    try {
-      var mo = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { month: "long" }).format(d);
-      var dy = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { day: "numeric" }).format(d).replace(/[^0-9]/g, "");
-      var n = parseInt(dy, 10);
-      var out = mo + (n ? cnDayNum(n) : "");
-      _lunarCache = { key: key, v: out };
-      return out;
-    } catch (e) { return ""; }
-  }
+  // 时钟已拆到 modules/clock.js（2.43.72）；此处保留包装供调用点与 __sp 导出使用
+  var modClock = window.SPModules && window.SPModules.clock
+    ? window.SPModules.clock.init({ S: S, applyTheme: applyTheme, autoLight: autoLight })
+    : null;
+  function paintClock() { if (modClock) modClock.paint(); }
 
   var v = document.getElementById("bgvideo");
   var im = document.getElementById("bgimg");
@@ -786,6 +697,11 @@
     consolas: 'Consolas,Menlo,monospace'
   };
 
+  // 主题已拆到 modules/theme.js（2.43.72）；FONTS 就绪后再初始化
+  var modTheme = window.SPModules && window.SPModules.theme
+    ? window.SPModules.theme.init({ S: S, save: save, FONTS: FONTS, withReveal: withReveal })
+    : null;
+
   function sampleLum(el, rect) {
     return new Promise(function (res) {
       try {
@@ -889,77 +805,9 @@
     });
   }
 
-  function applyFont() {
-    var f = FONTS[S.font] || FONTS.system;
-    var w = S.clockWeight || 400;
-    document.documentElement.style.setProperty("--clock-font", f);
-    document.documentElement.style.setProperty("--clock-weight", w);
-    var sel = document.getElementById("fontSel");
-    if (sel && sel.value !== (S.font || "system")) sel.value = S.font || "system";
-    ["w300","w400","w600","w700"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.classList.toggle("on", String(w) === id.slice(1));
-    });
-  }
+  function applyFont() { if (modTheme) modTheme.applyFont(); }
 
-  function hexLum(hex) {
-    var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "");
-    if (!m) return 1;
-    var r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  }
-
-  function applyColors() {
-    var root = document.documentElement;
-    var any = false;
-    if (S.fgSearch) {
-      any = true;
-      root.style.setProperty("--fg-search", S.fgSearch);
-      root.style.setProperty("--fg-search-shadow", hexLum(S.fgSearch) > 0.6
-        ? "0 1px 3px rgba(0,0,0,.55), 0 0 10px rgba(0,0,0,.35)"
-        : "0 1px 3px rgba(255,255,255,.65), 0 0 10px rgba(255,255,255,.45)");
-    } else {
-      root.style.removeProperty("--fg-search");
-      root.style.removeProperty("--fg-search-shadow");
-    }
-    if (S.fgClock) {
-      any = true;
-      root.style.setProperty("--fg-clock", S.fgClock);
-      root.style.setProperty("--fg-clock-shadow", hexLum(S.fgClock) > 0.6
-        ? "0 2px 22px rgba(0,0,0,.35), 0 1px 4px rgba(0,0,0,.35)"
-        : "0 2px 24px rgba(255,255,255,.85), 0 1px 4px rgba(255,255,255,.6)");
-    } else {
-      root.style.removeProperty("--fg-clock");
-      root.style.removeProperty("--fg-clock-shadow");
-    }
-    if (S.fgBorder) {
-      document.documentElement.style.setProperty("--fg-border", S.fgBorder);
-      document.body.classList.add("custom-border");
-    } else {
-      document.documentElement.style.removeProperty("--fg-border");
-      document.body.classList.remove("custom-border");
-    }
-
-    document.body.classList.toggle("custom-fg", any);
-    var a = document.getElementById("cSearch");
-    if (a && S.fgSearch) a.value = S.fgSearch;
-    var b = document.getElementById("cClock");
-    if (b && S.fgClock) b.value = S.fgClock;
-    var sv = document.getElementById("cSearchVal");
-    if (sv) sv.textContent = S.fgSearch ? String(S.fgSearch).toUpperCase() : "自动";
-    var cv = document.getElementById("cClockVal");
-    if (cv) cv.textContent = S.fgClock ? String(S.fgClock).toUpperCase() : "自动";
-    var bv = document.getElementById("cBorderVal");
-    if (bv) bv.textContent = S.fgBorder ? String(S.fgBorder).toUpperCase() : "自动";
-    var bi = document.getElementById("cBorder");
-    if (bi && S.fgBorder) bi.value = S.fgBorder;
-    var b3 = document.getElementById("cBorderAuto");
-    if (b3) b3.classList.toggle("on", !S.fgBorder);
-    var b1 = document.getElementById("cSearchAuto");
-    if (b1) b1.classList.toggle("on", !S.fgSearch);
-    var b2 = document.getElementById("cClockAuto");
-    if (b2) b2.classList.toggle("on", !S.fgClock);
-  }
+  function applyColors() { if (modTheme) modTheme.applyColors(); }
 
   function applyHistoryLimit() {
     var lim = (S.historyLimit === undefined || S.historyLimit === null) ? 12 : S.historyLimit;
@@ -993,39 +841,9 @@
     if (rg && parseInt(rg.value, 10) !== v) rg.value = v;
   }
 
-  function autoLight(h) { return h >= 7 && h < 19; }
+  function autoLight(h) { return modTheme ? modTheme.autoLight(h) : (h >= 7 && h < 19); }
 
-  function applyTheme() {
-    setTimeout(function () { try { if (typeof paintThemeQuick === "function") paintThemeQuick(); } catch (e) {} }, 0);
-    var t = S.theme || "auto";
-    var light;
-    if (t === "light") light = true;
-    else if (t === "dark") light = false;
-    else if (t === "system") {
-      try { light = !window.matchMedia("(prefers-color-scheme: dark)").matches; }
-      catch (e) { light = false; }
-    } else { light = autoLight(new Date().getHours()); }
-    document.body.classList.toggle("light", light);
-    /* 同步兜底：目标明暗先落一整套语义色，保证揭示快照里的组件立刻变色 */
-    try {
-      var pal = light ? {
-        surface: "#FDF8FD", "surface-2": "#F3EDF7", "surface-3": "#ECE6F0",
-        "on-surface": "#1D1B20", "on-surface-variant": "#49454F",
-        primary: "#6750A4", "primary-container": "#EADDFF",
-        "on-primary-container": "#21005D", outline: "#79747E"
-      } : {
-        surface: "#1B1B1F", "surface-2": "#211F26", "surface-3": "#2B2930",
-        "on-surface": "#E6E0E9", "on-surface-variant": "#CAC4D0",
-        primary: "#D0BCFF", "primary-container": "#4A4458",
-        "on-primary-container": "#E8DEF8", outline: "#938F99"
-      };
-      var rs = document.documentElement.style;
-      Object.keys(pal).forEach(function (k) { rs.setProperty("--monet-" + k, pal[k]); });
-    } catch (e) {}
-    try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
-    try { setTimeout(function () { if (window.__reapplyMonet) window.__reapplyMonet(); }, 0); } catch (e) {}
-    try { if (window.chrome && chrome.storage && chrome.storage.local) chrome.storage.local.set({ spUi: { light: light } }); } catch (e) {}
-  }
+  function applyTheme() { if (modTheme) modTheme.applyTheme(); }
 
   // 跟随系统深浅色变化
   try {
@@ -1102,12 +920,7 @@
     });
     go(0);
   }
-  function paintThemeBtns() {
-    var map = { dark: "tDark", light: "tLight", auto: "tAuto", system: "tSys" };
-    ["tDark","tLight","tAuto","tSys"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.remove("on"); });
-    var el = document.getElementById(map[S.theme || "auto"]);
-    if (el) el.classList.add("on");
-  }
+  function paintThemeBtns() { if (modTheme) modTheme.paintThemeBtns(); }
 
   function paintEngine() { document.getElementById("engBtn").textContent = ENG[S.engine].n; }
 
@@ -2599,15 +2412,7 @@
     });
   }
 
-  function switchTheme(theme, el) {
-    if (S.theme === theme) return;
-    document.documentElement.classList.add("theme-switching");
-    setTimeout(function () { document.documentElement.classList.remove("theme-switching"); }, 900);
-    withReveal(el, function () {
-      S.theme = theme; save(); applyTheme(); paintThemeBtns();
-      try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
-    });
-  }
+  function switchTheme(theme, el) { if (modTheme) modTheme.switchTheme(theme, el); }
 
   (function bindModes() {
     var reg = window.SP_MODES || [];
@@ -2627,14 +2432,7 @@
   if (tSysEl) tSysEl.onclick = function () { switchTheme("system", tSysEl); };
 
   var quickThemeBtn = document.getElementById("themeBtn");
-  function paintThemeQuick() {
-    if (!quickThemeBtn) return;
-    var isLight = document.body.classList.contains("light");
-    quickThemeBtn.innerHTML = isLight
-      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/></svg>'
-      : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></svg>';
-    quickThemeBtn.title = isLight ? "切换到深色" : "切换到浅色";
-  }
+  function paintThemeQuick() { if (modTheme) modTheme.paintThemeQuick(); }
   if (quickThemeBtn) {
     quickThemeBtn.onclick = function () {
       var to = document.body.classList.contains("light") ? "dark" : "light";
@@ -3044,376 +2842,10 @@
     save(); render(); openPanel(true);
   };
 
-  var sugEl = document.getElementById("sug");
-  var qEl = document.getElementById("q");
-
-  /* 搜索聚焦：除搜索框与联想外全部虚化 */
-  var blurEl = document.createElement("div");
-  blurEl.className = "searchblur";
-  (document.querySelector(".ui") || document.body).appendChild(blurEl);
-  var quoteEl = document.createElement("div");
-  quoteEl.className = "searchquote";
-  blurEl.appendChild(quoteEl);
-  var QUOTES = [
-    ["生活不是等待风暴过去，而是学会在雨中跳舞。","维维安·格林"],
-    ["我们都在阴沟里，但仍有人仰望星空。","奥斯卡·王尔德"],
-    ["慢慢来，比较快。","木心"],
-    ["未经审视的生活不值得过。","苏格拉底"],
-    ["重要的不是知道得多，而是知道得真。","笛卡尔"],
-    ["真正的自由，是不被情绪牵着走。","爱比克泰德"],
-    ["种一棵树最好的时间是十年前，其次是现在。","谚语"],
-    ["所谓自由，就是被别人讨厌。","岸见一郎"],
-    ["一切伟大的行动和思想，都有一个微不足道的开始。","加缪"],
-    ["愿你走出半生，归来仍是少年。","佚名"],
-    ["我们唯一恐惧的，就是恐惧本身。","罗斯福"],
-    ["人生如逆旅，我亦是行人。","苏轼"],
-    ["长风破浪会有时，直挂云帆济沧海。","李白"],
-    ["纸上得来终觉浅，绝知此事要躬行。","陆游"],
-    ["博学之，审问之，慎思之，明辨之，笃行之。","《礼记》"],
-    ["路漫漫其修远兮，吾将上下而求索。","屈原"],
-    ["天下难事，必作于易；天下大事，必作于细。","老子"],
-    ["不积跬步，无以至千里；不积小流，无以成江海。","荀子"],
-    ["知之为知之，不知为不知，是知也。","孔子"],
-    ["己所不欲，勿施于人。","孔子"],
-    ["学而不思则罔，思而不学则殆。","孔子"],
-    ["君子坦荡荡，小人长戚戚。","孔子"],
-    ["天行健，君子以自强不息。","《周易》"],
-    ["非淡泊无以明志，非宁静无以致远。","诸葛亮"],
-    ["先天下之忧而忧，后天下之乐而乐。","范仲淹"],
-    ["海纳百川，有容乃大；壁立千仞，无欲则刚。","林则徐"],
-    ["横眉冷对千夫指，俯首甘为孺子牛。","鲁迅"],
-    ["我以我血荐轩辕。","鲁迅"],
-    ["自在飞花轻似梦，无边丝雨细如愁。","秦观"],
-    ["落霞与孤鹜齐飞，秋水共长天一色。","王勃"],
-    ["青山遮不住，毕竟东流去。","辛弃疾"],
-    ["众里寻他千百度，蓦然回首，那人却在灯火阑珊处。","辛弃疾"],
-    ["欲把西湖比西子，淡妆浓抹总相宜。","苏轼"],
-    ["夜阑卧听风吹雨，铁马冰河入梦来。","陆游"],
-    ["莫听穿林打叶声，何妨吟啸且徐行。","苏轼"],
-    ["竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。","苏轼"],
-    ["行到水穷处，坐看云起时。","王维"],
-    ["心之所向，素履以往；生如逆旅，一苇以航。","《诗经》化用"],
-    ["愿你成为自己的太阳，无需凭借谁的光。","佚名"],
-    ["把每一天活成最后一天，也别把今天活成末日。","佚名"],
-    ["与其抱怨黑暗，不如点亮一支蜡烛。","佚名"],
-    ["你若盛开，清风自来。","佚名"],
-    ["人生没有白走的路，每一步都算数。","佚名"],
-    ["所有的坚持，终将美好。","佚名"],
-    ["不必因為走得太慢而焦慮，重要的是不停下。","佚名"],
-    ["把喜欢的事做到极致，便是才华。","佚名"],
-    ["允许一切发生，也允许自己慢慢来。","佚名"],
-    ["别急，时间会替你筛掉不重要的东西。","佚名"],
-    ["愿你相对辛苦但绝对优秀。","佚名"],
-    ["做你喜欢的事，就不算在工作。","巴菲特"],
-    ["如果你知道自己要去哪里，全世界都会为你让路。","佚名"],
-    ["勇气不是没有恐惧，而是带着恐惧继续前行。","马克·吐温"],
-    ["成功的秘诀在于坚持到最后一分钟。","爱迪生"],
-    ["天才是百分之一的灵感加百分之九十九的汗水。","爱迪生"],
-    ["我思故我在。","笛卡尔"],
-    ["人生而自由，却无往不在枷锁之中。","卢梭"],
-    ["凡是过往，皆为序章。","莎士比亚"],
-    ["簡洁是终极的精致。","达·芬奇"],
-    ["把时间花在值得的人和事上。","佚名"],
-    ["不要因为走得太远，而忘记为什么出发。","纪伯伦"]
-  ];
-  var QUOTE_CACHE = "spQuoteDaily2";
-  function renderQuote(text, by) {
-    quoteEl.innerHTML = '“' + text + '”<span class="by">— ' + by + '</span>';
-  }
-  function todayKey() {
-    var n = new Date();
-    return n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate();
-  }
-  function localDaily() {
-    var now = new Date();
-    var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-    var q = QUOTES[((dayNum % QUOTES.length) + QUOTES.length) % QUOTES.length];
-    return { t: q[0], f: q[1] };
-  }
-  function showQuote() {
-    var key = todayKey();
-    var cached = null;
-    try { cached = JSON.parse(localStorage.getItem(QUOTE_CACHE) || "null"); } catch (e) {}
-    if (cached && cached.k === key && cached.t) { renderQuote(cached.t, cached.f || ""); return; }
-
-    var fallback = localDaily();
-    // 按日期隔天交替：一天名言，一天诗词
-    var now2 = new Date();
-    var dayNum2 = Math.floor(Date.UTC(now2.getFullYear(), now2.getMonth(), now2.getDate()) / 86400000);
-    var mode = ((dayNum2 % 2) + 2) % 2;      // 0 = 名言，1 = 诗词（隔天交替）
-    renderQuote(fallback.t, fallback.f);      // 先给本地兜底
-    if (mode === 0) {
-      try { localStorage.setItem(QUOTE_CACHE, JSON.stringify({ k: key, t: fallback.t, f: fallback.f, src: "local" })); } catch (e) {}
-      return;                                  // 名言日：不联网，直接用本地
-    }
-    fetch("https://v1.jinrishici.com/all.json", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j || !j.content) return;
-        var by = (j.author || "") + (j.origin ? "《" + j.origin + "》" : "");
-        renderQuote(j.content, by || "佚名");
-        try { localStorage.setItem(QUOTE_CACHE, JSON.stringify({ k: key, t: j.content, f: by })); } catch (e) {}
-      })
-      .catch(function () {});
-  }
-  function showSearchBlur() { showQuote(); blurEl.classList.add("on"); }
-  function hideSearchBlur() { blurEl.classList.remove("on"); }
-  qEl.addEventListener("focus", showSearchBlur);
-  qEl.addEventListener("blur", function () {
-    setTimeout(function () {
-      var a = document.activeElement;
-      if (a && a.closest && a.closest(".searchwrap")) return;
-      hideSearchBlur();
-    }, 160);
-  });
-  blurEl.addEventListener("mousedown", function (ev) { ev.preventDefault(); hideSearchBlur(); qEl.blur(); });
-  qEl.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { hideSearchBlur(); qEl.blur(); } });
-  var sf = document.getElementById("sf");
-  if (sf) sf.addEventListener("submit", function () { hideSearchBlur(); });
-  var sugItems = [], selIdx = -1, sugTimer = null, jsonpN = 0;
-
-  function hideSug() { sugEl.classList.remove("on"); sugItems = []; selIdx = -1; }
-
-  function pushHistory(q) {
-    var lim = (S.historyLimit === undefined || S.historyLimit === null) ? 12 : S.historyLimit;
-    if (!lim) return;
-    if (!q || q.length > 60) return;
-    S.history = (S.history || []).filter(function (x) { return x !== q; });
-    S.history.unshift(q);
-    S.history = S.history.slice(0, lim);
-    save();
-  }
-
-  function renderList(kind, list, q) {
-    sugItems = list.slice();
-    selIdx = -1;
-    if (!list.length) { hideSug(); return; }
-    var html = "";
-    if (kind === "history") {
-      html += '<div class="hd"><b>搜索历史</b><span class="clr" id="clrHis">清空</span></div>';
-    } else {
-      html += '<div class="hd"><b>搜索建议</b><span style="opacity:.6">' + (sugLabel || (S.engine === "baidu" ? "百度" : "必应")) + '</span></div>';
-    }
-    list.forEach(function (s, i) {
-      var t = s.replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; });
-      html += '<div class="it" data-i="' + i + '"><span class="tx">' + t + '</span>' +
-              (kind === "history" ? '<span class="rm" data-rm="' + i + '">&#10005;</span>' : '') + '</div>';
-    });
-    sugEl.innerHTML = html;
-    sugEl.classList.add("on");
-    var clr = document.getElementById("clrHis");
-    if (clr) clr.onclick = function (ev) { ev.stopPropagation(); S.history = []; save(); hideSug(); };
-    Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el) {
-      el.onclick = function (ev) {
-        if (ev.target.dataset && ev.target.dataset.rm !== undefined) {
-          var i = parseInt(ev.target.dataset.rm, 10);
-          S.history.splice(i, 1); save();
-          if (S.history.length) renderList("history", S.history, ""); else hideSug();
-          ev.stopPropagation();
-          return;
-        }
-        var v = sugItems[parseInt(el.dataset.i, 10)];
-        qEl.value = v;
-        hideSug();
-        doSearch(v);
-      };
-    });
-  }
-
-  function jsonp(url, cb, cs) {
-    var name = "__sp_cb" + (++jsonpN);
-    var sc = document.createElement("script");
-    var done = false;
-    function cleanup() {
-      if (done) return; done = true;
-      try { delete window[name]; } catch (e) { window[name] = undefined; }
-      if (sc.parentNode) sc.parentNode.removeChild(sc);
-    }
-    window[name] = function (d) { cleanup(); cb(d); };
-    sc.charset = cs || "utf-8";
-    sc.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "cb=" + name;
-    sc.onerror = function () { cleanup(); cb(null); };
-    document.body.appendChild(sc);
-    setTimeout(function () { if (!done) { cleanup(); cb(null); } }, 2500);
-  }
-
-  function applySug(list, q) {
-    var raw = qEl.value.trim();
-    var cur = parseSearchPrefix(raw);
-    var curQ = cur ? cur.query : raw;
-    if (curQ !== q) return;
-    sugLabel = cur ? (cur.engine ? ENG[cur.engine].n : "未知前缀 !" + cur.alias) : null;
-    list = (list || []).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
-    if (!list.length) { hideSug(); return; }
-    renderList("sug", list.slice(0, 8), q);
-  }
-
-  function tryJson(urls) {
-    var i = 0;
-    function step() {
-      if (i >= urls.length) return Promise.reject(new Error("all-failed"));
-      var u = urls[i++];
-      return fetch(u, { credentials: "omit", cache: "no-store" })
-        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
-        .then(function (t) { if (!t || t.length < 2) throw new Error("empty"); return t; })
-        .catch(function (err) { console.warn("[联想] 失败:", u, err && err.message); return step(); });
-    }
-    return step();
-  }
-
-  function parseBing(txt) {
-    try {
-      var d = JSON.parse(txt);
-      if (Array.isArray(d) && Array.isArray(d[1])) return d[1];
-      if (d && d.AS && d.AS.Results) {
-        var out = [];
-        d.AS.Results.forEach(function (r) {
-          (r.Suggests || []).forEach(function (x) { if (x && x.Txt) out.push(x.Txt); });
-        });
-        return out;
-      }
-    } catch (e) {}
-    var m = /\["([\s\S]*)"\]/.exec(txt);
-    return [];
-  }
-
-  function parseBaiduJson(txt) {
-    try {
-      var d = JSON.parse(txt);
-      if (d && Array.isArray(d.g)) return d.g.map(function (x) { return x.q; }).filter(Boolean);
-      if (d && Array.isArray(d.s)) return d.s;
-    } catch (e) {}
-    return [];
-  }
-
-  function parseBaiduGbk(txt) {
-    var m = /s\s*:\s*(\[[\s\S]*?\])/.exec(txt || "");
-    if (!m) return [];
-    try { return JSON.parse(m[1]); } catch (e) { return []; }
-  }
-
-  function fetchSuggest(q) {
-    var pfSug = parseSearchPrefix(qEl.value.trim());
-    var engineNow = (pfSug && pfSug.engine) ? pfSug.engine : S.engine;
-    var isBaidu = (engineNow === "baidu");
-    var isExt = !!(window.chrome && chrome.runtime && chrome.runtime.id);
-
-    if (!isExt) {
-      // 普通网页：JSONP 可用
-      var url = isBaidu
-        ? "https://suggestion.baidu.com/su?wd=" + encodeURIComponent(q)
-        : "https://api.bing.com/qsonhs.aspx?type=cb&q=" + encodeURIComponent(q);
-      jsonp(url, function (d) {
-        var list = [];
-        if (d) {
-          if (isBaidu) { list = d.s || []; }
-          else if (d.AS && d.AS.Results) {
-            d.AS.Results.forEach(function (r) {
-              (r.Suggests || []).forEach(function (x) { if (x && x.Txt) list.push(x.Txt); });
-            });
-          }
-        }
-        applySug(list, q);
-      }, isBaidu ? "gbk" : "utf-8");
-      return;
-    }
-
-    // 扩展环境：fetch 多端点兜底
-    var urls = isBaidu
-      ? [
-          "https://www.baidu.com/sugrec?prod=pc&wd=" + encodeURIComponent(q),
-          "https://suggestion.baidu.com/su?wd=" + encodeURIComponent(q) + "&json=1",
-          "https://cn.bing.com/osjson.aspx?query=" + encodeURIComponent(q)
-        ]
-      : [
-          "https://cn.bing.com/osjson.aspx?query=" + encodeURIComponent(q),
-          "https://api.bing.com/osjson.aspx?query=" + encodeURIComponent(q),
-          "https://www.bing.com/osjson.aspx?query=" + encodeURIComponent(q),
-          "https://www.baidu.com/sugrec?prod=pc&wd=" + encodeURIComponent(q)
-        ];
-
-    tryJson(urls).then(function (txt) {
-      var list = isBaidu ? parseBaiduJson(txt) : parseBing(txt);
-      if (!list.length) list = parseBaiduJson(txt).length ? parseBaiduJson(txt) : parseBing(txt);
-      applySug(list, q);
-    }).catch(function () {
-      console.warn("[联想] 所有端点均失败");
-      hideSug();
-    });
-  }
-
-  function doSearch(q) {
-    q = (q || "").trim();
-    if (!q) return;
-    if (/^[!！]/.test(q) && S.prefix === false && /^[!！]\s*[a-z]/i.test(q)) {
-      toast("搜索前缀已关闭：设置 → 交互 → 搜索前缀");
-    }
-    var pf = parseSearchPrefix(q);
-    if (pf) {
-      if (!pf.engine) { toast("未知前缀 !" + pf.alias); q = pf.query; }
-      else {
-        if (!pf.query) { toast("前缀 !" + pf.alias + " 后面要加搜索词"); return; }
-        pushHistory(pf.query);
-        location.href = ENG[pf.engine].u + encodeURIComponent(pf.query);
-        return;
-      }
-    }
-    pushHistory(q);
-    if (/^https?:\/\//i.test(q)) { location.href = q; return; }
-    if (/^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(q) && q.indexOf(" ") < 0) { location.href = "https://" + q; return; }
-    location.href = ENG[S.engine].u + encodeURIComponent(q);
-  }
-
-  qEl.addEventListener("focus", function () {
-    if (!qEl.value.trim() && (S.history || []).length) renderList("history", S.history, "");
-  });
-
-  qEl.addEventListener("input", function () {
-    clearTimeout(sugTimer);
-    var raw = qEl.value.trim();
-    if (!raw) {
-      if ((S.history || []).length) renderList("history", S.history, ""); else hideSug();
-      return;
-    }
-    var pf2 = parseSearchPrefix(raw);
-    var engBtn = document.getElementById("engBtn");
-    if (engBtn) {
-      if (pf2 && pf2.engine) { engBtn.textContent = ENG[pf2.engine].n; engBtn.style.color = ""; }
-      else if (pf2) { engBtn.textContent = "!" + pf2.alias + "?"; engBtn.style.color = "#ff8f8f"; }
-      else if (/^[!！]/.test(raw) && S.prefix === false) { engBtn.textContent = "前缀已关"; engBtn.style.color = "#ff8f8f"; }
-      else { engBtn.textContent = ENG[S.engine].n; engBtn.style.color = ""; }
-    }
-    var q = pf2 ? pf2.query : raw;
-    if (!q) { hideSug(); return; }
-    sugTimer = setTimeout(function () { fetchSuggest(q); }, 220);
-  });
-
-  qEl.addEventListener("blur", function () { setTimeout(hideSug, 160); });
-
-  qEl.addEventListener("keydown", function (e) {
-    if (!sugEl.classList.contains("on") || !sugItems.length) return;
-    if (e.key === "ArrowDown") { e.preventDefault(); selIdx = Math.min(selIdx + 1, sugItems.length - 1); mark(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); selIdx = Math.max(selIdx - 1, -1); mark(); }
-    else if (e.key === "Enter" && selIdx >= 0) {
-      e.preventDefault();
-      var v = sugItems[selIdx];
-      var pfEnter = parseSearchPrefix(qEl.value);
-      qEl.value = pfEnter ? ("!" + pfEnter.alias + " " + v) : v;
-      hideSug();
-      doSearch(qEl.value);
-    }
-    function mark() {
-      Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el, i) {
-        el.classList.toggle("sel", i === selIdx);
-      });
-    }
-  });
-
-  document.getElementById("sf").onsubmit = function (e) {
-    e.preventDefault();
-    hideSug();
-    doSearch(qEl.value);
-  };
+  // 搜索已拆到 modules/search.js（2.43.72）
+  var modSearch = window.SPModules && window.SPModules.search
+    ? window.SPModules.search.init({ S: S, save: save, toast: toast, ENG: ENG })
+    : null;
 
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && /^s$/i.test(e.key) && !e.altKey) {
@@ -3433,8 +2865,8 @@
       return !!(c && c.classList.contains("on"));
     })();
     var _interactive = _ae && /^(BUTTON|A)$/.test(_ae.tagName);
-    if ((e.key === "/" || e.code === "Space" || e.key === " ") && !_typing && !_panelOn && !_menuOn && !_clipOn && _ae !== qEl && !_interactive) {
-      e.preventDefault(); qEl.focus();
+    if ((e.key === "/" || e.code === "Space" || e.key === " ") && !_typing && !_panelOn && !_menuOn && !_clipOn && _ae !== document.getElementById("q") && !_interactive) {
+      e.preventDefault(); document.getElementById("q").focus();
     }
     if (e.key === "Escape") {
       closePanel();

@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.72 / build 884
+
+- 继续拆分 `app.js`：3615 → 约 3047 行，新增 `modules/clock.js`（时间/日期/农历、自动主题跨昼夜）、`modules/theme.js`（深浅色/前景色/字体/主题按钮）、`modules/search.js`（前缀/联想/历史/聚焦虚化与每日引用）。
+- `app.js` 保留同名包装函数与调用点，`__sp` 导出不变；模块通过 `init(ctx)` 注入 `S`/`save`/`toast`/`ENG`/`FONTS`/`withReveal`。
+- 新增模块均提供 `debug()`，`__spDebug().moduleDebug` 可查看时钟文本、主题状态、搜索历史。
+- 验证：时钟 12/24 小时、冒号、农历；主题深浅色、前景色、字体、switchTheme；搜索前缀、历史列表/清空、聚焦虚化；全量回归 18 项通过，无 JS 错误。
+
 ## 2.43.71 / build 883
 
 - 扩展接口：`SPModules.register/get/list`；模块可带 `meta`、`init(ctx)`、`debug()`，`__spDebug().moduleDebug` 会汇总各模块调试信息。
