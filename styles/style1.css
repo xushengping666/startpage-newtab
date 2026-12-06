@@ -3,10 +3,40 @@
  *
  * 现状：
  * - 样式一不加 body/html 状态类（html 不含 ui-test，body 不含 mode-simple）；
- * - 大量规则仍共用 ui-glass.css（玻璃基座）和 ui-final.css（最终覆盖）。
+ * - 与样式二共用 ui-glass.css 玻璃基座和 ui-final.css 的共用规则；
+ * - 从 ui-final.css 迁入的 [S1] 规则集中在本文件，加载在 ui-final 之后。
  *
  * 迁移约定：
- * - 只放“只属于样式一”的规则；选择器请带 `html:not(.ui-test):not(.mode-simple)`；
- * - 与样式二共用的玻璃基座继续留在 ui-glass.css，不要复制；
- * - 本文件在 ui-final.css 之后加载，用于逐步接管样式一专属覆盖。
+ * - 只放“只属于样式一”的规则；选择器请带 `body:not(.mode-simple)`；
+ * - 与样式二共用的基座继续留在 ui-glass.css，不要复制；
+ * - 新增样式一规则也写在这里，不要再散落回 ui-final。
  */
+
+/* ---- 从 ui-final.css 迁入的 [S1] 规则 ---- */
+
+/* [S1] 样式一 Dock 更紧凑；样式二/三不要用 */
+html:not(.ui-test) body:not(.mode-simple) #dock {
+  padding: 9px 13px !important;
+  gap: var(--dock-gap, 6px) !important;
+  border-radius: 22px !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon,
+html:not(.ui-test) body:not(.mode-simple) #dock .morebtn,
+html:not(.ui-test) body:not(.mode-simple) #dock .addbtn {
+  width: var(--dock-icon-size, 50px) !important;
+  height: var(--dock-icon-size, 50px) !important;
+  flex: 0 0 var(--dock-icon-size, 50px) !important;
+  border-radius: 14px !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon img {
+  width: 82% !important;
+  height: 82% !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon { font-size: 19px !important; }
+
+/* [S1] Dock 间距随图标尺寸放大，避免悬停放大时重叠 */
+html:not(.ui-test) body:not(.mode-simple) #dock.dock {
+  gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.28)) !important;
+  row-gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.20)) !important;
+  padding: calc(var(--dock-icon-size, 50px) * 0.18 + 8px) !important;
+}

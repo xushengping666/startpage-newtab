@@ -3,10 +3,42 @@
  *
  * 现状：
  * - 样式二通过 body.mode-simple 区分；
- * - 与样式一共用 ui-glass.css 玻璃基座，差异规则目前仍散落在 ui-final.css。
+ * - 与样式一共用 ui-glass.css 玻璃基座和 ui-final.css 的共用规则；
+ * - 从 ui-final.css 迁入的 [S2] 规则集中在本文件，加载在 ui-final 之后。
  *
  * 迁移约定：
  * - 只放“只属于样式二”的规则；选择器请带 `body.mode-simple`；
  * - 与样式一共用的基座继续留在 ui-glass.css，不要复制；
- * - 本文件在 ui-final.css 之后加载，用于逐步接管样式二专属覆盖。
+ * - 新增样式二规则也写在这里，不要再散落回 ui-final。
  */
+
+/* ---- 从 ui-final.css 迁入的 [S2] 规则 ---- */
+
+/* 会话胶囊在样式二隐藏 */
+body.mode-simple .sesswrap {
+  display: none !important;
+}
+
+/* [S2] 样式二 Dock 独立尺寸；样式一/三不要用 */
+html body.mode-simple #dock { gap: var(--dock-gap-2, 7px) !important; }
+html body.mode-simple #dock .tile .icon,
+html body.mode-simple #dock .morebtn,
+html body.mode-simple #dock .addbtn {
+  width: var(--dock-icon-size-2, 50px) !important;
+  height: var(--dock-icon-size-2, 50px) !important;
+  flex: 0 0 var(--dock-icon-size-2, 50px) !important;
+}
+
+/* [S2] 样式二不显示样式一的浮层便签；九宫格的便签走 openQuick("note") */
+html body.mode-simple #notes,
+html body.mode-simple #notes.on.on { display: none !important; }
+
+/* [S2] 样式二保留搜索框剪切板按钮；只隐藏播放器挂件 */
+body.mode-simple #clipBtn { display: grid !important; }
+
+/* [S2] Dock 间距随样式二图标尺寸放大，避免悬停放大时重叠 */
+html:not(.ui-test) body.mode-simple #dock.dock {
+  gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.28)) !important;
+  row-gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.20)) !important;
+  padding: calc(var(--dock-icon-size-2, 50px) * 0.18 + 8px) !important;
+}

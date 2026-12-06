@@ -7,13 +7,7 @@
  * [ALL]    所有样式共用
  */
 /* 最终搜索框：只按 body.light 决定，不再被莫奈/其他层覆盖 */
-html.ui-test body:not(.light):not(.search-outline) form.search {
-  background: rgba(43, 41, 48, .94) !important;
-  border: 1px solid rgba(244, 239, 244, .16) !important;
-  backdrop-filter: blur(24px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 html body:not(.light):not(.search-outline) form.search input {
   color: #F4EFF4 !important;
   -webkit-text-fill-color: #F4EFF4 !important;
@@ -26,16 +20,9 @@ html body:not(.light):not(.search-outline) form.search input::placeholder {
 }
 html body:not(.light):not(.search-outline) form.search .eng { color: #D0BCFF !important; }
 html body:not(.light):not(.search-outline) form.search .clipbtn { color: rgba(244,239,244,.62) !important; }
-html.ui-test body:not(.light):not(.search-outline) form.search:focus-within {
-  border-color: #D0BCFF !important;
-  box-shadow: 0 0 0 2px rgba(208,188,255,.22), 0 12px 34px rgba(0,0,0,.28) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
-html.ui-test body.light:not(.search-outline) form.search {
-  background: rgba(244, 239, 244, .94) !important;
-  border: 1px solid rgba(29, 27, 32, .12) !important;
-  box-shadow: 0 12px 30px rgba(10,8,20,.16) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 html body.light:not(.search-outline) form.search input {
   color: #1D1B20 !important;
   -webkit-text-fill-color: #1D1B20 !important;
@@ -148,42 +135,15 @@ html body.light.search-outline form#sf .eng { color:#FFFFFF !important; text-sha
 html body.light.search-outline form#sf .clipbtn { color:rgba(255,255,255,.8)!important; }
 
 /* 样式三 chips 最后一层保证 */
-html.ui-test body:not(.light):not(.mode-simple) .center .date {
-  background: #2B2930 !important;
-  color: #E6E0E9 !important;
-  border: 1px solid rgba(230,224,233,.22) !important;
-}
-html.ui-test body:not(.light):not(.mode-simple) .center #weather {
-  background: #35313B !important;
-  color: #D5D0DA !important;
-  border: 1px solid rgba(230,224,233,.18) !important;
-}
-html.ui-test body.light:not(.mode-simple) .center .date {
-  background: #F1EFF2 !important;
-  color: #1D1B20 !important;
-  border: 1px solid rgba(29,27,32,.10) !important;
-}
-html.ui-test body.light:not(.mode-simple) .center #weather {
-  background: #E7E5E8 !important;
-  color: #49454F !important;
-  border: 1px solid rgba(29,27,32,.08) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 深色天气 chip：文字与子元素强制高对比 */
-html.ui-test body:not(.light) #weather,
-html.ui-test body:not(.light) #weather * {
-  color: #E6E0E9 !important;
-  -webkit-text-fill-color: #E6E0E9 !important;
-  text-shadow: none !important;
-  opacity: 1 !important;
-}
-html.ui-test body:not(.light) #weather {
-  background: #35313B !important;
-  border: 1px solid rgba(230,224,233,.22) !important;
-}
-html.ui-test body:not(.light) #weather::before {
-  color: rgba(230,224,233,.65) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 音量条跟随主色，和播放进度一致 */
 html body .np .vol input[type=range],
@@ -218,46 +178,18 @@ html body.light.search-outline form#sf .clipbtn {
 }
 
 /* 深色 chips 前缀文字提亮 */
-html.ui-test body:not(.light) .center .date::before {
-  color: rgba(230, 224, 233, .62) !important;
-}
-html.ui-test body:not(.light) .center #weather::before {
-  color: rgba(230, 224, 233, .62) !important;
-}
-html.ui-test body.light .center .date::before {
-  color: rgba(29, 27, 32, .45) !important;
-}
-html.ui-test body.light .center #weather::before {
-  color: rgba(29, 27, 32, .42) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* chips 跟随莫奈色（深浅同规则，变量本身已分 scheme） */
-html.ui-test body.light:not(.mode-simple) .center .date,
-html.ui-test body:not(.light):not(.mode-simple) .center .date {
-  background: var(--monet-primary-container) !important;
-  color: var(--monet-on-primary-container) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
-}
-html.ui-test body.light:not(.mode-simple) .center #weather,
-html.ui-test body:not(.light):not(.mode-simple) .center #weather {
-  background: var(--monet-secondary-container) !important;
-  color: var(--monet-on-secondary-container) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline) 24%, transparent) !important;
-}
-html.ui-test body.light:not(.mode-simple) .center .date::before,
-html.ui-test body:not(.light):not(.mode-simple) .center .date::before,
-html.ui-test body.light:not(.mode-simple) .center #weather::before,
-html.ui-test body:not(.light):not(.mode-simple) .center #weather::before {
-  color: color-mix(in srgb, currentColor 62%, transparent) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 天气 chip 与日期 chip 完全同一套色 */
-html.ui-test body.light:not(.mode-simple) .center #weather,
-html.ui-test body:not(.light):not(.mode-simple) .center #weather {
-  background: var(--monet-primary-container) !important;
-  color: var(--monet-on-primary-container) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 深色联想框：深底浅字，最后覆盖 */
 html body:not(.light) .sug {
@@ -569,9 +501,7 @@ body.light .panel {
   pointer-events: none;
   z-index: 0;
 }
-html.ui-test body .mask::before {
-  background: rgba(0, 0, 0, .40);
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 .mask .panel {
   position: relative;
   z-index: 1;
@@ -612,9 +542,7 @@ html:not(.ui-test) .sesswrap {
 .sesswrap {
   display: inline-flex !important;
 }
-body.mode-simple .sesswrap {
-  display: none !important;
-}
+/* [S2] 样式二规则已迁入 styles/style2.css */
 
 /* 启动遮罩：等 UI 就绪后统一淡出，避免首帧零件跳入 */
 .boot-veil {
@@ -1092,42 +1020,15 @@ body.glass-flat .clippanel {
   border-color: var(--sfg-line) !important;
 }
 
-/* [S1] 样式一 Dock 更紧凑；样式二/三不要用 */
-html:not(.ui-test) body:not(.mode-simple) #dock {
-  padding: 9px 13px !important;
-  gap: var(--dock-gap, 6px) !important;
-  border-radius: 22px !important;
-}
-html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon,
-html:not(.ui-test) body:not(.mode-simple) #dock .morebtn,
-html:not(.ui-test) body:not(.mode-simple) #dock .addbtn {
-  width: var(--dock-icon-size, 50px) !important;
-  height: var(--dock-icon-size, 50px) !important;
-  flex: 0 0 var(--dock-icon-size, 50px) !important;
-  border-radius: 14px !important;
-}
-html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon img {
-  width: 82% !important;
-  height: 82% !important;
-}
-html:not(.ui-test) body:not(.mode-simple) #dock .tile .icon { font-size: 19px !important; }
+/* [S1] 样式一 Dock 规则已迁入 styles/style1.css */
 
 /* 样式三：WE 壁纸时去掉底部装饰性紫色/浅色雾层 */
-html.ui-test body[data-bg-mode="we"]::before {
-  background: none !important;
-  opacity: 0 !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 样式三 Dock 独立尺寸 */
-html.ui-test body #dock { gap: var(--dock-gap-3, 8px) !important; }
-html.ui-test body #dock .tile .icon,
-html.ui-test body #dock .morebtn,
-html.ui-test body #dock .addbtn {
-  width: var(--dock-icon-size-3, 50px) !important;
-  height: var(--dock-icon-size-3, 50px) !important;
-  flex: 0 0 var(--dock-icon-size-3, 50px) !important;
-}
-html.ui-test body #dock .tile .icon img { width: 82% !important; height: 82% !important; }
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 浅色设置面板：强制可读文字，避免沿用深色 Monet on-surface */
 body.light .panel,
@@ -1224,15 +1125,7 @@ html body #dock .addbtn {
 .we-prop-section > summary::before { content: "▾ "; opacity: .7; }
 .we-prop-section:not([open]) > summary::before { content: "▸ "; }
 
-/* [S2] 样式二 Dock 独立尺寸；样式一/三不要用 */
-html body.mode-simple #dock { gap: var(--dock-gap-2, 7px) !important; }
-html body.mode-simple #dock .tile .icon,
-html body.mode-simple #dock .morebtn,
-html body.mode-simple #dock .addbtn {
-  width: var(--dock-icon-size-2, 50px) !important;
-  height: var(--dock-icon-size-2, 50px) !important;
-  flex: 0 0 var(--dock-icon-size-2, 50px) !important;
-}
+/* [S2] 样式二 Dock 规则已迁入 styles/style2.css */
 
 /* 设置关闭按钮：圆形内真正居中，压过 .panel button 的通用内边距 */
 .panel .pnl-x,
@@ -1355,164 +1248,53 @@ html:not(.ui-test) body:not(.light).glass-flat #notes textarea {
 
 
 /* [S3] 便签：Material 3 卡片，不要影响样式一/二 */
-html.ui-test body:not(.mode-simple) #notes {
-  background: color-mix(in srgb, var(--monet-surface, #fdf8fd) 96%, transparent) !important;
-  color: var(--monet-on-surface, #1d1b20) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 16%, transparent) !important;
-  border-radius: 28px !important;
-  box-shadow: 0 20px 48px rgba(0,0,0,.16) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html.ui-test body:not(.mode-simple):not(.light) #notes {
-  background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 96%, transparent) !important;
-  color: var(--monet-on-surface, #e6e0e9) !important;
-  border-color: color-mix(in srgb, var(--monet-outline, #938f99) 22%, transparent) !important;
-  box-shadow: 0 20px 48px rgba(0,0,0,.34) !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-title {
-  color: var(--monet-on-surface-variant, #49454f) !important;
-  letter-spacing: .6px;
-}
-html.ui-test body:not(.mode-simple) #notes .note-tabs {
-  gap: 3px; padding: 3px; border-radius: 999px;
-  background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 6%, transparent) !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-tab {
-  border: 0 !important; border-radius: 999px !important;
-  padding: 5px 10px !important;
-  color: var(--monet-on-surface-variant, #49454f) !important;
-  background: transparent !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary-container, #eaddff) !important;
-  color: var(--monet-on-primary-container, #21005d) !important;
-  border: 0 !important;
-}
-html.ui-test body:not(.mode-simple) #notes textarea {
-  color: var(--monet-on-surface, #1d1b20) !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important; box-shadow: none !important;
-}
-html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: var(--monet-on-surface-variant, #49454f) !important; opacity: .7; }
-html.ui-test body:not(.mode-simple) #notes .note-grip { background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 18%, transparent) !important; }
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [S3] 便签：浅色 Monet 染色 + 横向胶囊标签 */
-html.ui-test body:not(.mode-simple) #notes {
-  background: color-mix(
-    in srgb,
-    var(--monet-surface, #fdf8fd) 78%,
-    var(--monet-primary-container, #eaddff) 22%
-  ) !important;
-  color: var(--monet-on-surface, #1d1b20) !important;
-  border-radius: 24px !important;
-  overflow: hidden !important;
-  box-shadow: 0 16px 40px rgba(20,12,36,.16) !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-bar {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 8px !important;
-  padding: 0 4px 8px !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-title {
-  flex: 0 0 auto !important; white-space: nowrap !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-tabs {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  flex: 1 1 auto !important;
-  width: auto !important; height: auto !important;
-  gap: 3px !important; padding: 3px !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 7%, transparent) !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-tab {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  width: auto !important; height: auto !important;
-  white-space: nowrap !important;
-  writing-mode: horizontal-tb !important;
-  padding: 5px 9px !important;
-  border: 0 !important; border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--monet-on-surface-variant, #49454f) !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary, #6750a4) !important;
-  color: var(--monet-on-primary, #ffffff) !important;
-  border: 0 !important;
-}
-html.ui-test body:not(.mode-simple) #notes textarea {
-  width: 100% !important;
-  height: 120px !important;
-  margin-top: 6px !important;
-  background: transparent !important;
-  background-image: none !important;
-}
-html.ui-test body:not(.mode-simple) #notes .pin {
-  flex: 0 0 auto !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
-html.ui-test body.light:not(.mode-simple) #notes {
-  background: color-mix(in srgb, #fffdfa 80%, var(--monet-primary-container, #eaddff) 20%) !important;
-  color: #1d1b20 !important;
-}
-html.ui-test body.light:not(.mode-simple) #notes .note-title { color: #5f5a66 !important; }
-html.ui-test body.light:not(.mode-simple) #notes .note-tab { color: #5f5a66 !important; }
-html.ui-test body.light:not(.mode-simple) #notes .note-tab.on { color: var(--monet-on-primary, #fff) !important; }
-html.ui-test body.light:not(.mode-simple) #notes textarea { color: #1d1b20 !important; }
-html.ui-test body.light:not(.mode-simple) #notes textarea::placeholder { color: #827a86 !important; }
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary-container, #eaddff) !important;
-  color: var(--monet-on-primary-container, #21005d) !important;
-}
-html.ui-test body:not(.light):not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary-container, #4a4458) !important;
-  color: var(--monet-on-primary-container, #e8def8) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* 样式三宽屏下曾被 flex row 横排，强制纵向卡片 */
-html.ui-test body:not(.mode-simple) #notes {
-  flex-direction: column !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-bar {
-  width: 100% !important;
-  box-sizing: border-box;
-}
-html.ui-test body:not(.mode-simple) #notes textarea {
-  width: 100% !important;
-  max-width: 100% !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
-html.ui-test body.notes-pop:not(.mode-simple) #notes {
-  display: block !important;
-  flex-direction: column !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [S3] 阅读模式和笔记模式互斥，别同时显示输入框和列表 */
-html.ui-test body:not(.mode-simple) #notes.read-mode textarea { display: none !important; }
-html.ui-test body:not(.mode-simple) #notes:not(.read-mode) .readlist { display: none !important; }
-html.ui-test body:not(.mode-simple) #notes.read-mode .readlist { display: block !important; }
-html.ui-test body:not(.mode-simple) #notes .note-tabs::after { display: none !important; }
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [S3] 便签标签只包住内容，不拉满整行 */
-html.ui-test body:not(.mode-simple) #notes .note-tabs {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: max-content !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-bar {
-  justify-content: flex-start !important;
-}
-html.ui-test body:not(.mode-simple) #notes .pin {
-  margin-left: auto !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [S3] 窄窗口下便签不要压在播放器上 */
 @media (max-width: 999px) {
@@ -1550,20 +1332,10 @@ html.ui-test body:not(.mode-simple) #notes .pin {
 
 
 /* [S3] 便签：显隐只切换 visibility，动画全部交给 Web Animations */
-html.ui-test body:not(.mode-simple) #notes {
-  visibility: hidden;
-  pointer-events: none;
-}
-html.ui-test body.notes-pop:not(.mode-simple) #notes,
-html.ui-test body.notes-closing:not(.mode-simple) #notes {
-  visibility: visible;
-}
-html.ui-test body.notes-pop:not(.mode-simple) #notes {
-  pointer-events: auto;
-}
-html.ui-test body.notes-closing:not(.mode-simple) #notes {
-  pointer-events: none;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 
 /* [S1+S2] 样式一/二便签显式开关，避免被样式三的隐藏规则影响 */
@@ -1574,16 +1346,8 @@ html:not(.ui-test) #notes.on {
 }
 
 /* [S3] 便签按内容收缩高度，不再留大片空白 */
-html.ui-test body:not(.mode-simple) #notes,
-html.ui-test body.notes-pop:not(.mode-simple) #notes,
-html.ui-test body.notes-closing:not(.mode-simple) #notes {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-}
-html.ui-test body:not(.mode-simple) #notes textarea {
-  height: 110px !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [S1+S2] 非取色：恢复样式一/二的蓝黑基础配色，不跟样式三 Material You 走 */
 html:not(.ui-test).monet-off body.light #pnlNav a.on {
@@ -1634,9 +1398,7 @@ html:not(.ui-test).monet-off body:not(.light) #themeBtn:hover {
   background: rgba(38,38,43,.82) !important;
 }
 
-/* [S2] 样式二不显示样式一的浮层便签；九宫格的便签走 openQuick("note") */
-html body.mode-simple #notes,
-html body.mode-simple #notes.on.on { display: none !important; }
+/* [S2] 样式二便签规则已迁入 styles/style2.css */
 
 /* [S1+S2] 非取色深色：九宫格启动器与顶部工具按钮统一 */
 html:not(.ui-test).monet-off body:not(.light) .applaunch {
@@ -1675,32 +1437,18 @@ html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpa
   stroke: #12141a !important;
 }
 
-/* [S2] 样式二保留搜索框剪切板按钮；只隐藏播放器挂件 */
-body.mode-simple #clipBtn { display: grid !important; }
+/* [S2] 样式二剪切板按钮规则已迁入 styles/style2.css */
 
 /* [ALL] 取色开启时设置页滑块跟随 Monet 主色（覆盖内联 accent-color） */
 html:not(.monet-off) body .panel input[type=range] {
   accent-color: var(--monet-primary, #6750a4) !important;
 }
 
-/* [S1+S2] Dock 间距随图标尺寸放大，避免悬停放大时重叠 */
-html:not(.ui-test) body:not(.mode-simple) #dock.dock {
-  gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.28)) !important;
-  row-gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.20)) !important;
-  padding: calc(var(--dock-icon-size, 50px) * 0.18 + 8px) !important;
-}
-html:not(.ui-test) body.mode-simple #dock.dock {
-  gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.28)) !important;
-  row-gap: max(12px, calc(var(--dock-icon-size-2, 50px) * 0.20)) !important;
-  padding: calc(var(--dock-icon-size-2, 50px) * 0.18 + 8px) !important;
-}
+/* [S1] 样式一 Dock 间距已迁入 styles/style1.css */
+/* [S2] 样式二 Dock 间距已迁入 styles/style2.css */
 
 /* [S3] Dock 间距随样式三图标尺寸放大 */
-html.ui-test body #dock.dock {
-  gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.28)) !important;
-  row-gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.20)) !important;
-  padding: calc(var(--dock-icon-size-3, 50px) * 0.18 + 8px) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* ==========================================================================
    [DOCK] Dock 最终视觉契约 —— 修改前先读这里，勿再加图标取色
@@ -1747,15 +1495,7 @@ html:not(.ui-test):not(.monet-off) body #dock {
 }
 
 /* [DOCK-BAR] 样式三同样只给容器上色，不加彩色光晕 */
-html.ui-test body #dock {
-  background: color-mix(in srgb,
-    var(--m3-primary-container, var(--monet-primary-container, #EADDFF)) 64%,
-    transparent) !important;
-  border-color: rgba(255,255,255,.16) !important;
-  box-shadow:
-    0 18px 44px rgba(0,0,0,.20),
-    inset 0 1px 0 rgba(255,255,255,.18) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [DOCK] 菜单/添加按钮的 transform 由 app.js 弹簧逐帧控制，禁止 CSS transform 过渡拖慢 */
 html body #dock .morebtn,
@@ -1871,15 +1611,7 @@ html.theme-switching .np {
 }
 
 /* [S3] 播放器背景提高取色混色比例，避免 surface 太接近白色看起来没适配 */
-html.ui-test body .np,
-html.ui-test body .np.big {
-  background: color-mix(in srgb,
-    var(--monet-primary-container, #EADDFF) 30%,
-    var(--monet-surface-2, #F3EDF7)) !important;
-  border: 1px solid color-mix(in srgb,
-    var(--monet-primary, #6750A4) 16%,
-    transparent) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* [ALL] 主题揭示前冻结所有局部过渡/毛玻璃，降低旧快照截取耗时，让颜色和圆形同步开始 */
 html.theme-switching *,
@@ -2032,16 +1764,7 @@ html body:not(.glass-flat) .panel.panel {
 }
 
 /* [REALTIME-ALL] 样式三四圆确保可见 */
-html.ui-test body:not(.mode-simple):not(.glass-flat) #themeBtn,
-html.ui-test body:not(.mode-simple):not(.glass-flat) #gear,
-html.ui-test body:not(.mode-simple):not(.glass-flat) #scriptBtn,
-html.ui-test body:not(.mode-simple):not(.glass-flat) #noteFab,
-html.ui-test body:not(.mode-simple):not(.glass-flat) .note-fab {
-  display: grid !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 
 /* ===================== [REALTIME-CONFIG] =====================
    实时毛玻璃设置最终应用层；只匹配非半透明
@@ -2096,18 +1819,7 @@ html:not(.ui-test) body:not(.glass-flat) .gear {
   backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
   -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
 }
-html.ui-test body:not(.glass-flat) #scriptBtn,
-html.ui-test body:not(.glass-flat) #themeBtn,
-html.ui-test body:not(.glass-flat) #gear,
-html.ui-test body:not(.glass-flat) #noteFab,
-html.ui-test body:not(.glass-flat) .note-fab {
-  background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255,255,255,var(--glass-border-a, .18)) !important;
-  box-shadow: none !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */
 html:not(.ui-test) body:not(.glass-flat) #scriptBtn svg,
 html:not(.ui-test) body:not(.glass-flat) #themeBtn svg,
 html:not(.ui-test) body:not(.glass-flat) #gear svg,
@@ -2356,6 +2068,4 @@ html:not(.ui-test):not(.monet-off) body .qmodal .tip {
 }
 
 /* 样式三 qmodal 保持原有的无边框设计 */
-html.ui-test body:not(.glass-flat) #qmodal .qm-panel {
-  border: 0 !important;
-}
+/* [S3] 已迁入 styles/style3/overrides.css */

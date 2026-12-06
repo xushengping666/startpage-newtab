@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.67 / build 879`
-- 当前 HEAD：本次 release commit（2.43.66 为 `def6fd0`）
-- GitHub 最新 Release：`v2.43.67`
+- 版本：`2.43.68 / build 880`
+- 当前 HEAD：本次 release commit（2.43.67 为 `f2fd010`）
+- GitHub 最新 Release：`v2.43.68`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -86,11 +86,12 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 
 ```text
 styles/
-  style1.css                 样式一专属覆盖层（入口已建，规则逐步迁入）
-  style2.css                 样式二专属覆盖层（body.mode-simple）
+  style1.css                 样式一专属覆盖层（已迁入 Dock 规则）
+  style2.css                 样式二专属覆盖层（已迁入会话胶囊、Dock、便签、剪切板规则）
   style3/
     base.css                 原 ui-test.css（样式三基础布局）
     material.css             原 ui-m3.css（样式三 Material）
+    overrides.css            从 ui-final 迁入的 71 条样式三纯规则
 ```
 
 加载顺序：`styles/style3/base.css` → `styles/style3/material.css` → `ui-glass.css`（样式一/二共用玻璃基座）→ `ui-final.css` → `styles/style1.css` → `styles/style2.css` → `glass-real.css` → `motion.css`。
@@ -99,7 +100,7 @@ styles/
 
 待拆：
 
-- 样式一/二专属规则从 `ui-final.css` 迁入 `styles/style1.css`、`styles/style2.css`
+- `ui-final.css` 中剩余的样式一/二共用规则（S1+S2）与 `@media` 内样式三规则，可按需继续迁入对应样式文件
 - `extra.js` 剩余的布局拖动、下载、启动核心
 - `app.js` 的取色/主题/背景/Dock（需先抽 core）
 

@@ -1,5 +1,15 @@
 # 更新记录
 
+## 2.43.68 / build 880
+
+- 样式规则按样式拆分：
+  - 样式二专属规则从 `ui-final.css` 迁入 `styles/style2.css`（会话胶囊、Dock 尺寸/间距、便签隐藏、剪切板按钮）；
+  - 样式一专属 Dock 规则迁入 `styles/style1.css`；
+  - 样式三的 71 条纯 `html.ui-test` 规则迁入 `styles/style3/overrides.css`；
+  - 三个样式文件都在 `ui-final.css` 之后加载，共用基座仍留在 `ui-glass.css`/`ui-final.css`。
+- 迁移前后样式三 computed style 对比：布局/尺寸/显示/边框一致，仅取色采样造成 1–2 个色阶差异。
+- 全量回归通过：15 个模块、三样式切换、设置面板 11 页、便签/快捷键/右键/剪贴板/脚本/播放器/Dock 放大/取色/WE 均正常，无 JS 错误。
+
 ## 2.43.67 / build 879
 
 - 继续拆分 `app.js`：4614 → 约 3771 行，新增 `modules/monet.js`、`modules/notes-fab.js`、`modules/clipboard.js`、`modules/script-runner.js`、`modules/dock-magnify.js`。
