@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.69 / build 881`
-- 当前 HEAD：本次 release commit（2.43.68 为 `3fbf332`）
-- GitHub 最新 Release：`v2.43.69`
+- 版本：`2.43.70 / build 882`
+- 当前 HEAD：本次 release commit（2.43.69 为 `c0df387`）
+- GitHub 最新 Release：`v2.43.70`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -81,6 +81,7 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 - `modules/clipboard.js`：剪贴板历史面板（打开/关闭、列表、捕获、粘贴菜单）
 - `modules/script-runner.js`：脚本执行器（runScript / runStepsLocal）
 - `modules/dock-magnify.js`：Dock 图标放大/弹簧、nametip
+- `modules/core.js`：核心状态与存储（KEY/DEF/load/save/toast/syncGlobalDock/siteKey/canonUrl）
 - `modules/debug.js`：`__spDebug()` 调试入口与最近错误收集
 
 ### 样式目录
@@ -105,7 +106,7 @@ styles/
 - `extra.js` 剩余的布局拖动、下载、启动核心
 - `app.js` 的取色/主题/背景/Dock（需先抽 core）
 
-当前行数（拆完 Dock 放大后）：`app.js` 约 3771 行、`extra.js` 约 1176 行、`modules/settings.js` 约 549 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行、`modules/monet.js` 约 341 行、`modules/clipboard.js` 约 177 行、`modules/script-runner.js` 约 215 行、`modules/dock-magnify.js` 约 121 行。
+当前行数（抽完 core 后）：`app.js` 约 3615 行、`extra.js` 约 1176 行、`modules/core.js` 约 198 行、`modules/settings.js` 约 549 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行、`modules/monet.js` 约 341 行、`modules/clipboard.js` 约 177 行、`modules/script-runner.js` 约 215 行、`modules/dock-magnify.js` 约 121 行。
 
 拆新模块时：
 

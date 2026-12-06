@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.70 / build 882
+
+- 新增 `modules/core.js`：把 `KEY/DEF/load/save/toast/syncGlobalDock/siteKey/canonUrl` 从 `app.js` 抽到核心模块，统一状态与存储入口。
+- `app.js` 只保留对 `window.SPCore` 的引用，`__sp.S` 与 `SPCore.S` 为同一对象；`__sp.save` / `__sp.toast` / `__sp.syncGlobalDock` 继续可用。
+- 验证：`SPCore.S === __sp.S`、修改 `overlay` 后 `save()` 能正确写入 localStorage，`__spDebug()` 正常；
+- 全量回归 15 项通过，无 JS 错误。
+
 ## 2.43.69 / build 881
 
 - 新增调试入口 `modules/debug.js`：`window.__spDebug()` 一次返回版本、模块、S 状态、样式类、Monet 变量、关键 DOM 与最近 10 条运行时错误。
