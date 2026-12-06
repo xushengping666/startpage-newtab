@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.74 / build 886
+
+- 修复 Dock 点击动画完全消失：2.43.67 拆分 `dock-magnify` 时 `lastDragEnd` 被误搬进模块，`app.js` 点击处理器引用未定义变量抛 `ReferenceError`，`press` 类与入场退出都没执行；已把变量恢复到 `app.js`，删除模块内孤立声明。
+- Dock 点击动画调整为 1.1s、跳转延迟 1.2s，确保点击后完整播放再打开页面。
+- 验证：真实点击探针确认 `press` / `intro-tiles-done` / `tilebounce` 1.1s 完整结束；全量回归 19 项通过，无 JS 错误。
+
 ## 2.43.73 / build 885
 
 - 继续拆分 `app.js`：3047 → 2784 行，新增 `modules/wallpaper.js`（渐变/图片/视频/WE 背景挂载、失败回退、启动静帧与视频海报缓存）。

@@ -107,8 +107,6 @@
     tipEl.classList.remove("on");
   }
 
-  var lastDragEnd = 0;
-
   dockEl.addEventListener("mouseenter", function () { measureDock(); });
   dockEl.addEventListener("mousemove", function (e) {
     magnify({ clientX: e.clientX });

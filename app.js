@@ -380,6 +380,10 @@
     });
   }
 
+  // 拖拽结束后 400ms 内抑制点击；当前 Dock 没有拖拽排序逻辑，保持 0 即可
+  // 注意：拆分 dock-magnify 时该变量曾被误搬进模块，导致点击处理器抛 ReferenceError、动画不播放
+  var lastDragEnd = 0;
+
   function playDockIntro() {
     /* 与 extra.js 共用 __introDone：先到者负责添加和计时，避免两处计时器竞态 */
     if (document.body.classList.contains("mode-simple") || document.body.__introDone || S.intro === false) return;
@@ -408,7 +412,7 @@
         a.classList.remove("press");
         void a.offsetWidth;
         a.classList.add("press");
-        setTimeout(function () { location.href = href; }, 320);
+        setTimeout(function () { location.href = href; }, 1200);
       });
       a.style.setProperty("--i", String(d.childElementCount));
       d.appendChild(a);
