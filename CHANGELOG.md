@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.69 / build 881
+
+- 新增调试入口 `modules/debug.js`：`window.__spDebug()` 一次返回版本、模块、S 状态、样式类、Monet 变量、关键 DOM 与最近 10 条运行时错误。
+- 新增 `modules/README.md`（模块索引、依赖、加载顺序）与 `docs/DEBUG.md`（AI / 人工排查命令）。
+- 调试入口验证通过：模块 15 个、状态/取色/DOM 正常，注入错误能被 `__spDebug().errors` 捕获。
+
 ## 2.43.68 / build 880
 
 - 样式规则按样式拆分：

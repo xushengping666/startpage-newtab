@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.68 / build 880`
-- 当前 HEAD：本次 release commit（2.43.67 为 `f2fd010`）
-- GitHub 最新 Release：`v2.43.68`
+- 版本：`2.43.69 / build 881`
+- 当前 HEAD：本次 release commit（2.43.68 为 `3fbf332`）
+- GitHub 最新 Release：`v2.43.69`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -81,6 +81,7 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 - `modules/clipboard.js`：剪贴板历史面板（打开/关闭、列表、捕获、粘贴菜单）
 - `modules/script-runner.js`：脚本执行器（runScript / runStepsLocal）
 - `modules/dock-magnify.js`：Dock 图标放大/弹簧、nametip
+- `modules/debug.js`：`__spDebug()` 调试入口与最近错误收集
 
 ### 样式目录
 
@@ -264,6 +265,7 @@ sha256sum /tmp/check/StartPage-X.Y.Z.zip
 ```
 
 - 常用 CDP 脚本在 `C:\Users\25039\AppData\Local\Temp\sp-audit`（临时目录，不是仓库）
+- 统一调试入口：`window.__spDebug()`（版本/模块/S/样式类/Monet/DOM/最近错误），详见 `docs/DEBUG.md`
 - 页内诊断：F12 Console 读 `--monet-*`、`getComputedStyle`、`window.__spWeDebug()`
 - 取色缓存：`localStorage["sp.monet"]`；异常时删除后重载
 - 发布前必须重载扩展并确认页脚 build
