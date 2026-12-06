@@ -51,7 +51,7 @@ __spWeDebug()
 Object.keys(window.SPModules)
 ```
 
-应有 16 个左右：`modes / ctxMenu / slideshow / bookmarks / dockDensity / nowPlaying / we / settings / clipboard / scriptRunner / dockMagnify / weather / notes / hotkeys / searchPrefix`（`monet`、`notes-fab`、`debug` 为自执行，不注册）。
+应有 19 个左右：`modes / ctxMenu / slideshow / bookmarks / dockDensity / nowPlaying / we / settings / clipboard / scriptRunner / dockMagnify / weather / notes / hotkeys / searchPrefix / clock / theme / search / wallpaper`（`monet`、`notes-fab`、`debug` 为自执行，不注册）。
 
 ## 3. 调试 Edge 实例
 

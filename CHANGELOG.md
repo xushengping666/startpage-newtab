@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.73 / build 885
+
+- 继续拆分 `app.js`：3047 → 2784 行，新增 `modules/wallpaper.js`（渐变/图片/视频/WE 背景挂载、失败回退、启动静帧与视频海报缓存）。
+- `app.js` 保留 `applyBackground/ensurePlaying/playVideoSrc` 包装，所有调用点与 `__spApplyBg` 不变。
+- 模块注释补充职责、ctx 依赖、对外 API、调用方与调试命令；`__spDebug().moduleDebug.wallpaper` 可查看背景模式与元素状态。
+- 已知：`saveBootStill` 的 ARGB 缓存等待 monet 暴露 `__spQuantizeSmall` 后生效；当前与拆分前一致（静默跳过）。
+- 验证：渐变/WE/视频播放/图片缺失回退/恢复原壁纸；全量回归 19 项通过，无 JS 错误。
+
 ## 2.43.72 / build 884
 
 - 继续拆分 `app.js`：3615 → 约 3047 行，新增 `modules/clock.js`（时间/日期/农历、自动主题跨昼夜）、`modules/theme.js`（深浅色/前景色/字体/主题按钮）、`modules/search.js`（前缀/联想/历史/聚焦虚化与每日引用）。
