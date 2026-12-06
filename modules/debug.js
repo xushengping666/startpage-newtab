@@ -33,6 +33,21 @@
         ? chrome.runtime.getManifest().version : "",
       build: foot ? foot.textContent : "",
       modules: Object.keys(window.SPModules || {}),
+      moduleDebug: (function () {
+        var out = {};
+        var mods = window.SPModules || {};
+        Object.keys(mods).forEach(function (k) {
+          if (k === "register" || k === "get" || k === "list") return;
+          var m = mods[k];
+          if (!m) return;
+          var item = { meta: m.meta || null };
+          if (typeof m.debug === "function") {
+            try { item.debug = m.debug(); } catch (e) { item.debug = "error: " + ((e && e.message) || e); }
+          }
+          out[k] = item;
+        });
+        return out;
+      })(),
       state: S ? {
         mode: S.mode,
         theme: S.theme,

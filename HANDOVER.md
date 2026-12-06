@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.70 / build 882`
-- 当前 HEAD：本次 release commit（2.43.69 为 `c0df387`）
-- GitHub 最新 Release：`v2.43.70`
+- 版本：`2.43.71 / build 883`
+- 当前 HEAD：本次 release commit（2.43.70 为 `57ece14`）
+- GitHub 最新 Release：`v2.43.71`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -82,7 +82,9 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 - `modules/script-runner.js`：脚本执行器（runScript / runStepsLocal）
 - `modules/dock-magnify.js`：Dock 图标放大/弹簧、nametip
 - `modules/core.js`：核心状态与存储（KEY/DEF/load/save/toast/syncGlobalDock/siteKey/canonUrl）
-- `modules/debug.js`：`__spDebug()` 调试入口与最近错误收集
+- `modules/debug.js`：`__spDebug()` 调试入口、模块 debug 汇总与最近错误收集
+- `modules/component-template.js`：新增组件模板（不加载，复制使用）
+- 扩展步骤：`docs/EXTENDING.md`；调试命令：`docs/DEBUG.md`；模块索引：`modules/README.md`
 
 ### 样式目录
 

@@ -5,15 +5,19 @@
 - 每个模块文件只做两件事：
   1. 在 `window.SPModules` 上注册 `{ init(ctx) }`；
   2. 由 `init(ctx)` 返回本模块的对外 API。
+- 推荐用 `SPModules.register(name, def)`；`def` 可带 `meta`、`init(ctx)`、`debug()`，`SPModules.list()/get()` 可查。
 - `app.js` / `extra.js` 负责初始化并注入共享依赖（`S`、`$`、`SP`、`persist`、`applyVars`、`mkRow` 等）。
 - 模块内部只使用 `ctx`，不直接访问 `app.js` / `extra.js` 的闭包变量。
 - 自执行模块（`monet`、`notes-fab`）在文件内直接运行，但必须在 `app.js` 之后加载。
+- 新增样式 / 组件的完整步骤见 `docs/EXTENDING.md`；调试命令见 `docs/DEBUG.md`。
 
 ## 模块表
 
 | 文件 | 职责 | 初始化方 |
 | --- | --- | --- |
-| `registry.js` | 初始化 `window.SPModules` | 自执行 |
+| `registry.js` | 初始化 `window.SPModules`，提供 `register/get/list` | 自执行 |
+| `core.js` | 核心状态与存储（KEY/DEF/load/save/toast/syncGlobalDock） | 自执行，app.js 前 |
+| `component-template.js` | 新增组件模板（不加载，复制使用） | 不加载 |
 | `modes.js` | 样式一/二/三的 class 切换与样式卡片 | `app.js` |
 | `weather.js` | 天气缓存与重试 | `extra.js` |
 | `notes.js` | 样式一/二常驻便签 | `extra.js` |
@@ -63,8 +67,8 @@ modules/debug.js
 
 ## 调试
 
-- 统一入口：`window.__spDebug()`
-- 模块列表：`Object.keys(window.SPModules)`
+- 统一入口：`window.__spDebug()`（含 `moduleDebug`，会调用模块的 `debug()`）
+- 模块列表：`SPModules.list()` / `Object.keys(window.SPModules)`
 - WE：`window.__spWeDebug()`
 - 取色缓存：`localStorage["sp.monet"]`
-- 详见 `docs/DEBUG.md`
+- 详见 `docs/DEBUG.md`；新增样式/组件见 `docs/EXTENDING.md`

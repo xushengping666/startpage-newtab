@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.71 / build 883
+
+- 扩展接口：`SPModules.register/get/list`；模块可带 `meta`、`init(ctx)`、`debug()`，`__spDebug().moduleDebug` 会汇总各模块调试信息。
+- 新增 `modules/component-template.js` 组件模板与 `docs/EXTENDING.md`：新增样式、给样式加组件、AI 调试的完整步骤。
+- 验证：动态注册模块后 `list()` 正确、模块 `debug()` 与 `__spDebug().moduleDebug` 正常，无 JS 错误。
+
 ## 2.43.70 / build 882
 
 - 新增 `modules/core.js`：把 `KEY/DEF/load/save/toast/syncGlobalDock/siteKey/canonUrl` 从 `app.js` 抽到核心模块，统一状态与存储入口。
