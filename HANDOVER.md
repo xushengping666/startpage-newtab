@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.65 / build 877`
-- 当前 HEAD：`be68d68`（release: v2.43.65）
-- GitHub 最新 Release：`v2.43.65`
+- 版本：`2.43.67 / build 879`
+- 当前 HEAD：本次 release commit（2.43.66 为 `def6fd0`）
+- GitHub 最新 Release：`v2.43.67`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -27,6 +27,8 @@
 - 2.43.61：WE 交叉淡化缩短（画布 0.55s、静帧 1.15s→后续静止）
 - 2.43.64：回退到宿主封面时模糊压暗，避免竖版封面被裁成清晰局部
 - 2.43.65：修复 Monet 调色板缓存明暗写反（`isLightNow`）；`boot.js` 丢弃明暗不符的旧缓存
+- 2.43.66：渐进式模块化（extra.js 3626→1176 行），新增 modules/ 与 styles/
+- 2.43.67：继续拆 app.js（4614→3771 行），新增 monet/notes-fab/clipboard/script-runner/dock-magnify；修复“显示音乐播放器”设置行被同名 mkRow 覆盖
 
 ## 3. 关键架构
 
@@ -74,6 +76,11 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 - `modules/now-playing.js`：正在播放（SPlayer 胶囊/卡片、拖动、尺寸、设置项）
 - `modules/we.js`：Wallpaper Engine（列表、挂载、缓存帧、抓帧、属性面板、帧栏、频谱）
 - `modules/settings.js`：设置面板构建、卡片分组、页面导航、下载配置同步
+- `modules/monet.js`：Monet 取色（采样、色板、`__applyMonet` 等入口；自执行，加载在 app.js 之后）
+- `modules/notes-fab.js`：样式三便签浮层（`#noteFab` 打开/关闭；自执行，加载在 app.js 之后）
+- `modules/clipboard.js`：剪贴板历史面板（打开/关闭、列表、捕获、粘贴菜单）
+- `modules/script-runner.js`：脚本执行器（runScript / runStepsLocal）
+- `modules/dock-magnify.js`：Dock 图标放大/弹簧、nametip
 
 ### 样式目录
 
@@ -96,7 +103,7 @@ styles/
 - `extra.js` 剩余的布局拖动、下载、启动核心
 - `app.js` 的取色/主题/背景/Dock（需先抽 core）
 
-当前行数（拆完设置面板后）：`app.js` 约 4614 行、`extra.js` 约 1176 行、`modules/settings.js` 约 549 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行。
+当前行数（拆完 Dock 放大后）：`app.js` 约 3771 行、`extra.js` 约 1176 行、`modules/settings.js` 约 549 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行、`modules/monet.js` 约 341 行、`modules/clipboard.js` 约 177 行、`modules/script-runner.js` 约 215 行、`modules/dock-magnify.js` 约 121 行。
 
 拆新模块时：
 
@@ -269,6 +276,7 @@ sha256sum /tmp/check/StartPage-X.Y.Z.zip
 - 发布前只检查源码不够，必须检查 zip 内文件
 - `extra.js`/`app.js` 的版本查询必须与 build 同步
 - Monet 调色板明暗缓存：`applyArgb` 的 `isLightNow` 必须是 `!isDark`（已修，勿回退）
+- 拆模块时注意 `var mkRow = ctx.mkRow` 与模块内部同名函数冲突：正在播放设置行曾因此变成空行（已改为 `mkShowRow`）
 - `boot.js` 的启动帧/封面回退会影响首帧观感；改 WE 抓帧时同时测“启动两帧”和“封面竖图”
 - `HANDOVER.md` 不进入发布 zip，且不要用 `git add -A`
 

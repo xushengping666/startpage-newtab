@@ -7,7 +7,7 @@
  * - 拖动位置、尺寸设置、accent 取色；
  * - 在设置面板 #ex-widget 中挂载“正在播放”相关设置项。
  *
- * 依赖 ctx：SP、S、mkRow。
+ * 依赖 ctx：SP、S。
  * 对外：init(ctx) -> {}（自执行，无外部 API）。
  */
 (function () {
@@ -15,7 +15,7 @@
   M.nowPlaying = {
     init: function (ctx) {
       var SP = ctx.SP; if (!SP) return;
-      var S = ctx.S; var mkRow = ctx.mkRow;
+      var S = ctx.S;
   var HOST = "http://127.0.0.1:6806";
   var ICON_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>';
@@ -664,7 +664,7 @@
   });
 
   /* ---------- 设置项 ---------- */
-  function mkRow() {
+  function mkShowRow() {
     var r = document.createElement("div"); r.className = "row";
     var lab = document.createElement("span"); lab.className = "lab"; lab.textContent = "正在播放";
     var b = document.createElement("button"); b.textContent = "显示音乐播放器";
@@ -708,7 +708,7 @@
   function mount() {
     var box = document.getElementById("ex-widget");
     if (!box) return false;
-    box.appendChild(mkRow());
+    box.appendChild(mkShowRow());
     box.appendChild(mkSizeRow());
     return true;
   }

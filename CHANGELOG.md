@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.67 / build 879
+
+- 继续拆分 `app.js`：4614 → 约 3771 行，新增 `modules/monet.js`、`modules/notes-fab.js`、`modules/clipboard.js`、`modules/script-runner.js`、`modules/dock-magnify.js`。
+- 修复模块化时“显示音乐播放器”设置行被同名 `mkRow` 覆盖的问题；组件页恢复“正在播放 / 显示音乐播放器”开关。
+- 全量回归通过：15 个模块、三样式切换、设置面板 11 页、便签/快捷键/右键菜单/剪贴板/脚本运行/正在播放/Dock 放大/取色/WE 均正常，无 JS 错误。
+
 ## 2.43.66 / build 878
 
 - 渐进式模块化：`extra.js` 从 3626 行降到约 1176 行，新增 `modules/`（registry、modes、weather、notes、hotkeys、search-prefix、ctx-menu、slideshow、bookmarks、dock-density、now-playing、we、settings）。
