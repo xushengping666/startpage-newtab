@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.77 / build 889
+
+- 拆出 `modules/icons.js`：图标获取、合成、IndexedDB 缓存与自定义上传；`app.js` 2788 → 2405 行。
+- `app.js` 保留 `makeIcon/fetchIconFor/refreshSiteIcons/normalizeIcons/pickIcon/hostOf` 包装，`__sp` 导出、`extra.js` 的 `SP.hostOf`、`ctx-menu` 的 `SP.pickIcon` 不变。
+- 图标模块补充职责、ctx 依赖、调用方与调试注释；`__spDebug().moduleDebug.icons` 可看扩展环境、快捷方式数与已有图标数。
+- 验证：图标冒烟（Dock 图标、hostOf、IDB 缓存命中、刷新/归一化）；全量回归 20 项通过，无 JS 错误。
+
 ## 2.43.76 / build 888
 
 - 修复 Dock 放大在后台标签页恢复后可能失效：rAF 被暂停后 `springRaf` 保持非 0，后续 mousemove 不再重新调度；改为时间差判定并重启弹簧。

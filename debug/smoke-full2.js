@@ -44,6 +44,7 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
     step('theme', !!window.SPModules.get('theme').api && typeof window.__sp.applyTheme === 'function');
     step('search', !!window.SPModules.get('search').api && window.SPModules.get('search').api.parsePrefix('!g x').engine === 'google');
     step('wallpaper', !!window.SPModules.get('wallpaper').api && typeof window.SPModules.get('wallpaper').api.applyBackground === 'function' && !!document.body.dataset.bgMode);
+    step('icons', !!window.SPModules.get('icons').api && window.SPModules.get('icons').api.hostOf('https://example.com/x') === 'example.com');
     step('applyMonet', typeof window.__applyMonet === 'function');
     step('monetVar', !!getComputedStyle(document.documentElement).getPropertyValue('--monet-primary').trim());
 
@@ -131,17 +132,22 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
     // Dock 放大：图标异步加载完成后 paintDock 会重建，测试前重新取当前节点
     tile = document.querySelector('#dock .tile') || tile;
     const dock = document.getElementById('dock');
-    let during = '', tip = false, rafOk = false;
+    let during = '', tip = false, rafOk = false, dockProbe = null;
     if (dock && tile) {
       rafOk = await new Promise(r => {
         let done = false;
         requestAnimationFrame(() => { done = true; r(true); });
         setTimeout(() => { if (!done) r(false); }, 300);
       });
+      let moveSeen = 0;
+      const probeMove = () => { moveSeen++; };
+      dock.addEventListener('mousemove', probeMove);
       const r = tile.getBoundingClientRect();
       dock.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: r.left + r.width / 2 }));
       dock.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.left + r.width / 2 }));
       await sleep(140);
+      dock.removeEventListener('mousemove', probeMove);
+      dockProbe = { moveSeen, tipExists: !!document.querySelector('.nametip') };
       during = tile.style.transform || '';
       const tipEl = document.querySelector('.nametip');
       tip = !!(tipEl && tipEl.classList.contains('on'));
@@ -149,7 +155,7 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
       await sleep(120);
     }
     // rAF 被系统暂停时（窗口最小化/无焦点）弹簧不会推进，跳过而不是误报失败
-    step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
+    step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, probe: dockProbe, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
 
     // WE：大场景初始化较慢，轮询等待画布出现
     let weOk = false;

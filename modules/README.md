@@ -23,6 +23,7 @@
 | `theme.js` | 主题：深浅色、前景色、字体、主题按钮 | `app.js`（FONTS 定义后） |
 | `search.js` | 搜索：前缀、联想、历史、聚焦虚化与每日引用 | `app.js` |
 | `wallpaper.js` | 壁纸：渐变/图片/视频/WE 挂载、回退、启动静帧 | `app.js` |
+| `icons.js` | 图标：获取、合成、IDB 缓存、自定义上传 | `app.js` |
 | `weather.js` | 天气缓存与重试 | `extra.js` |
 | `notes.js` | 样式一/二常驻便签 | `extra.js` |
 | `notes-fab.js` | 样式三便签浮层（`#noteFab`） | 自执行，app.js 后 |
@@ -64,6 +65,7 @@ modules/clock.js
 modules/theme.js
 modules/search.js
 modules/wallpaper.js
+modules/icons.js
 app.js
 modules/notes-fab.js
 modules/monet.js

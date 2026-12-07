@@ -4,8 +4,8 @@
 
 ## 当前版本
 
-- 版本：`2.43.76 / build 888`（本地，待发布）
-- GitHub 最新 Release：`v2.43.74`
+- 版本：`2.43.77 / build 889`（本地，待发布）
+- GitHub 最新 Release：`v2.43.76`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
 - 扩展加载目录：`C:\Users\25039\Documents\StartPage`
@@ -27,19 +27,20 @@
 | 2.43.74 | 修复 Dock 点击动画消失（`lastDragEnd` 误搬），动画 1.1s / 跳转 1.2s |
 | 2.43.75 | 修复图片 ARGB 取色缓存链路：monet 暴露 `__spQuantizeSmall`，补 `imageSigValue()`（与 wallpaper `bootStillSig()` 一致） |
 | 2.43.76 | 修复后台标签页恢复后 Dock 放大失效（rAF 暂停导致 `springRaf` 卡住）；加固回归脚本 |
+| 2.43.77 | 拆出 `icons.js`（图标获取/合成/IDB 缓存/自定义上传）；app.js 2788 → 2405 行 |
 
 当前规模：
 
-- `app.js` 约 2788 行
+- `app.js` 约 2405 行
 - `extra.js` 约 1176 行
-- 注册模块 19 个：modes、ctxMenu、slideshow、bookmarks、dockDensity、nowPlaying、we、settings、clipboard、scriptRunner、dockMagnify、weather、notes、hotkeys、searchPrefix、clock、theme、search、wallpaper
+- 注册模块 20 个：modes、ctxMenu、slideshow、bookmarks、dockDensity、nowPlaying、we、settings、clipboard、scriptRunner、dockMagnify、weather、notes、hotkeys、searchPrefix、clock、theme、search、wallpaper、icons
 - 自执行模块：monet、notes-fab、debug（不注册）
 
 ### 调试基础设施
 
 - `window.__spDebug()`：版本、模块、S、样式类、Monet、DOM、最近错误、`moduleDebug`
 - `window.__spWeDebug()`：WE 实例、状态、诊断
-- `debug/`：全量回归、各模块冒烟、ARGB 缓存冒烟、Dock 探针、版本检查、打包脚本
+- `debug/`：全量回归、各模块冒烟、ARGB/图标缓存冒烟、Dock 探针、版本检查、打包脚本
 - `docs/AI-DEV.md`：AI 调试修改技术文档
 - `docs/DEBUG.md`、`docs/EXTENDING.md`、`modules/README.md`：专项文档
 
@@ -54,7 +55,7 @@
 
 ### P2：继续拆分
 
-- Dock/图标：`app.js` 剩余 `makeIcon/fetchIconFor/extIcon/webIcon/paintDock/applyDock/playDockIntro`，约 500 行
+- Dock 渲染/尺寸：`app.js` 剩余 `paintDock/applyDock/playDockIntro` 等
 - `extra.js`：布局拖动、下载、启动核心
 
 ### P3：样式与死代码

@@ -10,6 +10,11 @@ function fail(msg) { failed = true; console.error("FAIL " + msg); }
 function ok(msg) { console.log("OK   " + msg); }
 
 const js = ["app.js", "extra.js", "boot.js", "boot-theme.js", "dock.js", "motion.js", "menu.js", "background.js", "ui-registry.js"];
+// 模块拆分后同步检查 modules/*.js，避免新模块只靠手工 node --check
+const moduleDir = path.join(root, "modules");
+if (fs.existsSync(moduleDir)) {
+  for (const f of fs.readdirSync(moduleDir).filter((x) => x.endsWith(".js"))) js.push(path.join("modules", f));
+}
 for (const f of js) {
   const p = path.join(root, f);
   if (!fs.existsSync(p)) { fail("missing " + f); continue; }
@@ -32,9 +37,24 @@ for (const asset of ["app.js", "extra.js", "ui-final.css", "boot-theme.js"]) {
   else ok("asset " + asset + " v=" + m[1]);
 }
 
+// 所有 modules/*.js 的 ?v= 必须与 build 一致
+const modRe = /src="(modules\/[^"?]+\.js)(?:\?v=(\d+))?"/g;
+let moduleRefs = 0, mm;
+while ((mm = modRe.exec(html))) {
+  moduleRefs++;
+  if (!mm[2]) fail("missing version query for " + mm[1]);
+  else if (mm[2] !== build) fail(mm[1] + " query v=" + mm[2] + " != build " + build);
+}
+ok("module refs " + moduleRefs + " v=" + build);
+
 for (const marker of ["临时性能诊断", "临时错误捕获", "spErrBox"]) {
   for (const f of ["index.html", "extra.js", "boot-theme.js"]) {
     if (fs.readFileSync(path.join(root, f), "utf8").includes(marker)) fail("temporary marker '" + marker + "' in " + f);
+  }
+  if (fs.existsSync(moduleDir)) {
+    for (const f of fs.readdirSync(moduleDir).filter((x) => x.endsWith(".js"))) {
+      if (fs.readFileSync(path.join(moduleDir, f), "utf8").includes(marker)) fail("temporary marker '" + marker + "' in modules/" + f);
+    }
   }
 }
 ok("no temporary diagnostics");

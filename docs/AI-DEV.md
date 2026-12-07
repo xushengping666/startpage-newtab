@@ -15,7 +15,7 @@
 ```text
 StartPage/
   index.html          页面骨架、内联基础样式、脚本入口与 build 号
-  app.js              核心页面逻辑（Dock、设置面板、播放器、图标下载）
+  app.js              核心页面逻辑（Dock、设置面板、播放器）
   extra.js            设置构建、主题、WE、菜单、下载、脚本、模块初始化
   boot.js             首帧壁纸/主题前置
   boot-theme.js       首帧主题类
@@ -137,6 +137,7 @@ node debug/smoke-theme.js
 node debug/smoke-search.js
 node debug/smoke-background.js
 node debug/smoke-argb.js           # 图片 ARGB 缓存读写
+node debug/smoke-icons.js          # 图标获取、Dock 图标、IDB 缓存
 node debug/probe-dock-click.js     # 真实点击 Dock 动画
 node debug/check-build.js          # 页面版本/build/模块
 ```
@@ -166,6 +167,7 @@ node debug/check-build.js          # 页面版本/build/模块
 - **Dock 放大写内联 transform**：`dock-magnify` 每帧写 `style.transform`；CSS 动画期间由 keyframes 覆盖，但排查时要知道内联值会被重置。
 - **后台标签页暂停 rAF**：`dock-magnify` 的弹簧靠 rAF 推进；标签页在后台时 rAF 暂停，旧的 `springRaf` 可能一直非 0，切回后放大失效。2.43.76 已用时间差判定重启。CDP 回归在无焦点窗口下可能复现，脚本会标记 `skipped`，不要误判为产品回归。
 - **自执行模块顺序**：monet 必须在 app.js 之后；`quantizeSmall` 已通过 `window.__spQuantizeSmall` 暴露给 wallpaper 写 ARGB 缓存。签名逻辑共有三处：`monet.imageSigValue()`、`wallpaper.bootStillSig()`、`boot.js` 的启动静帧判断（用 `cfg` 快照）；改任一处必须同步另外两处，否则缓存/启动帧会静默 miss。
+- **图标缓存**：IndexedDB key 为 `icon:<host>:v3`；改动获取链或缓存格式时提升版本号，否则旧缓存会继续返回旧图标。图标写入/上传后调用 `paintDock()` 重绘。
 
 ## 10. 扩展开发
 
