@@ -3,7 +3,7 @@
 <head>
 <meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
-<script src="boot-mode.js?v=920"></script>
+<script src="boot-mode.js?v=921"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新标签页</title>
 <style>
@@ -196,24 +196,24 @@
   .mask { position: fixed; inset: 0; background: rgba(0,0,0,.22); backdrop-filter: none;
     display: none; align-items: center; justify-content: center; z-index: 20; }
   .mask.on { display: flex; }
-  .panel { width: min(600px, 93vw); max-height: 84vh; overflow-y: auto; overflow-x: hidden; clip-path: inset(0 round 20px); scrollbar-width: thin; scrollbar-color: rgba(140,150,170,.45) transparent; background: #1d222b; color: #e9ecf1;
-    border-radius: 20px; padding: 24px; border: 1px solid #333b47; box-shadow: 0 30px 90px rgba(0,0,0,.55); }
-  .panel h3 { margin: 0 0 4px; font-size: 17px; }
-  .panel .sub { font-size: 12.5px; color: #8d96a5; margin-bottom: 16px; }
-  .row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 13px; }
+  .panel { width: min(600px, 93vw); max-height: 84vh; overflow-y: auto; overflow-x: hidden; clip-path: inset(0 round var(--sp-r-xl)); scrollbar-width: thin; scrollbar-color: rgba(140,150,170,.45) transparent; background: #1d222b; color: #e9ecf1;
+    border-radius: var(--sp-r-xl); padding: var(--sp-space-5); border: 1px solid #333b47; box-shadow: 0 30px 90px rgba(0,0,0,.55); }
+  .panel h3 { margin: 0 0 var(--sp-space-1); font-size: 17px; }
+  .panel .sub { font-size: var(--sp-fs-xs); color: #8d96a5; margin-bottom: var(--sp-space-4); }
+  .row { display: flex; align-items: center; gap: var(--sp-space-2); flex-wrap: wrap; margin-bottom: var(--sp-space-3); }
   .row .lab { width: 78px; font-size: 13px; color: #a9b2c1; flex: none; }
   button { background: #2b3340; color: #e9ecf1; border: 1px solid #3c4655; border-radius: 10px;
     padding: 8px 14px; font-size: 13px; cursor: pointer; }
   button:hover { background: #374252; }
   button.on, button.primary { background: #2f6fed; border-color: #2f6fed; }
   .panel input[type=text], .panel input[type=url] { background: #151920; border: 1px solid #3c4655; color: #e9ecf1;
-    border-radius: 9px; padding: 8px 11px; font-size: 13px; outline: none; }
-  .list { border-top: 1px solid #2a313c; margin-top: 4px; }
-  .item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #232a34; font-size: 13px; }
+    border-radius: var(--sp-r-sm); padding: var(--sp-space-2) var(--sp-space-3); font-size: 13px; outline: none; }
+  .list { border-top: 1px solid #2a313c; margin-top: var(--sp-space-1); }
+  .item { display: flex; align-items: center; gap: var(--sp-space-2); padding: var(--sp-space-2) 0; border-bottom: 1px solid #232a34; font-size: 13px; }
   .item .nm { width: 96px; }
-  .item .ur { flex: 1; color: #8d96a5; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .ur { flex: 1; color: #8d96a5; font-size: var(--sp-fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .del { color: #ff8080; background: none; border: 0; cursor: pointer; font-size: 13px; }
-  .tip { font-size: 12px; color: #8d96a5; line-height: 1.7; margin-top: 12px; }
+  .tip { font-size: var(--sp-fs-xs); color: #8d96a5; line-height: 1.7; margin-top: var(--sp-space-3); }
   /* 背景偏亮时自动切深色文字 */
   body.bg-light form.search { border-color: rgba(255,255,255,.95); }
   body.bg-light .clock { color: #12151a; text-shadow: 0 2px 26px rgba(255,255,255,.8); }
@@ -533,18 +533,18 @@
 
   /* ===== 设置：极光风格 双栏 ===== */
   .panel { width: min(940px, 94vw); height: min(80vh, 640px); max-height: 86vh; padding: 0; display: flex;
-    overflow: hidden; border-radius: 16px; color: #ededed;
+    overflow: hidden; border-radius: var(--sp-r-lg); clip-path: inset(0 round var(--sp-r-lg)); color: #ededed;
     background: rgba(24, 24, 27, .82);
     backdrop-filter: blur(34px) saturate(160%); -webkit-backdrop-filter: blur(34px) saturate(160%);
     border: 1px solid rgba(255,255,255,.10); box-shadow: 0 30px 90px rgba(0,0,0,.55); }
   .pnl-side { width: 232px; flex: none; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box;
     padding: 20px 14px 14px; background: rgba(13, 13, 15, .55);
     border-right: 1px solid rgba(255,255,255,.09); }
-  .pnl-head { font-size: 16px; font-weight: 600; padding: 2px 12px 16px; color: #f2f2f2; }
+  .pnl-head { font-size: var(--sp-fs-base); font-weight: 600; padding: 2px var(--sp-space-3) var(--sp-space-4); color: #f2f2f2; }
   .pnl-search { position: relative; padding: 0 2px 14px; }
   .pnl-search::before { content: "⌕"; position: absolute; left: 12px; top: 9px; font-size: 14px; color: #8a8a90; pointer-events: none; }
   .pnl-search input { width: 100%; box-sizing: border-box; background: rgba(255,255,255,.08); border: 1px solid transparent;
-    border-radius: 9px; color: #ededed; font-size: 13px; padding: 9px 10px 9px 30px; outline: none; }
+    border-radius: var(--sp-r-sm); color: #ededed; font-size: 13px; padding: 9px 10px 9px 30px; outline: none; }
   .pnl-search input:focus { border-color: rgba(120,160,255,.5); background: rgba(255,255,255,.1); }
   .pnl-nav { position: static; display: flex; flex-direction: column; gap: 3px; padding: 0 2px 0 0; margin: 0;
     background: none; border: 0; flex-wrap: nowrap; box-sizing: border-box;
@@ -552,32 +552,32 @@
   .pnl-nav::-webkit-scrollbar { width: 5px; }
   .pnl-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 3px; }
   body.light .pnl-nav::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); }
-  .pnl-nav a { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 10px;
-    font-size: 14px; color: #c9c9cb; background: transparent; border: 0; cursor: pointer; white-space: nowrap; }
+  .pnl-nav a { display: flex; align-items: center; gap: var(--sp-space-3); padding: var(--sp-space-3); border-radius: var(--sp-r-md);
+    font-size: var(--sp-fs-sm); color: #c9c9cb; background: transparent; border: 0; cursor: pointer; white-space: nowrap; }
   .pnl-nav a .ic { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; opacity: .92; }
   .pnl-nav a .ic svg { width: 19px; height: 19px; display: block; }
   .pnl-nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
   .pnl-nav a.on { background: #ffffff; color: #141414; font-weight: 600; }
   .pnl-nav a.on .ic { opacity: 1; }
-  .pnl-foot { margin-top: auto; padding: 8px 10px 0; font-size: 11px; color: #8f8f93; }
+  .pnl-foot { margin-top: auto; padding: var(--sp-space-2) 10px 0; font-size: 11px; color: #8f8f93; }
   .pnl-main { position: relative; flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden;
-    padding: 24px 28px 30px; scrollbar-width: thin; scrollbar-color: rgba(160,160,160,.35) transparent; }
+    padding: var(--sp-space-5) 28px 30px; scrollbar-width: thin; scrollbar-color: rgba(160,160,160,.35) transparent; }
   .pnl-main::-webkit-scrollbar { width: 8px; }
   .pnl-main::-webkit-scrollbar-thumb { background: rgba(160,160,160,.3); border-radius: 4px; }
-  .pnl-main .grp { margin: 0 44px 20px 0; font-size: 19px; font-weight: 600; color: #f4f4f4; border: 0; padding: 0; }
-  .pnl-main .row { margin-bottom: 10px; padding: 12px 16px; border-radius: 11px;
+  .pnl-main .grp { margin: 0 44px var(--sp-space-4) 0; font-size: var(--sp-fs-md); font-weight: 600; color: #f4f4f4; border: 0; padding: 0; }
+  .pnl-main .row { margin-bottom: var(--sp-space-2); padding: var(--sp-space-3) var(--sp-space-4); border-radius: var(--sp-r-md);
     background: rgba(255,255,255,.06); align-items: center; }
   .pnl-main .row:hover { background: rgba(255,255,255,.075); }
-  .pnl-main .row .lab { color: #d7d7d9; font-size: 13.5px; width: 92px; }
+  .pnl-main .row .lab { color: #d7d7d9; font-size: var(--sp-fs-sm); width: 92px; }
   .pnl-x { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; padding: 0;
-    border-radius: 7px; background: transparent; border: 0; color: #9a9a9d; font-size: 13px; cursor: pointer; }
+    border-radius: var(--sp-r-sm); background: transparent; border: 0; color: #9a9a9d; font-size: 13px; cursor: pointer; }
   .pnl-x:hover { background: rgba(255,255,255,.09); color: #fff; }
-  .panel button { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.11); color: #f0f0f0; border-radius: 9px; padding: 8px 15px; font-size: 13.5px; }
+  .panel button { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.11); color: #f0f0f0; border-radius: var(--sp-r-sm); padding: var(--sp-space-2) 15px; font-size: 13.5px; }
   .panel button:hover { background: rgba(255,255,255,.14); }
   .panel button.on, .panel button.primary { background: #3478f6; border-color: #3478f6; color: #fff; }
-  .panel input[type=text], .panel input[type=url] { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #f0f0f0; border-radius: 8px; }
+  .panel input[type=text], .panel input[type=url] { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #f0f0f0; border-radius: var(--sp-r-sm); }
   .panel .list { border-color: rgba(255,255,255,.08); }
-  .panel .tip { color: #8f8f92; font-size: 11.5px; }
+  .panel .tip { color: #8f8f92; font-size: var(--sp-fs-xs); }
 
   body.light .panel { background: rgba(252, 252, 253, .84); color: #1b1b1b;
     border-color: rgba(0,0,0,.10); box-shadow: 0 30px 80px rgba(0,0,0,.22); }
@@ -1030,26 +1030,26 @@ body:has(.searchblur.on) .sesswrap {
 }
 body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 </style>
-<link rel="stylesheet" href="styles/style3/base.css?v=920">
-<link rel="stylesheet" href="styles/style3/material.css?v=920">
-<link rel="stylesheet" href="ui-glass.css?v=920">
+<link rel="stylesheet" href="styles/style3/base.css?v=921">
+<link rel="stylesheet" href="styles/style3/material.css?v=921">
+<link rel="stylesheet" href="ui-glass.css?v=921">
 <link rel="stylesheet" href="ui-player.css?v=802">
-<script src="boot.js?v=920"></script>
+<script src="boot.js?v=921"></script>
 <link rel="stylesheet" href="ui-contrast.css?v=802">
 <link rel="stylesheet" href="ui-search.css?v=802">
 <link rel="stylesheet" href="ui-dark.css?v=802">
-<link rel="stylesheet" href="ui-final.css?v=920">
+<link rel="stylesheet" href="ui-final.css?v=921">
 <!-- 样式专属覆盖层：在 ui-final 之后加载，逐步接管各自差异 -->
-<link rel="stylesheet" href="styles/style1.css?v=920">
-<link rel="stylesheet" href="styles/style2.css?v=920">
-<link rel="stylesheet" href="styles/style3/overrides.css?v=920">
+<link rel="stylesheet" href="styles/style1.css?v=921">
+<link rel="stylesheet" href="styles/style2.css?v=921">
+<link rel="stylesheet" href="styles/style3/overrides.css?v=921">
 <link rel="stylesheet" href="glass-real.css?v=72">
 <!-- 动效层：CSS 令牌与组件交互动效；结构见 docs/MOTION.md -->
-<link rel="stylesheet" href="motion.css?v=920">
+<link rel="stylesheet" href="motion.css?v=921">
 </head>
 <body>
-<script src="boot-body.js?v=920"></script>
-<script src="boot-theme.js?v=920"></script>
+<script src="boot-body.js?v=921"></script>
+<script src="boot-theme.js?v=921"></script>
 <div id="stage">
   <div id="fx"></div>
   <div id="weStage"></div>
@@ -1167,7 +1167,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 920</div>
+      <div class="pnl-foot">本机存储 · build 921</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1304,37 +1304,37 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 <script src="vendor/monet.js?v=802"></script>
 <script src="ui-registry.js?v=58"></script>
 <!-- 功能模块：只定义 SPModules.<name>.init(ctx)，由 app.js/extra.js 初始化 -->
-<script src="modules/registry.js?v=920"></script>
-<script src="modules/core.js?v=920"></script>
-<script src="modules/modes.js?v=920"></script>
-<script src="modules/ctx-menu.js?v=920"></script>
-<script src="modules/slideshow.js?v=920"></script>
-<script src="modules/bookmarks.js?v=920"></script>
-<script src="modules/dock-density.js?v=920"></script>
-<script src="modules/now-playing.js?v=920"></script>
-<script src="modules/we.js?v=920"></script>
-<script src="modules/settings.js?v=920"></script>
-<script src="modules/clipboard.js?v=920"></script>
-<script src="modules/script-runner.js?v=920"></script>
-<script src="modules/dock-magnify.js?v=920"></script>
-<script src="modules/weather.js?v=920"></script>
-<script src="modules/notes.js?v=920"></script>
-<script src="modules/hotkeys.js?v=920"></script>
-<script src="modules/search-prefix.js?v=920"></script>
-<script src="modules/clock.js?v=920"></script>
-<script src="modules/theme.js?v=920"></script>
-<script src="modules/search.js?v=920"></script>
-<script src="modules/wallpaper.js?v=920"></script>
-<script src="modules/icons.js?v=920"></script>
-<script src="modules/dock-ui.js?v=920"></script>
-<script src="modules/layout.js?v=920"></script>
-<script src="app.js?v=920"></script>
+<script src="modules/registry.js?v=921"></script>
+<script src="modules/core.js?v=921"></script>
+<script src="modules/modes.js?v=921"></script>
+<script src="modules/ctx-menu.js?v=921"></script>
+<script src="modules/slideshow.js?v=921"></script>
+<script src="modules/bookmarks.js?v=921"></script>
+<script src="modules/dock-density.js?v=921"></script>
+<script src="modules/now-playing.js?v=921"></script>
+<script src="modules/we.js?v=921"></script>
+<script src="modules/settings.js?v=921"></script>
+<script src="modules/clipboard.js?v=921"></script>
+<script src="modules/script-runner.js?v=921"></script>
+<script src="modules/dock-magnify.js?v=921"></script>
+<script src="modules/weather.js?v=921"></script>
+<script src="modules/notes.js?v=921"></script>
+<script src="modules/hotkeys.js?v=921"></script>
+<script src="modules/search-prefix.js?v=921"></script>
+<script src="modules/clock.js?v=921"></script>
+<script src="modules/theme.js?v=921"></script>
+<script src="modules/search.js?v=921"></script>
+<script src="modules/wallpaper.js?v=921"></script>
+<script src="modules/icons.js?v=921"></script>
+<script src="modules/dock-ui.js?v=921"></script>
+<script src="modules/layout.js?v=921"></script>
+<script src="app.js?v=921"></script>
 <!-- 依赖 app.js 已初始化，必须在 app.js 之后、extra.js 之前 -->
-<script src="modules/notes-fab.js?v=920"></script>
-<script src="modules/monet.js?v=920"></script>
-<script src="extra.js?v=920"></script>
+<script src="modules/notes-fab.js?v=921"></script>
+<script src="modules/monet.js?v=921"></script>
+<script src="extra.js?v=921"></script>
 <!-- 调试入口：__spDebug() 与最近错误；放在最后，不影响业务初始化 -->
-<script src="modules/debug.js?v=920"></script>
+<script src="modules/debug.js?v=921"></script>
 <!-- 动效层：Canvas 涟漪与按钮弹簧脉冲；Dock 弹簧在 app.js -->
 <script src="motion.js?v=802"></script>
 </body>
