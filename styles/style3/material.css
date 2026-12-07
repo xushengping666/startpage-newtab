@@ -198,7 +198,7 @@ html.ui-test body:not(.mode-simple) .sesswrap {
   border: 0; border-radius: 999px;
 }
 html.ui-test body:not(.mode-simple) .sessbtn { color: var(--m3-on-surface); }
-html.ui-test body:not(.mode-simple) .sess-count { background: var(--m3-primary); color: #fff; }
+html.ui-test body:not(.mode-simple) .sess-count { background: var(--m3-primary); color: var(--monet-on-primary, #fff); }
 
 /* 动效 */
 html.ui-test body:not(.mode-simple) form.search,
@@ -370,7 +370,7 @@ html.ui-test body .np .btns button:hover {
 }
 html.ui-test body .np .btns button[data-a=playpause] {
   background: var(--monet-primary) !important;
-  color: #FFFFFF !important;
+  color: var(--monet-on-primary, #FFFFFF) !important;
   box-shadow: 0 8px 22px rgba(103,80,164,.32) !important;
 }
 html.ui-test body .np .btns button[data-a=playpause]:hover {
@@ -570,7 +570,8 @@ html.ui-test body .panel button {
 html.ui-test body .panel button:hover { background: #D9CCEA !important; }
 html.ui-test body .panel button.on,
 html.ui-test body .panel button.primary {
-  background: var(--monet-primary) !important; color: #FFFFFF !important;
+  background: var(--monet-primary) !important;
+  color: var(--monet-on-primary, #FFFFFF) !important;
 }
 html.ui-test body .panel input[type=text],
 html.ui-test body .panel input[type=url],
@@ -609,7 +610,7 @@ html.ui-test body .qmodal button {
   background: var(--monet-secondary-container) !important; border: 0 !important;
   color: var(--monet-on-secondary-container) !important; border-radius: 999px !important;
 }
-html.ui-test body .qmodal button.primary { background: var(--monet-primary) !important; color: #fff !important; }
+html.ui-test body .qmodal button.primary { background: var(--monet-primary) !important; color: var(--monet-on-primary, #fff) !important; }
 
 /* 菜单 / 建议 / 启动器 */
 html.ui-test body .ctxmenu,
