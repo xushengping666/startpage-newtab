@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.79 / build 891
+
+- 样式三收尾：`ui-final.css` 的样式三专属规则迁入 `styles/style3/overrides.css`：
+  - 窄/宽窗口便签定位（@media 999 / 900 / 899）；
+  - 四圆钮玻璃底与图标颜色。
+- 删除共用规则里被 `html body` 覆盖的冗余 `html.ui-test` 选择器；`ui-final` 剩余仅为 S1/S2 共用基座与一处混合选择器。
+- 验证：样式三 computed style（便签 fixed / right 4vw / top 150px、圆钮透明底 / 无背景图 / 1px 边框、图标白色）；全量回归 21 项通过。
+
 ## 2.43.78 / build 890
 
 - 拆出 `modules/dock-ui.js`：Dock 渲染、点击动画（1.1s / 跳转 1.2s）、入场 `body.intro`、三套尺寸变量；`app.js` 2406 → 2354 行。

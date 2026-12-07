@@ -397,3 +397,56 @@ html.ui-test body:not(.glass-flat) .note-fab {
 html.ui-test body:not(.glass-flat) #qmodal .qm-panel {
   border: 0 !important;
 }
+
+/* 窄窗口下便签不要压在播放器上（从 ui-final 迁入） */
+@media (max-width: 999px) {
+  html.ui-test body.notes-pop:not(.mode-simple) #notes {
+    left: max(12px, calc(50% - 420px)) !important;
+    right: auto !important;
+    bottom: 222px !important;
+    top: auto !important;
+    transform: none !important;
+  }
+}
+
+/* 便签固定到右上，不再被旧响应式规则拉到播放器上 */
+@media (min-width: 900px) {
+  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
+    position: fixed !important;
+    left: auto !important;
+    right: 4vw !important;
+    top: 150px !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 899px) {
+  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
+    position: fixed !important;
+    left: auto !important;
+    right: 3vw !important;
+    top: 132px !important;
+    bottom: auto !important;
+    transform: none !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
+/* 样式三四个圆钮：压过 ui-m3 的 ID 容器色（从 ui-final 迁入） */
+html.ui-test body:not(.glass-flat) :is(#themeBtn, #gear, #scriptBtn, #noteFab, .note-fab) {
+  background: rgba(255,255,255,0) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
+}
+
+/* 样式三圆钮图标颜色（从 ui-final 迁入） */
+html.ui-test body:not(.glass-flat) #scriptBtn svg,
+html.ui-test body:not(.glass-flat) #themeBtn svg,
+html.ui-test body:not(.glass-flat) #gear svg,
+html.ui-test body:not(.glass-flat) #noteFab svg {
+  color: var(--frost-icon, #ffffff) !important;
+  stroke: var(--frost-icon, #ffffff) !important;
+}

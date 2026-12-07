@@ -4,8 +4,8 @@
 
 ## 当前版本
 
-- 版本：`2.43.78 / build 890`（本地，待发布）
-- GitHub 最新 Release：`v2.43.77`
+- 版本：`2.43.79 / build 891`（本地，待发布）
+- GitHub 最新 Release：`v2.43.78`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
 - 扩展加载目录：`C:\Users\25039\Documents\StartPage`
@@ -29,6 +29,7 @@
 | 2.43.76 | 修复后台标签页恢复后 Dock 放大失效（rAF 暂停导致 `springRaf` 卡住）；加固回归脚本 |
 | 2.43.77 | 拆出 `icons.js`（图标获取/合成/IDB 缓存/自定义上传）；app.js 2788 → 2405 行 |
 | 2.43.78 | 拆出 `dock-ui.js`（Dock 渲染/点击动画/尺寸）；app.js 2406 → 2354 行 |
+| 2.43.79 | 样式三收尾：`ui-final` 剩余样式三规则迁入 `styles/style3/overrides.css` |
 
 当前规模：
 
@@ -60,7 +61,7 @@
 
 ### P3：样式与死代码
 
-- `ui-final.css:244-245`、`1301/1312/1322` 的样式三规则可迁入 `styles/style3/overrides.css`
+- `ui-final` 的样式三专属规则已迁入 `styles/style3/overrides.css`；剩余为 S1/S2 共用基座与混合选择器
 - `anim` 死分支（既有行为）：`mAnim` 无按钮，`anim` 会被强制转 `grad`，`wallpaper.js` 的 anim 分支不可达
 
 ### 回归缺口

@@ -240,9 +240,7 @@ html.monet-off:not(.ui-test) body:not(.light) #notes * {
 
 /* 所有样式、深浅统一使用设置里的描边宽度 */
 html body.search-outline form#sf,
-html body.search-outline form.search,
-html.ui-test body.search-outline form#sf,
-html.ui-test body.search-outline form.search {
+html body.search-outline form.search {
   border-style: solid !important;
   border-width: var(--search-bw, 2px) !important;
 }
@@ -1296,39 +1294,7 @@ html:not(.ui-test) body:not(.light).glass-flat #notes textarea {
 /* [S3] 已迁入 styles/style3/overrides.css */
 /* [S3] 已迁入 styles/style3/overrides.css */
 
-/* [S3] 窄窗口下便签不要压在播放器上 */
-@media (max-width: 999px) {
-  html.ui-test body.notes-pop:not(.mode-simple) #notes {
-    left: max(12px, calc(50% - 420px)) !important;
-    right: auto !important;
-    bottom: 222px !important;
-    top: auto !important;
-    transform: none !important;
-  }
-}
-
-/* [S3] 便签固定到右上，不再被旧响应式规则拉到播放器上 */
-@media (min-width: 900px) {
-  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
-    position: fixed !important;
-    left: auto !important;
-    right: 4vw !important;
-    top: 150px !important;
-    bottom: auto !important;
-    transform: none !important;
-  }
-}
-@media (max-width: 899px) {
-  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
-    position: fixed !important;
-    left: auto !important;
-    right: 3vw !important;
-    top: 132px !important;
-    bottom: auto !important;
-    transform: none !important;
-    max-width: calc(100vw - 24px) !important;
-  }
-}
+/* [S3] 窄窗口/宽窗口便签定位已迁入 styles/style3/overrides.css */
 
 
 /* [S3] 便签：显隐只切换 visibility，动画全部交给 Web Animations */
@@ -1731,15 +1697,7 @@ html body:not(.glass-flat) .sesswrap .sesscaret {
   border-left: 1px solid rgba(255,255,255,.18) !important;
 }
 
-/* 样式三四个圆钮：压过 ui-m3 的 ID 容器色 */
-html.ui-test body:not(.glass-flat) :is(#themeBtn, #gear, #scriptBtn, #noteFab, .note-fab) {
-  background: rgba(255,255,255,0) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255,255,255,.18) !important;
-  box-shadow: none !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-}
+/* [S3] 四个圆钮玻璃底已迁入 styles/style3/overrides.css */
 
 /* 播放器卡面不要动封面图，只让外壳透明 */
 html body:not(.glass-flat) .np .cv,
@@ -1822,14 +1780,11 @@ html:not(.ui-test) body:not(.glass-flat) .gear {
 /* [S3] 已迁入 styles/style3/overrides.css */
 html:not(.ui-test) body:not(.glass-flat) #scriptBtn svg,
 html:not(.ui-test) body:not(.glass-flat) #themeBtn svg,
-html:not(.ui-test) body:not(.glass-flat) #gear svg,
-html.ui-test body:not(.glass-flat) #scriptBtn svg,
-html.ui-test body:not(.glass-flat) #themeBtn svg,
-html.ui-test body:not(.glass-flat) #gear svg,
-html.ui-test body:not(.glass-flat) #noteFab svg {
+html:not(.ui-test) body:not(.glass-flat) #gear svg {
   color: var(--frost-icon, #ffffff) !important;
   stroke: var(--frost-icon, #ffffff) !important;
 }
+/* [S3] 样式三圆钮图标颜色已迁入 styles/style3/overrides.css */
 
 /* ===================== [SUG-MOTION] =====================
    搜索联想框：开合过渡 + 条目悬停/入场
