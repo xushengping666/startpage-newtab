@@ -1,5 +1,15 @@
 # 更新记录
 
+## 2.43.97 / build 909
+
+- 新增文字层级令牌 `--sp-text-primary / secondary / tertiary`，按深浅主题、bg-light、样式三自动切换。
+- 主界面应用：
+  - 日期改用 secondary（去掉 `opacity: .92`）；
+  - 天气城市/预报改用 secondary/tertiary（去掉 `opacity: .82/.88`）；
+  - 便签标题与 placeholder 改用 tertiary，删除浅色主题下的重复覆盖。
+- 样式三保留自己的 ink/日期胶囊设计；自定义前景色与天气前景覆盖不变。
+- 验证：样式一/三截图对比层级清晰，全量回归 21 项通过。
+
 ## 2.43.96 / build 908
 
 - 展示字号纳入令牌：时钟 `clamp(52px, 5.2vw, 100px)` → `--sp-fs-display`，日期 `clamp(15px, 1.15vw, 20px)` → 新增 `--sp-fs-date`，计算值零差值。

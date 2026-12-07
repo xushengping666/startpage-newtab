@@ -3,7 +3,7 @@
 <head>
 <meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
-<script src="boot-mode.js?v=908"></script>
+<script src="boot-mode.js?v=909"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新标签页</title>
 <style>
@@ -34,6 +34,25 @@
     --sp-shadow-3: 0 12px 30px rgba(0,0,0,.14);
     --sp-shadow-4: 0 20px 50px rgba(0,0,0,.20);
     --sp-shadow-5: 0 30px 90px rgba(0,0,0,.28);
+    /* 文字层级：主 / 次 / 弱（按主题与样式覆盖） */
+    --sp-text-primary: #ffffff;
+    --sp-text-secondary: rgba(255,255,255,.78);
+    --sp-text-tertiary: rgba(255,255,255,.56);
+  }
+  body.light {
+    --sp-text-primary: #171a20;
+    --sp-text-secondary: #4b5563;
+    --sp-text-tertiary: #6b7280;
+  }
+  body.bg-light {
+    --sp-text-primary: #12151a;
+    --sp-text-secondary: #3a3f47;
+    --sp-text-tertiary: #5a606a;
+  }
+  html.ui-test body {
+    --sp-text-primary: var(--ink);
+    --sp-text-secondary: var(--ink-2);
+    --sp-text-tertiary: rgba(27,23,18,.42);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -119,7 +138,7 @@
   .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding-top: clamp(18px, 5.4vh, 78px);   /* 时钟/天气整体上移约 20px */ }
   .clock { font-family: var(--clock-font, inherit); font-size: var(--sp-fs-display); font-weight: var(--clock-weight, 400); letter-spacing: 2px; line-height: 1;
     text-shadow: 0 8px 48px rgba(0,0,0,.45); font-variant-numeric: tabular-nums; }
-  .date { font-size: var(--sp-fs-date); letter-spacing: 1px; opacity: .92; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+  .date { font-size: var(--sp-fs-date); letter-spacing: 1px; color: var(--sp-text-secondary); text-shadow: 0 2px 14px rgba(0,0,0,.5); }
   .dockwrap { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; padding: 0 20px; }
   .dock { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(10px, 1vw, 18px); row-gap: 10px; padding: clamp(10px, 0.95vw, 16px); border-radius: 30px; max-width: 94vw;
     overflow: visible; background: rgba(255,255,255, var(--dock-dark)); border: 1px solid transparent;
@@ -198,7 +217,7 @@
   /* 背景偏亮时自动切深色文字 */
   body.bg-light form.search { border-color: rgba(255,255,255,.95); }
   body.bg-light .clock { color: #12151a; text-shadow: 0 2px 26px rgba(255,255,255,.8); }
-  body.bg-light .date { color: #23262d; text-shadow: 0 1px 14px rgba(255,255,255,.85); }
+  body.bg-light .date { text-shadow: 0 1px 14px rgba(255,255,255,.85); }
   .nametip { position: fixed; transform: translateX(-50%) translateY(4px); padding: 5px 12px; border-radius: 999px;
     font-size: 12.5px; background: rgba(20,22,28,.84); color: #fff; border: 1px solid rgba(255,255,255,.14);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: none; opacity: 0;
@@ -218,7 +237,7 @@
     radial-gradient(50% 40% at 20% 80%, rgba(180,210,255,.35), transparent 70%); }
   body.light .veil { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 40%, rgba(0,0,0,.16)); }
   body.light .clock { color: #13161b; text-shadow: 0 2px 26px rgba(255,255,255,.65); }
-  body.light .date { color: #262b34; text-shadow: 0 1px 10px rgba(255,255,255,.6); }
+  body.light .date { text-shadow: 0 1px 10px rgba(255,255,255,.6); }
   body.light form.search {
     background: transparent;
     border-color: rgba(255,255,255,.95);
@@ -296,8 +315,8 @@
   #weather { display: none; margin-top: var(--sp-space-4); text-align: center; color: var(--fg-weather, #fff); text-shadow: 0 2px 16px rgba(0,0,0,.5); }
   #weather.on { display: block; }
   #weather .w-main { font-size: var(--sp-fs-lg); font-weight: 500; letter-spacing: 1px; }
-  #weather .w-city { font-size: var(--sp-fs-xs); opacity: .82; margin-top: var(--sp-space-1); }
-  #weather .w-days { display: flex; gap: var(--sp-space-4); justify-content: center; margin-top: var(--sp-space-2); font-size: var(--sp-fs-xs); opacity: .88; }
+  #weather .w-city { font-size: var(--sp-fs-xs); color: var(--sp-text-secondary); margin-top: var(--sp-space-1); }
+  #weather .w-days { display: flex; gap: var(--sp-space-4); justify-content: center; margin-top: var(--sp-space-2); font-size: var(--sp-fs-xs); color: var(--sp-text-tertiary); }
 
   #notes { position: absolute; right: 3.5%; top: 26%; width: 250px; z-index: 3; display: none;
     padding: 10px 12px 12px; border-radius: 16px; overflow: hidden;
@@ -315,8 +334,7 @@
   body.light #notes .note-grip { background: rgba(20,24,32,.22); }
   body.light #notes .note-grip:hover { background: rgba(20,24,32,.4); }
   #notes .note-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 7px; cursor: move; }
-  #notes .note-title { font-size: var(--sp-fs-xs); letter-spacing: 1px; color: rgba(255,255,255,.62); }
-  body.light #notes .note-title { color: rgba(23,26,32,.55); }
+  #notes .note-title { font-size: var(--sp-fs-xs); letter-spacing: 1px; color: var(--sp-text-tertiary); }
   #notes .pin { background: none; border: 0; padding: 2px 4px; cursor: pointer; font-size: 13px; line-height: 1;
     opacity: .55; filter: grayscale(1); transition: opacity .15s, filter .15s, transform .15s; }
   #notes .pin:hover { opacity: .9; transform: scale(1.12); }
@@ -333,10 +351,9 @@
     background-image: repeating-linear-gradient(to bottom,
       transparent 0px, transparent 21px,
       rgba(24,28,38,.20) 21px, rgba(24,28,38,.20) 22px); }
-  #notes textarea::placeholder { color: rgba(255,255,255,.5); }
+  #notes textarea::placeholder { color: var(--sp-text-tertiary); }
 
   body.light #notes textarea { color: #171a20; background-color: transparent; }
-  body.light #notes textarea::placeholder { color: rgba(23,26,32,.45); }
   body.light #weather { color: var(--fg-weather, #171a20); text-shadow: 0 2px 16px rgba(255,255,255,.75); }
   body.weather-fg #weather { color: var(--fg-weather) !important; text-shadow: var(--fg-weather-shadow) !important; }
   .tile.dock-hidden { display: none; }
@@ -1012,26 +1029,26 @@ body:has(.searchblur.on) .sesswrap {
 }
 body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 </style>
-<link rel="stylesheet" href="styles/style3/base.css?v=908">
-<link rel="stylesheet" href="styles/style3/material.css?v=908">
+<link rel="stylesheet" href="styles/style3/base.css?v=909">
+<link rel="stylesheet" href="styles/style3/material.css?v=909">
 <link rel="stylesheet" href="ui-glass.css?v=802">
 <link rel="stylesheet" href="ui-player.css?v=802">
-<script src="boot.js?v=908"></script>
+<script src="boot.js?v=909"></script>
 <link rel="stylesheet" href="ui-contrast.css?v=802">
 <link rel="stylesheet" href="ui-search.css?v=802">
 <link rel="stylesheet" href="ui-dark.css?v=802">
-<link rel="stylesheet" href="ui-final.css?v=908">
+<link rel="stylesheet" href="ui-final.css?v=909">
 <!-- 样式专属覆盖层：在 ui-final 之后加载，逐步接管各自差异 -->
-<link rel="stylesheet" href="styles/style1.css?v=908">
-<link rel="stylesheet" href="styles/style2.css?v=908">
-<link rel="stylesheet" href="styles/style3/overrides.css?v=908">
+<link rel="stylesheet" href="styles/style1.css?v=909">
+<link rel="stylesheet" href="styles/style2.css?v=909">
+<link rel="stylesheet" href="styles/style3/overrides.css?v=909">
 <link rel="stylesheet" href="glass-real.css?v=72">
 <!-- 动效层：CSS 令牌与组件交互动效；结构见 docs/MOTION.md -->
-<link rel="stylesheet" href="motion.css?v=908">
+<link rel="stylesheet" href="motion.css?v=909">
 </head>
 <body>
-<script src="boot-body.js?v=908"></script>
-<script src="boot-theme.js?v=908"></script>
+<script src="boot-body.js?v=909"></script>
+<script src="boot-theme.js?v=909"></script>
 <div id="stage">
   <div id="fx"></div>
   <div id="weStage"></div>
@@ -1149,7 +1166,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 908</div>
+      <div class="pnl-foot">本机存储 · build 909</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1286,37 +1303,37 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 <script src="vendor/monet.js?v=802"></script>
 <script src="ui-registry.js?v=58"></script>
 <!-- 功能模块：只定义 SPModules.<name>.init(ctx)，由 app.js/extra.js 初始化 -->
-<script src="modules/registry.js?v=908"></script>
-<script src="modules/core.js?v=908"></script>
-<script src="modules/modes.js?v=908"></script>
-<script src="modules/ctx-menu.js?v=908"></script>
-<script src="modules/slideshow.js?v=908"></script>
-<script src="modules/bookmarks.js?v=908"></script>
-<script src="modules/dock-density.js?v=908"></script>
-<script src="modules/now-playing.js?v=908"></script>
-<script src="modules/we.js?v=908"></script>
-<script src="modules/settings.js?v=908"></script>
-<script src="modules/clipboard.js?v=908"></script>
-<script src="modules/script-runner.js?v=908"></script>
-<script src="modules/dock-magnify.js?v=908"></script>
-<script src="modules/weather.js?v=908"></script>
-<script src="modules/notes.js?v=908"></script>
-<script src="modules/hotkeys.js?v=908"></script>
-<script src="modules/search-prefix.js?v=908"></script>
-<script src="modules/clock.js?v=908"></script>
-<script src="modules/theme.js?v=908"></script>
-<script src="modules/search.js?v=908"></script>
-<script src="modules/wallpaper.js?v=908"></script>
-<script src="modules/icons.js?v=908"></script>
-<script src="modules/dock-ui.js?v=908"></script>
-<script src="modules/layout.js?v=908"></script>
-<script src="app.js?v=908"></script>
+<script src="modules/registry.js?v=909"></script>
+<script src="modules/core.js?v=909"></script>
+<script src="modules/modes.js?v=909"></script>
+<script src="modules/ctx-menu.js?v=909"></script>
+<script src="modules/slideshow.js?v=909"></script>
+<script src="modules/bookmarks.js?v=909"></script>
+<script src="modules/dock-density.js?v=909"></script>
+<script src="modules/now-playing.js?v=909"></script>
+<script src="modules/we.js?v=909"></script>
+<script src="modules/settings.js?v=909"></script>
+<script src="modules/clipboard.js?v=909"></script>
+<script src="modules/script-runner.js?v=909"></script>
+<script src="modules/dock-magnify.js?v=909"></script>
+<script src="modules/weather.js?v=909"></script>
+<script src="modules/notes.js?v=909"></script>
+<script src="modules/hotkeys.js?v=909"></script>
+<script src="modules/search-prefix.js?v=909"></script>
+<script src="modules/clock.js?v=909"></script>
+<script src="modules/theme.js?v=909"></script>
+<script src="modules/search.js?v=909"></script>
+<script src="modules/wallpaper.js?v=909"></script>
+<script src="modules/icons.js?v=909"></script>
+<script src="modules/dock-ui.js?v=909"></script>
+<script src="modules/layout.js?v=909"></script>
+<script src="app.js?v=909"></script>
 <!-- 依赖 app.js 已初始化，必须在 app.js 之后、extra.js 之前 -->
-<script src="modules/notes-fab.js?v=908"></script>
-<script src="modules/monet.js?v=908"></script>
-<script src="extra.js?v=908"></script>
+<script src="modules/notes-fab.js?v=909"></script>
+<script src="modules/monet.js?v=909"></script>
+<script src="extra.js?v=909"></script>
 <!-- 调试入口：__spDebug() 与最近错误；放在最后，不影响业务初始化 -->
-<script src="modules/debug.js?v=908"></script>
+<script src="modules/debug.js?v=909"></script>
 <!-- 动效层：Canvas 涟漪与按钮弹簧脉冲；Dock 弹簧在 app.js -->
 <script src="motion.js?v=802"></script>
 </body>

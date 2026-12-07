@@ -40,7 +40,7 @@ async function waitFor(c, expr, tries = 300, gap = 50) {
     const tile = document.querySelector('#dock .tile .icon');
     const pick = (el, props) => { const s = cs(el); if (!s) return null; const o = {}; props.forEach(p => o[p] = s[p]); return o; };
     return JSON.stringify({
-      mode: window.SPCore.S.mode, theme: window.SPCore.S.theme, light: document.body.classList.contains('light'),
+      mode: window.SPCore.S.mode, theme: window.SPCore.S.theme, light: document.body.classList.contains('light'), htmlClass: document.documentElement.className, bodyClass: document.body.className, date: (() => { const d = document.querySelector('.date'); if (!d) return null; const s = getComputedStyle(d); return { color: s.color, background: s.backgroundColor, padding: s.padding, borderRadius: s.borderRadius }; })(),
       search: pick(sf, ['padding','borderRadius','fontSize','backgroundColor']),
       input: pick(input, ['fontSize']),
       gear: pick(gear, ['top','right','width','height','borderRadius']),

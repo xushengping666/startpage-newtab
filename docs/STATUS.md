@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.96 / build 908`（本地，待发布）
+- 版本：`2.43.97 / build 909`（本地，待发布）
 - GitHub 最新 Release：`v2.43.80`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -38,6 +38,7 @@
 | 2.43.94 | UI 令牌第一阶段：字号/间距/圆角/阴影变量 + 三处零差值映射 |
 | 2.43.95 | UI 令牌第二阶段：搜索框/天气/便签标题映射到令牌，样式三同步 |
 | 2.43.96 | 显示字号令牌化：时钟/日期使用 --sp-fs-display / --sp-fs-date |
+| 2.43.97 | 文字层级令牌：日期/天气/便签改为主/次/弱三档文字色 |
 
 当前规模：
 
