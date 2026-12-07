@@ -2043,3 +2043,10 @@ html:not(.ui-test):not(.monet-off) body .qmodal .tip {
 
 /* 样式三 qmodal 保持原有的无边框设计 */
 /* [S3] 已迁入 styles/style3/overrides.css */
+
+/* [ALL] 会话数字：实时模糊层给 .sesswrap 设了白色 -webkit-text-fill-color，
+   圆内数字必须跟随自身 color（深色主题浅字、浅色主题深字），不能继承白色 */
+.sess-count,
+#sessCount {
+  -webkit-text-fill-color: currentColor !important;
+}

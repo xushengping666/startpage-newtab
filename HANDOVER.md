@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.106 / build 918`
+- 版本：`2.43.107 / build 919`
 - 当前 HEAD：本次 release commit（2.43.70 为 `57ece14`）
-- GitHub 最新 Release：`v2.43.98`（2.43.99–2.43.106 待发布）
+- GitHub 最新 Release：`v2.43.98`（2.43.99–2.43.107 待发布）
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -54,6 +54,7 @@
 - 2.43.104：设置面板对比度实测；页脚深/浅对比度修复
 - 2.43.105：会话数字徽标深色文字兜底；三样式对比度实测
 - 2.43.106：会话数字徽标改用 primary-container 配色；三样式 × 深浅 × Monet 实测 7.25+
+- 2.43.107：修复浅色会话数字白字（text-fill 跟随 color）；ui-glass 缓存参数纳入 preflight
 
 ## 3. 关键架构
 
@@ -310,6 +311,7 @@ sha256sum /tmp/check/StartPage-X.Y.Z.zip
 ## 9. 已知容易踩的坑
 
 - `ui-final.css` 不是最后加载
+- 实时模糊层（`html body:not(.glass-flat)`）会给玻璃组件设白色 `-webkit-text-fill-color`；只改 `color` 不会改变文字实际绘制色，必须同时设 `-webkit-text-fill-color: currentColor`（便签标签、会话数字均已踩过）
 - 大量 `!important` 和 ID 选择器互相覆盖，改前查获胜规则
 - 扩展页强缓存；资源 query 必须随 build 更新
 - 删除代码前先 `git diff`，不要按标记截断到文件末尾（曾删掉 `extra.js` 外层闭包）

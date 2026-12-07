@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.107 / build 919
+
+- 修复浅色模式下会话数字仍是白字：实时模糊层给 `.sesswrap` 设了白色 `-webkit-text-fill-color`，只改数字 `color` 不生效。新增 `-webkit-text-fill-color: currentColor`，让数字填充跟随自身 `color`。
+- 修正 `ui-glass.css` 缓存参数长期停留在 `v=802` 的问题；`tools/preflight.js` 增加 `ui-glass.css` 版本检查，避免再次漏检。
+- 实测三样式 × 深浅 × Monet 开/关，数字实际绘制色与圈底对比 7.24–7.27。
+- 验证：全量回归 21 项通过。
+
 ## 2.43.106 / build 918
 
 - 会话数字徽标（胶囊里的圆圈数字）改用 `primary-container / on-primary-container` 配色：深色主题深蓝底浅蓝字、浅色主题浅蓝底深蓝字，不再出现白字压浅底。
