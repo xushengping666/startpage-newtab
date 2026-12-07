@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.103 / build 915
+
+- 修复深色模式选中标签 hover 时变成“深底深字”：通用 `button:hover` 背景覆盖了选中态的 primary 背景。
+- 在最后加载的 `motion.css` 中固定选中态 hover 的 `primary / on-primary` 配色；`material.css` 的重复规则已清理。
+- 强制 `:hover` 实测：选中“图片”按钮为浅橙底 + 深棕字。
+- 新增 `debug/probe-hover-state.js`、`debug/probe-hover-force.js`；全量回归 21 项通过。
+
 ## 2.43.101 / build 913
 
 - 修复样式三选中态按钮对比度：壁纸模式/设置按钮、快捷弹窗主按钮、会话计数、播放/暂停键由固定白字改为 `--monet-on-primary`。

@@ -546,3 +546,10 @@ html.ui-test body .np .btns button[data-a=playpause]:focus-visible {
     animation: none !important;
   }
 }
+
+/* 样式三选中态 hover：最后加载，保持 primary/on-primary，不被深色 hover 背景覆盖 */
+html.ui-test body .panel button.on:hover,
+html.ui-test body .panel button.primary:hover {
+  background: var(--monet-primary) !important;
+  color: var(--monet-on-primary, #FFFFFF) !important;
+}

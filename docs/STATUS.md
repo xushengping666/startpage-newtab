@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.101 / build 913`（本地，待发布）
+- 版本：`2.43.103 / build 915`（本地，待发布）
 - GitHub 最新 Release：`v2.43.98`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -43,6 +43,7 @@
 | 2.43.99 | 对比度改为换壁纸/深浅时刷新；WE 抓帧黑帧校验 |
 | 2.43.100 | 全组件对比度审计脚本；天气预报小字对比 4.21 → 5.4 |
 | 2.43.101 | 样式三选中态按钮改用 on-primary 文字色 |
+| 2.43.103 | 修复选中标签 hover 被通用 hover 覆盖为深底深字 |
 
 当前规模：
 

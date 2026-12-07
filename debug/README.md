@@ -37,6 +37,8 @@
 | `probe-boot-frames.js` | 启动录屏：保存新标签页加载早期帧到 `C:/tmp/boot-frames` |
 | `audit-contrast.js` | 全组件对比度审计：三样式 × 深浅，主界面 + 设置面板 |
 | `probe-selected-btn.js` | 选中态按钮颜色验证（样式三壁纸模式按钮） |
+| `probe-hover-state.js` | 鼠标悬停选中态按钮的颜色验证 |
+| `probe-hover-force.js` | 用 CDP 强制 `:hover` 精确验证选中态样式 |
 | `set-bg-mode.js` | 调试辅助：设置壁纸模式并应用（`node set-bg-mode.js we`） |
 | `smoke-layout.js` | 布局：便签默认位置、旧 weather 清理、拖动、普通模式限制 |
 | `probe-dock-anim.js` | 只加 `.press` 类，读取 `tilebounce` 时长与关键帧位移 |
