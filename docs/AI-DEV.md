@@ -138,6 +138,7 @@ node debug/smoke-search.js
 node debug/smoke-background.js
 node debug/smoke-argb.js           # 图片 ARGB 缓存读写
 node debug/smoke-icons.js          # 图标获取、Dock 图标、IDB 缓存
+node debug/smoke-dock-ui.js        # Dock 渲染与尺寸变量
 node debug/probe-dock-click.js     # 真实点击 Dock 动画
 node debug/check-build.js          # 页面版本/build/模块
 ```

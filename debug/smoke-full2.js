@@ -36,6 +36,7 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
   await new Promise(r => setTimeout(r, 2500));
   const out = await ev(c, `(async () => {
     const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const dockRef0 = document.getElementById('dock');
     const res = { modules: Object.keys(window.SPModules || {}), steps: [] };
     const step = (name, ok, extra) => res.steps.push({ name, ok: !!ok, extra: extra || null });
 
@@ -45,6 +46,7 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
     step('search', !!window.SPModules.get('search').api && window.SPModules.get('search').api.parsePrefix('!g x').engine === 'google');
     step('wallpaper', !!window.SPModules.get('wallpaper').api && typeof window.SPModules.get('wallpaper').api.applyBackground === 'function' && !!document.body.dataset.bgMode);
     step('icons', !!window.SPModules.get('icons').api && window.SPModules.get('icons').api.hostOf('https://example.com/x') === 'example.com');
+    step('dockUi', !!window.SPModules.get('dockUi').api && document.querySelectorAll('#dock .addbtn').length === 1);
     step('applyMonet', typeof window.__applyMonet === 'function');
     step('monetVar', !!getComputedStyle(document.documentElement).getPropertyValue('--monet-primary').trim());
 
@@ -155,7 +157,7 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
       await sleep(120);
     }
     // rAF 被系统暂停时（窗口最小化/无焦点）弹簧不会推进，跳过而不是误报失败
-    step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, probe: dockProbe, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
+    step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, probe: dockProbe, sameDock: document.getElementById('dock') === dockRef0, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
 
     // WE：大场景初始化较慢，轮询等待画布出现
     let weOk = false;

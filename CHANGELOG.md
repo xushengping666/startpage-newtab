@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.78 / build 890
+
+- 拆出 `modules/dock-ui.js`：Dock 渲染、点击动画（1.1s / 跳转 1.2s）、入场 `body.intro`、三套尺寸变量；`app.js` 2406 → 2354 行。
+- `app.js` 保留 `paintDock/applyDock` 包装；`invalidateMagnify` 用惰性闭包注入，避免 `modDockMagnify` 初始化时序问题。
+- 图标回调、`extra.js` 的 `SP.paintDock`、`__sp` 导出与设置页调用点不变。
+- 验证：Dock 渲染/添加按钮、点击动画、尺寸 CSS 变量；全量回归 21 项通过，无 JS 错误。
+
 ## 2.43.77 / build 889
 
 - 拆出 `modules/icons.js`：图标获取、合成、IndexedDB 缓存与自定义上传；`app.js` 2788 → 2405 行。

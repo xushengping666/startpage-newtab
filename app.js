@@ -55,50 +55,19 @@
   function refreshSiteIcons() { if (modIcons) modIcons.refreshSiteIcons(); }
   function normalizeIcons() { if (modIcons) modIcons.normalizeIcons(); }
   function hostOf(u) { return modIcons ? modIcons.hostOf(u) : ""; }
-  // 拖拽结束后 400ms 内抑制点击；当前 Dock 没有拖拽排序逻辑，保持 0 即可
-  // 注意：拆分 dock-magnify 时该变量曾被误搬进模块，导致点击处理器抛 ReferenceError、动画不播放
-  var lastDragEnd = 0;
-
-  function playDockIntro() {
-    /* 与 extra.js 共用 __introDone：先到者负责添加和计时，避免两处计时器竞态 */
-    if (document.body.classList.contains("mode-simple") || document.body.__introDone || S.intro === false) return;
-    document.body.classList.add("intro");
-    document.body.__introDone = true;
-    /* booting 最晚 1500ms + 24 个图标的延迟 1320ms + 动画 620ms，留余量 */
-    setTimeout(function () { document.body.classList.remove("intro"); }, 3600);
-  }
-
-  function paintDock() {
-    var d = document.getElementById("dock");
-    d.innerHTML = "";
-    S.shortcuts.forEach(function (s) {
-      var a = document.createElement("a");
-      a.className = "tile"; a.href = s.url; a.title = s.name; a.draggable = false;
-      var ic = makeIcon(s);
-      var nm = document.createElement("span"); nm.textContent = s.name;
-      a.appendChild(ic); a.appendChild(nm);
-      a.addEventListener("click", function (ev) {
-        if (Date.now() - lastDragEnd < 400) { ev.preventDefault(); return; }
-        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
-        ev.preventDefault();
-        var href = a.href;
-        /* 用户开始点击，入场规则立即退出，避免覆盖 tilebounce 点击动画 */
-        document.body.classList.add("intro-tiles-done");
-        a.classList.remove("press");
-        void a.offsetWidth;
-        a.classList.add("press");
-        setTimeout(function () { location.href = href; }, 1200);
-      });
-      a.style.setProperty("--i", String(d.childElementCount));
-      d.appendChild(a);
-    });
-    var add = document.createElement("div");
-    add.className = "addbtn"; add.textContent = ""; add.title = "添加 / 设置";
-    add.onclick = openPanel;
-    d.appendChild(add);
-    modDockMagnify && modDockMagnify.invalidate();
-    playDockIntro();
-  }
+  // Dock 渲染/尺寸已拆到 modules/dock-ui.js（2.43.78）
+  // invalidateMagnify 必须是惰性闭包：modDockMagnify 在 app.js 后段才初始化
+  // 注意：icons 只能在异步回调里调用 paintDock，modDockUi 赋值前同步调用会静默不渲染
+  var modDockUi = window.SPModules && window.SPModules.dockUi
+    ? window.SPModules.dockUi.init({
+        S: S,
+        makeIcon: makeIcon,
+        openPanel: openPanel,
+        invalidateMagnify: function () { if (modDockMagnify) modDockMagnify.invalidate(); }
+      })
+    : null;
+  function paintDock() { if (modDockUi) modDockUi.paintDock(); }
+  function applyDock() { if (modDockUi) modDockUi.applyDock(); }
 
   var FONTS = {
     system: '"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",system-ui,sans-serif',
@@ -235,27 +204,7 @@
     if (rg && parseInt(rg.value, 10) !== lim) rg.value = lim;
   }
 
-  function applyDock() {
-    var v = (S.dockAlpha === undefined || S.dockAlpha === null) ? 40 : S.dockAlpha;
-    v = Math.max(0, Math.min(100, v));
-    var dark = (0.05 + (v / 100) * 0.28).toFixed(3);
-    var light = (0.10 + (v / 100) * 0.55).toFixed(3);
-    document.documentElement.style.setProperty("--dock-dark", dark);
-    document.documentElement.style.setProperty("--dock-light", light);
-    var ds = Math.max(32, Math.min(80, Number(S.dockSize) || 50));
-    document.documentElement.style.setProperty("--dock-icon-size", ds + "px");
-    document.documentElement.style.setProperty("--dock-gap", Math.max(4, Math.round(ds * .12)) + "px");
-    var ds2 = Math.max(32, Math.min(80, Number(S.dockSize2) || 50));
-    document.documentElement.style.setProperty("--dock-icon-size-2", ds2 + "px");
-    document.documentElement.style.setProperty("--dock-gap-2", Math.max(4, Math.round(ds2 * .12)) + "px");
-    var ds3 = Math.max(32, Math.min(80, Number(S.dockSize3) || 50));
-    document.documentElement.style.setProperty("--dock-icon-size-3", ds3 + "px");
-    document.documentElement.style.setProperty("--dock-gap-3", Math.max(4, Math.round(ds3 * .14)) + "px");
-    var el = document.getElementById("dockVal");
-    if (el) el.textContent = v + "%";
-    var rg = document.getElementById("dockRange");
-    if (rg && parseInt(rg.value, 10) !== v) rg.value = v;
-  }
+  // applyDock 已拆到 modules/dock-ui.js（2.43.78）
 
   function autoLight(h) { return modTheme ? modTheme.autoLight(h) : (h >= 7 && h < 19); }
 

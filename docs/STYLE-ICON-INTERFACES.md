@@ -213,7 +213,7 @@ paintDock()
 
 | 交互 | 实现 |
 |---|---|
-| 单击打开 | `paintDock` 内 `a.onclick`，320ms 按压动画 |
+| 单击打开 | `modules/dock-ui.js` 的 `paintDock` 内 `click`，1.1s `tilebounce`，1.2s 后跳转 |
 | 拖动排序 | `openPanel` 快捷方式列表拖拽 |
 | 上移/下移 | 列表 ↑ ↓ 按钮 |
 | 删除 | 列表「删除」 |
