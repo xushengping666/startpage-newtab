@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.93 / build 905`（本地，待发布）
+- 版本：`2.43.94 / build 906`（本地，待发布）
 - GitHub 最新 Release：`v2.43.80`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -35,6 +35,7 @@
 | 2.43.91 | 恢复 Dock 图标错开入场（删除覆盖 tileIntro 的 inner 规则），保留首帧玻璃 |
 | 2.43.92 | 交互动效补全：列表项、轻量按钮、表单焦点、播放器焦点、Dock 更多/添加、浮层开合 |
 | 2.43.93 | 右上角圆钮补 hover 上浮/放大动效 |
+| 2.43.94 | UI 令牌第一阶段：字号/间距/圆角/阴影变量 + 三处零差值映射 |
 
 当前规模：
 
