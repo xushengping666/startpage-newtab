@@ -13,8 +13,8 @@
 // 调用方：app.js 的 applyBackground/ensurePlaying/playVideoSrc 包装，以及 __spApplyBg。
 // 调试：__spDebug().moduleDebug.wallpaper 可查看当前模式与元素状态；切换壁纸后看 #fx/#weStage 的 display。
 //
-// 注意：saveBootStill 里的 ARGB 缓存调用 window.__spQuantizeSmall；monet.js 尚未暴露时静默跳过，
-//       行为与拆分前一致，后续由 monet 模块单独补齐读写链路。
+// 注意：saveBootStill 里的 ARGB 缓存调用 window.__spQuantizeSmall（由 monet.js 暴露）；
+//       monet 未就绪时跳过调用，下次页面加载补齐。写入签名必须与 monet.imageSigValue() 一致。
 (function () {
   var M = window.SPModules;
   if (!M || typeof M.register !== "function") return;
@@ -89,7 +89,8 @@
             } catch (e2) {}
             try {
               /* 同一张原图只算一次 ARGB，之后启动/运行时都用这一份。
-                 __spQuantizeSmall 由 monet.js 暴露；未就绪时返回 0 并跳过，避免跨 IIFE 引用报错。 */
+                 __spQuantizeSmall 由 monet.js 暴露；未就绪时跳过调用，避免跨 IIFE 引用报错。
+                 签名必须与 monet.imageSigValue() 一致。 */
               var argb = window.__spQuantizeSmall ? window.__spQuantizeSmall(img, 96, 96) : 0;
               if (argb) localStorage.setItem("sp.imgArgb", JSON.stringify({ sig: sig, argb: argb }));
             } catch (e3) {}

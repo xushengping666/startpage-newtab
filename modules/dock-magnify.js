@@ -94,8 +94,11 @@
     springTarget = e.clientX;
     if (springX === null) springX = springTarget;
     if (DOCK_REDUCE) { applyMagnify(e); return; }
-    if (!springRaf) {
-      springLast = performance.now();
+    var now = performance.now();
+    // 后台标签页会暂停 rAF，旧回调可能永远不来而 springRaf 保持非 0；
+    // 用时间差判定并重启，避免切回页面后 Dock 放大失效。
+    if (!springRaf || now - springLast > 1000) {
+      springLast = now;
       springRaf = requestAnimationFrame(springStep);
     }
   }

@@ -1,0 +1,172 @@
+# AI 调试与修改技术文档
+
+面向后续 AI / 人工维护：如何定位代码、调试页面、改完验证、发布版本。
+
+配套文档：
+
+- `modules/README.md`：模块协议、模块表、加载顺序
+- `docs/EXTENDING.md`：给某个样式加组件、新增样式
+- `docs/DEBUG.md`：调试命令速查
+- `docs/STATUS.md`：已完成与待办
+- `debug/README.md`：回归与探针脚本
+
+## 1. 项目结构
+
+```text
+StartPage/
+  index.html          页面骨架、内联基础样式、脚本入口与 build 号
+  app.js              核心页面逻辑（Dock、设置面板、播放器、图标下载）
+  extra.js            设置构建、主题、WE、菜单、下载、脚本、模块初始化
+  boot.js             首帧壁纸/主题前置
+  boot-theme.js       首帧主题类
+  manifest.json       MV3 清单与版本
+  modules/            按职责拆分的模块
+  styles/             样式一/二/三专属规则
+  ui-*.css            历史样式层（ui-final 不是最后加载）
+  debug/              CDP 冒烟/探针/打包脚本（不进入发布 zip）
+  tools/preflight.js  发布门禁
+  docs/               架构、调试、扩展、状态文档
+```
+
+扩展实际加载目录是 `C:\Users\25039\Documents\StartPage`。改完源码必须同步过去，并在 `edge://extensions` 重新加载。
+
+## 2. 运行时加载顺序
+
+`index.html` 中：
+
+```text
+modules/registry.js → core.js → modes.js → ctx-menu.js → slideshow.js
+→ bookmarks.js → dock-density.js → now-playing.js → we.js → settings.js
+→ clipboard.js → script-runner.js → dock-magnify.js → weather.js → notes.js
+→ hotkeys.js → search-prefix.js → clock.js → theme.js → search.js
+→ wallpaper.js → app.js → notes-fab.js → monet.js → extra.js → debug.js
+```
+
+规则：
+
+- **定义型模块**（只注册 `init`）放在 `app.js` 之前，由 `app.js`/`extra.js` 调用 `init(ctx)`。
+- **自执行模块**（monet、notes-fab、debug）依赖 `app.js` 已初始化，放在 `app.js` 之后。
+- 新模块必须同时改 `index.html`、`modules/README.md`，并给资源 URL 加当前 `?v=build`。
+
+## 3. 模块协议
+
+```js
+window.SPModules.register("example", {
+  meta: { label: "示例", description: "..." },
+  init: function (ctx) {
+    var S = ctx.S;              // 只依赖 ctx 注入的字段
+    function doWork() { /* ... */ }
+    var api = { run: doWork, debug: function () { return { ok: true }; } };
+    this.api = api;             // __spDebug().moduleDebug 会调用 debug()
+    return api;
+  },
+  debug: function () {
+    return this.api && this.api.debug ? this.api.debug() : null;
+  }
+});
+```
+
+约定：
+
+- 模块内部不要直接访问 `app.js` / `extra.js` 的闭包变量，需要什么通过 `ctx` 传入。
+- 文件头注释写清：职责、依赖的 `ctx`、对外 API、调用方、调试入口。
+- 对外 API 用中文注释说明关键分支，方便后续 AI 定位。
+- `app.js` 保留同名包装函数（如 `applyBackground`），调用点不扩散改动。
+
+## 4. 状态与全局
+
+- `window.SPCore`：`KEY/DEF/S/load/save/toast/syncGlobalDock/siteKey/canonUrl`
+- `window.SPCore.S === window.__sp.S`：同一状态对象
+- 设置持久化：`localStorage["startpage.v2"]`
+- 大对象（图片/视频）：IndexedDB `startpage`
+- `window.__sp`：旧调试导出（`render/paintDock/applyTheme/applyBackground/...`）
+- `window.SPModules`：模块注册表，`list()/get(name)` 查模块
+
+## 5. 样式体系
+
+- 样式一：`html:not(.ui-test)`，body 无 `mode-simple`
+- 样式二：`body.mode-simple`
+- 样式三：`html.ui-test`
+- 专属规则放 `styles/style1.css`、`styles/style2.css`、`styles/style3/`
+- 共用基座留在 `ui-glass.css` / `ui-final.css`；`ui-final.css` 不是最后加载，规则不生效先查 `glass-real.css`、`motion.css` 和 DevTools 获胜规则
+- 新增样式完整步骤见 `docs/EXTENDING.md`
+
+## 6. 调试入口
+
+在扩展页 Console：
+
+```js
+__spDebug()                     // 版本、build、模块、S、样式类、Monet、DOM、errors
+__spDebug().moduleDebug         // 各模块 debug() 汇总
+SPModules.list()                // 已注册模块
+SPModules.get('wallpaper').api  // 模块对外 API
+__spWeDebug()                   // WE 实例、状态、诊断
+```
+
+关键排查点：
+
+- 样式：`document.body.className`、`document.documentElement.className`
+- Monet：`getComputedStyle(document.documentElement).getPropertyValue('--monet-primary')`
+- 壁纸：`document.body.dataset.bgMode`、`#fx`/`#weStage`/`#stage` 的 display/background
+- 取色缓存：`localStorage["sp.monet"]`；异常时删除后重载
+- 启动静帧：`localStorage["sp.bootImage"]`、`sp.bootVideo`、`sp.we.boot*`
+
+## 7. CDP 调试流程
+
+调试 Edge：
+
+```bash
+"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
+  --user-data-dir="C:/tmp/edge-debug-profile" \
+  --remote-debugging-port=9334 \
+  --no-first-run --no-default-browser-check about:blank
+```
+
+扩展页：
+
+```text
+chrome-extension://jbbpipijnhljkkhdbfimmohcdjmlfcnf/index.html
+```
+
+脚本：
+
+```bash
+node debug/smoke-full2.js          # 全量回归
+node debug/smoke-clock.js          # 模块冒烟
+node debug/smoke-theme.js
+node debug/smoke-search.js
+node debug/smoke-background.js
+node debug/smoke-argb.js           # 图片 ARGB 缓存读写
+node debug/probe-dock-click.js     # 真实点击 Dock 动画
+node debug/check-build.js          # 页面版本/build/模块
+```
+
+真实点击探针技巧：把目标 `<a>` 的 href 临时改为 `javascript:void(0)`，点击后不会卸载页面，可完整观察 `press` 类、`getAnimations()` 与 transform；测完恢复 href。
+
+## 8. 修改流程（按顺序）
+
+1. **定位**：先看 `modules/README.md` 模块表；用 `grep -rn "函数名" app.js extra.js modules/` 找定义与调用点。
+2. **改代码**：最小改动；只动需求相关行；注释用中文；不顺手重构。
+3. **同步**：`cp` 到 `C:\Users\25039\Documents\StartPage`（含 `modules/`、`styles/`）。
+4. **语法**：`node --check app.js`、`node --check modules/xxx.js`。
+5. **门禁**：`node tools/preflight.js`，再对安装目录跑一次。
+6. **冒烟**：对应模块脚本 + `node debug/smoke-full2.js`；确认输出 `failed: []`、`errors: []`。
+7. **版本**：同步 `manifest.json` 的 `version`、`index.html` 的 `build N` 与所有 `?v=N`。
+8. **打包**：`powershell -File debug/pack.ps1 -Version X.Y.Z`，检查解压目录的版本、build、语法、无临时诊断。
+9. **发布**：`git add` 明确文件（不要 `git add -A`，HANDOVER 不提交）→ commit → push → tag → `gh release create` → 下载校验 SHA-256。
+
+## 9. 常见坑
+
+- **变量随代码段误搬**：2.43.67 拆分时 `lastDragEnd` 被搬进 `dock-magnify.js`，点击处理器仍引用它，抛 `ReferenceError`，整个点击动画消失。拆模块时逐个核对被搬代码引用的外部变量。
+- **同名变量覆盖**：`var mkRow = ctx.mkRow` 覆盖模块内部同名函数，导致“显示音乐播放器”设置行变空；模块内部函数改名（`mkShowRow`）。
+- **Monet 明暗写反**：`applyArgb` 的 `isLightNow` 必须是 `!isDark`；`boot.js` 会丢弃明暗不符的缓存。
+- **资源强缓存**：`app.js?v=`、`extra.js?v=`、`ui-final.css?v=`、`motion.css?v=` 必须随 build 更新，否则扩展页仍跑旧代码。
+- **ui-final 顺序**：它不是最后加载；不要把新规则继续堆 `!important`，先查获胜规则。
+- **入场与点击动画**：`body.intro .tile` 会覆盖点击动画；`tile.press` 用 `!important`，点击时加 `intro-tiles-done` 让入场规则退出。
+- **Dock 放大写内联 transform**：`dock-magnify` 每帧写 `style.transform`；CSS 动画期间由 keyframes 覆盖，但排查时要知道内联值会被重置。
+- **后台标签页暂停 rAF**：`dock-magnify` 的弹簧靠 rAF 推进；标签页在后台时 rAF 暂停，旧的 `springRaf` 可能一直非 0，切回后放大失效。2.43.76 已用时间差判定重启。CDP 回归在无焦点窗口下可能复现，脚本会标记 `skipped`，不要误判为产品回归。
+- **自执行模块顺序**：monet 必须在 app.js 之后；`quantizeSmall` 已通过 `window.__spQuantizeSmall` 暴露给 wallpaper 写 ARGB 缓存。签名逻辑共有三处：`monet.imageSigValue()`、`wallpaper.bootStillSig()`、`boot.js` 的启动静帧判断（用 `cfg` 快照）；改任一处必须同步另外两处，否则缓存/启动帧会静默 miss。
+
+## 10. 扩展开发
+
+给样式二加组件、新增样式、组件调试步骤见 `docs/EXTENDING.md`。组件模板在 `modules/component-template.js`（不加载，复制使用）。

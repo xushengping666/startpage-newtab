@@ -1,0 +1,95 @@
+# StartPage 项目状态
+
+更新时间：2026-12-07
+
+## 当前版本
+
+- 版本：`2.43.76 / build 888`（本地，待发布）
+- GitHub 最新 Release：`v2.43.74`
+- 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
+- 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
+- 扩展加载目录：`C:\Users\25039\Documents\StartPage`
+
+## 已完成
+
+### 模块化拆分
+
+| 版本 | 内容 |
+| --- | --- |
+| 2.43.66 | `extra.js` 3626 → 1176 行，新增 `modules/` 基础模块 |
+| 2.43.67 | 拆 `app.js` 4614 → 3771 行；新增 monet/notes-fab/clipboard/script-runner/dock-magnify |
+| 2.43.68 | 样式规则按样式拆分：`styles/style1.css`、`styles/style2.css`、`styles/style3/` |
+| 2.43.69 | 新增 `modules/debug.js`、`__spDebug()`、模块索引 |
+| 2.43.70 | 新增 `modules/core.js`（KEY/DEF/load/save/toast 等） |
+| 2.43.71 | 模块协议 `register/get/list` + `meta/init/debug`，新增扩展开发手册与组件模板 |
+| 2.43.72 | 新增 `modules/clock.js`、`theme.js`、`search.js`；app.js → 3047 行 |
+| 2.43.73 | 新增 `modules/wallpaper.js`；app.js → 2784 行 |
+| 2.43.74 | 修复 Dock 点击动画消失（`lastDragEnd` 误搬），动画 1.1s / 跳转 1.2s |
+| 2.43.75 | 修复图片 ARGB 取色缓存链路：monet 暴露 `__spQuantizeSmall`，补 `imageSigValue()`（与 wallpaper `bootStillSig()` 一致） |
+| 2.43.76 | 修复后台标签页恢复后 Dock 放大失效（rAF 暂停导致 `springRaf` 卡住）；加固回归脚本 |
+
+当前规模：
+
+- `app.js` 约 2788 行
+- `extra.js` 约 1176 行
+- 注册模块 19 个：modes、ctxMenu、slideshow、bookmarks、dockDensity、nowPlaying、we、settings、clipboard、scriptRunner、dockMagnify、weather、notes、hotkeys、searchPrefix、clock、theme、search、wallpaper
+- 自执行模块：monet、notes-fab、debug（不注册）
+
+### 调试基础设施
+
+- `window.__spDebug()`：版本、模块、S、样式类、Monet、DOM、最近错误、`moduleDebug`
+- `window.__spWeDebug()`：WE 实例、状态、诊断
+- `debug/`：全量回归、各模块冒烟、ARGB 缓存冒烟、Dock 探针、版本检查、打包脚本
+- `docs/AI-DEV.md`：AI 调试修改技术文档
+- `docs/DEBUG.md`、`docs/EXTENDING.md`、`modules/README.md`：专项文档
+
+### 近期修复
+
+- 2.43.60：Dock 点击动画被入场动画覆盖
+- 2.43.64：WE 封面回退模糊压暗
+- 2.43.65：Monet 缓存明暗写反
+- 2.43.74：Dock 点击无动画（`lastDragEnd` 悬空引用）
+
+## 待办
+
+### P2：继续拆分
+
+- Dock/图标：`app.js` 剩余 `makeIcon/fetchIconFor/extIcon/webIcon/paintDock/applyDock/playDockIntro`，约 500 行
+- `extra.js`：布局拖动、下载、启动核心
+
+### P3：样式与死代码
+
+- `ui-final.css:244-245`、`1301/1312/1322` 的样式三规则可迁入 `styles/style3/overrides.css`
+- `anim` 死分支（既有行为）：`mAnim` 无按钮，`anim` 会被强制转 `grad`，`wallpaper.js` 的 anim 分支不可达
+
+### 回归缺口
+
+- 视频 IDB blob 成功路径
+- 图片 IDB / 外链成功路径
+- 启动静帧写入（`sp.bootImage*`）
+
+## 发布流程
+
+```bash
+node tools/preflight.js
+powershell -NoProfile -ExecutionPolicy Bypass -File debug/pack.ps1 -Version 2.43.75
+# 检查 C:\tmp\sp-check-<版本>：manifest、build、v=query、node --check、无临时诊断
+git add <明确文件>
+git commit -m "release: vX.Y.Z (build N)"
+git push origin main
+git tag vX.Y.Z && git push origin vX.Y.Z
+gh release create vX.Y.Z C:\tmp\StartPage-X.Y.Z.zip C:\tmp\SPBridge-X.Y.Z.exe \
+  --title "vX.Y.Z · build N" --notes-file release.md
+```
+
+网络不通时设置 `HTTPS_PROXY=http://127.0.0.1:7897`。
+
+## 文档索引
+
+- `HANDOVER.md`：架构、模块表、发布与踩坑（不进入发布 zip）
+- `CHANGELOG.md`：版本变更记录
+- `docs/AI-DEV.md`：AI 调试修改技术文档
+- `docs/DEBUG.md`：调试命令速查
+- `docs/EXTENDING.md`：新增样式/组件步骤
+- `modules/README.md`：模块协议与加载顺序
+- `debug/README.md`：回归与探针脚本

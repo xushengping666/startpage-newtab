@@ -1,5 +1,16 @@
 # 更新记录
 
+## 2.43.76 / build 888
+
+- 修复 Dock 放大在后台标签页恢复后可能失效：rAF 被暂停后 `springRaf` 保持非 0，后续 mousemove 不再重新调度；改为时间差判定并重启弹簧。
+- 回归/调试脚本加固：`smoke-full2` 在 rAF 不可用时跳过 Dock 放大断言（避免误报），WE 画布改为轮询等待，音乐组件断言放宽为“可见 → 隐藏 → 恢复”；新增 `debug/probe-dock-magnify.js`。
+
+## 2.43.75 / build 887
+
+- 修复图片 ARGB 取色缓存链路：`modules/monet.js` 补上未定义的 `imageSigValue()`（签名与 `modules/wallpaper.js` 的 `bootStillSig()` 一致），并暴露 `window.__spQuantizeSmall`，让启动静帧写入端可以保存 ARGB。
+- 读端命中缓存后直接复用，不再重复做 96×96 量化；错签名仍会重新采样。
+- 验证：`debug/smoke-argb.js`（写入成功、签名匹配、命中时 QuantizerCelebi 调用 0 次、错签名调用 1 次）；全量回归 19 项通过。
+
 ## 2.43.74 / build 886
 
 - 修复 Dock 点击动画完全消失：2.43.67 拆分 `dock-magnify` 时 `lastDragEnd` 被误搬进模块，`app.js` 点击处理器引用未定义变量抛 `ReferenceError`，`press` 类与入场退出都没执行；已把变量恢复到 `app.js`，删除模块内孤立声明。

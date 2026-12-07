@@ -164,6 +164,17 @@
     var ranked = window.MCU.Score.score(q);
     return ranked && ranked.length ? ranked[0] : 0;
   }
+  /* 图片 ARGB 缓存签名：必须与 modules/wallpaper.js 的 bootStillSig() 完全一致。
+     两处任一处修改时同步另一处，否则 sp.imgArgb 永远 miss，图片每次都会重新量化。 */
+  function imageSigValue() {
+    if (SP.S.imgKey) return "k:" + SP.S.imgKey;
+    if (SP.S.img) return "f:" + SP.S.img.length + ":" + SP.S.img.slice(-18);
+    return "file";
+  }
+  /* 供 modules/wallpaper.js 的 saveBootStill 写入启动静帧 ARGB 缓存。
+     写端有存在性判断；本文件未加载或异常时跳过调用，下次页面加载补齐。 */
+  window.__spQuantizeSmall = quantizeSmall;
+
   function sample(src) {
     var my = ++token;
     if (!src) return;
@@ -217,7 +228,7 @@
       }
       if (SP.S.bgMode === "image") {
         try {
-          var sig = SP.S.imgKey ? ("k:" + SP.S.imgKey) : (SP.S.img ? ("f:" + SP.S.img.length + ":" + SP.S.img.slice(-18)) : "file");
+          var sig = imageSigValue();
           var ith = localStorage.getItem("sp.bootImageThumb");
           if (ith && (localStorage.getItem("sp.bootImageThumbId") || "") === sig) {
             if (weMonetUrl !== ith) { weMonetUrl = ith; weMonetImg = new Image(); weMonetImg.src = ith; }
