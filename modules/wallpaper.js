@@ -164,6 +164,7 @@
         v.style.display = "block";
         var p = v.play();
         if (p && p.catch) p.catch(function () {});
+        setTimeout(refreshContrast, 300);
       }
 
       // 视频/图片加载失败时统一退回动态渐变，并提示原因（只提示一次 videoWarned）
@@ -315,9 +316,10 @@
           tryNext();
           return;
         }
-        if (mode === "grad") { fx.style.display = "block"; fx.className = ""; stopFxMotion(); return; }
+        if (mode === "grad") { fx.style.display = "block"; fx.className = ""; stopFxMotion(); refreshContrast(); return; }
         fx.style.display = "block"; fx.className = "anim";
         startFxMotion();
+        refreshContrast();
       }
 
       var api = {

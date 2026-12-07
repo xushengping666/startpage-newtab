@@ -203,11 +203,6 @@
         document.body.classList.toggle("bg-light", lum > 0.18);
         document.body.classList.toggle("bg-very-light", lum > 0.72);
       });
-      if (!window.__spWeLumTimer) {
-        window.__spWeLumTimer = setInterval(function () {
-          if (S.bgMode === "we" && !document.hidden) refreshContrast();
-        }, 8000);
-      }
       return;
     }
     var src = (mode === "video") ? document.getElementById("bgvideo")
@@ -242,7 +237,7 @@
 
   function autoLight(h) { return modTheme ? modTheme.autoLight(h) : (h >= 7 && h < 19); }
 
-  function applyTheme() { if (modTheme) modTheme.applyTheme(); }
+  function applyTheme() { if (modTheme) modTheme.applyTheme(); setTimeout(refreshContrast, 0); }
 
   // 跟随系统深浅色变化
   try {
@@ -1754,7 +1749,7 @@
     });
   }
 
-  function switchTheme(theme, el) { if (modTheme) modTheme.switchTheme(theme, el); }
+  function switchTheme(theme, el) { if (modTheme) modTheme.switchTheme(theme, el); setTimeout(refreshContrast, 0); }
 
   (function bindModes() {
     var reg = window.SP_MODES || [];

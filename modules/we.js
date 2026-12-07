@@ -67,15 +67,33 @@
     if (!d) return;
     var write = function () {
       var id = window.__sp.S.weId || "";
-      try {
-        localStorage.setItem("sp.we.bootFrame", d);
-        localStorage.setItem("sp.we.bootFrameId", id);
-        localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(id)));
-        if (window.__sp && window.__sp.refreshContrast) window.__sp.refreshContrast();
-      } catch (e) {}
-      /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
       var im = new Image();
       im.onload = function () {
+        /* 抓帧中间态可能是全黑/全透明（WebGL 缓冲尚未就绪）；
+           丢弃这类帧，保留上一张有效缓存，避免 Monet 取色被带黑。 */
+        try {
+          var probe = document.createElement("canvas");
+          probe.width = 16; probe.height = 16;
+          var pg = probe.getContext("2d", { willReadFrequently: true });
+          pg.drawImage(im, 0, 0, 16, 16);
+          var pd = pg.getImageData(0, 0, 16, 16).data;
+          var sum = 0, n = 0, opaque = 0;
+          for (var i = 0; i < pd.length; i += 4) {
+            sum += (0.2126 * pd[i] + 0.7152 * pd[i + 1] + 0.0722 * pd[i + 2]) / 255;
+            if (pd[i + 3] > 8) opaque++;
+            n++;
+          }
+          var lum = sum / n;
+          if (opaque / n < 0.5 || lum < 0.02 || lum > 0.98) return;
+        } catch (e) { return; }
+
+        try {
+          localStorage.setItem("sp.we.bootFrame", d);
+          localStorage.setItem("sp.we.bootFrameId", id);
+          localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(id)));
+          if (window.__sp && window.__sp.refreshContrast) window.__sp.refreshContrast();
+        } catch (e) {}
+        /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
         try {
           var mid = document.createElement("canvas");
           mid.width = 1600; mid.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
@@ -93,6 +111,7 @@
           localStorage.setItem("sp.we.bootThumbId", id);
         } catch (e) {}
       };
+      im.onerror = function () {};
       im.src = d;
     };
     if (window.requestIdleCallback) requestIdleCallback(write, { timeout: 5000 });
