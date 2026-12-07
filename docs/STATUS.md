@@ -4,8 +4,8 @@
 
 ## 当前版本
 
-- 版本：`2.43.113 / build 925`（本地，待发布）
-- GitHub 最新 Release：`v2.43.112`
+- 版本：`2.43.113 / build 925`（已发布）
+- GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
 - 扩展加载目录：`C:\Users\25039\Documents\StartPage`
