@@ -37,6 +37,15 @@ for (const asset of ["app.js", "extra.js", "ui-final.css", "ui-glass.css", "glas
   else ok("asset " + asset + " v=" + m[1]);
 }
 
+// 所有本地资源（href/src）的 ?v= 必须与 build 一致，避免 ui-glass/glass-real 类缓存漏检
+const localQueryRe = /(?:href|src)="(?!https?:)([^"?]+)\?v=(\d+)"/g;
+let localQueries = 0, lq;
+while ((lq = localQueryRe.exec(html))) {
+  localQueries++;
+  if (lq[2] !== build) fail(lq[1] + " query v=" + lq[2] + " != build " + build);
+}
+ok("local asset queries " + localQueries + " v=" + build);
+
 // 所有 modules/*.js 的 ?v= 必须与 build 一致
 const modRe = /src="(modules\/[^"?]+\.js)(?:\?v=(\d+))?"/g;
 let moduleRefs = 0, mm;
