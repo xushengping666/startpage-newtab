@@ -178,7 +178,7 @@ html.ui-test body:not(.mode-simple) #notes textarea {
   border: 0 !important; box-shadow: none !important;
 }
 
-html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: var(--monet-on-surface-variant, #49454f) !important; opacity: .7; }
+html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: var(--monet-on-surface-variant, #49454f) !important; opacity: 1; }
 
 html.ui-test body:not(.mode-simple) #notes .note-grip { background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 18%, transparent) !important; }
 
@@ -257,11 +257,11 @@ html.ui-test body.light:not(.mode-simple) #notes .note-title { color: #5f5a66 !i
 
 html.ui-test body.light:not(.mode-simple) #notes .note-tab { color: #5f5a66 !important; }
 
-html.ui-test body.light:not(.mode-simple) #notes .note-tab.on { color: var(--monet-on-primary, #fff) !important; }
+html.ui-test body.light:not(.mode-simple) #notes .note-tab.on { color: var(--monet-on-primary-container, #1B1B1F) !important; }
 
 html.ui-test body.light:not(.mode-simple) #notes textarea { color: #1d1b20 !important; }
 
-html.ui-test body.light:not(.mode-simple) #notes textarea::placeholder { color: #827a86 !important; }
+html.ui-test body.light:not(.mode-simple) #notes textarea::placeholder { color: #5f5a66 !important; }
 
 html.ui-test body:not(.mode-simple) #notes .note-tab.on {
   background: var(--monet-primary-container, #eaddff) !important;
@@ -271,6 +271,15 @@ html.ui-test body:not(.mode-simple) #notes .note-tab.on {
 html.ui-test body:not(.light):not(.mode-simple) #notes .note-tab.on {
   background: var(--monet-primary-container, #4a4458) !important;
   color: var(--monet-on-primary-container, #e8def8) !important;
+}
+
+/* 深色便签玻璃透光：文字提亮，避免亮壁纸下中灰字压亮底 */
+html.ui-test body:not(.light):not(.mode-simple) #notes .note-title,
+html.ui-test body:not(.light):not(.mode-simple) #notes .note-tab:not(.on) {
+  color: #DCDAE4 !important;
+}
+html.ui-test body:not(.light):not(.mode-simple) #notes textarea::placeholder {
+  color: #D6D4DE !important;
 }
 
 html.ui-test body:not(.mode-simple) #notes {

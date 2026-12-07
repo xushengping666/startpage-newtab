@@ -1235,11 +1235,11 @@ html:not(.ui-test) body:not(.light) #notes {
   border-color: rgba(255,255,255,.16) !important;
   box-shadow: 0 18px 44px rgba(0,0,0,.32) !important;
 }
-html:not(.ui-test) body:not(.light) #notes .note-title { color: rgba(244,239,244,.62) !important; }
-html:not(.ui-test) body:not(.light) #notes .note-tab { color: rgba(244,239,244,.58) !important; }
+html:not(.ui-test) body:not(.light) #notes .note-title { color: rgb(228,226,234) !important; }
+html:not(.ui-test) body:not(.light) #notes .note-tab { color: rgb(224,222,231) !important; }
 html:not(.ui-test) body:not(.light) #notes .note-tab.on { background: rgba(255,255,255,.14) !important; color: #fff !important; }
 html:not(.ui-test) body:not(.light) #notes textarea { color: #f4eff4 !important; }
-html:not(.ui-test) body:not(.light) #notes textarea::placeholder { color: rgba(244,239,244,.46) !important; }
+html:not(.ui-test) body:not(.light) #notes textarea::placeholder { color: rgb(216,214,224) !important; }
 html:not(.ui-test) body:not(.light) #notes .note-grip { background: rgba(255,255,255,.28) !important; }
 html.monet-off:not(.ui-test) body:not(.light) #notes {
   background: rgba(29,27,32,.92) !important;
@@ -1976,6 +1976,10 @@ html:not(.ui-test):not(.monet-off) body #notes .note-tab.note-tab.on {
   color: var(--monet-on-primary-container, #21005d) !important;
   border-bottom-color: transparent !important;
 }
+/* 深色便签玻璃透光：未选中标签提亮，避免亮壁纸下中灰字压亮底 */
+html:not(.ui-test):not(.monet-off) body:not(.light) #notes .note-tab.note-tab:not(.on) {
+  color: rgb(224,222,231) !important;
+}
 html:not(.ui-test):not(.monet-off) body #notes .note-tabs.note-tabs::after {
   background: var(--monet-primary, #6750a4) !important;
 }
@@ -2048,5 +2052,14 @@ html:not(.ui-test):not(.monet-off) body .qmodal .tip {
    圆内数字必须跟随自身 color（深色主题浅字、浅色主题深字），不能继承白色 */
 .sess-count,
 #sessCount {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* [ALL] 便签文字：实时模糊层给 #notes 设了白色 text-fill，
+   标题/正文/占位必须跟随各自 color，浅色主题下不能渲染成白字。
+   正文用 #noteBox 的 ID 提高特异性，压过 :is() 里的 #sug .clr 等最高项 */
+html body:not(.glass-flat) #notes .note-title,
+html body:not(.glass-flat) #notes #noteBox,
+html body:not(.glass-flat) #notes #noteBox::placeholder {
   -webkit-text-fill-color: currentColor !important;
 }

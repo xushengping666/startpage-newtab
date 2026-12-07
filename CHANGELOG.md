@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.43.108 / build 920
+
+- 修复便签文字对比度：
+  - 实时模糊层给 `#notes` 设了白色 `-webkit-text-fill-color`，浅色主题下标题/正文/占位实际渲染成白字；改为 `currentColor` 跟随各自 `color`，正文用 `#noteBox` 提高特异性压过 `:is()` 规则。
+  - 深色便签在亮壁纸下玻璃会透亮，标题/未选中标签/占位由半透明中灰提亮到 rgb(216–228)，最亮背景采样对比 ≥4.5；正文保持近白。
+  - 样式三浅色选中标签“笔记”原为白字压浅蓝底，改用 `--monet-on-primary-container`；占位符改深灰 `#5f5a66` 并去掉 0.7 透明度。
+- 实测三样式 × 深浅：文字 fill 与 color 一致，深色对比 4.68–6.1，浅色 8+，选中标签 7.2+。
+- 验证：全量回归 21 项通过，preflight 通过。
+
 ## 2.43.107 / build 919
 
 - 修复浅色模式下会话数字仍是白字：实时模糊层给 `.sesswrap` 设了白色 `-webkit-text-fill-color`，只改数字 `color` 不生效。新增 `-webkit-text-fill-color: currentColor`，让数字填充跟随自身 `color`。

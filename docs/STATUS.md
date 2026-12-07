@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.107 / build 919`（本地，待发布）
+- 版本：`2.43.108 / build 920`（本地，待发布）
 - GitHub 最新 Release：`v2.43.98`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -48,6 +48,7 @@
 | 2.43.105 | 会话数字徽标深色文字兜底；三样式对比度实测 |
 | 2.43.106 | 会话数字徽标改用 primary-container 配色；三样式 × 深浅 × Monet 实测 7.25+ |
 | 2.43.107 | 修复浅色会话数字白字：text-fill 跟随 color；ui-glass 缓存参数纳入 preflight |
+| 2.43.108 | 修复便签文字对比度：text-fill 跟随 color；深色玻璃透光下提亮标签/占位；样式三选中标签改 on-container |
 
 当前规模：
 
