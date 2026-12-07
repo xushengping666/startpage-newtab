@@ -39,7 +39,8 @@ modules/registry.js → core.js → modes.js → ctx-menu.js → slideshow.js
 → bookmarks.js → dock-density.js → now-playing.js → we.js → settings.js
 → clipboard.js → script-runner.js → dock-magnify.js → weather.js → notes.js
 → hotkeys.js → search-prefix.js → clock.js → theme.js → search.js
-→ wallpaper.js → app.js → notes-fab.js → monet.js → extra.js → debug.js
+→ wallpaper.js → icons.js → dock-ui.js → layout.js
+→ app.js → notes-fab.js → monet.js → extra.js → debug.js
 ```
 
 规则：
@@ -139,6 +140,7 @@ node debug/smoke-background.js
 node debug/smoke-argb.js           # 图片 ARGB 缓存读写
 node debug/smoke-icons.js          # 图标获取、Dock 图标、IDB 缓存
 node debug/smoke-dock-ui.js        # Dock 渲染与尺寸变量
+node debug/smoke-layout.js         # 布局拖动与便签默认位置
 node debug/probe-dock-click.js     # 真实点击 Dock 动画
 node debug/check-build.js          # 页面版本/build/模块
 ```

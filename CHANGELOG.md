@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.80 / build 892
+
+- 拆出 `modules/layout.js`：组件自由摆放、指针拖动、旧 `S.layout.weather` 清理；`extra.js` 1176 → 1115 行。
+- `extra.js` 保留 `applyLayout/enableDrag` 包装（判空），`applyVars`、设置页“重置位置”、`boot` 调用点不变。
+- 验证：便签默认位置（absolute/90%/50%）、旧 weather 清理、拖动写入 `S.layout.notes`、普通模式不可拖；全量回归 21 项通过。
+
 ## 2.43.79 / build 891
 
 - 样式三收尾：`ui-final.css` 的样式三专属规则迁入 `styles/style3/overrides.css`：

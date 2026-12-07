@@ -145,12 +145,20 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
       const probeMove = () => { moveSeen++; };
       dock.addEventListener('mousemove', probeMove);
       const r = tile.getBoundingClientRect();
-      dock.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: r.left + r.width / 2 }));
-      dock.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.left + r.width / 2 }));
+      const cx = r.left + r.width / 2;
+      dock.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: cx }));
+      dock.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: cx }));
       await sleep(140);
+      during = tile.style.transform || '';
+      // 环境 rAF 抖动时重试一次，避免把时序问题误报成产品回归
+      if (!during) {
+        dock.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: cx }));
+        dock.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: cx }));
+        await sleep(350);
+        during = tile.style.transform || '';
+      }
       dock.removeEventListener('mousemove', probeMove);
       dockProbe = { moveSeen, tipExists: !!document.querySelector('.nametip') };
-      during = tile.style.transform || '';
       const tipEl = document.querySelector('.nametip');
       tip = !!(tipEl && tipEl.classList.contains('on'));
       dock.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));

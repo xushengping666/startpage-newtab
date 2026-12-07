@@ -25,6 +25,7 @@
 | `wallpaper.js` | 壁纸：渐变/图片/视频/WE 挂载、回退、启动静帧 | `app.js` |
 | `icons.js` | 图标：获取、合成、IDB 缓存、自定义上传 | `app.js` |
 | `dock-ui.js` | Dock：渲染、点击动画、入场与尺寸变量 | `app.js` |
+| `layout.js` | 布局：组件自由摆放与指针拖动 | `extra.js` |
 | `weather.js` | 天气缓存与重试 | `extra.js` |
 | `notes.js` | 样式一/二常驻便签 | `extra.js` |
 | `notes-fab.js` | 样式三便签浮层（`#noteFab`） | 自执行，app.js 后 |
@@ -68,6 +69,7 @@ modules/search.js
 modules/wallpaper.js
 modules/icons.js
 modules/dock-ui.js
+modules/layout.js
 app.js
 modules/notes-fab.js
 modules/monet.js

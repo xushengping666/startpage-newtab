@@ -4,8 +4,8 @@
 
 ## 当前版本
 
-- 版本：`2.43.79 / build 891`（本地，待发布）
-- GitHub 最新 Release：`v2.43.78`
+- 版本：`2.43.80 / build 892`（本地，待发布）
+- GitHub 最新 Release：`v2.43.79`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
 - 扩展加载目录：`C:\Users\25039\Documents\StartPage`
@@ -30,12 +30,13 @@
 | 2.43.77 | 拆出 `icons.js`（图标获取/合成/IDB 缓存/自定义上传）；app.js 2788 → 2405 行 |
 | 2.43.78 | 拆出 `dock-ui.js`（Dock 渲染/点击动画/尺寸）；app.js 2406 → 2354 行 |
 | 2.43.79 | 样式三收尾：`ui-final` 剩余样式三规则迁入 `styles/style3/overrides.css` |
+| 2.43.80 | 拆出 `layout.js`（自由摆放/拖动）；extra.js 1176 → 1115 行 |
 
 当前规模：
 
 - `app.js` 约 2354 行
-- `extra.js` 约 1176 行
-- 注册模块 21 个：modes、ctxMenu、slideshow、bookmarks、dockDensity、nowPlaying、we、settings、clipboard、scriptRunner、dockMagnify、weather、notes、hotkeys、searchPrefix、clock、theme、search、wallpaper、icons、dockUi
+- `extra.js` 约 1115 行
+- 注册模块 22 个：modes、ctxMenu、slideshow、bookmarks、dockDensity、nowPlaying、we、settings、clipboard、scriptRunner、dockMagnify、weather、notes、hotkeys、searchPrefix、clock、theme、search、wallpaper、icons、dockUi、layout
 - 自执行模块：monet、notes-fab、debug（不注册）
 
 ### 调试基础设施
@@ -57,7 +58,7 @@
 
 ### P2：继续拆分
 
-- `extra.js`：布局拖动、下载、启动核心
+- `extra.js` 剩余为菜单/图标升级/启动/内存协调层，强耦合；布局拖动已拆出，其余建议保留
 
 ### P3：样式与死代码
 

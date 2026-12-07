@@ -30,6 +30,7 @@
 | `smoke-icons.js` | 图标模块：Dock 图标、hostOf、IDB 缓存命中、刷新/归一化 |
 | `smoke-dock-ui.js` | Dock UI：渲染/添加按钮、尺寸 CSS 变量、moduleDebug |
 | `probe-style3-overrides.js` | 样式三：便签定位、四圆钮玻璃底/图标颜色 |
+| `smoke-layout.js` | 布局：便签默认位置、旧 weather 清理、拖动、普通模式限制 |
 | `probe-dock-anim.js` | 只加 `.press` 类，读取 `tilebounce` 时长与关键帧位移 |
 | `probe-dock-click.js` | 真实点击路径：临时把 tile href 改为 `javascript:void(0)`，观察 press/动画，不跳转 |
 | `probe-dock-magnify.js` | Dock 放大：窗口/Dock/tile 位置、mouseenter/mousemove 后的 transform 与 nametip |

@@ -143,12 +143,10 @@
     try { applyRealtimeGlassOnly(); } catch (e) {}
   }
 
-  /* ---------------- 布局拖动 ---------------- */
-  var nodes = {
-    search: function () { return document.querySelector(".searchwrap"); },
-    clock: function () { return document.querySelector(".center"); },   // 时钟+日期+天气 整块
-    notes: function () { return $("notes"); }
-  };
+  /* ---------------- 布局拖动（已拆到 modules/layout.js，2.43.80） ---------------- */
+  var modLayout = MODULES.layout ? MODULES.layout.init({ S: S, $: $, persist: persist }) : null;
+  function applyLayout() { if (modLayout) modLayout.applyLayout(); }
+  function enableDrag() { if (modLayout) modLayout.enableDrag(); }
   /* [GLASS-ONLY] 实时毛玻璃独立设置更新，不触碰布局/便签/主题 */
   var RT_KEYS = { glass: 1, glassSat: 1, glassBright: 1, glassBorder: 1, glassFill: 1, glassMode: 1, frostTextInk: 1, frostIconInk: 1 };
   function syncRealtimeOpts() {
@@ -171,66 +169,7 @@
     try { syncRealtimeOpts(); } catch (e) {}
   }
 
-  function applyLayout() {
-    var wEl = $("weather");
-    if (wEl) { wEl.style.position = ""; wEl.style.left = ""; wEl.style.top = ""; wEl.style.transform = ""; wEl.style.zIndex = ""; }
-    if (S.layout && S.layout.weather) { delete S.layout.weather; persist(); }
-    Object.keys(nodes).forEach(function (k) {
-      var el = nodes[k]();
-      if (!el) return;
-      var p = S.layout && S.layout[k];
-      // 便签：没有手动摆放时，默认放在右侧垂直居中（与左侧唱片对称）
-      if (!p && k === "notes" && !S.freeLayout) p = { x: 90, y: 50 };
-      if ((S.freeLayout || k === "notes") && p) {
-        el.style.position = "absolute";
-        el.style.left = p.x + "%";
-        el.style.top = p.y + "%";
-        el.style.transform = "translate(-50%,-50%)";
-        el.style.zIndex = "4";
-      } else {
-        el.style.position = ""; el.style.left = ""; el.style.top = "";
-        el.style.transform = ""; el.style.zIndex = "";
-      }
-    });
-  }
-  function enableDrag() {
-    Object.keys(nodes).forEach(function (k) {
-      var el = nodes[k]();
-      if (!el || el.__dragOn) return;
-      el.__dragOn = true;
-      el.addEventListener("pointerdown", function (ev) {
-        var isNote = (k === "notes");
-        if (isNote && S.notesPinned) return;
-        if (!S.freeLayout && !isNote) return;
-        if (ev.target.closest && ev.target.closest("button,a")) return;
-        if (ev.target.closest && ev.target.closest("input,textarea")) {
-          if (!S.freeLayout) return;      // 普通模式：只有标题栏能拖
-        }
-        var rect = el.getBoundingClientRect();
-        var sx = ev.clientX, sy = ev.clientY, moved = false;
-        function move(e2) {
-          if (!moved && Math.abs(e2.clientX - sx) < 6 && Math.abs(e2.clientY - sy) < 6) return;
-          moved = true;
-          var vw = window.innerWidth, vh = window.innerHeight;
-          var cx = rect.left + rect.width / 2 + (e2.clientX - sx);
-          var cy = rect.top + rect.height / 2 + (e2.clientY - sy);
-          var x = cx / vw * 100;
-          var y = cy / vh * 100;
-          x = Math.max(5, Math.min(95, x)); y = Math.max(5, Math.min(95, y));
-          S.layout = S.layout || {};
-          S.layout[k] = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
-          applyLayout();
-        }
-        function up() {
-          window.removeEventListener("pointermove", move);
-          window.removeEventListener("pointerup", up);
-          if (moved) persist();
-        }
-        window.addEventListener("pointermove", move);
-        window.addEventListener("pointerup", up);
-      });
-    });
-  }
+  /* applyLayout / enableDrag 已拆到 modules/layout.js（2.43.80） */
 
   /* ---------------- 控件 ---------------- */
   function mkRow(label) {
