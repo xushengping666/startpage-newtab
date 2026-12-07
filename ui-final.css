@@ -915,6 +915,18 @@ body.monet-off:not(.light) #weProps.we-props {
 @property --monet-surface-low { syntax: "<color>"; inherits: true; initial-value: #f7f2fa; }
 @property --monet-surface-high { syntax: "<color>"; inherits: true; initial-value: #ece6f0; }
 @property --monet-surface-highest { syntax: "<color>"; inherits: true; initial-value: #e6e0e9; }
+
+/* monet-boot 占位色按主题，避免深色首帧闪浅色（旧缓存被签名校验丢弃时也会走到这里） */
+html.monet-boot body:not(.light) {
+  --monet-surface: #1B1B1F;
+  --monet-surface-high: #2B2930;
+  --monet-surface-highest: #211F26;
+}
+html.monet-boot body.light {
+  --monet-surface: #FDF8FD;
+  --monet-surface-high: #ECE6F0;
+  --monet-surface-highest: #E6E0E9;
+}
 @property --monet-inverse-surface { syntax: "<color>"; inherits: true; initial-value: #313033; }
 @property --monet-inverse-on-surface { syntax: "<color>"; inherits: true; initial-value: #f4eff4; }
 /* [ALL] 主题切换不使用 Monet 变量补间，颜色必须跟圆形揭示同帧切换 */
@@ -1596,13 +1608,20 @@ html.sp-booting *::after {
   animation: none !important;
   transition: none !important;
 }
-html.sp-booting form.search,
-html.sp-booting #dock,
-html.sp-booting #notes,
-html.sp-booting .np,
-html.sp-booting .panel {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+/* 不再在 sp-booting 期间关闭毛玻璃：
+   否则 sp-booting 移除时搜索框/Dock 会从透明瞬间变成模糊玻璃 */
+
+/* sp-booting 结束时玻璃从轻量态恢复实时模糊：用 0.3s 过渡代替瞬跳 */
+html body form.search,
+html body #dock,
+html body #notes,
+html body .np,
+html body .panel {
+  transition: backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease, background-color .3s ease;
+}
+/* 样式三搜索框原本有边框/阴影过渡，合并而不是覆盖 */
+html.ui-test body form.search {
+  transition: border-color .18s ease, box-shadow .18s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease, background-color .3s ease;
 }
 
 /* ===================== [REALTIME-ONLY] =====================

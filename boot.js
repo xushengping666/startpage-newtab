@@ -53,7 +53,13 @@
     var m = JSON.parse(localStorage.getItem("sp.monet") || "null");
     var sig = m && m.sig;
     var pal = null;
-    if (m && cfg2.monet !== false) {
+    /* 缓存必须属于当前壁纸；否则切换壁纸后会先用旧色板再跳色 */
+    var sigOk = !sig || (
+      (sig.bgMode || "") === (cfg2.bgMode || "") &&
+      (cfg2.bgMode !== "we" || (sig.weId || "") === (cfg2.weId || "")) &&
+      (cfg2.bgMode !== "image" || (sig.imgKey || "") === (cfg2.imgKey || ""))
+    );
+    if (m && cfg2.monet !== false && sigOk) {
       /* 明暗分开缓存：先按当前明暗取，旧缓存没有再退回 vars，保证首帧有颜色 */
       pal = light ? (m.lightVars || (sig && sig.light === true ? m.vars : null))
                   : (m.darkVars || (sig && sig.light === false ? m.vars : null));

@@ -21,6 +21,8 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
   const c = client(t.webSocketDebuggerUrl); await c.ready;
   await c.send('Page.enable');
   await c.send('Runtime.enable');
+  await c.send('Network.enable');
+  await c.send('Network.setCacheDisabled', { cacheDisabled: true });
   // 无头/后台窗口下 rAF 可能暂停，焦点模拟让 Dock 弹簧按前台运行
   try { await c.send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) {}
   await c.send('Page.addScriptToEvaluateOnNewDocument', { source: `
@@ -165,11 +167,11 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
       await sleep(120);
     }
     // rAF 被系统暂停时（窗口最小化/无焦点）弹簧不会推进，跳过而不是误报失败
-    step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, probe: dockProbe, sameDock: document.getElementById('dock') === dockRef0, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
+    step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, probe: dockProbe, magnifyDbg: (function () { try { return window.SPModules.dockMagnify.api.debug(); } catch (e) { return String(e); } })(), sameDock: document.getElementById('dock') === dockRef0, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
 
-    // WE：大场景初始化较慢，轮询等待画布出现
+    // WE：大场景初始化可能需要 8 秒以上，轮询等待画布出现
     let weOk = false;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 60; i++) {
       if (document.querySelector('#weStage canvas')) { weOk = true; break; }
       await sleep(200);
     }

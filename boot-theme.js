@@ -15,7 +15,8 @@
     if (document.readyState === "complete") setTimeout(endBoot, 60);
     else window.addEventListener("load", function () { setTimeout(endBoot, 60); });
   } catch (e) {}
-  setTimeout(endBoot, 1500);
+  /* load 可能被 WE/大图拖到 1.5s；保底提前到 600ms，避免玻璃长时间透明后突然出现 */
+  setTimeout(endBoot, 600);
   try {
     var c = JSON.parse(localStorage.getItem("startpage.v2") || "null") || {};
     if (c.intro === false) d.classList.remove("sp-intro");
@@ -23,6 +24,28 @@
     var light = t === "light" ? true : t === "dark" ? false :
       t === "system" ? (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) :
       (new Date().getHours() >= 7 && new Date().getHours() < 19);
-    if (light) document.body.classList.add("light");
+    /* 首帧就套用样式模式类，避免先按样式一渲染、applyMode 后再整页切换 */
+    var mode = c.mode || "style1";
+    if (mode === "style3") d.classList.add("ui-test");
+    /* 首帧就应用用户的玻璃/遮罩参数，避免 applyVars 后再变一次（实时模糊下会看到跳变） */
+    var r = d.style;
+    if (c.glass != null) r.setProperty("--glass", c.glass + "px");
+    if (c.glassSat != null) r.setProperty("--glass-sat", c.glassSat + "%");
+    if (c.glassBright != null) r.setProperty("--glass-bright", String(c.glassBright / 100));
+    if (c.glassBorder != null) r.setProperty("--glass-border-a", String(c.glassBorder / 100));
+    if (c.glassFill != null) r.setProperty("--glass-fill-a", String(c.glassFill / 100));
+    if (c.overlay != null) r.setProperty("--overlay", String(c.overlay / 100));
+    if (c.bgBlur != null) r.setProperty("--bg-blur", c.bgBlur + "px");
+    function applyBodyClasses() {
+      if (!document.body) {
+        document.addEventListener("DOMContentLoaded", applyBodyClasses, { once: true });
+        return;
+      }
+      if (light) document.body.classList.add("light");
+      /* flat 模式尽早打类，避免首帧先按实时模糊渲染再关闭 */
+      if (c.glassMode !== "blur") document.body.classList.add("glass-flat");
+      if (mode === "style2" || mode === "simple") document.body.classList.add("mode-simple");
+    }
+    applyBodyClasses();
   } catch (e) {}
 })();

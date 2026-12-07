@@ -169,6 +169,8 @@ node debug/check-build.js          # 页面版本/build/模块
 - **入场与点击动画**：`body.intro .tile` 会覆盖点击动画；`tile.press` 用 `!important`，点击时加 `intro-tiles-done` 让入场规则退出。
 - **Dock 放大写内联 transform**：`dock-magnify` 每帧写 `style.transform`；CSS 动画期间由 keyframes 覆盖，但排查时要知道内联值会被重置。
 - **后台标签页暂停 rAF**：`dock-magnify` 的弹簧靠 rAF 推进；标签页在后台时 rAF 暂停，旧的 `springRaf` 可能一直非 0，切回后放大失效。2.43.76 已用时间差判定重启。CDP 回归在无焦点窗口下可能复现，脚本会标记 `skipped`，不要误判为产品回归。
+- **入场 opacity 与 backdrop-filter**：对玻璃容器整体做 `opacity` 动画时，Chrome 在动画期间不渲染 `backdrop-filter`，动画结束瞬间玻璃才出现（表现为“透明→模糊”跳变）。入场动画只对容器做 `translate/scale`，淡入下放到内容子元素（`motion.css` 的 `spIntroSearchInner`/`spIntroDockInner`）。
+- **首屏长任务**：设置面板 `buildPanel()` 是长任务，不要放在 `boot()` 首屏路径；首次打开面板时构建，boot 只在空闲后预热，否则会阻塞玻璃/入场合成。
 - **自执行模块顺序**：monet 必须在 app.js 之后；`quantizeSmall` 已通过 `window.__spQuantizeSmall` 暴露给 wallpaper 写 ARGB 缓存。签名逻辑共有三处：`monet.imageSigValue()`、`wallpaper.bootStillSig()`、`boot.js` 的启动静帧判断（用 `cfg` 快照）；改任一处必须同步另外两处，否则缓存/启动帧会静默 miss。
 - **图标缓存**：IndexedDB key 为 `icon:<host>:v3`；改动获取链或缓存格式时提升版本号，否则旧缓存会继续返回旧图标。图标写入/上传后调用 `paintDock()` 重绘。
 

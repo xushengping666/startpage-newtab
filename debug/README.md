@@ -30,6 +30,11 @@
 | `smoke-icons.js` | 图标模块：Dock 图标、hostOf、IDB 缓存命中、刷新/归一化 |
 | `smoke-dock-ui.js` | Dock UI：渲染/添加按钮、尺寸 CSS 变量、moduleDebug |
 | `probe-style3-overrides.js` | 样式三：便签定位、四圆钮玻璃底/图标颜色 |
+| `probe-monet-boot.js` | 启动时间线：Monet 表面色、玻璃底色、模糊与 sp-booting |
+| `probe-boot-sig.js` | 篡改 `sp.monet` 签名验证启动缓存校验 |
+| `probe-we.js` | WE 画布/实例状态（大场景初始化可达 8 秒） |
+| `switch-mode.js` | 调试辅助：切换样式模式并持久化（`node switch-mode.js mode2`） |
+| `probe-boot-frames.js` | 启动录屏：保存新标签页加载早期帧到 `C:/tmp/boot-frames` |
 | `smoke-layout.js` | 布局：便签默认位置、旧 weather 清理、拖动、普通模式限制 |
 | `probe-dock-anim.js` | 只加 `.press` 类，读取 `tilebounce` 时长与关键帧位移 |
 | `probe-dock-click.js` | 真实点击路径：临时把 tile href 改为 `javascript:void(0)`，观察 press/动画，不跳转 |

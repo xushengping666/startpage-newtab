@@ -4,8 +4,8 @@
 
 ## 当前版本
 
-- 版本：`2.43.80 / build 892`（本地，待发布）
-- GitHub 最新 Release：`v2.43.79`
+- 版本：`2.43.93 / build 905`（本地，待发布）
+- GitHub 最新 Release：`v2.43.80`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
 - 扩展加载目录：`C:\Users\25039\Documents\StartPage`
@@ -31,6 +31,10 @@
 | 2.43.78 | 拆出 `dock-ui.js`（Dock 渲染/点击动画/尺寸）；app.js 2406 → 2354 行 |
 | 2.43.79 | 样式三收尾：`ui-final` 剩余样式三规则迁入 `styles/style3/overrides.css` |
 | 2.43.80 | 拆出 `layout.js`（自由摆放/拖动）；extra.js 1176 → 1115 行 |
+| 2.43.90 | 修复新开页面透明→模糊跳变：入场动画不再对玻璃容器做 opacity，设置面板懒构建，boot 首帧模式与玻璃参数预置 |
+| 2.43.91 | 恢复 Dock 图标错开入场（删除覆盖 tileIntro 的 inner 规则），保留首帧玻璃 |
+| 2.43.92 | 交互动效补全：列表项、轻量按钮、表单焦点、播放器焦点、Dock 更多/添加、浮层开合 |
+| 2.43.93 | 右上角圆钮补 hover 上浮/放大动效 |
 
 当前规模：
 

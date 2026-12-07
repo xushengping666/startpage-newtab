@@ -155,6 +155,12 @@ input[type="range"]:active::-webkit-slider-thumb {
     border-color var(--sp-dur-fast) ease,
     box-shadow var(--sp-dur-base) var(--sp-ease-out);
 }
+.gear:hover, #scriptBtn:hover, #themeBtn:hover {
+  transform: translateY(-1px) scale(1.045);
+}
+.sesswrap:hover {
+  transform: translateY(-1px);
+}
 .gear:active, #scriptBtn:active, #themeBtn:active, .sesswrap:active {
   transform: scale(.94);
   transition-duration: var(--sp-dur-press);
@@ -195,7 +201,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
-.qmodal.on .qm-item { animation: spQmItemIn .28s var(--sp-ease-out) both; }
+.qmodal.on .qm-item { animation: spQmItemIn .28s var(--sp-ease-out) backwards; }
 .qmodal.on .qm-item:nth-child(2) { animation-delay: 18ms; }
 .qmodal.on .qm-item:nth-child(3) { animation-delay: 36ms; }
 .qmodal.on .qm-item:nth-child(4) { animation-delay: 54ms; }
@@ -222,8 +228,13 @@ input[type="range"]:active::-webkit-slider-thumb {
    只改 translate/scale/opacity：不写 transform，避免覆盖样式三的居中
    transform 和 Dock 图标的 JS 弹簧 transform。 */
 @keyframes spIntroSearch {
-  from { opacity: 0; translate: 0 -12px; scale: .985; }
-  to   { opacity: 1; translate: none; scale: 1; }
+  from { translate: 0 -12px; scale: .985; }
+  to   { translate: none; scale: 1; }
+}
+/* 淡入只作用于内容，玻璃容器保持 opacity 1，避免入场期间 backdrop 不渲染、结束时突然变模糊 */
+@keyframes spIntroSearchInner {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 @keyframes spIntroClock {
   from { opacity: 0; translate: 0 16px; scale: .98; }
@@ -234,11 +245,12 @@ input[type="range"]:active::-webkit-slider-thumb {
   to   { opacity: 1; translate: none; scale: 1; }
 }
 @keyframes spIntroDock {
-  from { opacity: 0; translate: 0 18px; scale: .985; }
-  to   { opacity: 1; translate: none; scale: 1; }
+  from { translate: 0 18px; scale: .985; }
+  to   { translate: none; scale: 1; }
 }
 /* backwards：延迟期间保持初始态，动画结束后交还基础样式，避免锁死 hover/active */
 body.intro .topbar { animation: spIntroSearch .72s var(--sp-ease-out) 30ms backwards; }
+body.intro .topbar form.search > * { animation: spIntroSearchInner .72s var(--sp-ease-out) 30ms backwards; }
 body.intro .center { animation: spIntroClock .74s var(--sp-ease-out) 90ms backwards; }
 body.intro .sesswrap { animation: spIntroTools .6s var(--sp-ease-spring-soft) 150ms backwards; }
 body.intro .gear { animation: spIntroTools .6s var(--sp-ease-spring-soft) 170ms backwards; }
@@ -334,5 +346,203 @@ html.we-bg::view-transition-new(root) {
     translate: none !important;
     scale: 1 !important;
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   [ALL] 15. 交互补全：列表项 / 轻量按钮 / 表单焦点 / 浮层开合
+   目标：补齐审计中缺少反馈或反馈生硬的控件；全部复用 90/140/220/420ms 令牌。
+   ========================================================================== */
+
+/* 14.1 列表项：hover 轻推 + 背景过渡；qm-item 的 active 留给内部按钮 */
+.eng,
+.cp-item,
+.sessmenu .si,
+.qm-item,
+.rl-item {
+  transition:
+    background-color var(--sp-dur-fast) var(--sp-ease-standard),
+    color var(--sp-dur-fast) ease,
+    transform var(--sp-dur-base) var(--sp-ease-out);
+}
+.eng:hover,
+.cp-item:hover,
+.sessmenu .si:hover,
+.qm-item:hover,
+.rl-item:hover {
+  transform: translateX(2px);
+}
+.cp-item:active,
+.sessmenu .si:active,
+.rl-item:active {
+  transform: translateX(2px) scale(.985);
+  transition-duration: var(--sp-dur-press);
+  transition-timing-function: var(--sp-ease-standard);
+}
+
+/* 设置行 / 快捷方式行：只过渡背景，避免滑块、拖拽把手随位移抖动 */
+.pnl-main .row,
+.item {
+  transition: background-color var(--sp-dur-fast) var(--sp-ease-standard);
+}
+
+/* 14.2 轻量按钮：清空/关闭/添加 */
+.cp-clear,
+.pnl-x {
+  transition:
+    transform var(--sp-dur-spring) var(--sp-ease-spring),
+    background-color var(--sp-dur-fast) ease,
+    box-shadow var(--sp-dur-base) var(--sp-ease-out);
+}
+.cp-clear {
+  border-radius: 6px;
+}
+.cp-clear:hover {
+  background: color-mix(in srgb, var(--monet-primary, #2f6fed) 16%, transparent);
+}
+.cp-clear:active,
+.pnl-x:active {
+  transform: scale(.94);
+  transition-duration: var(--sp-dur-press);
+}
+.am-close:hover {
+  background: rgba(255,255,255,.16);
+}
+body.light .am-close:hover {
+  background: rgba(0,0,0,.10);
+}
+.sa-add-icon {
+  transition:
+    transform var(--sp-dur-spring) var(--sp-ease-spring),
+    border-color var(--sp-dur-fast) ease,
+    background-color var(--sp-dur-fast) ease;
+}
+.sa-add:hover .sa-add-icon {
+  transform: translateY(-2px) scale(1.03);
+}
+.sa-add:active .sa-add-icon {
+  transform: scale(.94);
+  transition-duration: var(--sp-dur-press);
+}
+
+/* 14.3 表单：输入/下拉/颜色选择统一焦点环与过渡 */
+#newName,
+#newUrl,
+.am-head input,
+.qm-note,
+#noteBox,
+.pnl-search input,
+.we-select,
+#fontSel,
+.panel input[type=color],
+.we-color {
+  transition:
+    border-color var(--sp-dur-fast) ease,
+    box-shadow var(--sp-dur-fast) ease,
+    background-color var(--sp-dur-fast) ease,
+    transform var(--sp-dur-fast) var(--sp-ease-out);
+}
+#newName:focus,
+#newUrl:focus,
+.am-head input:focus,
+.qm-note:focus,
+#noteBox:focus,
+.pnl-search input:focus,
+.we-select:focus,
+.panel input[type=color]:focus,
+.we-color:focus,
+#fontSel:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--monet-primary, #2f6fed) 55%, transparent);
+}
+.panel input[type=color]:hover,
+.we-color:hover {
+  transform: translateY(-1px) scale(1.04);
+}
+.we-select:hover,
+#fontSel:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--monet-primary, #2f6fed) 40%, transparent);
+}
+
+/* 14.4 键盘焦点环：只给 button 与设置导航，避免干扰 Dock 链接/放大 */
+button:focus-visible,
+.pnl-nav a:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--monet-primary, #2f6fed) 70%, transparent);
+  outline-offset: 2px;
+}
+.np .btns button:focus-visible {
+  outline: none !important;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--monet-primary, #2f6fed) 70%, transparent) !important;
+}
+/* 样式三的播放键自带更高特异性的 box-shadow，需同权重覆盖 */
+html.ui-test body .np .btns button[data-a=playpause]:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--monet-primary, #2f6fed) 70%, transparent) !important;
+}
+
+/* 14.5 Dock 更多/添加：父级 transform 由 JS 弹簧独占，只做伪元素按下反馈 */
+.dock .morebtn::before,
+.dock .addbtn::before {
+  transition: transform var(--sp-dur-press) var(--sp-ease-standard);
+}
+.dock .morebtn:active::before,
+.dock .addbtn:active::before {
+  transform: scale(.88) !important;
+}
+
+/* 14.6 浮层开合：CSS-only，不改 JS；关闭期间 pointer-events 已关闭 */
+.moremenu,
+.ctxmenu {
+  opacity: 0;
+  transform: translateY(-4px) scale(.98);
+  pointer-events: none;
+  transition:
+    opacity var(--sp-dur-fast) var(--sp-ease-standard),
+    transform var(--sp-dur-base) var(--sp-ease-out),
+    display var(--sp-dur-fast);
+  transition-behavior: allow-discrete;
+}
+.moremenu.on,
+.ctxmenu.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@starting-style {
+  .moremenu.on,
+  .ctxmenu.on {
+    opacity: 0;
+    transform: translateY(-4px) scale(.98);
+  }
+}
+
+/* 遮罩只做透明度，fixed 全屏容器不加位移，避免边缘漏底 */
+.qmodal {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--sp-dur-fast) var(--sp-ease-standard),
+    display var(--sp-dur-fast);
+  transition-behavior: allow-discrete;
+}
+.qmodal.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+@starting-style {
+  .qmodal.on {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moremenu,
+  .ctxmenu,
+  .qmodal {
+    transition: none !important;
+  }
+  body.intro .topbar form.search > * {
+    animation: none !important;
   }
 }

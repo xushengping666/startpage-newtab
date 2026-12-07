@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Path $stage | Out-Null
 
 # 发布白名单：不包含 debug/、docs/、tools/、HANDOVER.md、CHANGELOG.md
 $files = @(
-  "app.js","background.js","boot.js","boot-theme.js","dock.js","extra.js","menu.js","motion.js","ui-registry.js",
+  "app.js","background.js","boot.js","boot-theme.js","boot-mode.js","boot-body.js","dock.js","extra.js","menu.js","motion.js","ui-registry.js",
   "dock.css","glass-real.css","motion.css","index.html","manifest.json",
   "glass-noise.png","LICENSE","README.md","scripts.json",".gitignore"
 )

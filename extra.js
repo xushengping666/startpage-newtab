@@ -1009,10 +1009,14 @@
     : null;
 
   function boot() {
-    modSettings && modSettings.restoreDl();
-    modSettings && modSettings.build();
-    modSettings && modSettings.bindNav();
+    /* 先应用首屏样式：设置面板构建较慢，若排在其后会看到玻璃延迟出现 */
     applyVars();
+    modSettings && modSettings.restoreDl();
+    /* 设置面板首次打开时也会构建；这里只在首屏稳定后空闲预热，避免长任务阻塞玻璃合成 */
+    setTimeout(function () {
+      modSettings && modSettings.build();
+      modSettings && modSettings.bindNav();
+    }, 3000);
     watchDock();
     watchDock2();
     bindMemory();
@@ -1044,6 +1048,7 @@
           setTimeout(function () {
             ensureDefaults();
             modSettings && modSettings.build();
+            modSettings && modSettings.bindNav();
             syncers.forEach(function (f) { try { f(); } catch (e) {} });
             applyVars();
           }, 20);
@@ -1079,6 +1084,7 @@
       setTimeout(function () {
         ensureDefaults();
         modSettings && modSettings.build();
+        modSettings && modSettings.bindNav();
         syncers.forEach(function (f) { try { f(); } catch (e) {} });
         applyVars();
         // 面板打开时再加载 WE 预览图，避免启动期无谓请求

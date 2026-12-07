@@ -116,7 +116,20 @@
   }, { passive: true });
   dockEl.addEventListener("mouseleave", resetMagnify);
   window.addEventListener("resize", function () { bases = null; });
-      return { invalidate: function () { bases = null; } };
+      var api = {
+        invalidate: function () { bases = null; },
+        debug: function () {
+          return {
+            sameDock: dockEl === document.getElementById("dock"),
+            children: dockEl ? dockEl.children.length : -1,
+            bases: bases ? bases.length : null,
+            springRaf: !!springRaf,
+            reduce: DOCK_REDUCE
+          };
+        }
+      };
+      M.dockMagnify.api = api;
+      return api;
     }
   };
 })();

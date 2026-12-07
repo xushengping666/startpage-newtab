@@ -1,5 +1,42 @@
 # 更新记录
 
+## 2.43.93 / build 905
+
+- 右上角三个圆钮（脚本 / 主题 / 设置）补 hover 动效：上浮 1px + 放大 1.045，按下仍为 0.94；会话胶囊同步轻浮。
+- 圆钮原有的背景/边框/阴影过渡继续生效，进入与按下节奏统一。
+
+## 2.43.92 / build 904
+
+- 交互动效补全（`motion.css` 第 15 段）：
+  - 列表项（搜索引擎、剪贴板、会话菜单、弹窗条目、稍后阅读）hover 轻推 + 背景过渡，按下压缩；
+  - 清空/关闭/添加按钮补 hover/active；输入、下拉、颜色选择补焦点环与过渡；
+  - 播放器按钮补键盘焦点环（含样式三）；Dock 更多/添加补按下反馈；
+  - 右键菜单、更多菜单、快捷弹窗补开合过渡（`@starting-style` + `display allow-discrete`），基础态 `pointer-events:none`。
+- `qm-item` / `am-item` 入场填充由 `both` 改为 `backwards`，避免动画结束后锁死 hover 位移。
+- 验证：CSS 括号平衡、两处 preflight 通过；Edge 158 实测菜单开合过渡与选择器命中。
+
+## 2.43.91 / build 903
+
+- 恢复 Dock 图标错开入场：2.43.90 给 `.tile` 加的 inner 动画覆盖了原有 `tileIntro`；已删除该规则。
+- 玻璃容器仍只做位移/缩放（无整体 opacity），Dock 图标由 `tileIntro` 逐个入场，搜索框/Dock 从出现第一帧起就带玻璃。
+- 验证：启动录屏确认图标逐个出现且无透明→模糊跳变；全量回归 21 项通过。
+
+## 2.43.90 / build 902
+
+- 修复新开页面时搜索框/Dock 从透明突然变模糊：
+  - 入场动画不再对玻璃容器整体做 `opacity`（Chrome 在 opacity 动画期间不渲染 `backdrop-filter`，动画结束才恢复）；现在容器只做位移/缩放，淡入下放到内容；
+  - `boot-theme.js` 保底 600ms 移除 `sp-booting`，并移除首屏期间关闭毛玻璃的规则；
+  - 设置面板构建（长任务）改为首次打开时构建，boot 仅在 3 秒后空闲预热，避免阻塞首屏合成；
+- 同时保留启动修复：
+  - 新增 `boot-mode.js`，在 head 最前套用持久化样式模式（样式三 `ui-test`）；
+  - 新增 `boot-body.js`，在 body 开头套用 `mode-simple`（样式二）、`light`、`glass-flat`；
+  - `boot-theme.js` 首帧预置用户的玻璃/遮罩参数（`--glass` 等）；
+  - `boot.js` 应用 `sp.monet` 缓存时增加壁纸签名校验（`bgMode/weId/imgKey`），切换壁纸后不再先用旧色板再跳色；
+  - `monet-boot` 占位色按主题设置，深色主题不再闪现浅色 `#ECE6F0`；
+  - 搜索框/Dock/便签/播放器/面板的 `backdrop-filter` 与背景色增加 0.3s 过渡。
+- `boot.js` 资源查询从 `v=865` 更新到当前 build；`boot.js`/`boot-mode.js`/`boot-body.js` 加入 preflight 检查与发布白名单。
+- 验证：启动录屏确认搜索框/Dock 从出现第一帧起就带玻璃，不再透明→模糊；全量回归 21 项通过。
+
 ## 2.43.80 / build 892
 
 - 拆出 `modules/layout.js`：组件自由摆放、指针拖动、旧 `S.layout.weather` 清理；`extra.js` 1176 → 1115 行。
