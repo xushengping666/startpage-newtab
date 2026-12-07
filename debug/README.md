@@ -35,6 +35,7 @@
 | `probe-we.js` | WE 画布/实例状态（大场景初始化可达 8 秒） |
 | `switch-mode.js` | 调试辅助：切换样式模式并持久化（`node switch-mode.js mode2`） |
 | `probe-boot-frames.js` | 启动录屏：保存新标签页加载早期帧到 `C:/tmp/boot-frames` |
+| `audit-contrast.js` | 全组件对比度审计：三样式 × 深浅，主界面 + 设置面板 |
 | `smoke-layout.js` | 布局：便签默认位置、旧 weather 清理、拖动、普通模式限制 |
 | `probe-dock-anim.js` | 只加 `.press` 类，读取 `tilebounce` 时长与关键帧位移 |
 | `probe-dock-click.js` | 真实点击路径：临时把 tile href 改为 `javascript:void(0)`，观察 press/动画，不跳转 |

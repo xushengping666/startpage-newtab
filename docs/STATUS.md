@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.99 / build 911`（本地，待发布）
+- 版本：`2.43.100 / build 912`（本地，待发布）
 - GitHub 最新 Release：`v2.43.98`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -41,6 +41,7 @@
 | 2.43.97 | 文字层级令牌：日期/天气/便签改为主/次/弱三档文字色 |
 | 2.43.98 | WE 对比度采样：亮壁纸下 bg-light 时钟/日期/天气切深色 |
 | 2.43.99 | 对比度改为换壁纸/深浅时刷新；WE 抓帧黑帧校验 |
+| 2.43.100 | 全组件对比度审计脚本；天气预报小字对比 4.21 → 5.4 |
 
 当前规模：
 
