@@ -39,6 +39,7 @@
 | `probe-selected-btn.js` | 选中态按钮颜色验证（样式三壁纸模式按钮） |
 | `probe-hover-state.js` | 鼠标悬停选中态按钮的颜色验证 |
 | `probe-hover-force.js` | 用 CDP 强制 `:hover` 精确验证选中态样式 |
+| `probe-settings-contrast.js` | 设置面板深/浅色逐项对比度审计 |
 | `set-bg-mode.js` | 调试辅助：设置壁纸模式并应用（`node set-bg-mode.js we`） |
 | `smoke-layout.js` | 布局：便签默认位置、旧 weather 清理、拖动、普通模式限制 |
 | `probe-dock-anim.js` | 只加 `.press` 类，读取 `tilebounce` 时长与关键帧位移 |

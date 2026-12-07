@@ -3,7 +3,7 @@
 <head>
 <meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
-<script src="boot-mode.js?v=915"></script>
+<script src="boot-mode.js?v=916"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新标签页</title>
 <style>
@@ -559,7 +559,7 @@
   .pnl-nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
   .pnl-nav a.on { background: #ffffff; color: #141414; font-weight: 600; }
   .pnl-nav a.on .ic { opacity: 1; }
-  .pnl-foot { margin-top: auto; padding: 8px 10px 0; font-size: 11px; color: #77777a; }
+  .pnl-foot { margin-top: auto; padding: 8px 10px 0; font-size: 11px; color: #8f8f93; }
   .pnl-main { position: relative; flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden;
     padding: 24px 28px 30px; scrollbar-width: thin; scrollbar-color: rgba(160,160,160,.35) transparent; }
   .pnl-main::-webkit-scrollbar { width: 8px; }
@@ -588,7 +588,7 @@
   body.light .pnl-nav a { color: #45454a; background: transparent; }
   body.light .pnl-nav a:hover { background: rgba(0,0,0,.05); color: #111; }
   body.light .pnl-nav a.on { background: #1b1b1e; color: #fff; }
-  body.light .pnl-foot { color: #8b8b90; }
+  body.light .pnl-foot { color: #5e5e64; }
   body.light .pnl-main .grp { color: #141416; }
   body.light .pnl-main .row { background: rgba(255,255,255,.9); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
   body.light .pnl-main .row:hover { background: #fff; }
@@ -1030,26 +1030,26 @@ body:has(.searchblur.on) .sesswrap {
 }
 body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 </style>
-<link rel="stylesheet" href="styles/style3/base.css?v=915">
-<link rel="stylesheet" href="styles/style3/material.css?v=915">
+<link rel="stylesheet" href="styles/style3/base.css?v=916">
+<link rel="stylesheet" href="styles/style3/material.css?v=916">
 <link rel="stylesheet" href="ui-glass.css?v=802">
 <link rel="stylesheet" href="ui-player.css?v=802">
-<script src="boot.js?v=915"></script>
+<script src="boot.js?v=916"></script>
 <link rel="stylesheet" href="ui-contrast.css?v=802">
 <link rel="stylesheet" href="ui-search.css?v=802">
 <link rel="stylesheet" href="ui-dark.css?v=802">
-<link rel="stylesheet" href="ui-final.css?v=915">
+<link rel="stylesheet" href="ui-final.css?v=916">
 <!-- 样式专属覆盖层：在 ui-final 之后加载，逐步接管各自差异 -->
-<link rel="stylesheet" href="styles/style1.css?v=915">
-<link rel="stylesheet" href="styles/style2.css?v=915">
-<link rel="stylesheet" href="styles/style3/overrides.css?v=915">
+<link rel="stylesheet" href="styles/style1.css?v=916">
+<link rel="stylesheet" href="styles/style2.css?v=916">
+<link rel="stylesheet" href="styles/style3/overrides.css?v=916">
 <link rel="stylesheet" href="glass-real.css?v=72">
 <!-- 动效层：CSS 令牌与组件交互动效；结构见 docs/MOTION.md -->
-<link rel="stylesheet" href="motion.css?v=915">
+<link rel="stylesheet" href="motion.css?v=916">
 </head>
 <body>
-<script src="boot-body.js?v=915"></script>
-<script src="boot-theme.js?v=915"></script>
+<script src="boot-body.js?v=916"></script>
+<script src="boot-theme.js?v=916"></script>
 <div id="stage">
   <div id="fx"></div>
   <div id="weStage"></div>
@@ -1167,7 +1167,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 915</div>
+      <div class="pnl-foot">本机存储 · build 916</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1304,37 +1304,37 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 <script src="vendor/monet.js?v=802"></script>
 <script src="ui-registry.js?v=58"></script>
 <!-- 功能模块：只定义 SPModules.<name>.init(ctx)，由 app.js/extra.js 初始化 -->
-<script src="modules/registry.js?v=915"></script>
-<script src="modules/core.js?v=915"></script>
-<script src="modules/modes.js?v=915"></script>
-<script src="modules/ctx-menu.js?v=915"></script>
-<script src="modules/slideshow.js?v=915"></script>
-<script src="modules/bookmarks.js?v=915"></script>
-<script src="modules/dock-density.js?v=915"></script>
-<script src="modules/now-playing.js?v=915"></script>
-<script src="modules/we.js?v=915"></script>
-<script src="modules/settings.js?v=915"></script>
-<script src="modules/clipboard.js?v=915"></script>
-<script src="modules/script-runner.js?v=915"></script>
-<script src="modules/dock-magnify.js?v=915"></script>
-<script src="modules/weather.js?v=915"></script>
-<script src="modules/notes.js?v=915"></script>
-<script src="modules/hotkeys.js?v=915"></script>
-<script src="modules/search-prefix.js?v=915"></script>
-<script src="modules/clock.js?v=915"></script>
-<script src="modules/theme.js?v=915"></script>
-<script src="modules/search.js?v=915"></script>
-<script src="modules/wallpaper.js?v=915"></script>
-<script src="modules/icons.js?v=915"></script>
-<script src="modules/dock-ui.js?v=915"></script>
-<script src="modules/layout.js?v=915"></script>
-<script src="app.js?v=915"></script>
+<script src="modules/registry.js?v=916"></script>
+<script src="modules/core.js?v=916"></script>
+<script src="modules/modes.js?v=916"></script>
+<script src="modules/ctx-menu.js?v=916"></script>
+<script src="modules/slideshow.js?v=916"></script>
+<script src="modules/bookmarks.js?v=916"></script>
+<script src="modules/dock-density.js?v=916"></script>
+<script src="modules/now-playing.js?v=916"></script>
+<script src="modules/we.js?v=916"></script>
+<script src="modules/settings.js?v=916"></script>
+<script src="modules/clipboard.js?v=916"></script>
+<script src="modules/script-runner.js?v=916"></script>
+<script src="modules/dock-magnify.js?v=916"></script>
+<script src="modules/weather.js?v=916"></script>
+<script src="modules/notes.js?v=916"></script>
+<script src="modules/hotkeys.js?v=916"></script>
+<script src="modules/search-prefix.js?v=916"></script>
+<script src="modules/clock.js?v=916"></script>
+<script src="modules/theme.js?v=916"></script>
+<script src="modules/search.js?v=916"></script>
+<script src="modules/wallpaper.js?v=916"></script>
+<script src="modules/icons.js?v=916"></script>
+<script src="modules/dock-ui.js?v=916"></script>
+<script src="modules/layout.js?v=916"></script>
+<script src="app.js?v=916"></script>
 <!-- 依赖 app.js 已初始化，必须在 app.js 之后、extra.js 之前 -->
-<script src="modules/notes-fab.js?v=915"></script>
-<script src="modules/monet.js?v=915"></script>
-<script src="extra.js?v=915"></script>
+<script src="modules/notes-fab.js?v=916"></script>
+<script src="modules/monet.js?v=916"></script>
+<script src="extra.js?v=916"></script>
 <!-- 调试入口：__spDebug() 与最近错误；放在最后，不影响业务初始化 -->
-<script src="modules/debug.js?v=915"></script>
+<script src="modules/debug.js?v=916"></script>
 <!-- 动效层：Canvas 涟漪与按钮弹簧脉冲；Dock 弹簧在 app.js -->
 <script src="motion.js?v=802"></script>
 </body>
