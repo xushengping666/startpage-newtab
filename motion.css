@@ -553,3 +553,13 @@ html.ui-test body .panel button.primary:hover {
   background: var(--monet-primary) !important;
   color: var(--monet-on-primary, #FFFFFF) !important;
 }
+
+/* 样式一/二深色选中按钮：ui-final 的面板通用浅灰文字会覆盖 on-primary，
+   这里最后加载，强制选中/悬停都保持 primary / on-primary 配对 */
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.on,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.primary,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.on:hover,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.primary:hover {
+  background: var(--g-primary) !important;
+  color: var(--g-on-primary, #FFFFFF) !important;
+}

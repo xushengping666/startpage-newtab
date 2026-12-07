@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.112 / build 924`（本地，待发布）
+- 版本：`2.43.113 / build 925`（本地，待发布）
 - GitHub 最新 Release：`v2.43.112`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -53,6 +53,7 @@
 | 2.43.110 | 播放器展开/收起动效：回弹曲线、内容错峰、收起修复被覆盖的 transition |
 | 2.43.111 | UI 令牌第四阶段：右键/更多/会话/应用菜单与剪贴板面板接入间距/圆角令牌 |
 | 2.43.112 | UI 令牌收尾：联想/启动器/快捷弹窗/应用菜单内部/剪贴板内部/便签/播放器卡片 |
+| 2.43.113 | 修复样式一/二深色选中按钮被面板浅灰文字覆盖，选中与 hover 保持 on-primary |
 
 当前规模：
 
