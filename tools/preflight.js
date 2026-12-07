@@ -29,7 +29,7 @@ if (!buildMatch) fail("index.html missing build marker");
 const build = buildMatch ? buildMatch[1] : "";
 ok("version " + manifest.version + " / build " + build);
 
-for (const asset of ["app.js", "extra.js", "ui-final.css", "ui-glass.css", "boot-theme.js", "boot.js", "boot-mode.js", "boot-body.js"]) {
+for (const asset of ["app.js", "extra.js", "ui-final.css", "ui-glass.css", "glass-real.css", "boot-theme.js", "boot.js", "boot-mode.js", "boot-body.js"]) {
   const re = new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\?v=(\\d+)");
   const m = html.match(re);
   if (!m) fail("missing version query for " + asset);

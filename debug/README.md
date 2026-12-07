@@ -36,6 +36,10 @@
 | `switch-mode.js` | 调试辅助：切换样式模式并持久化（`node switch-mode.js mode2`） |
 | `probe-boot-frames.js` | 启动录屏：保存新标签页加载早期帧到 `C:/tmp/boot-frames` |
 | `audit-contrast.js` | 全组件对比度审计：三样式 × 深浅，主界面 + 设置面板 |
+| `probe-contrast.js` | 壁纸亮度采样与文字近似对比度（`bg-light` 是否生效） |
+| `probe-contrast-refresh.js` | 换壁纸/切换深浅后对比度是否刷新 |
+| `probe-we-lum.js` | WE 缓存帧亮度诊断（黑帧/透明帧校验） |
+| `probe-ui-metrics.js` | 主界面字号/间距/圆角/位置度量（令牌映射前后对比） |
 | `probe-selected-btn.js` | 选中态按钮颜色验证（样式三壁纸模式按钮） |
 | `probe-hover-state.js` | 鼠标悬停选中态按钮的颜色验证 |
 | `probe-hover-force.js` | 用 CDP 强制 `:hover` 精确验证选中态样式 |

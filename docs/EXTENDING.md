@@ -45,7 +45,7 @@ M.register("todayProgress", {
 - 自执行、要等页面初始化：放在 `app.js` **之后**。
 
 ```html
-<script src="modules/today-progress.js?v=882"></script>
+<script src="modules/today-progress.js?v=924"></script>
 ```
 
 ### 3. 初始化并注入依赖
@@ -76,7 +76,9 @@ body.mode-simple .sp-today {
 
 - 样式一用 `html:not(.ui-test) body:not(.mode-simple)`；
 - 样式三用 `html.ui-test`；
-- 不要用裸 `.sp-today` 去覆盖三套样式的差异。
+- 不要用裸 `.sp-today` 去覆盖三套样式的差异；
+- 间距/圆角/字号优先使用 `index.html :root` 的 `--sp-*` 令牌；
+- 玻璃容器上的文字如果只改 `color` 不生效，补 `-webkit-text-fill-color: currentColor !important`。
 
 ### 5. 验证
 
@@ -134,10 +136,10 @@ __spDebug().moduleDebug.todayProgress  // 组件 debug() 返回
 styles/style4.css
 ```
 
-在 `index.html` 中加载，位置放在 `ui-final.css` 之后、`glass-real.css` 之前：
+在 `index.html` 中加载，放在 `styles/style3/overrides.css` 之后、`glass-real.css` 之前：
 
 ```html
-<link rel="stylesheet" href="styles/style4.css?v=882">
+<link rel="stylesheet" href="styles/style4.css?v=924">
 ```
 
 新增规则统一带 `body.mode-four` / `html.ui-four` 前缀。
@@ -210,8 +212,10 @@ modules/            功能模块（registry / core / debug / 各组件）
 styles/style1.css   样式一专属
 styles/style2.css   样式二专属
 styles/style3/      样式三 base / material / overrides
+styles/style4.css   新样式（示例）
 ui-registry.js      样式、主题、取色矩阵注册表
-ui-final.css        共用最终覆盖（仍有很多 S1+S2 规则）
+ui-final.css        共用最终覆盖（仍有很多 S1+S2 规则，且不是最后加载）
+motion.css          交互动效（最后加载）
 ```
 
 更细的模块表见 `modules/README.md`，调试命令见 `docs/DEBUG.md`。

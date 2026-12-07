@@ -18,7 +18,9 @@ StartPage/
   app.js              核心页面逻辑（Dock、设置面板、播放器）
   extra.js            设置构建、主题、WE、菜单、下载、脚本、模块初始化
   boot.js             首帧壁纸/主题前置
-  boot-theme.js       首帧主题类
+  boot-mode.js        首帧样式模式类（ui-test / mode-simple）
+  boot-body.js        首帧 body 模式类
+  boot-theme.js       首帧主题变量与玻璃参数
   manifest.json       MV3 清单与版本
   modules/            按职责拆分的模块
   styles/             样式一/二/三专属规则
@@ -90,6 +92,9 @@ window.SPModules.register("example", {
 - 样式三：`html.ui-test`
 - 专属规则放 `styles/style1.css`、`styles/style2.css`、`styles/style3/`
 - 共用基座留在 `ui-glass.css` / `ui-final.css`；`ui-final.css` 不是最后加载，规则不生效先查 `glass-real.css`、`motion.css` 和 DevTools 获胜规则
+- 动效集中在 `motion.css`（最后加载）；播放器动效在 `modules/now-playing.js` 注入的样式表
+- UI 令牌在 `index.html` 的 `:root`：`--sp-fs-*`、`--sp-space-*`、`--sp-r-*`、`--sp-shadow-*`、`--sp-text-*`；新组件优先用令牌，样式三保留 Material 独立设计
+- **玻璃文字陷阱**：实时模糊层 `html body:not(.glass-flat)` 给玻璃组件设白色 `-webkit-text-fill-color`；只改 `color` 不生效，必须同时设 `-webkit-text-fill-color: currentColor !important`（会话数字、便签标题/正文/占位均已踩过）
 - 新增样式完整步骤见 `docs/EXTENDING.md`
 
 ## 6. 调试入口
@@ -143,7 +148,14 @@ node debug/smoke-dock-ui.js        # Dock 渲染与尺寸变量
 node debug/smoke-layout.js         # 布局拖动与便签默认位置
 node debug/probe-dock-click.js     # 真实点击 Dock 动画
 node debug/check-build.js          # 页面版本/build/模块
+node debug/audit-contrast.js       # 全组件对比度审计（三样式 × 深浅）
+node debug/probe-sess-count.js     # 会话数字三样式 × 深浅 × Monet 对比度
+node debug/probe-settings-contrast.js  # 设置面板逐项对比度
+node debug/probe-contrast.js / probe-contrast-refresh.js  # 壁纸亮度与刷新
+node debug/probe-hover-state.js / probe-selected-btn.js   # 选中态与 hover
 ```
+
+完整清单与用途见 [debug/README.md](../debug/README.md)。
 
 真实点击探针技巧：把目标 `<a>` 的 href 临时改为 `javascript:void(0)`，点击后不会卸载页面，可完整观察 `press` 类、`getAnimations()` 与 transform；测完恢复 href。
 
@@ -173,6 +185,10 @@ node debug/check-build.js          # 页面版本/build/模块
 - **首屏长任务**：设置面板 `buildPanel()` 是长任务，不要放在 `boot()` 首屏路径；首次打开面板时构建，boot 只在空闲后预热，否则会阻塞玻璃/入场合成。
 - **自执行模块顺序**：monet 必须在 app.js 之后；`quantizeSmall` 已通过 `window.__spQuantizeSmall` 暴露给 wallpaper 写 ARGB 缓存。签名逻辑共有三处：`monet.imageSigValue()`、`wallpaper.bootStillSig()`、`boot.js` 的启动静帧判断（用 `cfg` 快照）；改任一处必须同步另外两处，否则缓存/启动帧会静默 miss。
 - **图标缓存**：IndexedDB key 为 `icon:<host>:v3`；改动获取链或缓存格式时提升版本号，否则旧缓存会继续返回旧图标。图标写入/上传后调用 `paintDock()` 重绘。
+- **text-fill 覆盖 color**：实时模糊层给 `.sesswrap`、`#notes` 等设白色 `-webkit-text-fill-color`；只改 `color` 时 DevTools 里颜色是深色、实际却是白字。修复统一用 `-webkit-text-fill-color: currentColor`，正文/标签需要时用 ID 提高特异性压过 `:is()` 规则。
+- **transition 被覆盖**：`ui-final.css` 的 `html body .np` 玻璃恢复规则特异性高于基础 `.np`，移除 `.big` 时会把 transition 覆盖成只过渡玻璃属性，导致收起瞬间完成。修复后基础态用同特异性规则补回 `opacity/transform`。
+- **ui-glass.css 缓存参数**：该文件曾长期停在 `v=802`，内容改了但浏览器仍读旧缓存。现已纳入 `tools/preflight.js` 资产检查；改任何 CSS 都必须同步 `?v=build`。
+- **玻璃便签对比度**：深色主题下便签是透明玻璃，亮壁纸会让背景变亮。深色文字/标签不能只用半透明中灰，实测按最亮背景把标题/标签提到 rgb(224–228)、占位提到 rgb(216) 才稳定 ≥4.5。
 
 ## 10. 扩展开发
 

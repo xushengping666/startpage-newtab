@@ -34,7 +34,7 @@ location.reload();
 
 1. 确认当前样式：`__spDebug().state.mode` 与 `classes.html/body`；
 2. 在 DevTools → Elements → Styles 看获胜规则；
-3. 注意加载顺序：`ui-final.css` → `styles/style1.css` → `styles/style2.css` → `styles/style3/overrides.css` → `glass-real.css` → `motion.css`。
+3. 注意加载顺序：`styles/style3/base.css` → `styles/style3/material.css` → `ui-glass.css` → `ui-final.css` → `styles/style1.css` → `styles/style2.css` → `styles/style3/overrides.css` → `glass-real.css` → `motion.css`。
 
 ### WE 壁纸
 
@@ -51,7 +51,7 @@ __spWeDebug()
 Object.keys(window.SPModules)
 ```
 
-应有 19 个左右：`modes / ctxMenu / slideshow / bookmarks / dockDensity / nowPlaying / we / settings / clipboard / scriptRunner / dockMagnify / weather / notes / hotkeys / searchPrefix / clock / theme / search / wallpaper`（`monet`、`notes-fab`、`debug` 为自执行，不注册）。
+应有 22 个：`modes / ctxMenu / slideshow / bookmarks / dockDensity / nowPlaying / we / settings / clipboard / scriptRunner / dockMagnify / weather / notes / hotkeys / searchPrefix / clock / theme / search / wallpaper / icons / dockUi / layout`（`monet`、`notes-fab`、`debug` 为自执行，不注册）。
 
 ## 3. 调试 Edge 实例
 
@@ -72,6 +72,7 @@ Object.keys(window.SPModules)
 
 ```bash
 node tools/preflight.js
+node debug/smoke-full2.js
 ```
 
-再解压发布 zip，对包内 JS 跑 `node --check`，确认 `manifest.json` 版本、`index.html` build、资源 query 一致。
+再解压发布 zip，对包内 JS 跑 `node --check`，确认 `manifest.json` 版本、`index.html` build、全部资源 query（含 `ui-glass.css` / `glass-real.css`）一致。

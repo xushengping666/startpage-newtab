@@ -1,98 +1,91 @@
 # StartPage 扩展架构与接口
 
-> 版本：2.41.16 / build 629  
+> 版本：2.43.112 / build 924
 > 适用范围：Windows Edge / Chrome 的新标签页扩展 + 本机 SPBridge + Wallpaper Engine 渲染
 
 ---
 
 ## 1. 总体结构
 
- ```mermaid
+```mermaid
 flowchart TB
   subgraph Page[新标签页 index.html]
-    BOOT[boot.js<br/>启动帧/Monet缓存]
-    APP[app.js<br/>状态/背景/主题/Dock/设置]
-    EXTRA[extra.js<br/>设置控件/播放器/WE/会话]
-    CSS[ui-*.css<br/>基础/M3/玻璃/Monet]
+    BOOT[boot-mode.js / boot-theme.js / boot-body.js / boot.js<br/>首帧模式、主题、玻璃参数、壁纸静帧]
+    MODULES[modules/*.js<br/>22 个注册模块 + 3 个自执行模块]
+    APP[app.js / extra.js<br/>页面编排与扩展层]
+    CSS[styles/style1-3 + ui-*.css + motion.css<br/>样式与动效]
   end
-
   subgraph BG[扩展后台]
     BACKGROUND[background.js<br/>原生宿主/下载/通知]
     MENU[menu.js<br/>Alt+M 菜单]
     DOCKJS[dock.js<br/>全站 Dock 内容脚本]
   end
-
   subgraph Host[本机]
-    SPBRIDGE[SPBridge.exe<br/>HTTP 127.0.0.1:6806<br/>原生消息 stdio]
+    SPBRIDGE[SPBridge.exe<br/>HTTP 127.0.0.1:6806]
     WE[Wallpaper Engine<br/>创意工坊 431960]
   end
-
-  APP <--> EXTRA
+  MODULES --> APP
   APP --> CSS
   APP -->|chrome.runtime| BACKGROUND
-  EXTRA -->|fetch| SPBRIDGE
+  APP -->|fetch| SPBRIDGE
   SPBRIDGE --> WE
   BACKGROUND -->|connectNative| SPBRIDGE
   DOCKJS -->|chrome.storage| BACKGROUND
- ```
+```
 
 ---
 
 ## 2. 文件职责
 
-| 文件 | 职责 |
+| 文件 / 目录 | 职责 |
 |---|---|
-| `index.html` | 新标签页 DOM、样式入口、脚本入口、设置面板骨架 |
-| `boot.js` | 首屏最早执行：Monet 缓存、WE 启动帧、减少白/黑闪 |
-| `app.js` | 主状态、配置、背景、主题/Monet、时钟、搜索、Dock、设置面板、会话/脚本章节 |
-| `extra.js` | 设置里的扩展控件、播放器、天气、便签、WE 壁纸、缓存、逐帧、属性面板 |
-| `background.js` | Service Worker：原生宿主连接、下载进度、通知、剪贴板/会话转发 |
-| `dock.js` | 全站悬浮 Dock 内容脚本（Shadow DOM + dialog top-layer） |
-| `menu.js` | 全站 Alt+M 收藏菜单 |
-| `ui-final.css` | 最终覆盖层：设置、Dock、WE 面板/选择器、启动帧 |
-| `ui-m3.css` | Material 3 基础组件 |
-| `ui-glass.css` | 玻璃/模糊效果 |
-| `ui-monet.css` | Monet 变量映射 |
-| `ui-dark.css` | 深色主题兜底 |
-| `ui-contrast.css` | 对比度/可读性修正 |
-| `vendor/webwallgl.global.min.js` | WebWallGL 3.1.1（MIT） |
-| `host/SPBridge.exe` | 本机宿主（构建产物，不入库） |
-| `tools/SPBridge/` | C# 宿主源码 |
-| `tools/install-host.ps1` | 注册原生宿主、写 bridge.json |
-| `tools/install-watch.ps1` | 登录守护 |
+| `index.html` | DOM、内联基础样式、UI 令牌 `:root`、脚本入口与 build 号 |
+| `boot-mode.js` / `boot-body.js` | 首帧样式模式类（`ui-test` / `mode-simple` / `light`） |
+| `boot-theme.js` / `boot.js` | 首帧主题变量、玻璃参数、Monet/WE 启动静帧 |
+| `app.js` | 核心编排：状态、背景、主题、时钟、搜索、Dock、设置、会话、脚本 |
+| `extra.js` | 扩展层：天气、便签、WE、轮播、全局 Dock、设置面板交互 |
+| `modules/` | 按职责拆分的注册模块（见 [modules/README.md](../modules/README.md)） |
+| `styles/style1.css` / `style2.css` / `styles/style3/` | 三样式专属规则 |
+| `ui-*.css` | 历史样式层：基础、玻璃、Monet、播放器、最终覆盖 |
+| `motion.css` | 交互、入场与动效（最后加载） |
+| `background.js` | Service Worker：原生宿主、下载进度、通知、消息转发 |
+| `dock.js` / `menu.js` | 全站悬浮 Dock / Alt+M 收藏菜单（Shadow DOM + dialog） |
+| `debug/` | CDP 冒烟、探针、打包脚本（不进入发布 zip） |
+| `tools/preflight.js` | 发布门禁：语法、版本、资源 query、临时诊断 |
+| `tools/SPBridge/` | 本机宿主源码（C# / .NET 8） |
+| `docs/` | 架构、AI 开发、调试、扩展、动效、状态文档 |
 
 ---
 
 ## 3. 启动流程
 
- ```mermaid
+```mermaid
 sequenceDiagram
   participant B as 浏览器
-  participant Boot as boot.js
-  participant App as app.js
-  participant Extra as extra.js
+  participant Head as boot-mode / boot-theme
+  participant Body as boot-body / boot.js
+  participant M as modules/*
+  participant App as app.js / extra.js
   participant Bridge as SPBridge
 
-  B->>Boot: 解析 head
-  Boot->>Boot: 读 sp.monet 缓存变量
-  Boot->>Boot: 读 startpage.v2 + sp.we.bootFrame*
-  Boot-->>B: 设置 html 启动帧/主题
-  B->>App: 执行 app.js
-  App->>App: 读 startpage.v2，render()
-  App->>Extra: 执行 extra.js
-  Extra->>Bridge: GET /we/list（若 bgMode=we）
-  Extra->>Bridge: GET /we/wprops（导入 WE 已保存属性）
-  Extra->>Bridge: GET /we/site/... （scene.pkg）
-  Extra->>Extra: WebWallGL.mount()
- ```
+  B->>Head: 解析 head，设置样式模式与主题变量
+  Head-->>B: 首帧背景/玻璃参数
+  B->>Body: 设置 body 模式类、读取启动静帧
+  B->>M: registry → 定义型模块注册
+  B->>App: app.js 初始化，调用各模块 init(ctx)
+  B->>App: extra.js 初始化扩展层
+  App->>Bridge: /we/list、/we/wprops、/we/site（如 bgMode=we）
+  App-->>B: render() 完成
+```
 
 ### 3.1 首屏不闪的关键
 
-1. `boot.js` 在 `<head>` 执行。
-2. 只有 `bgMode === "we"` 且启动帧的 `weId + 属性快照` 与当前一致才使用。
-3. `html.sp-boot-we::before` 固定在 `z-index:-1`，`body` 透明，避免灰色遮罩。
-4. WE 场景 canvas 在 `onReady` 前保持 `opacity:0`；首帧缓存/启动帧垫底。
-5. 抓帧在场景稳定后执行，避免把作者提示框/启动动画写进缓存。
+1. 样式模式类在 `<head>` 最前由 `boot-mode.js` 写入，避免首帧无样式。
+2. `boot-theme.js` 预置 `--glass` / `--bg-blur` / 主题色；`boot.js` 读取并校验 Monet/WE 静帧缓存。
+3. WE 启动帧必须匹配 `weId + bgMode + 图片/视频签名`，否则丢弃。
+4. 抓帧做 16×16 采样校验，全黑/全透明帧不覆盖有效缓存。
+5. 设置面板首次打开时才构建，boot 空闲后预热，避免阻塞首屏。
+6. 玻璃容器入场只做 `translate/scale`，淡入下放到内容，避免 `backdrop-filter` 在 opacity 动画期间不渲染。
 
 ---
 
@@ -100,36 +93,35 @@ sequenceDiagram
 
 ### 4.1 主配置
 
-`localStorage["startpage.v2"]`，由 `app.js` 的 `DEF` 定义默认值：
+`localStorage["startpage.v2"]`，默认值定义在 `modules/core.js` 的 `DEF`（以代码为准）。主要字段：
 
- ```js
+```js
 {
   engine: "bing", monet: true, monetVariant: "tonal",
   bgMode: "video",          // grad | image | video | we
   weId: "", weProps: {}, weAutoBigIds: [],
-  img: "", theme: "auto", mode: "standard",
-  dockAlpha: 40, font: "system", clockWeight: 400,
-  historyLimit: 12, fgSearch: "", fgClock: "", fgBorder: "",
+  img: "", clock24: true, theme: "auto", mode: "standard",
+  dockAlpha: 40, dockSize: 50, dockSize2: 50, dockSize3: 50,
+  font: "system", clockWeight: 400, historyLimit: 12,
   history: [], scripts: [], shortcuts: [...]
 }
- ```
+```
 
 ### 4.2 WE 相关存储
 
 | 存储 | 内容 |
 |---|---|
 | `localStorage["sp.we.bootFrame"]` | 最近一次干净首帧 dataURL |
-| `sp.we.bootFrameId` | 该帧对应 `weId` |
-| `sp.we.bootFrameProps` | 该帧对应属性快照 JSON |
+| `sp.we.bootFrameId` / `sp.we.bootFrameProps` | 帧对应 `weId` / 属性快照 |
 | IndexedDB `spWeFrames` / `frames` | 首帧缓存：key = `weId:size:propsHash` |
-| Cache API `sp-we-pkg-v1` | `scene.pkg` 持久字节缓存（跨页面刷新） |
-| `S.weAutoBigIds` | 已同意自动加载的大场景 ID 列表 |
+| Cache API `sp-we-pkg-v1` | `scene.pkg` 持久字节缓存 |
+| `S.weAutoBigIds` | 已同意自动加载的大场景 ID |
 
 ### 4.3 其他
 
 | 存储 | 内容 |
 |---|---|
-| `localStorage["sp.monet"]` | `{vars}` Monet CSS 变量缓存 |
+| `localStorage["sp.monet"]` | Monet CSS 变量缓存（带壁纸签名） |
 | `chrome.storage.local.spDock` | 全站 Dock 配置 |
 | `chrome.storage.local.spClipHist` | 剪贴板历史 |
 | `chrome.storage.local.spDownloader` | 下载器状态 |
@@ -139,59 +131,134 @@ sequenceDiagram
 
 ---
 
-## 5. 前端模块接口
+## 5. 模块系统
 
-### 5.1 `window.__sp`
+### 5.1 协议
 
-页面内唯一主接口：
+```js
+SPModules.register("example", {
+  meta: { label: "示例", description: "..." },
+  init: function (ctx) {
+    var S = ctx.S;                 // 只依赖 ctx 注入的字段
+    var api = { run: function () {}, debug: function () { return {}; } };
+    this.api = api;
+    return api;
+  },
+  debug: function () { return this.api ? this.api.debug() : null; }
+});
+```
 
- ```js
-__sp.S                    // 当前配置对象（getter）
-__sp.save()               // 保存配置
-__sp.render()             // 全量重绘
-__sp.paintDock()
-__sp.paintClock()
-__sp.applyTheme()
-__sp.applyBackground()
-__sp.applyColors()
-__sp.toast(msg)
-__sp.openPanel()
-__sp.setImageFile(file)
-__sp.setVideoFile(file)
-__sp.setClipWatch(on)
-__sp.idbGet / idbPut / idbDel
-__sp.DEF
- ```
+- 定义型模块放在 `app.js` 之前，由 `app.js` / `extra.js` 调用 `init(ctx)`。
+- 自执行模块（`monet`、`notes-fab`、`debug`）放在 `app.js` 之后。
+- 模块内部不直接访问 `app.js` / `extra.js` 的闭包变量。
+- 完整模块表与加载顺序见 [modules/README.md](../modules/README.md)。
 
-### 5.2 `window.__spSettings`
+### 5.2 注册表接口
 
-供后续模块打开设置，不直接操作 DOM：
-
- ```js
-__spSettings.open()
-__spSettings.close()
-__spSettings.rebuild()   // 强制重建（快捷方式变化时）
-__spSettings.isOpen()
- ```
-
-### 5.3 `window.__spWE`
-
-WE 模块边界：
-
- ```js
-__spWE.mount(id?)        // 挂载指定/当前壁纸
-__spWE.unmount()         // 销毁并释放画布
-__spWE.reload()          // 重新读 /we/list
-__spWE.step(n)           // 逐帧：pause + step(n, 60)
-__spWE.props()           // 当前生效属性
-__spWE.debug()           // 调试状态（实例/统计/缓存键）
- ```
+```js
+SPModules.register(name, def)
+SPModules.get(name)        // { api, meta, debug }
+SPModules.list()           // 已注册模块名
+```
 
 ---
 
-## 6. 背景系统
+## 6. 前端接口
 
-### 6.1 模式
+### 6.1 `window.__sp`
+
+页面内主接口（兼容导出）：
+
+```js
+__sp.S                    // 当前配置对象
+__sp.save()               // 保存配置
+__sp.render()             // 全量重绘
+__sp.paintDock() / paintClock()
+__sp.applyTheme() / applyBackground() / applyColors()
+__sp.toast(msg)
+__sp.openPanel()
+__sp.setImageFile(file) / setVideoFile(file)
+__sp.idbGet / idbPut / idbDel
+__sp.DEF
+```
+
+### 6.2 `window.__spSettings`
+
+```js
+__spSettings.open()
+__spSettings.close()
+__spSettings.rebuild()    // 强制重建（快捷方式变化时）
+__spSettings.isOpen()
+```
+
+### 6.3 `window.__spWE`
+
+```js
+__spWE.mount(id?) / unmount() / reload()
+__spWE.step(n)            // 逐帧
+__spWE.props()            // 当前生效属性
+__spWE.debug()            // 实例/统计/缓存键
+```
+
+### 6.4 调试接口
+
+```js
+__spDebug()               // 版本、模块、S、样式类、Monet、DOM、errors
+__spDebug().moduleDebug   // 各模块 debug() 汇总
+__spWeDebug()             // WE 实例与诊断
+```
+
+---
+
+## 7. 样式体系
+
+### 7.1 三样式作用域
+
+| 样式 | 选择器 | 说明 |
+|---|---|---|
+| 样式一 | `html:not(.ui-test)` 且 `body:not(.mode-simple)` | 中央时钟、底部 Dock、右侧便签 |
+| 样式二 | `body.mode-simple` | 搜索 + 快捷方式网格，隐藏时钟/Dock/便签 |
+| 样式三 | `html.ui-test` | Material You 仪表盘，独立圆角/间距设计 |
+
+### 7.2 加载顺序与边界
+
+1. `index.html` 内联基础样式与 UI 令牌 `:root`。
+2. `styles/style3/base.css`、`material.css`、`ui-glass.css`。
+3. `ui-final.css`（最终覆盖层，**不是最后加载**）。
+4. `styles/style1.css`、`styles/style2.css`、`styles/style3/overrides.css`。
+5. `motion.css`（动效最后加载）。
+
+规则不生效时，先用 DevTools 查获胜规则，再查后加载的 `glass-real.css` / `motion.css`。
+
+### 7.3 UI 令牌
+
+定义在 `index.html` 的 `:root`：
+
+| 令牌 | 值 |
+|---|---|
+| `--sp-fs-xs/sm/base/md/lg/display/date` | 12 / 14 / 16 / 20 / 27 / clamp / clamp |
+| `--sp-space-1..7` | 4 / 8 / 12 / 16 / 24 / 32 / 48 |
+| `--sp-r-sm/md/lg/xl/pill` | 8 / 12 / 16 / 20 / 999 |
+| `--sp-shadow-1..5` | 层级阴影 |
+| `--sp-text-primary/secondary/tertiary` | 主/次/弱文字色 |
+
+新组件优先使用令牌；样式三保留 Material 独立设计。Dock 的 clamp 响应式间距不纳入固定令牌。
+
+### 7.4 玻璃文字陷阱
+
+实时模糊层 `html body:not(.glass-flat)` 会给玻璃组件的文字设置白色 `-webkit-text-fill-color`。只改 `color` 不会改变实际绘制色，必须同时设置：
+
+```css
+-webkit-text-fill-color: currentColor !important;
+```
+
+会话数字、便签标题/正文/占位均已按此修复。
+
+---
+
+## 8. 背景系统
+
+### 8.1 模式
 
 | 模式 | DOM | 说明 |
 |---|---|---|
@@ -202,9 +269,9 @@ __spWE.debug()           // 调试状态（实例/统计/缓存键）
 
 切换入口：`app.js` 的 `switchBg()` → `applyBackground()`。
 
-### 6.2 WE 挂载生命周期
+### 8.2 WE 挂载生命周期
 
- ```mermaid
+```mermaid
 stateDiagram-v2
   [*] --> Idle
   Idle --> Listed: /we/list
@@ -214,28 +281,27 @@ stateDiagram-v2
   Ready --> Loading: 切换壁纸
   Ready --> Idle: 非 WE 模式
   Timeout --> Listed: 保留缓存帧
- ```
+```
 
 不变量：
 
-1. 同一 `weId` 同时只允许一个挂载任务。
-2. 已挂载同 `weId` 直接返回，不重复创建。
-3. 切换壁纸才 `destroy` 旧实例。
-4. 超过 40MB 默认不自动解析；首次点「加载动态」后写入 `weAutoBigIds`，后续自动。
-5. 首帧抓取必须等作者提示框/启动动画结束；目前延迟 6 秒。
-6. 设置变化只 `setProperties`，不重新拉 pkg。
+1. 同一 `weId` 同时只允许一个挂载任务；已挂载直接返回。
+2. 切换壁纸才 `destroy` 旧实例。
+3. 超过 40MB 默认不自动解析；用户授权后写入 `weAutoBigIds`。
+4. 首帧抓取等作者提示框/启动动画结束；缓存键带属性快照。
+5. 设置变化只 `setProperties`，不重新拉 pkg。
 
 ---
 
-## 7. WE 属性与缓存
+## 9. WE 属性与缓存
 
-### 7.1 属性来源
+### 9.1 属性来源
 
-1. `project.json.general.properties`：作者默认值
-2. WE 客户端 `config.json → wproperties`：用户已保存值（`/we/wprops` 导入，扩展内修改优先）
-3. `S.weProps[weId]`：扩展内覆盖值
+1. `project.json.general.properties`：作者默认值。
+2. WE 客户端 `config.json → wproperties`：用户已保存值（`/we/wprops`，扩展内修改优先）。
+3. `S.weProps[weId]`：扩展内覆盖值。
 
-### 7.2 控件类型
+### 9.2 控件类型
 
 | 类型 | 控件 |
 |---|---|
@@ -246,45 +312,28 @@ stateDiagram-v2
 | `textinput` / `text` | input / textarea |
 | `group` | 分组标题 |
 
-声明、赞助、链接、HTML 图片属性由 `weInfoOnly()` 过滤。
+### 9.3 缓存键与抓帧
 
-### 7.3 缓存键
-
- ```text
+```text
 weId : fileSize : hash(排序后的 weProps)
 ```
 
-用途：
-
-- 设置变化 → 新键，不命中旧帧
-- 旧帧保留，不删除，避免退回 preview
-- 启动帧额外校验 `weId + 属性快照`
-
-### 7.4 抓帧
-
-使用 WebWallGL：
-
- ```js
-await inst.capture({ type: "image/jpeg", quality: 0.82 })
-```
-
-不用 `canvas.toDataURL()`，避免主线程同步读回和 `preserveDrawingBuffer`。
+- 设置变化 → 新键，不命中旧帧；旧帧保留，避免退回 preview。
+- 抓帧使用 `inst.capture({ type: "image/jpeg", quality: 0.82 })`，不用 `canvas.toDataURL()`。
+- 抓帧中间态若为全黑/全透明，不覆盖启动缓存。
 
 ---
 
-## 8. SPBridge 宿主
-
-### 8.1 标识
+## 10. SPBridge 宿主
 
 | 项 | 值 |
 |---|---|
 | 可执行文件 | `host/SPBridge.exe` |
-| 原生消息 ID | `com.spbridge.bridge` |
-| 旧 ID 回退 | `com.pclbridge.bridge` |
+| 原生消息 ID | `com.spbridge.bridge`（旧 ID 回退 `com.pclbridge.bridge`） |
 | HTTP | `http://127.0.0.1:6806` |
 | 默认目录 | `%USERPROFILE%\Downloads\PCL扩展下载` |
 
-### 8.2 HTTP 接口
+主要接口：
 
 | 方法/路径 | 说明 |
 |---|---|
@@ -295,89 +344,31 @@ await inst.capture({ type: "image/jpeg", quality: 0.82 })
 | `/win/list` `/win/focus` `/win/rect` | 窗口 |
 | `/clipboard` `/clipboard/history` | 剪贴板 |
 | `/keys` `/type` `/click` `/cursor` | 输入 |
-| `/uia/tree` `/uia/act` `/uia/pick` | UIA |
+| `/uia/tree` `/uia/act` `/uia/pick` | UI Automation |
 | `/nowplaying` `/cover` `/volume` `/media` | SMTC/媒体 |
 | `GET /we/list` | WE 项目列表 |
 | `GET /we/cover?id=<hex>` | 项目预览图 |
 | `GET /we/site/<hex>/<rel>` | WE 资源（Range/CORS） |
 | `GET /we/wprops?id=<hex>` | WE 客户端属性值 |
 
-### 8.3 WE 安全围栏
+安全围栏：
 
-- 只允许 `chrome-extension://` / `edge-extension://` / `null` Origin
-- `id` 是项目绝对路径的 UTF-8 hex
-- `/we/site` 解析后必须仍在项目目录内
-- scene 文件不启用 HTTP 缓存，避免脏读
-
----
-
-## 9. 后台与内容脚本
-
-### 9.1 `background.js`
-
-- 连接 `com.spbridge.bridge`，失败回退旧 ID
-- 维护下载任务/进度通知
-- 转发剪贴板、会话、稍后阅读
-- `chrome.runtime.onMessage` 类型：`sp-open-menu`、`sp-toggle-dock` 等
-
-### 9.2 `dock.js`
-
-- `<all_urls>` 注入
-- 宿主 `<dialog>` + 子容器 Shadow DOM
-- 关键 CSS 用 `CSSStyleSheet` 内嵌，避免页面 CSP 拦截
-- 图标异步加载，后续可做 favicon 缓存/固定槽位优化
-
-### 9.3 `menu.js`
-
-- Alt+M 收藏菜单
-- 同样使用 dialog + Shadow DOM + 内嵌 CSS
+- 只允许 `chrome-extension://` / `edge-extension://` / `null` Origin。
+- `id` 是项目绝对路径的 UTF-8 hex。
+- `/we/site` 解析后必须仍在项目目录内。
+- scene 文件不启用 HTTP 缓存，避免脏读。
 
 ---
 
-## 10. 新功能接入规范
+## 11. 后台与内容脚本
 
-### 10.1 新增设置项
-
-1. 在 `index.html` 设置面板加 DOM。
-2. 在 `app.js DEF` / `extra.js D` 加默认值。
-3. 在 `apply*` 函数中读取状态，不要直接改全局。
-4. 需要重绘时调 `__sp.save()` + 对应 `paint/apply`，不要全量 `render()`。
-
-### 10.2 新增 WE 控件类型
-
-在 `buildWeProps()` 增加 `type` 分支，值写入 `state[key]` 后调用：
-
- ```js
-SP.save();
-weApplyProps(true);
-```
-
-### 10.3 新增 SPBridge 路由
-
-1. C# 增加 `Handle` 分支或 `/we/` 分支。
-2. 加 CORS：`Cors(ctx)`。
-3. 在扩展里统一通过 `weBase()` 拼接。
-4. 路径参数必须做白名单/目录围栏。
-
-### 10.4 新增背景源
-
-实现：
-
- ```js
-{
-  async project(),
-  async scenePkg(signal),
-  key
-}
-```
-
-再在 `__spMountWe` 的 source 选择处接入。
+- `background.js`：连接 `com.spbridge.bridge`（失败回退旧 ID）；维护下载任务/通知；转发剪贴板、会话、稍后阅读；处理 `sp-open-menu`、`sp-toggle-dock` 等消息。
+- `dock.js`：`<all_urls>` 注入；宿主 `<dialog>` + Shadow DOM；关键 CSS 用 `CSSStyleSheet` 内嵌，避免页面 CSP 拦截。
+- `menu.js`：Alt+M 收藏菜单，同样使用 dialog + Shadow DOM + 内嵌 CSS。
 
 ---
 
-## 11. 性能规则
-
-必须遵守：
+## 12. 性能规则
 
 1. 不在 200ms 循环里读 WebGL canvas。
 2. 不用 `canvas.toDataURL()` 做缓存；用实例 `capture()`。
@@ -390,19 +381,11 @@ weApplyProps(true);
 
 ---
 
-## 12. 当前已知限制 / 路线
-
-- WebWallGL 首次解析 100MB+ scene.pkg 仍会占主线程；彻底解决需要宿主端预解包或独立渲染进程。
-- 音频可视化（SoundBar/Media Info/Music）需要先接 WebAudio/SMTC。
-- 全站 Dock 图标仍异步加载，存在布局跳变，建议 favicon 本地缓存 + 固定槽位。
-- WE 选择器已支持缩略图/搜索/主题，但 50+ 项目时可加虚拟列表。
-
----
-
 ## 13. 发布
 
-1. 更新 `manifest.json` 版本与 `index.html` 的 `?v=` / build。
-2. 更新 `CHANGELOG.md`。
-3. 重新加载扩展，Ctrl+R 验证。
-4. 打包 `StartPage-<ver>.zip`（含 host/SPBridge.exe、vendor）。
-5. GitHub Release。
+1. 更新 `manifest.json` 的 `version`、`index.html` 的 `build N` 与全部资源 `?v=N`。
+2. 更新 `CHANGELOG.md`、`docs/STATUS.md`、`HANDOVER.md`。
+3. `node tools/preflight.js`（安装目录再跑一次）。
+4. `debug/smoke-full2.js` 全量回归，确认 `failed: []` / `errors: []`。
+5. 打包 `StartPage-<ver>.zip`，检查 zip 内 manifest/build/query/语法。
+6. 重载扩展验证，再提交、打 tag、创建 GitHub Release。
