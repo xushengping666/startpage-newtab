@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.104 / build 916`（本地，待发布）
+- 版本：`2.43.105 / build 917`（本地，待发布）
 - GitHub 最新 Release：`v2.43.98`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -45,6 +45,7 @@
 | 2.43.101 | 样式三选中态按钮改用 on-primary 文字色 |
 | 2.43.103 | 修复选中标签 hover 被通用 hover 覆盖为深底深字 |
 | 2.43.104 | 设置面板对比度实测；页脚深/浅对比度修复 |
+| 2.43.105 | 会话数字徽标深色文字兜底；三样式对比度实测 |
 
 当前规模：
 
