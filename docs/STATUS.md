@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.110 / build 922`（本地，待发布）
+- 版本：`2.43.111 / build 923`（本地，待发布）
 - GitHub 最新 Release：`v2.43.98`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -51,6 +51,7 @@
 | 2.43.108 | 修复便签文字对比度：text-fill 跟随 color；深色玻璃透光下提亮标签/占位；样式三选中标签改 on-container |
 | 2.43.109 | UI 令牌第三阶段：设置面板字号/间距/圆角接入令牌；样式三保留 Material 设计 |
 | 2.43.110 | 播放器展开/收起动效：回弹曲线、内容错峰、收起修复被覆盖的 transition |
+| 2.43.111 | UI 令牌第四阶段：右键/更多/会话/应用菜单与剪贴板面板接入间距/圆角令牌 |
 
 当前规模：
 
