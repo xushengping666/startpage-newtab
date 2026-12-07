@@ -363,7 +363,7 @@ html:not(.ui-test) body.light:not(.custom-fg) .clock {
   color: #13161B !important;
   text-shadow: 0 2px 26px rgba(255,255,255,.65) !important;
 }
-html:not(.ui-test) body:not(.light):not(.custom-fg) .clock {
+html:not(.ui-test) body:not(.light):not(.bg-light):not(.custom-fg) .clock {
   color: #F4EFF4 !important;
   text-shadow: 0 8px 44px rgba(0,0,0,.6), 0 2px 12px rgba(0,0,0,.35) !important;
 }
@@ -371,7 +371,7 @@ html:not(.ui-test) body.light:not(.custom-fg) .date {
   color: #262B34 !important;
   text-shadow: 0 1px 10px rgba(255,255,255,.6) !important;
 }
-html:not(.ui-test) body:not(.light):not(.custom-fg) .date {
+html:not(.ui-test) body:not(.light):not(.bg-light):not(.custom-fg) .date {
   color: #E6E0E9 !important;
   text-shadow: 0 2px 14px rgba(0,0,0,.55) !important;
 }

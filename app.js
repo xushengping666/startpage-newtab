@@ -175,9 +175,43 @@
 
   function refreshContrast() {
     var mode = S.bgMode;
+    var form = document.getElementById("sf");
+    /* WE：用当前壁纸缓存帧采样，让 bg-light 也能跟随动态壁纸 */
+    if (mode === "we") {
+      var frame = localStorage.getItem("sp.we.bootFrame");
+      var fid = localStorage.getItem("sp.we.bootFrameId") || "";
+      var thumb = localStorage.getItem("sp.we.bootThumb");
+      var tid = localStorage.getItem("sp.we.bootThumbId") || "";
+      var url = (frame && fid === S.weId) ? frame : ((thumb && tid === S.weId) ? thumb : "");
+      if (!url || !form) {
+        document.body.classList.remove("bg-light", "bg-very-light");
+        return;
+      }
+      var img = window.__spWeLumImg;
+      if (!img || img.__src !== url) {
+        img = new Image();
+        img.__src = url;
+        img.src = url;
+        window.__spWeLumImg = img;
+      }
+      if (!img.complete || !img.naturalWidth) {
+        img.onload = function () { if (S.bgMode === "we") refreshContrast(); };
+        return;
+      }
+      sampleLum(img, form.getBoundingClientRect()).then(function (lum) {
+        if (lum === null) return;
+        document.body.classList.toggle("bg-light", lum > 0.18);
+        document.body.classList.toggle("bg-very-light", lum > 0.72);
+      });
+      if (!window.__spWeLumTimer) {
+        window.__spWeLumTimer = setInterval(function () {
+          if (S.bgMode === "we" && !document.hidden) refreshContrast();
+        }, 8000);
+      }
+      return;
+    }
     var src = (mode === "video") ? document.getElementById("bgvideo")
             : (mode === "image") ? document.getElementById("bgimg") : null;
-    var form = document.getElementById("sf");
     var ok = !!src && !!form && (mode === "video" ? src.videoWidth > 0 : src.naturalWidth > 0);
     if (!ok) {
       document.body.classList.remove("bg-light", "bg-very-light");

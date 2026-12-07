@@ -212,6 +212,7 @@
           hideAll(true, false);
           if (weStage) weStage.style.display = "block";
           try { if (window.__spMountWe) window.__spMountWe(S.weId); } catch (e) {}
+          setTimeout(refreshContrast, 900);
           return;
         }
 

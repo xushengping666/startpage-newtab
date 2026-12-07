@@ -71,6 +71,7 @@
         localStorage.setItem("sp.we.bootFrame", d);
         localStorage.setItem("sp.we.bootFrameId", id);
         localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(id)));
+        if (window.__sp && window.__sp.refreshContrast) window.__sp.refreshContrast();
       } catch (e) {}
       /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
       var im = new Image();
