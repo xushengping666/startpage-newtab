@@ -198,7 +198,7 @@ html.ui-test body:not(.mode-simple) .sesswrap {
   border: 0; border-radius: 999px;
 }
 html.ui-test body:not(.mode-simple) .sessbtn { color: var(--m3-on-surface); }
-html.ui-test body:not(.mode-simple) .sess-count { background: var(--m3-primary); color: var(--monet-on-primary, #fff); }
+html.ui-test body:not(.mode-simple) .sess-count { background: var(--monet-primary-container, var(--m3-primary)); color: var(--monet-on-primary-container, #1B1B1F); }
 
 /* 动效 */
 html.ui-test body:not(.mode-simple) form.search,

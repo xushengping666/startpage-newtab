@@ -126,7 +126,7 @@ html.ui-test body:not(.mode-simple) .gear { top: 20px; right: 6vw; }
 html.ui-test body:not(.mode-simple) #scriptBtn { top: 64px; right: 6vw; }
 html.ui-test body:not(.mode-simple) .sesswrap { background: rgba(250,247,240,.9); border: 1px solid rgba(27,23,18,.16); border-radius: 3px; }
 html.ui-test body:not(.mode-simple) .sessbtn { color: var(--ink); }
-html.ui-test body:not(.mode-simple) .sess-count { background: var(--accent); color: #fff; }
+html.ui-test body:not(.mode-simple) .sess-count { background: var(--monet-primary-container, var(--accent)); color: var(--monet-on-primary-container, #1B1B1F); }
 
 /* 动效统一 */
 html.ui-test body:not(.mode-simple) form.search { transition: border-color .18s ease, box-shadow .18s ease; }

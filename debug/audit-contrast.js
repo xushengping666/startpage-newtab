@@ -115,6 +115,7 @@ async function waitFor(c, expr, tries = 300, gap = 50) {
         add('播放器标题', '.np .title', 4.5);
         add('播放器艺人', '.np .artist', 4.5);
         add('会话按钮', '.sessbtn', 4.5);
+        add('会话数字', '.sess-count', 4.5);
         results[m + '-' + th] = rows.slice();
       }
     }

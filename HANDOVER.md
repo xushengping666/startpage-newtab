@@ -1,6 +1,6 @@
 # StartPage 交接文档
 
-更新时间：2026-12-05
+更新时间：2026-12-07
 
 ## 1. 项目位置
 
@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.71 / build 883`
+- 版本：`2.43.106 / build 918`
 - 当前 HEAD：本次 release commit（2.43.70 为 `57ece14`）
-- GitHub 最新 Release：`v2.43.71`
+- GitHub 最新 Release：`v2.43.98`（2.43.99–2.43.106 待发布）
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -29,6 +29,31 @@
 - 2.43.65：修复 Monet 调色板缓存明暗写反（`isLightNow`）；`boot.js` 丢弃明暗不符的旧缓存
 - 2.43.66：渐进式模块化（extra.js 3626→1176 行），新增 modules/ 与 styles/
 - 2.43.67：继续拆 app.js（4614→3771 行），新增 monet/notes-fab/clipboard/script-runner/dock-magnify；修复“显示音乐播放器”设置行被同名 mkRow 覆盖
+- 2.43.72：继续拆 app.js（3615→3047 行），新增 clock/theme/search；时钟、主题、搜索的建议/历史/聚焦虚化迁入模块，自动主题与主题揭示保持原行为
+- 2.43.73：继续拆 app.js（3047→2784 行），新增 wallpaper；渐变/图片/视频/WE 挂载、失败回退、启动静帧迁入模块，applyBackground/ensurePlaying/playVideoSrc 保留包装
+- 2.43.74：修复 Dock 点击动画消失（`lastDragEnd` 被误搬进 dock-magnify 导致点击处理器 ReferenceError）；动画 1.1s、跳转 1.2s 完整播放
+- 2.43.75：修复图片 ARGB 取色缓存；monet 补 `imageSigValue()` 并暴露 `__spQuantizeSmall`，写入/命中链路打通
+- 2.43.76：修复后台标签页恢复后 Dock 放大失效（rAF 暂停导致 `springRaf` 卡住）；回归脚本加固
+- 2.43.77：拆出 icons 模块（图标获取/合成/IDB 缓存/自定义上传）；app.js 2788 → 2405 行
+- 2.43.78：拆出 dock-ui 模块（Dock 渲染/点击动画/尺寸）；app.js 2406 → 2354 行
+- 2.43.79：样式三收尾，ui-final 剩余的样式三规则迁入 styles/style3/overrides.css
+- 2.43.80：拆出 layout 模块（自由摆放/拖动）；extra.js 1176 → 1115 行
+- 2.43.90：修复新开页面透明→模糊跳变（入场动画不再对玻璃容器做 opacity、设置面板懒构建、boot 首帧模式与玻璃参数预置、Monet 签名校验）
+- 2.43.91：恢复 Dock 图标错开入场（删除覆盖 tileIntro 的 inner 规则）
+- 2.43.92：交互动效补全（列表项、轻量按钮、表单焦点、播放器焦点、Dock 更多/添加、浮层开合）
+- 2.43.93：右上角圆钮补 hover 上浮/放大动效
+- 2.43.94：UI 令牌第一阶段（字号/间距/圆角/阴影变量 + 三处零差值映射）
+- 2.43.95：UI 令牌第二阶段（搜索框/天气/便签标题映射，样式三同步）
+- 2.43.96：显示字号令牌化（时钟/日期）
+- 2.43.97：文字层级令牌（日期/天气/便签主/次/弱三档）
+- 2.43.98：WE 对比度采样，亮壁纸下 bg-light 时钟/日期/天气切深色
+- 2.43.99：对比度改为换壁纸/深浅时刷新；WE 抓帧黑帧校验
+- 2.43.100：全组件对比度审计脚本；天气预报小字对比度修复
+- 2.43.101：样式三选中态按钮改用 on-primary 文字色
+- 2.43.103：修复选中标签 hover 被通用 hover 覆盖为深底深字
+- 2.43.104：设置面板对比度实测；页脚深/浅对比度修复
+- 2.43.105：会话数字徽标深色文字兜底；三样式对比度实测
+- 2.43.106：会话数字徽标改用 primary-container 配色；三样式 × 深浅 × Monet 实测 7.25+
 
 ## 3. 关键架构
 
@@ -41,7 +66,7 @@
 
 ### 核心
 
-- `app.js`：搜索、Dock、设置面板、播放器、时钟、壁纸、Monet 取色
+- `app.js`：Dock、设置面板、播放器、图标下载、Monet 取色入口
 - `extra.js`：设置构建、主题、WE、菜单、下载、脚本、快捷方式；同时负责模块初始化
 - `background.js`：service worker
 
@@ -65,6 +90,13 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 已拆出：
 
 - `modules/modes.js`：样式一/二/三的状态类切换与样式卡片选中态（app.js 的 `applyMode` 委托给它）
+- `modules/clock.js`：时间/日期/农历渲染，自动主题跨昼夜重算（app.js 的 `paintClock` 委托给它）
+- `modules/theme.js`：深浅色、前景色、字体、主题按钮与带揭示的主题切换（app.js 的相关函数委托给它）
+- `modules/search.js`：搜索前缀、联想、历史、聚焦虚化与每日引用（含事件绑定与 `doSearch`）
+- `modules/wallpaper.js`：渐变/图片/视频/WE 背景挂载、失败回退、启动静帧与视频海报（app.js 的三个背景函数委托给它）
+- `modules/icons.js`：图标获取、合成、IDB 缓存、自定义上传（app.js 的图标函数与 pickIcon 委托给它）
+- `modules/dock-ui.js`：Dock 渲染、点击动画、入场与尺寸变量（app.js 的 paintDock/applyDock 委托给它）
+- `modules/layout.js`：组件自由摆放与指针拖动（extra.js 的 applyLayout/enableDrag 委托给它）
 - `modules/weather.js`：天气（缓存、重试）
 - `modules/notes.js`：样式一/二常驻便签
 - `modules/hotkeys.js`：全局快捷键
@@ -85,6 +117,7 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 - `modules/debug.js`：`__spDebug()` 调试入口、模块 debug 汇总与最近错误收集
 - `modules/component-template.js`：新增组件模板（不加载，复制使用）
 - 扩展步骤：`docs/EXTENDING.md`；调试命令：`docs/DEBUG.md`；模块索引：`modules/README.md`
+- 项目状态与待办：`docs/STATUS.md`；AI 调试修改手册：`docs/AI-DEV.md`；回归/探针/打包脚本：`debug/`（不进入发布 zip）
 
 ### 样式目录
 
@@ -104,11 +137,12 @@ styles/
 
 待拆：
 
-- `ui-final.css` 中剩余的样式一/二共用规则（S1+S2）与 `@media` 内样式三规则，可按需继续迁入对应样式文件
-- `extra.js` 剩余的布局拖动、下载、启动核心
-- `app.js` 的取色/主题/背景/Dock（需先抽 core）
+- `extra.js` 剩余为菜单/图标升级/启动/内存协调层，强耦合；布局拖动已拆出，其余建议保留
+- `app.js` 的设置面板/播放器等核心；图标、Dock、背景已完成拆分
 
-当前行数（抽完 core 后）：`app.js` 约 3615 行、`extra.js` 约 1176 行、`modules/core.js` 约 198 行、`modules/settings.js` 约 549 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行、`modules/monet.js` 约 341 行、`modules/clipboard.js` 约 177 行、`modules/script-runner.js` 约 215 行、`modules/dock-magnify.js` 约 121 行。
+`ui-final.css` 的样式三专属规则（@media 便签定位、四圆钮玻璃底/图标色）已迁入 `styles/style3/overrides.css`；剩余为 S1/S2 共用基座与混合选择器，不再拆分。
+
+当前行数（2.43.80）：`app.js` 约 2354 行、`extra.js` 约 1115 行、`modules/we.js` 约 1014 行、`modules/now-playing.js` 约 720 行、`modules/settings.js` 约 549 行、`modules/icons.js` 约 456 行、`modules/search.js` 约 431 行、`modules/wallpaper.js` 约 348 行、`modules/monet.js` 约 341 行、`modules/script-runner.js` 约 215 行、`modules/core.js` 约 198 行、`modules/theme.js` 约 174 行、`modules/clipboard.js` 约 177 行、`modules/dock-ui.js` 约 114 行、`modules/layout.js` 约 112 行、`modules/dock-magnify.js` 约 121 行、`modules/clock.js` 约 105 行。
 
 拆新模块时：
 
@@ -215,7 +249,7 @@ node tools/preflight.js
 发布 zip 白名单（不含 `HANDOVER.md`、`docs/`、`tools/`、`CHANGELOG.md`）：
 
 ```text
-app.js background.js boot.js boot-theme.js dock.js extra.js menu.js motion.js ui-registry.js
+app.js background.js boot.js boot-theme.js boot-mode.js boot-body.js dock.js extra.js menu.js motion.js ui-registry.js
 dock.css glass-real.css motion.css ui-*.css
 index.html manifest.json
 glass-noise.png icon*.png LICENSE README.md scripts.json .gitignore 一键安装.bat
@@ -282,7 +316,10 @@ sha256sum /tmp/check/StartPage-X.Y.Z.zip
 - 发布前只检查源码不够，必须检查 zip 内文件
 - `extra.js`/`app.js` 的版本查询必须与 build 同步
 - Monet 调色板明暗缓存：`applyArgb` 的 `isLightNow` 必须是 `!isDark`（已修，勿回退）
+- Monet 启动缓存还必须校验壁纸签名（`bgMode/weId/imgKey`）：只校验明暗会在切换壁纸后用旧色板，首帧跳色
+- `boot.js` 的资源查询也必须在 preflight 版本检查里：曾长期停在 `v=865`，旧 boot 逻辑可能被缓存
 - 拆模块时注意 `var mkRow = ctx.mkRow` 与模块内部同名函数冲突：正在播放设置行曾因此变成空行（已改为 `mkShowRow`）
+- 拆模块时变量随代码段误搬会造成悬空引用：`lastDragEnd` 被搬进 dock-magnify、点击处理器仍引用，直接抛 `ReferenceError` 吞掉整个点击动画；回归需覆盖真实点击路径，不能只测 hover
 - `boot.js` 的启动帧/封面回退会影响首帧观感；改 WE 抓帧时同时测“启动两帧”和“封面竖图”
 - `HANDOVER.md` 不进入发布 zip，且不要用 `git add -A`
 

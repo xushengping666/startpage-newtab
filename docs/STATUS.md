@@ -1,10 +1,10 @@
 # StartPage 项目状态
 
-更新时间：2026-12-07
+更新时间：2026-12-08
 
 ## 当前版本
 
-- 版本：`2.43.105 / build 917`（本地，待发布）
+- 版本：`2.43.106 / build 918`（本地，待发布）
 - GitHub 最新 Release：`v2.43.98`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -46,6 +46,7 @@
 | 2.43.103 | 修复选中标签 hover 被通用 hover 覆盖为深底深字 |
 | 2.43.104 | 设置面板对比度实测；页脚深/浅对比度修复 |
 | 2.43.105 | 会话数字徽标深色文字兜底；三样式对比度实测 |
+| 2.43.106 | 会话数字徽标改用 primary-container 配色；三样式 × 深浅 × Monet 实测 7.25+ |
 
 当前规模：
 

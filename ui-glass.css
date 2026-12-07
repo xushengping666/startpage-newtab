@@ -83,7 +83,7 @@ html:not(.ui-test):not(.monet-off) body .sesswrap {
   border: 1px solid var(--g-border) !important;
 }
 html:not(.ui-test):not(.monet-off) body .sessbtn { color: var(--g-text) !important; }
-html:not(.ui-test):not(.monet-off) body .sess-count { background: var(--g-primary) !important; color: var(--g-on-primary) !important; }
+html:not(.ui-test):not(.monet-off) body .sess-count { background: var(--g-primary-container) !important; color: var(--g-on-primary-container) !important; }
 
 html:not(.ui-test):not(.monet-off) body .sa-item .icon {
   background: var(--g-surface-high) !important;
