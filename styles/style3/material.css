@@ -66,9 +66,9 @@ html.ui-test body:not(.mode-simple) .topbar {
 }
 html.ui-test body:not(.mode-simple) form.search {
   height: 56px;
-  padding: 0 18px;
+  padding: 0 var(--sp-space-4);
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--sp-r-pill) !important;
   background: var(--m3-surface-3) !important;
   box-shadow: none !important;
   backdrop-filter: none;

@@ -221,7 +221,7 @@ html.ui-test body:not(.mode-simple) #weather {
   margin-top: 4px;
 }
 html.ui-test body:not(.mode-simple) #weather .w-main { font-size: 20px !important; }
-html.ui-test body:not(.mode-simple) #weather .w-city { font-size: 12px !important; }
+html.ui-test body:not(.mode-simple) #weather .w-city { font-size: var(--sp-fs-xs) !important; }
 html.ui-test body:not(.mode-simple) #weather .w-days { font-size: 11px !important; letter-spacing: .3px; }
 
 html.ui-test body:not(.mode-simple) #notes {
