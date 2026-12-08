@@ -37,6 +37,11 @@
       var sugEl = document.getElementById("sug");
       var qEl = document.getElementById("q");
 
+      /* 点历史删除/清空时保持输入框焦点，避免 blur 定时器把联想框收起 */
+      if (sugEl) sugEl.addEventListener("mousedown", function (ev) {
+        if (ev.target.closest(".rm, .clr")) ev.preventDefault();
+      });
+
       /* 搜索聚焦：除搜索框与联想外全部虚化 */
       var blurEl = document.createElement("div");
       blurEl.className = "searchblur";
