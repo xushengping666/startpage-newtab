@@ -179,7 +179,7 @@
         save();
       }
 
-      function renderList(kind, list, q) {
+      function renderList(kind, list, q, skipAnim) {
         sugItems = list.slice();
         selIdx = -1;
         if (!list.length) { hideSug(); return; }
@@ -196,6 +196,8 @@
         });
         sugEl.innerHTML = html;
         sugEl.classList.add("on");
+        /* 删除后的重建不重播行入场动画，避免列表整体闪一下 */
+        sugEl.classList.toggle("no-enter", !!skipAnim);
         var clr = document.getElementById("clrHis");
         if (clr) clr.onclick = function (ev) { ev.stopPropagation(); S.history = []; save(); hideSug(); };
         Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el) {
@@ -226,7 +228,7 @@
               setTimeout(function () {
                 S.history.splice(i, 1); save();
                 if (!S.history.length) { hideSug(); return; }
-                renderList("history", S.history, "");
+                renderList("history", S.history, "", true);
                 /* 剩余行从旧位置平滑上移 */
                 Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row) {
                   var tx = row.querySelector(".tx");

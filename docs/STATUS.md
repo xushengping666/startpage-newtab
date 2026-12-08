@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.120 / build 932`（本地，待发布）
+- 版本：`2.43.121 / build 933`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -61,6 +61,7 @@
 | 2.43.118 | 修复样式一搜索聚焦后便签仍可见，聚焦时隐藏、Esc 恢复 |
 | 2.43.119 | 修复搜索历史点删除后联想框缩回，保持输入框焦点 |
 | 2.43.120 | 便签聚焦淡出/上浮动效；历史删除折叠 + 剩余行 FLIP 上移 |
+| 2.43.121 | 修复删除历史后联想框闪烁：重建时禁用行入场动画 |
 
 当前规模：
 
