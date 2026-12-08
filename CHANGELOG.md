@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.117 / build 929
+
+- 联想选中/悬停行改为跟随 Monet 取色：背景使用 `--monet-secondary-container`，文字使用 `--monet-on-secondary-container`。
+- 修复两处固定色：`ui-final.css` 深色写死 `#35313B`、`ui-glass.css` 写死紫色半透明；现在样式一/二/三、深浅主题统一跟随壁纸取色。
+- 修复实时模糊层把选中行文字刷成白色的问题：末尾按 `on-secondary-container` 覆盖 `color` 与 `-webkit-text-fill-color`。
+- 实测六组：深色深绿底 + 浅绿字、浅色浅绿底 + 深绿字，三样式一致；圆角与 hover 动效保持。
+- 验证：全量回归 20 项通过；`dockMagnify` 单项为回归脚本时序假阳性，独立探针确认 `translateY(-7.2px) scale(1.24)` 正常。
+
 ## 2.43.116 / build 928
 
 - 调整联想选中行的圆角修复方式：保留原 hover 动效（右移 10px、放大 1.012、阴影）与原有配色，不改变视觉设计（取代 2.43.115 的强调条方案）。

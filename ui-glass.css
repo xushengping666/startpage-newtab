@@ -486,8 +486,8 @@ html body:not(.light) .sug .it .meta {
 }
 html body:not(.light) .sug .it:hover,
 html body:not(.light) .sug .it.sel {
-  background: rgba(103, 80, 164, .12) !important;
-  color: #1D1B20 !important;
+  background: var(--monet-secondary-container, rgba(103, 80, 164, .12)) !important;
+  color: var(--monet-on-secondary-container, #1D1B20) !important;
 }
 
 /* 样式二应用标签：深浅主题都要清楚 */

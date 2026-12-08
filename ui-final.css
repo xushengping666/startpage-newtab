@@ -207,8 +207,13 @@ html body:not(.light) .sug .it .meta { color: #E6E0E9 !important; }
 html body:not(.light) .sug .it .x { color: rgba(230,224,233,.55) !important; }
 html body:not(.light) .sug .it:hover,
 html body:not(.light) .sug .it.sel {
-  background: #35313B !important;
-  color: #FFFFFF !important;
+  background: var(--monet-secondary-container, #35313B) !important;
+  color: var(--monet-on-secondary-container, #FFFFFF) !important;
+}
+html body.light .sug .it:hover,
+html body.light .sug .it.sel {
+  background: var(--monet-secondary-container, rgba(103,80,164,.12)) !important;
+  color: var(--monet-on-secondary-container, #1D1B20) !important;
 }
 
 /* 样式一关闭莫奈：中性玻璃，不跟着壁纸偏色 */
@@ -2061,5 +2066,15 @@ html:not(.ui-test):not(.monet-off) body .qmodal .tip {
 html body:not(.glass-flat) #notes .note-title,
 html body:not(.glass-flat) #notes #noteBox,
 html body:not(.glass-flat) #notes #noteBox::placeholder {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* [ALL] 联想选中行：实时模糊层把行内文字固定为白色，
+   选中/悬停时背景是 secondary-container，文字必须跟随 on-secondary-container */
+html body:not(.glass-flat) #sug .it:hover,
+html body:not(.glass-flat) #sug .it.sel,
+html body:not(.glass-flat) #sug .it:hover *,
+html body:not(.glass-flat) #sug .it.sel * {
+  color: var(--monet-on-secondary-container, #1D1B20) !important;
   -webkit-text-fill-color: currentColor !important;
 }
