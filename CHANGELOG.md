@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.118 / build 930
+
+- 修复样式一搜索聚焦后便签仍然可见：`ui-final.css` 的 `html:not(.ui-test) #notes.on { opacity:1 !important }` 覆盖了聚焦虚化规则。
+- 聚焦时用更高特异性 `body:has(.searchblur.on) #notes#notes` 强制 `opacity:0 / visibility:hidden`，退出聚焦（Esc）后自动恢复。
+- 实测：聚焦前 opacity 1 / visible；聚焦后 opacity 0 / hidden；Esc 后恢复 1 / visible。
+- 验证：截图确认聚焦时右侧无便签；全量回归 21 项通过。
+
 ## 2.43.117 / build 929
 
 - 联想选中/悬停行改为跟随 Monet 取色：背景使用 `--monet-secondary-container`，文字使用 `--monet-on-secondary-container`。

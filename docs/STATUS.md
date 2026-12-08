@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.117 / build 929`（本地，待发布）
+- 版本：`2.43.118 / build 930`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -58,6 +58,7 @@
 | 2.43.115 | 修复联想选中行右侧圆角被 hover 位移裁切；改为强调条 + 轻阴影 |
 | 2.43.116 | 恢复原 hover 动效与配色，改为容器右侧预留空间容纳位移（取代 115 方案） |
 | 2.43.117 | 联想选中行背景/文字改为 Monet secondary-container 取色，三样式深浅统一 |
+| 2.43.118 | 修复样式一搜索聚焦后便签仍可见，聚焦时隐藏、Esc 恢复 |
 
 当前规模：
 
