@@ -151,8 +151,8 @@
           })
           .catch(function () {});
       }
-      function showSearchBlur() { showQuote(); blurEl.classList.add("on"); }
-      function hideSearchBlur() { blurEl.classList.remove("on"); }
+      function showSearchBlur() { showQuote(); blurEl.classList.add("on"); document.body.classList.add("search-on"); }
+      function hideSearchBlur() { blurEl.classList.remove("on"); document.body.classList.remove("search-on"); }
       qEl.addEventListener("focus", showSearchBlur);
       qEl.addEventListener("blur", function () {
         setTimeout(function () {
@@ -201,10 +201,45 @@
         Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el) {
           el.onclick = function (ev) {
             if (ev.target.dataset && ev.target.dataset.rm !== undefined) {
-              var i = parseInt(ev.target.dataset.rm, 10);
-              S.history.splice(i, 1); save();
-              if (S.history.length) renderList("history", S.history, ""); else hideSug();
               ev.stopPropagation();
+              if (el.dataset.removing) return;
+              el.dataset.removing = "1";
+              var i = parseInt(ev.target.dataset.rm, 10);
+              var cs = getComputedStyle(el);
+              var h = el.getBoundingClientRect().height;
+              var pt = parseFloat(cs.paddingTop) || 0;
+              var pb = parseFloat(cs.paddingBottom) || 0;
+              /* 记录剩余行位置，删除后做 FLIP 上移 */
+              var beforeTops = {};
+              Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row) {
+                if (row === el) return;
+                var tx = row.querySelector(".tx");
+                if (tx) beforeTops[tx.textContent] = row.getBoundingClientRect().top;
+              });
+              el.style.overflow = "hidden";
+              el.style.pointerEvents = "none";
+              /* 单行折叠：高度/内边距收起 + 左移淡出 */
+              el.animate([
+                { height: h + "px", paddingTop: pt + "px", paddingBottom: pb + "px", opacity: 1, transform: "translateX(0)" },
+                { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0, transform: "translateX(-10px)" }
+              ], { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+              setTimeout(function () {
+                S.history.splice(i, 1); save();
+                if (!S.history.length) { hideSug(); return; }
+                renderList("history", S.history, "");
+                /* 剩余行从旧位置平滑上移 */
+                Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row) {
+                  var tx = row.querySelector(".tx");
+                  var oldTop = tx && beforeTops[tx.textContent];
+                  if (oldTop == null) return;
+                  var dy = oldTop - row.getBoundingClientRect().top;
+                  if (Math.abs(dy) < 1) return;
+                  row.animate([
+                    { transform: "translateY(" + dy + "px)" },
+                    { transform: "translateY(0)" }
+                  ], { duration: 180, easing: "cubic-bezier(.22,.9,.28,1)" });
+                });
+              }, 200);
               return;
             }
             var v = sugItems[parseInt(el.dataset.i, 10)];

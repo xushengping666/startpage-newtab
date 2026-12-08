@@ -1324,8 +1324,11 @@ html:not(.ui-test) body:not(.light).glass-flat #notes textarea {
 /* [S1+S2] 样式一/二便签显式开关，避免被样式三的隐藏规则影响 */
 html:not(.ui-test) #notes.on {
   display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
+}
+/* 搜索聚焦时让出 opacity/visibility，交给 #notes 的过渡规则 */
+html:not(.ui-test) body:not(.search-on) #notes.on {
+  visibility: visible;
+  opacity: 1;
 }
 
 /* [S3] 便签按内容收缩高度，不再留大片空白 */

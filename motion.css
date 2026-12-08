@@ -121,7 +121,12 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 
 /* ===== 08. 便签 / 播放器：保留原有动画，只加按压反馈 ===== */
-#notes.on { transition: box-shadow var(--sp-dur-base) var(--sp-ease-out); }
+#notes.on {
+  transition:
+    box-shadow var(--sp-dur-base) var(--sp-ease-out),
+    opacity .22s ease,
+    translate .22s ease;
+}
 
 .np .btns button {
   transition:
