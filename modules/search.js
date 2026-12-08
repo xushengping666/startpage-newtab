@@ -179,7 +179,7 @@
         save();
       }
 
-      function renderList(kind, list, q, skipAnim) {
+      function renderList(kind, list, q) {
         sugItems = list.slice();
         selIdx = -1;
         if (!list.length) { hideSug(); return; }
@@ -196,8 +196,6 @@
         });
         sugEl.innerHTML = html;
         sugEl.classList.add("on");
-        /* 删除后的重建不重播行入场动画，避免列表整体闪一下 */
-        sugEl.classList.toggle("no-enter", !!skipAnim);
         var clr = document.getElementById("clrHis");
         if (clr) clr.onclick = function (ev) { ev.stopPropagation(); S.history = []; save(); hideSug(); };
         Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el) {
@@ -211,13 +209,6 @@
               var h = el.getBoundingClientRect().height;
               var pt = parseFloat(cs.paddingTop) || 0;
               var pb = parseFloat(cs.paddingBottom) || 0;
-              /* 记录剩余行位置，删除后做 FLIP 上移 */
-              var beforeTops = {};
-              Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row) {
-                if (row === el) return;
-                var tx = row.querySelector(".tx");
-                if (tx) beforeTops[tx.textContent] = row.getBoundingClientRect().top;
-              });
               el.style.overflow = "hidden";
               el.style.pointerEvents = "none";
               /* 单行折叠：高度/内边距收起 + 左移淡出 */
@@ -227,19 +218,15 @@
               ], { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
               setTimeout(function () {
                 S.history.splice(i, 1); save();
+                sugItems.splice(i, 1);
+                selIdx = -1;
                 if (!S.history.length) { hideSug(); return; }
-                renderList("history", S.history, "", true);
-                /* 剩余行从旧位置平滑上移 */
-                Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row) {
-                  var tx = row.querySelector(".tx");
-                  var oldTop = tx && beforeTops[tx.textContent];
-                  if (oldTop == null) return;
-                  var dy = oldTop - row.getBoundingClientRect().top;
-                  if (Math.abs(dy) < 1) return;
-                  row.animate([
-                    { transform: "translateY(" + dy + "px)" },
-                    { transform: "translateY(0)" }
-                  ], { duration: 180, easing: "cubic-bezier(.22,.9,.28,1)" });
+                /* 只移除这一行，不重建整个列表（避免玻璃面板重绘闪烁） */
+                el.remove();
+                Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row, idx) {
+                  row.dataset.i = idx;
+                  var rm = row.querySelector(".rm");
+                  if (rm) rm.dataset.rm = idx;
                 });
               }, 200);
               return;
