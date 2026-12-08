@@ -1834,9 +1834,12 @@ html:not(.ui-test) body:not(.glass-flat) #gear svg {
     box-shadow .18s ease;
 }
 @media (hover: hover) {
+  /* 不再右移/放大，避免右侧圆角被 overflow-x:hidden 裁掉 */
   #sug .it:hover {
-    transform: translateX(10px) scale(1.012);
-    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    transform: none;
+    box-shadow:
+      inset 3px 0 0 var(--g-primary, var(--monet-primary, #6750A4)),
+      0 4px 12px rgba(0,0,0,.12);
   }
   #sug .it .rm { transition: transform .15s ease, color .15s ease; }
   #sug .it .rm:hover { transform: scale(1.2); }

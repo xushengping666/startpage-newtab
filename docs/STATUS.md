@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.114 / build 926`（本地，待发布）
+- 版本：`2.43.115 / build 927`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -55,6 +55,7 @@
 | 2.43.112 | UI 令牌收尾：联想/启动器/快捷弹窗/应用菜单内部/剪贴板内部/便签/播放器卡片 |
 | 2.43.113 | 修复样式一/二深色选中按钮被面板浅灰文字覆盖，选中与 hover 保持 on-primary |
 | 2.43.114 | 联想框隐藏原生滚动条，保留滚轮/键盘滚动 |
+| 2.43.115 | 修复联想选中行右侧圆角被 hover 位移裁切；改为强调条 + 轻阴影 |
 
 当前规模：
 

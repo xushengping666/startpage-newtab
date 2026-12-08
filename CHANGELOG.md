@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.115 / build 927
+
+- 修复联想选中行右侧圆角被裁：hover 动效 `translateX(10px) scale(1.012)` 把行推出容器，右侧被 `overflow-x:hidden` 裁掉。
+- 悬停改为不位移：保留背景着色，增加 3px 左侧主色强调条与轻阴影，圆角完整。
+- 实测 hover 行右边界 1141 / 容器 1150（9px 内距），`transform: none`、圆角 8px 完整；全量回归 21 项通过。
+
 ## 2.43.114 / build 926
 
 - 搜索联想框隐藏浏览器原生滚动条（`scrollbar-width: none` + `::-webkit-scrollbar`），保留滚轮与键盘滚动。
