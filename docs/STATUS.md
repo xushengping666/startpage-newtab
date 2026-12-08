@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.115 / build 927`（本地，待发布）
+- 版本：`2.43.116 / build 928`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -56,6 +56,7 @@
 | 2.43.113 | 修复样式一/二深色选中按钮被面板浅灰文字覆盖，选中与 hover 保持 on-primary |
 | 2.43.114 | 联想框隐藏原生滚动条，保留滚轮/键盘滚动 |
 | 2.43.115 | 修复联想选中行右侧圆角被 hover 位移裁切；改为强调条 + 轻阴影 |
+| 2.43.116 | 恢复原 hover 动效与配色，改为容器右侧预留空间容纳位移（取代 115 方案） |
 
 当前规模：
 
