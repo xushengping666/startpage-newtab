@@ -324,36 +324,6 @@ function sendToQB(cfg, url) {
   });
 }
 
-/* 等待 SPBridge 真正开始传输。
-   注意：任务状态会先置 downloading，再发 GET；GET 失败时仍可能短暂是 downloading，
-   因此只有 done > 0（已收到数据）才算真正开始；失败状态优先于 done 判断。 */
-function waitPclStarted(id, timeoutMs) {
-  return new Promise(function (resolve) {
-    var t0 = Date.now();
-    function poll() {
-      var ctrl = new AbortController();
-      var to = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2000);
-      fetch("http://127.0.0.1:6806/status", { cache: "no-store", signal: ctrl.signal })
-        .then(function (r) { clearTimeout(to); return r.json(); })
-        .then(function (j) {
-          var t = (j.tasks || []).filter(function (x) { return x.id === id; })[0];
-          var st = t ? String(t.state || "") : "";
-          if (t && /失败|错误|fail|error/i.test(st)) return resolve(false);
-          if (t && st.indexOf("done") === 0) return resolve(true);
-          if (t && Number(t.done) > 0) return resolve(true);
-          if (Date.now() - t0 >= timeoutMs) return resolve(false);
-          setTimeout(poll, 150);
-        })
-        .catch(function () {
-          clearTimeout(to);
-          if (Date.now() - t0 >= timeoutMs) return resolve(false);
-          setTimeout(poll, 150);
-        });
-    }
-    poll();
-  });
-}
-
 async function handleDownload(item, cfg) {
   var url = item.finalUrl || item.url || "";
   if (cfg.type === "pcl") { ensureNativeHost(); pushThreads(); pushDir(); }
@@ -365,12 +335,8 @@ async function handleDownload(item, cfg) {
         console.warn("[下载接管] 下载器未接受任务，保留浏览器下载:", url);
         return false;
       }
-      var started = await waitPclStarted(j.id, 4000);
-      if (!started) {
-        console.warn("[下载接管] SPBridge 未开始传输，保留浏览器下载:", url);
-        return false;
-      }
-      /* 不暂停浏览器下载（避免 resume 失败的兼容性问题）；取消前检查是否已完成并删掉重复文件 */
+      /* 立即取消浏览器下载（不等 SPBridge 传输确认）：等待期间 Edge 下载项已显示，
+         取消时会闪一下“无法下载”提示。SPBridge 后续失败由 trackDownload 回退重发。 */
       cancelBrowserDownload(item.id);
       console.log("[下载接管] 已转发:", url);
       var guessed = String(url).split("?")[0].split("/").pop();
