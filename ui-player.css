@@ -123,11 +123,6 @@ html body .np .pfill,
 html body .np .pthumb {
   background: var(--g-primary, var(--monet-primary, currentColor)) !important;
 }
-html body .np .vol input[type=range] {
-  background: linear-gradient(90deg,
-    var(--g-primary, var(--monet-primary, currentColor)) 0 var(--vol, 30%),
-    color-mix(in srgb, var(--g-text, currentColor) 16%, transparent) var(--vol, 30%) 100%) !important;
-}
 html body .np .vol input[type=range]::-webkit-slider-thumb {
   background: var(--g-primary, var(--monet-primary, currentColor)) !important;
 }

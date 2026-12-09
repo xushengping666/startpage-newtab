@@ -68,8 +68,6 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active
     color var(--sp-dur-fast) ease,
     transform var(--sp-dur-base) var(--sp-ease-out);
 }
-.pnl-nav a:active { transform: translateX(2px) scale(.985); }
-
 /* ===== 04. 样式卡片：悬停抬升，按下压缩 ===== */
 .mode-card {
   transition:

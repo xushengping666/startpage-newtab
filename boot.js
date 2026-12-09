@@ -15,7 +15,7 @@
         var pl = document.createElement("link");
         pl.rel = "preload";
         pl.as = "script";
-        pl.href = "vendor/webwallgl.global.min.js?v=951";
+        pl.href = "vendor/webwallgl.global.min.js?v=952";
         document.head.appendChild(pl);
       } catch (e0) {}
       /* 首帧显示按 1600×900 中图 → 完整帧 → 宿主封面 回退；缩略图只用于取色 */

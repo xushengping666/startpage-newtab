@@ -411,12 +411,6 @@ body.light .panel {
 .mask.on .panel {
   animation: pnlSlideIn .26s cubic-bezier(.2,.8,.3,1) both !important;
 }
-.mask.closing .panel {
-  animation: none !important;
-}
-.mask.closing {
-  animation: mkFadeOut .2s ease-in forwards !important;
-}
 
 /* 设置开关：仅遮罩淡入淡出，面板不做位移动画 */
 .mask.on { animation: mkFade .16s ease both !important; }
@@ -1656,17 +1650,6 @@ html body:not(.glass-flat) .note-fab {
   backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
   -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
 }
-html body:not(.glass-flat) .sesswrap .sessbtn,
-html body:not(.glass-flat) .sesswrap .sesscaret {
-  background: transparent !important;
-  border: 0 !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html body:not(.glass-flat) .sesswrap .sesscaret {
-  border-left: 1px solid rgba(255,255,255,.18) !important;
-}
-
 /* ===================== [REALTIME-ALL] =====================
    实时模糊完整组件层
    边界：只匹配 body:not(.glass-flat)

@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.43.140 / build 952
+
+- 阶段 5 第一批：删除 6 组完全重复的 CSS 规则块（同文件、同 at-rule 上下文、选择器与声明完全一致，保留后出现的一处）：
+  - `motion.css` `.pnl-nav a:active`；`styles/style3/material.css` `.clippanel .cp-tx`；
+  - `ui-final.css` `.mask.closing` / `.mask.closing .panel` 早期重复块、实时模糊层会话胶囊组；
+  - `ui-player.css` 音量条渐变重复块。
+- `!important` 基线 1888 → 1879。
+- 验证：全量回归 21 项、三样式 × 深浅对比度审计、设置面板关闭动画（panel `mkOut 0.26s`）均通过。
+
 ## 2.43.139 / build 951
 
 - 阶段 4 收尾：`buildPanel` 的 8 个页面段拆为具名渲染函数（`renderBgPage` / `renderSearchPage` / `renderLookPage` / `renderWidgetPage` / `renderDockPage` / `renderInputPage` / `renderDownloadPage` / `renderDataPage`），调用保留原分段位置。

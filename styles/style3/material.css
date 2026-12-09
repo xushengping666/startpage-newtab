@@ -1276,7 +1276,6 @@ html.ui-test body:not(.light) .clippanel {
   background: var(--monet-surface) !important;
   color: var(--monet-on-surface) !important;
 }
-html.ui-test body:not(.light) .clippanel .cp-tx { color: var(--monet-on-surface) !important; }
 html.ui-test body:not(.light) .clippanel .cp-head,
 html.ui-test body:not(.light) .clippanel .cp-foot,
 html.ui-test body:not(.light) .clippanel .cp-tm { color: var(--monet-on-surface-variant) !important; }
