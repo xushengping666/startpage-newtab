@@ -15,12 +15,9 @@ html:not(.ui-test):not(.monet-off) {
 }
 
 html:not(.ui-test):not(.monet-off) body form.search {
-  background: var(--g-surface-high) !important;
   border: 1px solid var(--g-border) !important;
   color: var(--g-text) !important;
-  box-shadow: 0 10px 30px rgba(10,8,20,.16) !important;
-  backdrop-filter: blur(var(--glass)) saturate(150%);
-}
+  }
 html:not(.ui-test):not(.monet-off) body form.search input { color: var(--g-text) !important; }
 html:not(.ui-test):not(.monet-off) body form.search input::placeholder { color: var(--g-variant) !important; opacity: .85; }
 html:not(.ui-test):not(.monet-off) body form.search .eng { color: var(--g-primary) !important; }
@@ -31,18 +28,13 @@ html:not(.ui-test):not(.monet-off) body form.search:focus-within {
 }
 
 html:not(.ui-test):not(.monet-off) body .dock {
-  background: var(--g-surface-high) !important;
   border: 1px solid var(--g-border) !important;
-  backdrop-filter: blur(var(--glass)) saturate(150%);
-  box-shadow: 0 18px 46px rgba(10,8,20,.22) !important;
-}
+  }
 html:not(.ui-test):not(.monet-off) body .dock .tile .icon,
 html:not(.ui-test):not(.monet-off) body .dock .morebtn,
 html:not(.ui-test):not(.monet-off) body .dock .addbtn {
-  background: var(--monet-surface, #FEF7FF) !important;
   border: 0 !important;
-  color: var(--g-text) !important;
-}
+  }
 html:not(.ui-test):not(.monet-off) body .dock .tile:hover .icon,
 html:not(.ui-test):not(.monet-off) body .dock .morebtn:hover,
 html:not(.ui-test):not(.monet-off) body .dock .addbtn:hover {
@@ -51,12 +43,9 @@ html:not(.ui-test):not(.monet-off) body .dock .addbtn:hover {
 }
 
 html:not(.ui-test):not(.monet-off) body #notes {
-  background: var(--g-surface-high) !important;
   border: 1px solid var(--g-border) !important;
   color: var(--g-text) !important;
-  backdrop-filter: blur(var(--glass)) saturate(150%);
-  box-shadow: 0 18px 46px rgba(10,8,20,.20) !important;
-}
+  }
 html:not(.ui-test):not(.monet-off) body #notes .note-title { color: var(--g-variant) !important; }
 html:not(.ui-test):not(.monet-off) body #notes .note-tab { color: var(--g-variant) !important; }
 html:not(.ui-test):not(.monet-off) body #notes .note-tab.on {
@@ -95,11 +84,9 @@ html:not(.ui-test):not(.monet-off) body .sa-item:hover .icon {
 
 /* 设置面板 */
 html:not(.ui-test):not(.monet-off) body .panel {
-  background: var(--g-surface-high) !important;
   color: var(--g-text) !important;
   border: 1px solid var(--g-border) !important;
-  backdrop-filter: blur(calc(var(--glass) + 6px)) saturate(150%);
-}
+  }
 html:not(.ui-test):not(.monet-off) body .pnl-side {
   background: var(--g-surface-low) !important;
   border-right: 1px solid var(--g-border) !important;
@@ -152,11 +139,9 @@ html:not(.ui-test):not(.monet-off) body .sug,
 html:not(.ui-test):not(.monet-off) body .launchpanel,
 html:not(.ui-test):not(.monet-off) body .sessmenu,
 html:not(.ui-test):not(.monet-off) body .clippanel {
-  background: var(--g-surface-high) !important;
   color: var(--g-text) !important;
   border: 1px solid var(--g-border) !important;
-  backdrop-filter: blur(calc(var(--glass) + 4px)) saturate(150%);
-}
+  }
 html:not(.ui-test):not(.monet-off) body .qm-head,
 html:not(.ui-test):not(.monet-off) body .qm-close { color: var(--g-text) !important; border-color: var(--g-border) !important; }
 html:not(.ui-test):not(.monet-off) body .qm-note {
@@ -191,19 +176,15 @@ html:not(.ui-test):not(.monet-off) body .clippanel .cp-tm { color: var(--g-varia
 /* 样式一/二：播放器也走 MD 玻璃 */
 html:not(.ui-test):not(.monet-off) body .np,
 html:not(.ui-test):not(.monet-off) body .np.big {
-  background: var(--g-surface-high) !important;
   color: var(--g-text) !important;
   border: 1px solid var(--g-border) !important;
-  backdrop-filter: blur(calc(var(--glass) + 6px)) saturate(150%);
-  box-shadow: 0 22px 54px rgba(10,8,20,.24) !important;
-}
+  }
 html:not(.ui-test):not(.monet-off) body .np .tt { color: var(--g-text) !important; }
 html:not(.ui-test):not(.monet-off) body .np .ar,
 html:not(.ui-test):not(.monet-off) body .np .al,
 html:not(.ui-test):not(.monet-off) body .np .times { color: var(--g-variant) !important; }
 html:not(.ui-test):not(.monet-off) body .np .divider { background: var(--g-border) !important; }
 html:not(.ui-test):not(.monet-off) body .np .cv {
-  background-color: var(--g-primary-container) !important;
   color: var(--g-on-primary-container) !important;
 }
 html:not(.ui-test):not(.monet-off) body .np .btns button { color: var(--g-variant) !important; }
@@ -213,11 +194,10 @@ html:not(.ui-test):not(.monet-off) body .np .btns button[data-a=playpause] {
   color: var(--g-on-primary) !important;
 }
 html:not(.ui-test):not(.monet-off) body .np .pbar { background: var(--g-surface-low) !important; }
-html:not(.ui-test):not(.monet-off) body .np .pfill,
-html:not(.ui-test):not(.monet-off) body .np .pthumb { background: var(--g-primary) !important; }
+
 html:not(.ui-test):not(.monet-off) body .np .pfill::after { background: var(--g-primary) !important; }
-html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] { background: var(--g-surface-low) !important; }
-html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb { background: var(--g-primary) !important; }
+
+
 
 /* ===== 提升玻璃质感：降低底色不透明度、加强模糊与高光 ===== */
 html:not(.ui-test):not(.monet-off) {
@@ -345,30 +325,16 @@ html:not(.ui-test):not(.monet-off) body .np .cv {
 
 /* 样式一/二：开莫奈后音量条也要可见 */
 html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] {
-  background: linear-gradient(90deg,
-    var(--g-text, currentColor) 0 var(--vol, 30%),
-    color-mix(in srgb, var(--g-text, currentColor) 18%, transparent) var(--vol, 30%) 100%) !important;
   height: 4px !important;
 }
 html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb {
-  background: var(--g-text, currentColor) !important;
   width: 12px !important; height: 12px !important;
 }
 
 /* 进度条与音量条强制同色：都用当前文字色 */
-html:not(.ui-test):not(.monet-off) body .np .pfill,
-html:not(.ui-test):not(.monet-off) body .np .pthumb,
-html:not(.ui-test):not(.monet-off) body .np .pfill::after {
-  background: currentColor !important;
-}
-html:not(.ui-test):not(.monet-off) body .np .vol input[type=range] {
-  background: linear-gradient(90deg,
-    currentColor 0 var(--vol, 30%),
-    color-mix(in srgb, currentColor 18%, transparent) var(--vol, 30%) 100%) !important;
-}
-html:not(.ui-test):not(.monet-off) body .np .vol input[type=range]::-webkit-slider-thumb {
-  background: currentColor !important;
-}
+
+
+
 
 /* 开启莫奈时：进度与音量统一使用莫奈主色 */
 html:not(.ui-test):not(.monet-off) body .np .pfill,
@@ -403,28 +369,11 @@ html:not(.ui-test) body:not(.light) form.search .eng {
 }
 
 /* 深色静态渐变：搜索与九宫格文字强制高对比 */
-html body:not(.light) form.search {
-  background: rgba(34, 30, 40, .74) !important;
-  border-color: rgba(208, 188, 255, .35) !important;
-}
-html body:not(.light) form.search input {
-  color: #F4EFF4 !important;
-  -webkit-text-fill-color: #F4EFF4 !important;
-}
-html body:not(.light) form.search input::placeholder {
-  color: rgba(244, 239, 244, .62) !important;
-  opacity: 1 !important;
-}
-html body:not(.light) form.search .eng {
-  color: #D0BCFF !important;
-}
-html body:not(.light) .sa-item,
-html body:not(.light) .sa-item span,
-html body:not(.light) .sa-item .label {
-  color: rgba(244, 239, 244, .92) !important;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, .55) !important;
-  opacity: 1 !important;
-}
+
+
+
+
+
 
 /* 搜索框文字 / 占位 / 引擎名统一按当前表面色 */
 html:not(.ui-test) body form.search input {
@@ -523,7 +472,6 @@ html:not(.ui-test):not(.monet-off) body .np .foot .vol input[type=range]::-webki
 /* 样式一/二：Dock 菜单/加号 hover 不再整块变主色 */
 html:not(.ui-test):not(.monet-off) body .dock .morebtn:hover,
 html:not(.ui-test):not(.monet-off) body .dock .addbtn:hover {
-  background: var(--monet-surface, #FEF7FF) !important;
   box-shadow: 0 8px 20px rgba(10,8,20,.18) !important;
   transform: translateY(-1px);
 }

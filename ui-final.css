@@ -90,16 +90,10 @@ html body.light.search-outline form#sf {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html body.light.search-outline form#sf input {
-  color: #1D1B20 !important;
-  -webkit-text-fill-color: #1D1B20 !important;
-}
-html body.light.search-outline form#sf input::placeholder {
-  color: rgba(29, 27, 32, .45) !important;
-  -webkit-text-fill-color: rgba(29, 27, 32, .45) !important;
-}
-html body.light.search-outline form#sf .eng { color: #6750A4 !important; }
-html body.light.search-outline form#sf .clipbtn { color: rgba(29,27,32,.55) !important; }
+
+
+
+
 
 /* 描边模式漂浮在壁纸上：统一白字 + 深色阴影，保证任何壁纸可读 */
 html body.search-outline form#sf input {
@@ -121,18 +115,10 @@ html body.search-outline form#sf .clipbtn {
 }
 
 /* 浅色 + 描边：同样用白字阴影（优先级压过浅色深字规则） */
-html body.light.search-outline form#sf input {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  text-shadow: 0 1px 4px rgba(0,0,0,.65) !important;
-}
-html body.light.search-outline form#sf input::placeholder {
-  color: rgba(255,255,255,.76) !important;
-  -webkit-text-fill-color: rgba(255,255,255,.76) !important;
-  text-shadow: 0 1px 4px rgba(0,0,0,.55) !important;
-}
-html body.light.search-outline form#sf .eng { color:#FFFFFF !important; text-shadow:0 1px 4px rgba(0,0,0,.55)!important; }
-html body.light.search-outline form#sf .clipbtn { color:rgba(255,255,255,.8)!important; }
+
+
+
+
 
 /* 样式三 chips 最后一层保证 */
 /* [S3] 已迁入 styles/style3/overrides.css */
@@ -218,7 +204,6 @@ html body.light .sug .it.sel {
 
 /* 样式一关闭莫奈：中性玻璃，不跟着壁纸偏色 */
 html.monet-off:not(.ui-test) body:not(.light) #notes {
-  background: rgba(29, 27, 32, .62) !important;
   color: #F4EFF4 !important;
   border-color: rgba(255,255,255,.14) !important;
   backdrop-filter: blur(18px) saturate(1.08) !important;
@@ -266,16 +251,9 @@ html body.search-outline form.search {
 html:not(.ui-test):not(.monet-off) body #scriptBtn {
   width: 40px !important;
   height: 40px !important;
-  border: 0 !important;
   border-radius: 50% !important;
-  background: var(--monet-surface-2, #F1EFF2) !important;
-  color: var(--monet-on-surface, #1B1B1F) !important;
-  box-shadow: 0 6px 16px rgba(20, 12, 36, .16) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
+  }
 html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
-  background: var(--monet-surface-3, #E7E5E8) !important;
   transform: translateY(-1px);
 }
 
@@ -291,18 +269,13 @@ html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
 }
 
 /* 样式一/二：主题、脚本、设置水平排列 */
-html:not(.ui-test) #scriptBtn {
-  top: 22px !important;
-  right: 104px !important;
-}
+
 html:not(.ui-test) #themeBtn {
   top: 22px !important;
-  right: 64px !important;
-}
+  }
 html:not(.ui-test) #gear {
   top: 22px !important;
-  right: 24px !important;
-}
+  }
 
 
 /* 会话快照：保留原胶囊，仅统一图标大小/描边 */
@@ -319,7 +292,6 @@ html:not(.ui-test) .sesswrap .sessbtn {
 
 /* 会话胶囊与内容垂直居中 */
 html:not(.ui-test) .sesswrap {
-  height: 40px !important;
   align-items: center !important;
 }
 html:not(.ui-test) .sesswrap .sessbtn,
@@ -408,15 +380,13 @@ body.light .panel {
   from { transform: translateY(14px) scale(.988); }
   to   { transform: translateY(0) scale(1); }
 }
-.mask.on .panel {
-  animation: pnlSlideIn .26s cubic-bezier(.2,.8,.3,1) both !important;
-}
+
 
 /* 设置开关：仅遮罩淡入淡出，面板不做位移动画 */
-.mask.on { animation: mkFade .16s ease both !important; }
-.mask.on .panel { animation: none !important; }
-.mask.closing { animation: mkFadeOut .16s ease-in forwards !important; }
-.mask.closing .panel { animation: none !important; }
+
+
+
+
 
 /* 设置开关：遮罩负责淡入淡出，面板只做位移，避免双层透明度 */
 @keyframes pnlSeamIn {
@@ -427,38 +397,24 @@ body.light .panel {
   from { transform: translateY(0) scale(1); }
   to   { transform: translateY(8px) scale(.992); }
 }
-.mask.on {
-  animation: mkFade .2s ease both !important;
-}
+
 .mask.on .panel {
-  animation: pnlSeamIn .32s cubic-bezier(.2,.8,.3,1) both !important;
   transform-origin: 50% 45%;
 }
-.mask.closing {
-  animation: mkFadeOut .2s ease-in forwards !important;
-}
+
 .mask.closing .panel {
-  animation: pnlSeamOut .2s cubic-bezier(.4,0,.7,1) forwards !important;
   transform-origin: 50% 45%;
 }
 
 /* 真正无缝：遮罩不做透明度动画，只让面板滑动 */
-.mask.on,
-.mask.closing {
-  animation: none !important;
-  opacity: 1 !important;
-}
+
 
 /* 恢复第一版设置动画：面板 pop，遮罩只负责关闭淡出 */
-.mask.on {
-  animation: none !important;
-}
+
 .mask.on .panel {
   animation: mkPop .32s cubic-bezier(.18,.9,.28,1) both !important;
 }
-.mask.closing {
-  animation: mkFadeOut .26s ease-in forwards !important;
-}
+
 .mask.closing .panel {
   animation: mkOut .26s cubic-bezier(.4,0,.75,1) forwards !important;
 }
@@ -546,7 +502,6 @@ html:not(.ui-test) .sesswrap {
   animation: none !important;
   opacity: 1 !important;
   visibility: visible !important;
-  background: var(--boot-bg, var(--monet-surface, #141218)) !important;
   transition: none !important;
 }
 html.monet-cached .boot-veil,
@@ -648,14 +603,11 @@ html.sp-boot-cover::before {
 #wePickBtn {
   cursor: pointer; padding: 8px 12px; border-radius: 10px;
   border: 1px solid var(--monet-outline, rgba(127,127,127,.35));
-  background: var(--monet-surface-container-high, rgba(255,255,255,.08));
-  color: var(--monet-on-surface, inherit); font-size: 13px;
+  font-size: 13px;
 }
 #wePickBtn:hover { border-color: var(--monet-primary, #8fb4ff); }
 #wePicker {
   position: fixed; z-index: 1000; display: none;
-  background: var(--monet-surface-container-high, #1f1f23);
-  color: var(--monet-on-surface, #eee);
   border: 1px solid var(--monet-outline, rgba(255,255,255,.16));
   border-radius: 16px; padding: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
   overflow: hidden; flex-direction: column;
@@ -664,7 +616,7 @@ html.sp-boot-cover::before {
 #weSearch {
   width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 8px 10px;
   border-radius: 9px; border: 1px solid var(--monet-outline, rgba(127,127,127,.3));
-  background: rgba(127,127,127,.12); color: inherit; outline: none;
+  outline: none;
 }
 #weGrid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
@@ -674,20 +626,19 @@ html.sp-boot-cover::before {
 .we-card {
   display: flex; flex: none; flex-direction: column; gap: 6px; min-height: 120px; padding: 0; margin: 0;
   border: 2px solid transparent; border-radius: 11px; overflow: hidden;
-  background: rgba(127,127,127,.12); cursor: pointer; text-align: left;
-  color: inherit; font: inherit;
+  cursor: pointer; text-align: left;
+  font: inherit;
 }
 .we-card img { width: 100%; height: auto; aspect-ratio: 16/9; min-height: 74px; object-fit: cover; display: block; background: #111; flex: none; }
 .we-card .t { font-size: 11px; line-height: 1.3; padding: 0 6px; max-height: 2.6em; overflow: hidden; }
-.we-card .m { font-size: 10px; opacity: .6; padding: 0 6px 7px; }
-.we-card.on { border-color: var(--monet-primary, #8fb4ff); }
+.we-card .m { font-size: 10px; padding: 0 6px 7px; }
+
 
 /* WE 壁纸属性面板 */
 #weProps.we-props {
   display: flex; flex-direction: column; gap: 0 !important;
   margin: 8px 0 4px; padding: 12px 14px 6px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--monet-surface-container-high, #ece6f0) 78%, transparent);
   border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 26%, transparent);
   box-shadow: 0 6px 24px rgba(0,0,0,.08);
 }
@@ -824,12 +775,10 @@ body.monet-off:not(.light) #wePicker {
   --wp-primary: #e7e7ea;
 }
 body.monet-off #weProps.we-props {
-  background: rgba(255,255,255,.55);
   border-color: rgba(0,0,0,.12);
   box-shadow: none;
 }
 body.monet-off:not(.light) #weProps.we-props {
-  background: rgba(255,255,255,.05);
   border-color: rgba(255,255,255,.12);
 }
 
@@ -934,12 +883,8 @@ html.theme-switching { transition: none !important; }
 
 
 /* Dock 玻璃透明度与省电模式 */
-html.monet-off body:not(.light) .dock {
-  background: rgb(24 24 28 / var(--dock-dark, .16)) !important;
-}
-html.monet-off body.light .dock {
-  background: rgb(255 255 255 / var(--dock-light, .32)) !important;
-}
+
+
 body.glass-flat .dock,
 body.glass-flat #notes,
 body.glass-flat .np,
@@ -954,17 +899,7 @@ body.glass-flat form.search {
 body.glass-flat .dock { background: color-mix(in srgb, var(--monet-surface-high, #ece6f0) 92%, transparent) !important; }
 
 /* Monet 玻璃 vs 无 Monet 中性玻璃 */
-html body:not(.glass-flat) .dock,
-html body:not(.glass-flat) #notes,
-html body:not(.glass-flat) form.search,
-html body:not(.glass-flat) .np,
-html body:not(.glass-flat) .sug,
-html body:not(.glass-flat) .launchpanel,
-html body:not(.glass-flat) .sessmenu,
-html body:not(.glass-flat) .clippanel {
-  backdrop-filter: blur(var(--glass, 15px)) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(160%) !important;
-}
+
 html.monet-off body.light .dock {
   background: rgb(255 255 255 / var(--dock-light, .32)) !important;
   border-color: rgba(0,0,0,.10) !important;
