@@ -179,67 +179,6 @@
     for (var i = 1; i < arguments.length; i++) row.appendChild(arguments[i]);
     return row;
   }
-  function mkToggle(key, text) {
-    var b = document.createElement("button");
-    b.textContent = text;
-    var sync = function () { b.classList.toggle("on", !!S[key]); };
-    b.onclick = function () { S[key] = !S[key]; persist(); sync(); onChange(key); };
-    sync(); syncers.push(sync);
-    return b;
-  }
-  function mkRange(key, min, max, suffix, w) {
-    var wrap = document.createElement("span");
-    wrap.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex:1;max-width:300px";
-    var r = document.createElement("input");
-    r.type = "range"; r.min = min; r.max = max; r.step = 1; r.value = S[key];
-    r.style.cssText = "flex:1;accent-color:#2f6fed;cursor:pointer;max-width:" + (w || 200) + "px";
-    var v = document.createElement("span");
-    v.style.cssText = "font-size:12.5px;color:#8d96a5;width:52px;text-align:right";
-    var sync = function () { r.value = S[key]; v.textContent = S[key] + suffix; };
-    r.addEventListener("input", function () { S[key] = parseInt(r.value, 10); v.textContent = S[key] + suffix; if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); });
-    r.addEventListener("change", function () { persist(); onChange(key); });
-    sync(); syncers.push(sync);
-    wrap.appendChild(r); wrap.appendChild(v);
-    return wrap;
-  }
-
-  function mkChoice(key, opts) {
-    var wrap = document.createElement("span");
-    wrap.style.cssText = "display:inline-flex;gap:6px";
-    var btns = [];
-    opts.forEach(function (o) {
-      var b = document.createElement("button");
-      b.textContent = o[1];
-      b.onclick = function () { S[key] = o[0]; persist(); btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); };
-      btns.push(b);
-      wrap.appendChild(b);
-    });
-    var sync = function () { btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); };
-    sync(); syncers.push(sync);
-    return wrap;
-  }
-
-  function mkColor(key, label) {
-    var wrap = document.createElement("span");
-    wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px";
-    var inp = document.createElement("input");
-    inp.type = "color"; inp.value = S[key] || "#ffffff";
-    inp.title = label;
-    inp.style.cssText = "width:38px;height:26px;padding:0;border:1px solid #3c4655;border-radius:7px;background:none;cursor:pointer";
-    var auto = document.createElement("button");
-    auto.textContent = "自动";
-    var sync = function () {
-      if (S[key]) inp.value = S[key];
-      auto.classList.toggle("on", !S[key]);
-    };
-    inp.addEventListener("input", function () { S[key] = inp.value; persist(); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); });
-    inp.addEventListener("change", function () { persist(); applyVars(); });
-    auto.onclick = function () { S[key] = ""; persist(); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); sync(); };
-    sync(); syncers.push(sync);
-    wrap.appendChild(inp); wrap.appendChild(auto);
-    return wrap;
-  }
-
   function watchDock() {
     var dock = $("dock");
     if (!dock) return;
@@ -1003,7 +942,8 @@
     ? window.SPModules.settings.init({
         S: S, $: $, SP: SP, persist: persist, syncers: syncers, toast: SP.toast,
         applyVars: applyVars, onChange: onChange, applyLayout: applyLayout, applyOverflow: applyOverflow,
-        mkRow: mkRow, mkRange: mkRange, mkChoice: mkChoice, mkColor: mkColor, mkToggle: mkToggle,
+        mkRow: mkRow,
+        RT_KEYS: RT_KEYS, applyRealtimeGlassOnly: applyRealtimeGlassOnly,
         modSlideshow: modSlideshow, modWeather: modWeather, modBookmarks: modBookmarks
       })
     : null;

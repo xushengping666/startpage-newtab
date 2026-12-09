@@ -39,7 +39,7 @@
 | `dock-density.js` | Dock 密度 class | `extra.js` |
 | `now-playing.js` | 正在播放（胶囊/卡片、拖动、尺寸） | `extra.js` |
 | `we.js` | Wallpaper Engine（列表、挂载、抓帧、属性） | `extra.js` |
-| `settings.js` | 设置面板构建、卡片、导航 | `extra.js` |
+| `settings.js` | 设置面板构建、卡片、导航、控件工厂（toggle/range/choice/color） | `extra.js` |
 | `clipboard.js` | 剪贴板历史面板 | `app.js`（S 赋值后） |
 | `script-runner.js` | 脚本执行器 | `app.js` |
 | `dock-magnify.js` | Dock 放大/弹簧、nametip | `app.js` |

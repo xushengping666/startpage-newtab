@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.128 / build 940
+
+- 阶段 4 第一步：设置控件工厂（toggle/range/choice/color）从 `extra.js` 内聚进 `modules/settings.js`，依赖由组合根注入；`extra.js` 只保留 `mkRow`。
+- 行为逐字保持：persist/sync/onChange 顺序、实时玻璃 `RT_KEYS` 分支、颜色自动清空、syncers 复位。
+- 新增 `debug/probe-settings-controls.js`：断言 toggle/range/choice/color 写 S、类名、localStorage，11 页导航选中态，测试后恢复。
+- 验证：控件探针 13 项、设置面板对比度、全量回归 21 项通过。
+
 ## 2.43.127 / build 939
 
 - Monet 订阅 `wallpaper:changed`：350ms debounce 合并短时间多次 emit，随后强制 `__applyMonet(true)` 重新取色。
