@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.139 / build 951
+
+- 阶段 4 收尾：`buildPanel` 的 8 个页面段拆为具名渲染函数（`renderBgPage` / `renderSearchPage` / `renderLookPage` / `renderWidgetPage` / `renderDockPage` / `renderInputPage` / `renderDownloadPage` / `renderDataPage`），调用保留原分段位置。
+- 函数体逐字节保持原样，DOM 创建顺序、事件绑定与定时器注册时机不变；下载页函数包含「使用说明」块，`dlBox` 作用域不断裂。
+- 验证：面板 DOM 顺序快照（9 个 host、80 行、每页标签序列与改动前一致）、全量回归 21 项、设置控件 14 项、设置对比度审计、`ex-dl` 完整行与下载类型显隐、11 页导航全部通过，构建期零异常。
+- 修复 `boot.js` 的 WebWallGL 预取 query：802 → 951（此前与实际加载 URL 不一致，1.1MB 预取完全失效）；preflight 同时校验 `modules/we.js` 与 `boot.js`。
+- `debug/smoke-full2.js` 的 WE 检查在非 we 模式下临时切换并恢复原背景，避免测试环境状态误报。
+
 ## 2.43.138 / build 950
 
 - 阶段 3 模块 API 化：`monet` 暴露 `SPModules.monet.api`（apply/applySync/reapply/reset/quantizeSmall）；`theme`、`wallpaper` 改走该 API，不再直接调用全局函数。

@@ -47,11 +47,13 @@ while ((lq = localQueryRe.exec(html))) {
 ok("local asset queries " + localQueries + " v=" + build);
 
 // 动态加载的 WebWallGL 也必须带当前 build，否则 WE 模式会读旧缓存
-const weSrc = fs.readFileSync(path.join(root, "modules/we.js"), "utf8");
-const ww = weSrc.match(/webwallgl\.global\.min\.js\?v=(\d+)/);
-if (!ww) fail("missing webwallgl version query in modules/we.js");
-else if (ww[1] !== build) fail("webwallgl query v=" + ww[1] + " != build " + build);
-else ok("asset webwallgl v=" + ww[1]);
+for (const f of ["modules/we.js", "boot.js"]) {
+  const src = fs.readFileSync(path.join(root, f), "utf8");
+  const ww = src.match(/webwallgl\.global\.min\.js\?v=(\d+)/);
+  if (!ww) fail("missing webwallgl version query in " + f);
+  else if (ww[1] !== build) fail("webwallgl query v=" + ww[1] + " != build " + build + " (" + f + ")");
+  else ok("asset webwallgl v=" + ww[1] + " (" + f + ")");
+}
 
 // 所有 modules/*.js 的 ?v= 必须与 build 一致
 const modRe = /src="(modules\/[^"?]+\.js)(?:\?v=(\d+))?"/g;

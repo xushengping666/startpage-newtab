@@ -86,6 +86,7 @@
 - 2.43.136：settings 模块状态内聚；全局引用 44 → 39
 - 2.43.137：性能/内存优化：播放器进度 rAF 按需启停；WebWallGL vendor 缓存参数跟随 build；修复 view transition 打断的 unhandledrejection；泄漏矩阵验证无增长
 - 2.43.138：阶段 3 模块 API 化：monet/theme/wallpaper/settings/we 跨模块调用收口；删除 4 个无调用方全局导出；全局引用 39 → 23
+- 2.43.139：阶段 4 收尾：设置面板 8 个页面段拆为具名渲染函数；DOM 顺序、事件与定时器时机不变
 
 ## 3. 关键架构
 

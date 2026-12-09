@@ -172,12 +172,21 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
     step('dockMagnify', rafOk ? (!!during && tip) : true, { during, tip, rafOk, skipped: !rafOk, probe: dockProbe, magnifyDbg: (function () { try { return window.SPModules.dockMagnify.api.debug(); } catch (e) { return String(e); } })(), sameDock: document.getElementById('dock') === dockRef0, hasMod: !!(window.SPModules && window.SPModules.dockMagnify), dockCount: document.querySelectorAll('#dock').length, vis: document.visibilityState, focus: document.hasFocus(), connected: !!(tile && tile.isConnected) });
 
     // WE：大场景初始化可能需要 8 秒以上，轮询等待画布出现
+    // 环境可能停在渐变/图片模式，先临时切到 we；没有 weId 时跳过切换并保留原状态
+    const weBgBefore = SPCore.S.bgMode;
+    let weSwitched = false;
+    if (weBgBefore !== 'we' && SPCore.S.weId) {
+      try { SPCore.S.bgMode = 'we'; SPCore.save(); SPModules.get('wallpaper').api.applyBackground(); weSwitched = true; } catch (e) {}
+    }
     let weOk = false;
     for (let i = 0; i < 60; i++) {
       if (document.querySelector('#weStage canvas')) { weOk = true; break; }
       await sleep(200);
     }
     step('weCanvas', weOk);
+    if (weSwitched) {
+      try { SPCore.S.bgMode = weBgBefore; SPCore.save(); SPModules.get('wallpaper').api.applyBackground(); } catch (e) {}
+    }
 
     res.errors = window.__errors.slice(0, 12);
     res.failed = res.steps.filter(s => !s.ok).map(s => s.name);

@@ -168,6 +168,32 @@
     };
 
     /* ---- 背景与壁纸 ---- */
+    renderBgPage();
+
+    /* ---- 搜索 ---- */
+    renderSearchPage();
+
+    /* ---- 外观 ---- */
+    renderLookPage();
+
+    /* ---- 组件 ---- */
+    renderWidgetPage();
+
+    /* ---- Dock 与菜单 ---- */
+    renderDockPage();
+
+    /* ---- 交互 ---- */
+    renderInputPage();
+
+    /* ---- 下载接管 ---- */
+    renderDownloadPage();
+
+/* ---- 数据 ---- */
+    renderDataPage();
+
+    try { groupSettingsCards(); } catch (e) {}
+
+    function renderBgPage() {
     renderRows("ex-bg", ROW_SCHEMA["ex-bg"]);
     add("ex-bg", mkRow("轮播",
       mkToggle("slideshow", "启用轮播"), mkRange("slideSec", 10, 300, "s"),
@@ -183,16 +209,19 @@
         return i;
       })()
     ));
+    }
 
-    /* ---- 搜索 ---- */
+    function renderSearchPage() {
     renderRows("ex-search", ROW_SCHEMA["ex-search"]);
+    }
 
-    /* ---- 外观 ---- */
+    function renderLookPage() {
     renderRows("ex-look", ROW_SCHEMA["ex-look"]);
     try { syncRealtimeOpts(); } catch (e) {}
     renderRows("ex-look", ROW_SCHEMA["ex-look-monet"]);
+    }
 
-    /* ---- 组件 ---- */
+    function renderWidgetPage() {
     add("ex-widget", mkRow("天气", mkToggle("showWeather", "显示天气"),
       mkColor("fgWeather", "天气颜色"),
       (function () {
@@ -206,8 +235,9 @@
       })()
     ));
     renderRows("ex-widget", ROW_SCHEMA["ex-widget"]);
+    }
 
-    /* ---- Dock 与菜单 ---- */
+    function renderDockPage() {
     renderRows("ex-dock", ROW_SCHEMA["ex-dock"]);
     add("ex-dock", mkRow("图标上限", mkRange("dockLimit", 4, 24, " 个"),
       btn("全部显示", function () { S.dockLimit = 24; persist(); syncers.forEach(function (f) { try { f(); } catch (e) {} }); applyOverflow(); })));
@@ -246,15 +276,17 @@
       })()
     ));
     renderRows("ex-dock", ROW_SCHEMA["ex-dock-behavior"]);
+    }
 
-    /* ---- 交互 ---- */
+    function renderInputPage() {
     add("ex-input", mkRow("布局",
       mkToggle("freeLayout", "自由拖动组件"),
       btn("重置位置", function () { S.layout = {}; persist(); applyLayout(); SP.toast("位置已重置"); })
     ));
     renderRows("ex-input", ROW_SCHEMA["ex-input"]);
+    }
 
-    /* ---- 下载接管 ---- */
+    function renderDownloadPage() {
   function sendBg(msg, cb) {
     try {
       chrome.runtime.sendMessage(msg, function (res) {
@@ -479,9 +511,11 @@
     wrap.appendChild(h); wrap.appendChild(body);
     if (dlBox) dlBox.appendChild(wrap);
   })();
-/* ---- 数据 ---- */
+    }
+
+    function renderDataPage() {
     add("ex-data", mkRow("书签", btn("从书签栏导入", function () { modBookmarks && modBookmarks.importFromBar(); })));
-    try { groupSettingsCards(); } catch (e) {}
+    }
   }
 
   function groupSettingsCards() {
