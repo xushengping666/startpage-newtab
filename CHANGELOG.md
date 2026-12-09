@@ -1,5 +1,15 @@
 # 更新记录
 
+## 2.43.138 / build 950
+
+- 阶段 3 模块 API 化：`monet` 暴露 `SPModules.monet.api`（apply/applySync/reapply/reset/quantizeSmall）；`theme`、`wallpaper` 改走该 API，不再直接调用全局函数。
+- WE 预览收进模块 API：新增零参 `SPModules.we.api.preview()`（按当前 `S.weId` 刷新设置面板预览），`extra.js` 改走 API。
+- `settings` API 增加 `applyDlType` 并通过 `M.settings.api` 暴露；`extra.js` 的下载类型分支改走模块 API。
+- 删除无调用方的全局导出：`__spWePreview`、`__spRevealWe`、`__spWeFrameSync`、`__spApplyDlType`；`__spWeDebug`、`__spWE`、`__spQuantizeSmall` 等调试别名保留。
+- 修复迁移中暴露的 `settings.init` 作用域问题：`applyDlType` 定义在 `buildPanel()` 内部，改为 init 级引用中转，面板构建前调用为 no-op（与旧行为一致）。
+- 耦合基线：`window.__sp*` 39 → 23（monet 9、we 7、debug 5、settings 2）。
+- 验证：preflight、全量回归 21 项、ARGB 缓存、壁纸切换、WE 预览、主题切换、下载类型 API 全部通过。
+
 ## 2.43.137 / build 949
 
 - 播放器进度条 rAF 按需启停：仅在 `data.playing && data.dur` 时驱动 `progressTick`，暂停/无数据时不再保留动画帧；验证暂停后 profiler 不再出现 `progressTick`，恢复播放后进度正常推进（55.42%→56.59%）。

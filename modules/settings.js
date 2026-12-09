@@ -26,6 +26,8 @@
       var RT_KEYS = ctx.RT_KEYS || {};
       var applyRealtimeGlassOnly = ctx.applyRealtimeGlassOnly || function () {};
       var modSlideshow = ctx.modSlideshow, modWeather = ctx.modWeather, modBookmarks = ctx.modBookmarks;
+      /* applyDlType 定义在 buildPanel 内部（依赖面板 DOM 行），由它构建时回填给 API */
+      var applyDlTypeRef = null;
 
       /* ===== 设置控件工厂（只服务设置面板，依赖由组合根注入） ===== */
       function mkToggle(key, text) {
@@ -449,7 +451,7 @@
     dlPcl.forEach(function (el) { if (el) el.style.display = isPcl ? "" : "none"; });
     dlExt.forEach(function (el) { if (el) el.style.display = isPcl ? "none" : ""; });
   }
-  try { window.__spApplyDlType = applyDlType; } catch (e) {}
+  applyDlTypeRef = applyDlType;
   applyDlType();
   syncers.push(applyDlType);
   if (dlTypeRow) {
@@ -636,7 +638,12 @@
       });
     } catch (e) {}
   }
-      return { build: buildPanel, bindNav: bindPanelNav, restoreDl: restoreDlConfig };
+      var api = {
+        build: buildPanel, bindNav: bindPanelNav, restoreDl: restoreDlConfig,
+        applyDlType: function () { if (applyDlTypeRef) applyDlTypeRef(); }
+      };
+      M.settings.api = api;
+      return api;
     }
   };
 })();

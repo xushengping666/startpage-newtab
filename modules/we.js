@@ -5,7 +5,7 @@
  * - 读取本机 /we/list、构建壁纸选择器与预览；
  * - 挂载/切换/卸载 WE 场景，处理首帧、缓存帧、抓帧与启动静帧；
  * - WE 属性面板、帧栏、音频频谱、大场景授权；
- * - 向页面暴露 __spMountWe / __spUnmountWe / __spWE / __spWeDebug。
+ * - 向页面暴露模块 API（SPModules.we.api）与调试入口 __spWE / __spWeDebug。
  *
  * 依赖 ctx：SP、S、mkRow（设置面板 WE 属性用）。
  * 对外：init(ctx) -> {}（自执行，全局入口挂到 window）。
@@ -95,7 +95,7 @@
           localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(id)));
           /* 抓帧后刷新对比度：优先走事件，兼容旧的全局入口 */
           if (bus) bus.emit("wallpaper:changed", { mode: "we" });
-          else if (window.__sp && window.__sp.refreshContrast) window.__sp.refreshContrast();
+          else if (SP.refreshContrast) SP.refreshContrast();
         } catch (e) {}
         /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
         try {
@@ -174,14 +174,14 @@
     return 6000;
   }
   function wePerfOpts() {
-    var q = window.__sp && S ? S.weQuality : "high";
+    var q = S.weQuality || "high";
     var dpr = window.devicePixelRatio || 1;
     if (q === "low") return { renderDpr: 1, sceneFps: 30 };
     if (q === "medium") return { renderDpr: Math.min(dpr, 1.25), sceneFps: 30 };
     return { renderDpr: Math.min(dpr, 1.5), sceneFps: 30 };
   }
   function weQualityOpts() {
-    var q = window.__sp && S ? S.weQuality : "high";
+    var q = S.weQuality || "high";
     if (q === "low") return { antiAliasing: "off", particles: "low", postProcessing: "off" };
     if (q === "medium") return { antiAliasing: "off", particles: "medium", postProcessing: "medium" };
     return { antiAliasing: "off", particles: "high", postProcessing: "high" };
@@ -696,11 +696,12 @@
     }
     if (weGrid) weGrid.querySelectorAll(".we-card").forEach(function (c) { c.classList.toggle("on", c.dataset.id === S.weId); });
   }
-  window.__spWePreview = function () {
+  /* 零参包装：按当前 S.weId 刷新设置面板预览图，供面板打开时调用 */
+  function wePreviewCurrent() {
     if (!weItems.length || S.bgMode !== "we") return;
     var cur = weItems.filter(function (x) { return x.id === S.weId; })[0];
     if (cur) wePreview(cur);
-  };
+  }
 
   function weBuildGrid() {
     weEnsurePicker();
@@ -803,7 +804,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=949";
+      s.src = "vendor/webwallgl.global.min.js?v=950";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
@@ -829,7 +830,6 @@
       try { window.__applyMonet(true); } catch (e) {}
     }, 180);
   }
-  window.__spRevealWe = revealWe;
   function mountWe(id) {
     if (S.bgMode !== "we") return;
     id = id || S.weId || (weItems[0] && weItems[0].id);
@@ -946,7 +946,7 @@
       if (fbh) fbh.style.display = "none";
       return;
     }
-    if (!window.__sp || S.bgMode !== "we" || !S.weId) return;
+    if (S.bgMode !== "we" || !S.weId) return;
     var item = weItems.filter(function (x) { return x.id === S.weId; })[0];
     if (item) buildWeProps(item);
   });
@@ -1016,11 +1016,11 @@
       try { weInst.pause(); weInst.step(1, 60).then(sync, sync); } catch (e) {}
     };
     weFrameSync = sync;
-    window.__spWeFrameSync = sync;
   })();
   window.__spWE = {
     mount: function (id) { mountWe(id || S.weId); },
     unmount: function () { unmountWe(); },
+    preview: wePreviewCurrent,
     reload: function () { weLoadList(true); },
     step: function (n) { if (!weInst) return Promise.reject(new Error("not mounted")); weInst.pause(); return weInst.step(n || 1, 60); },
     props: function () { return weInst ? weInst.getProperties() : null; },

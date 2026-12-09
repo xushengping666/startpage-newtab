@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.137 / build 949`
+- 版本：`2.43.138 / build 950`
 - 当前 HEAD：本次 release commit（2.43.70 为 `57ece14`）
-- GitHub 最新 Release：`v2.43.136`（2.43.137 尚未发布）
+- GitHub 最新 Release：`v2.43.136`（2.43.137/138 尚未发布）
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -85,6 +85,7 @@
 - 2.43.135：we 暴露模块 API；wallpaper 走 API 挂载/卸载；全局引用 57 → 44
 - 2.43.136：settings 模块状态内聚；全局引用 44 → 39
 - 2.43.137：性能/内存优化：播放器进度 rAF 按需启停；WebWallGL vendor 缓存参数跟随 build；修复 view transition 打断的 unhandledrejection；泄漏矩阵验证无增长
+- 2.43.138：阶段 3 模块 API 化：monet/theme/wallpaper/settings/we 跨模块调用收口；删除 4 个无调用方全局导出；全局引用 39 → 23
 
 ## 3. 关键架构
 

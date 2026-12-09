@@ -71,7 +71,7 @@
 
   function onChange(key) {
     if (key === "clipHistory") { try { SP.setClipWatch(S.clipHistory); } catch (e) {} }
-    if (key === "dlType") { syncDlEndpoint(); try { window.__spApplyDlType && window.__spApplyDlType(); } catch (e) {} }
+    if (key === "dlType") { syncDlEndpoint(); try { modSettings && modSettings.applyDlType && modSettings.applyDlType(); } catch (e) {} }
     applyVars();
     if (key === "showWeather" || key === "city") modWeather && modWeather.load(true);
     if (key === "showNotes") modNotes && modNotes.render();
@@ -1028,7 +1028,7 @@
         syncers.forEach(function (f) { try { f(); } catch (e) {} });
         applyVars();
         // 面板打开时再加载 WE 预览图，避免启动期无谓请求
-        try { if (window.__spWePreview) window.__spWePreview(); } catch (e) {}
+        try { var wa = window.SPModules && window.SPModules.we && window.SPModules.we.api; if (wa && wa.preview) wa.preview(); } catch (e) {}
       }, 30);
     });
   }

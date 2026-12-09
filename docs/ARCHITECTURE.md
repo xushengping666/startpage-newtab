@@ -195,6 +195,7 @@ __spSettings.isOpen()
 
 ```js
 __spWE.mount(id?) / unmount() / reload()
+__spWE.preview()          // 按当前 S.weId 刷新设置面板预览图
 __spWE.step(n)            // 逐帧
 __spWE.props()            // 当前生效属性
 __spWE.debug()            // 实例/统计/缓存键

@@ -5,7 +5,7 @@
 // - 图片模式优先 IndexedDB 存储（S.imgKey）→ 外链（S.img）→ 目录 bg.jpg/bg.jpeg/bg.png/bg.webp；
 // - 视频模式优先 IndexedDB（bgvideo）→ 目录 bg.mp4，失败回退动态渐变；
 // - 保存启动静帧/视频海报（sp.bootImage*、sp.bootVideo*），供 boot.js 首帧使用；
-// - WE 模式交由窗口全局 __spMountWe / __spUnmountWe 挂载。
+// - WE 模式交由 we 模块 API（SPModules.we.api）挂载。
 //
 // 依赖 ctx：S（设置）、save（持久化）、toast（提示）、idbGet/idbPut/idbReset（图片视频存储）、
 //           bus（壁纸变化事件）、refreshContrast（总线缺失时的回退）。
@@ -13,7 +13,7 @@
 // 调用方：app.js 的 applyBackground/ensurePlaying/playVideoSrc 包装，以及 __spApplyBg。
 // 调试：__spDebug().moduleDebug.wallpaper 可查看当前模式与元素状态；切换壁纸后看 #fx/#weStage 的 display。
 //
-// 注意：saveBootStill 里的 ARGB 缓存调用 window.__spQuantizeSmall（由 monet.js 暴露）；
+// 注意：saveBootStill 里的 ARGB 缓存调用 monet 模块 API 的 quantizeSmall；
 //       monet 未就绪时跳过调用，下次页面加载补齐。写入签名必须与 monet.imageSigValue() 一致。
 (function () {
   var M = window.SPModules;
@@ -31,6 +31,10 @@
       function weApi() {
         var m = window.SPModules && window.SPModules.we;
         return m && m.api ? m.api : null;
+      }
+      /* monet.js 在模块加载后才挂 API，调用时惰性读取 */
+      function monetApi() {
+        try { var m = window.SPModules && window.SPModules.monet; return m && m.api ? m.api : null; } catch (e) { return null; }
       }
 
       /* 壁纸变化统一走事件；总线缺失时回退旧函数，二者只执行一个 */
@@ -101,9 +105,10 @@
             } catch (e2) {}
             try {
               /* 同一张原图只算一次 ARGB，之后启动/运行时都用这一份。
-                 __spQuantizeSmall 由 monet.js 暴露；未就绪时跳过调用，避免跨 IIFE 引用报错。
+                 quantizeSmall 由 monet 模块 API 提供；未就绪时跳过调用。
                  签名必须与 monet.imageSigValue() 一致。 */
-              var argb = window.__spQuantizeSmall ? window.__spQuantizeSmall(img, 96, 96) : 0;
+              var mq = monetApi();
+              var argb = mq ? mq.quantizeSmall(img, 96, 96) : 0;
               if (argb) localStorage.setItem("sp.imgArgb", JSON.stringify({ sig: sig, argb: argb }));
             } catch (e3) {}
           } catch (e) {}
@@ -212,7 +217,7 @@
           var prevMode = document.body.dataset.bgMode || "";
           document.body.dataset.bgMode = mode;
           document.documentElement.classList.toggle("we-bg", mode === "we");
-          if (prevMode && prevMode !== mode && window.__monetReset) window.__monetReset();
+          if (prevMode && prevMode !== mode) { var mm = monetApi(); if (mm) mm.reset(); }
         } catch (e) {}
         if (mode !== "image") setStageWall("");
         hideAll(mode !== "video", mode === "image");
@@ -221,16 +226,14 @@
         if (mode !== "we") {
           var wu = weApi();
           if (wu) { try { wu.unmount(); } catch (e) {} }
-          else if (window.__spUnmountWe) { try { window.__spUnmountWe(); } catch (e) {} }
         }
 
-        // WE：交给 extra.js 的挂载器；weStage 作为画布容器
+        // WE：交给 we 模块 API；weStage 作为画布容器
         if (mode === "we") {
           hideAll(true, false);
           if (weStage) weStage.style.display = "block";
           var wm = weApi();
           if (wm) { try { wm.mount(S.weId); } catch (e) {} }
-          else { try { if (window.__spMountWe) window.__spMountWe(S.weId); } catch (e) {} }
           setTimeout(notifyWallpaperChanged, 900);
           return;
         }

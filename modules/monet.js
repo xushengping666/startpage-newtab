@@ -363,4 +363,17 @@
       });
     }
   } catch (e) {}
+
+  /* 模块 API：跨模块调用统一走这里；方法惰性转发，避免捕获尚未赋值的全局别名。
+     原有 window.__sp* 别名保留，供调试与旧脚本兼容。 */
+  try {
+    var monetApi = {
+      apply: function (on) { return window.__applyMonet ? window.__applyMonet(on) : undefined; },
+      applySync: function () { return window.__spApplyMonetSync ? window.__spApplyMonetSync() : undefined; },
+      reapply: function () { return window.__reapplyMonet ? window.__reapplyMonet() : undefined; },
+      reset: function () { return window.__monetReset ? window.__monetReset() : undefined; },
+      quantizeSmall: function (img, w, h) { return window.__spQuantizeSmall ? window.__spQuantizeSmall(img, w, h) : 0; }
+    };
+    (window.SPModules = window.SPModules || {}).monet = { api: monetApi };
+  } catch (e) {}
 })();

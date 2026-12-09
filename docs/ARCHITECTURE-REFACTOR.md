@@ -168,11 +168,14 @@ SPModules.register("weather", {
 - 删除按 value 回调，快速连删/最后一行/过期 DOM 均安全；`notes` 订阅 `search:focus` 驱动便签隐藏。
 - 验收：删除历史、联想、键盘选择、Enter 导航、聚焦虚化、便签隐藏全部回归。
 
-### 阶段 3：事件总线替换全局函数
+### 阶段 3：事件总线替换全局函数 —— 进行中
 
-- 先加 `bus` 适配器，`refreshContrast`、`__spMountWe`、`__spApplyMonetSync`、`__spRefreshDl` 内部转为事件。
-- 逐个替换调用点；保留 `window.__sp*` 兼容层一个版本，之后移除。
-- 验收：壁纸切换、WE 挂载、Monet、下载状态刷新均正常。
+- 已完成：`bus` 适配器与 `wallpaper:changed` 消费者（contrast/monet/WE 抓帧/notes）。
+- 已完成（2.43.135）：wallpaper 经 `SPModules.we.api` 挂载/卸载；we 内部调用局部化。
+- 已完成（2.43.138）：monet 暴露模块 API（apply/applySync/reapply/reset/quantizeSmall），theme/wallpaper 改走 API；we 预览收进 `__spWE.preview()`；settings API 增加 `applyDlType`；删除 `__spWePreview/__spRevealWe/__spWeFrameSync/__spApplyDlType` 导出。
+- 基线（2.43.138）：`window.__sp*` 23 处（monet 9 为 API 转发/别名、we 7 为调试兼容、debug 5、settings 2）。
+- 待办：`__spRefreshDl`（全仓无定义，既有死引用）待确认后清理；剩余调试别名保留。
+- 验收：壁纸切换、WE 预览/挂载、主题切换、Monet、下载类型均正常。
 
 ### 阶段 4：settings 视图包（收益最大）—— 进行中
 

@@ -11,6 +11,11 @@
     init: function (ctx) {
       var S = ctx.S, save = ctx.save, FONTS = ctx.FONTS, withReveal = ctx.withReveal;
 
+      /* monet.js 在模块加载后才挂 API，此处必须调用时惰性读取 */
+      function monetApi() {
+        try { var m = window.SPModules && window.SPModules.monet; return m && m.api ? m.api : null; } catch (e) { return null; }
+      }
+
       function autoLight(h) { return h >= 7 && h < 19; }
 
       function paintThemeQuick() {
@@ -50,8 +55,8 @@
           var rs = document.documentElement.style;
           Object.keys(pal).forEach(function (k) { rs.setProperty("--monet-" + k, pal[k]); });
         } catch (e) {}
-        try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
-        try { setTimeout(function () { if (window.__reapplyMonet) window.__reapplyMonet(); }, 0); } catch (e) {}
+        try { var ma = monetApi(); if (ma) ma.applySync(); } catch (e) {}
+        try { setTimeout(function () { try { var m2 = monetApi(); if (m2) m2.reapply(); } catch (e) {} }, 0); } catch (e) {}
         try { if (window.chrome && chrome.storage && chrome.storage.local) chrome.storage.local.set({ spUi: { light: light } }); } catch (e) {}
       }
 
@@ -140,7 +145,7 @@
         setTimeout(function () { document.documentElement.classList.remove("theme-switching"); }, 900);
         withReveal(el, function () {
           S.theme = theme; save(); applyTheme(); paintThemeBtns();
-          try { if (window.__spApplyMonetSync) window.__spApplyMonetSync(); } catch (e) {}
+          try { var ma = monetApi(); if (ma) ma.applySync(); } catch (e) {}
         });
       }
 
