@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.133 / build 945
+
+- 阶段 3/5 耦合清理：`we.js` 中 63 处 `window.__sp.S.*` 读取改为已注入的局部 `S`，同一状态对象，行为不变。
+- 保留模块自身暴露的 `__spMountWe` / `__spUnmountWe` 等兼容 API，以及总线缺失时的 `refreshContrast` 回退。
+- 耦合基线：`window.__sp*` 从 94 降到 57（we.js 63 → 26）。
+- 验证：WE 挂载正常（canvas 1、inst true）、全量回归 21 项通过。
+
 ## 2.43.132 / build 944
 
 - 阶段 5 第一步：清理完全未引用的 `ui-monet.css`（60 行规则，相关样式已由 `ui-glass.css` / `ui-final.css` 承载）。

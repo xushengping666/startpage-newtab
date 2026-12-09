@@ -67,7 +67,7 @@
     /* 首帧占位保存完整画面，而不是缩略图；写入放到空闲时，避免抓帧当下阻塞 */
     if (!d) return;
     var write = function () {
-      var id = window.__sp.S.weId || "";
+      var id = S.weId || "";
       var im = new Image();
       im.onload = function () {
         /* 抓帧中间态可能是全黑/全透明（WebGL 缓冲尚未就绪）；
@@ -128,7 +128,7 @@
       weFrameSet(key, d);
       weSaveBootFrame(d);
       var img = $("wePreview");
-      if (img && window.__sp.S.weId === key.split(":")[0]) img.src = d;
+      if (img && S.weId === key.split(":")[0]) img.src = d;
     };
     if (typeof inst.capture === "function") {
       inst.capture({ type: "image/jpeg", quality: .82 }).then(weBlobUrl).then(save).catch(function () {});
@@ -161,26 +161,26 @@
                 if (window.requestIdleCallback) requestIdleCallback(function () { weCapture(weInst, key); }, { timeout: 4000 });
                 else weCapture(weInst, key);
               }
-            }, Math.max(200, weCaptureDelay(window.__sp.S.weId) - 1500));
+            }, Math.max(200, weCaptureDelay(S.weId) - 1500));
           });
         });
       }
     }, 700);
   }
   function weCaptureDelay(id) {
-    var st = wePropsFor(id || window.__sp.S.weId);
+    var st = wePropsFor(id || S.weId);
     if (st && (st.bigb === false || st.promptbox === false || st.prompt === false)) return 1200;
     return 6000;
   }
   function wePerfOpts() {
-    var q = window.__sp && window.__sp.S ? window.__sp.S.weQuality : "high";
+    var q = window.__sp && S ? S.weQuality : "high";
     var dpr = window.devicePixelRatio || 1;
     if (q === "low") return { renderDpr: 1, sceneFps: 30 };
     if (q === "medium") return { renderDpr: Math.min(dpr, 1.25), sceneFps: 30 };
     return { renderDpr: Math.min(dpr, 1.5), sceneFps: 30 };
   }
   function weQualityOpts() {
-    var q = window.__sp && window.__sp.S ? window.__sp.S.weQuality : "high";
+    var q = window.__sp && S ? S.weQuality : "high";
     if (q === "low") return { antiAliasing: "off", particles: "low", postProcessing: "off" };
     if (q === "medium") return { antiAliasing: "off", particles: "medium", postProcessing: "medium" };
     return { antiAliasing: "off", particles: "high", postProcessing: "high" };
@@ -211,9 +211,9 @@
       try { localStorage.removeItem("sp.we.bootFrame"); } catch (e) {}
       if (weCurrentKey) weFrameDel(weCurrentKey);
     }
-    if (window.__sp.S.weId) weCurrentKey = weKey(window.__sp.S.weId, weCurrentSize);
-    if (!weInst || !window.__sp.S.weId) return;
-    var props = weAppliedProps(window.__sp.S.weId);
+    if (S.weId) weCurrentKey = weKey(S.weId, weCurrentSize);
+    if (!weInst || !S.weId) return;
+    var props = weAppliedProps(S.weId);
     var apply = function () { try { weInst.setProperties(props); } catch (e) {} };
     apply();
     /* 某些 SceneScript 在启动后还会重置一次属性，补几次确保提示框不被重新打开 */
@@ -255,7 +255,7 @@
   function weImportWeProps(item) {
     if (!item || !item.id) return;
     fetch(weBase() + "/we/wprops?id=" + encodeURIComponent(item.id), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok || !j.props || window.__sp.S.weId !== item.id) return;
+      if (!j || !j.ok || !j.props || S.weId !== item.id) return;
       var state = wePropsFor(item.id);
       var changed = false;
       Object.keys(j.props).forEach(function (k) {
@@ -285,7 +285,7 @@
     box.className = "we-props";
     if (!item) { box.style.display = "none"; return; }
     fetch(weBase() + item.project + "project.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      if (window.__sp.S.weId !== item.id) return;
+      if (S.weId !== item.id) return;
       var defs = (j && j.general && j.general.properties) || (j && j.properties) || {};
       var keys = Object.keys(defs).sort(function (a, b) { return (defs[a].order || 0) - (defs[b].order || 0); }).filter(function (k) { return !weInfoOnly(k, defs[k]); });
       if (!keys.length) { box.style.display = "none"; return; }
@@ -428,7 +428,7 @@
     img.src = weBase() + item.cover;
     var pid = item.id;
     weFrameGet(weKey(pid, item.size)).then(function (frame) {
-      if (frame && window.__sp.S.weId === pid) img.src = frame;
+      if (frame && S.weId === pid) img.src = frame;
     });
   }
   function weBase() { return "http://127.0.0.1:6806"; }
@@ -685,7 +685,7 @@
   function weSyncPicker() {
     weEnsurePicker();
     if (!wePickBtn) return;
-    var cur = weItems.filter(function (x) { return x.id === window.__sp.S.weId; })[0];
+    var cur = weItems.filter(function (x) { return x.id === S.weId; })[0];
     var next = cur ? (cur.title || "未命名") : "选择 WE 壁纸";
     if (wePickBtn.textContent !== next) {
       wePickBtn.textContent = next;
@@ -693,11 +693,11 @@
       void wePickBtn.offsetWidth;
       wePickBtn.classList.add("changed");
     }
-    if (weGrid) weGrid.querySelectorAll(".we-card").forEach(function (c) { c.classList.toggle("on", c.dataset.id === window.__sp.S.weId); });
+    if (weGrid) weGrid.querySelectorAll(".we-card").forEach(function (c) { c.classList.toggle("on", c.dataset.id === S.weId); });
   }
   window.__spWePreview = function () {
-    if (!weItems.length || window.__sp.S.bgMode !== "we") return;
-    var cur = weItems.filter(function (x) { return x.id === window.__sp.S.weId; })[0];
+    if (!weItems.length || S.bgMode !== "we") return;
+    var cur = weItems.filter(function (x) { return x.id === S.weId; })[0];
     if (cur) wePreview(cur);
   };
 
@@ -746,7 +746,7 @@
       if (!running.length || animTries++ > 60) return finish();
       setTimeout(check, 50);
     }
-    if (window.__sp.S.intro === false) { setTimeout(fn, 0); return; }
+    if (S.intro === false) { setTimeout(fn, 0); return; }
     check();
   }
   function weLoadList(force) {
@@ -769,17 +769,17 @@
         var pool = weItems.filter(function (x) { return x.size > 0; }).sort(function (a, b) { return a.size - b.size; });
         pick = (pool[0] || weItems[0] || {}).id;
       }
-      if (pick) { sel.value = pick; window.__sp.S.weId = pick; try { SP.save(); } catch (e) {} }
+      if (pick) { sel.value = pick; S.weId = pick; try { SP.save(); } catch (e) {} }
       var cur = weItems.filter(function (x) { return x.id === pick; })[0];
       wePreview(cur);
       weBuildGrid();
       weSyncPicker();
       weStatus(weItems.length ? (weItems.length + " 张") : "没有找到 WE 壁纸");
-      if (window.__sp.S.bgMode === "we" && pick) {
+      if (S.bgMode === "we" && pick) {
         if (cur && cur.size > 40 * 1024 * 1024) {
           weStatus("大场景 " + weSize(cur.size) + "，自动加载中…");
           whenIntroSettled(function () {
-            if (window.__sp.S.bgMode === "we" && window.__sp.S.weId === pick) window.__spMountWe(pick);
+            if (S.bgMode === "we" && S.weId === pick) window.__spMountWe(pick);
           });
         } else {
           window.__spMountWe(pick);
@@ -793,7 +793,7 @@
       if (weListRetry < 12) {
         weListRetry++;
         clearTimeout(weListTimer);
-        weListTimer = setTimeout(function () { if (window.__sp.S.bgMode === "we") weLoadList(true); }, Math.min(5000, 700 * weListRetry));
+        weListTimer = setTimeout(function () { if (S.bgMode === "we") weLoadList(true); }, Math.min(5000, 700 * weListRetry));
       }
     });
   }
@@ -819,7 +819,7 @@
       weEndFade();
       setTimeout(function () {
         /* 等画布淡入完成再清缓存帧，避免中间层提前消失造成闪动 */
-        try { if (window.__sp.S.weId === item.id) stage.style.backgroundImage = ""; } catch (e) {}
+        try { if (S.weId === item.id) stage.style.backgroundImage = ""; } catch (e) {}
       }, 900);
       // 交叉淡化完成后再移除启动静帧，避免首帧闪黑
       setTimeout(function () { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }, 1200);
@@ -829,8 +829,8 @@
     }, 180);
   };
   window.__spMountWe = function (id) {
-    if (window.__sp.S.bgMode !== "we") return;
-    id = id || window.__sp.S.weId || (weItems[0] && weItems[0].id);
+    if (S.bgMode !== "we") return;
+    id = id || S.weId || (weItems[0] && weItems[0].id);
     if (!id) { weLoadList(); return; }
     var stage = $("weStage"); if (!stage) return;
     if (!weItems.length) { weLoadList(); return; }
@@ -849,7 +849,7 @@
     weCurrentKey = cacheKey;
     weCurrentSize = item.size || 0;
     weFrameGet(cacheKey).then(function (frame) {
-      if (frame && window.__sp.S.bgMode === "we" && window.__sp.S.weId === id) {
+      if (frame && S.bgMode === "we" && S.weId === id) {
         stage.style.backgroundImage = "url(\"" + frame + "\")";
         stage.style.backgroundSize = "cover";
         stage.style.backgroundPosition = "center";
@@ -942,8 +942,8 @@
       if (fbh) fbh.style.display = "none";
       return;
     }
-    if (!window.__sp || window.__sp.S.bgMode !== "we" || !window.__sp.S.weId) return;
-    var item = weItems.filter(function (x) { return x.id === window.__sp.S.weId; })[0];
+    if (!window.__sp || S.bgMode !== "we" || !S.weId) return;
+    var item = weItems.filter(function (x) { return x.id === S.weId; })[0];
     if (item) buildWeProps(item);
   });
   window.addEventListener("sp:panel-close", function () {
@@ -976,8 +976,8 @@
         inst: !!weInst,
         props: weInst ? weInst.getProperties() : null,
         stats: weInst ? weInst.stats : null,
-        current: window.__sp.S.weId,
-        state: wePropsFor(window.__sp.S.weId),
+        current: S.weId,
+        state: wePropsFor(S.weId),
         key: weCurrentKey,
         diag: weDiag.slice(-10)
       };
@@ -992,7 +992,7 @@
       tip.textContent = weInst ? (on ? "逐帧模式" : "") : "";
     }
     if (load) load.onclick = function () {
-      var id = window.__sp.S.weId;
+      var id = S.weId;
       if (!id) return;
       if (!S.weAutoBigIds) S.weAutoBigIds = [];
       if (S.weAutoBigIds.indexOf(id) < 0) { S.weAutoBigIds.push(id); try { SP.save(); } catch (e) {} }
@@ -1014,7 +1014,7 @@
     window.__spWeFrameSync = sync;
   })();
   window.__spWE = {
-    mount: function (id) { window.__spMountWe(id || window.__sp.S.weId); },
+    mount: function (id) { window.__spMountWe(id || S.weId); },
     unmount: function () { window.__spUnmountWe(); },
     reload: function () { weLoadList(true); },
     step: function (n) { if (!weInst) return Promise.reject(new Error("not mounted")); weInst.pause(); return weInst.step(n || 1, 60); },
