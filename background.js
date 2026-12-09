@@ -163,6 +163,55 @@ function notifyDone(name, sizeText) {
   }, 1500);
 }
 
+/* 解析 GitHub Release 下载 URL（支持 /releases/download/<tag>/<asset> 与 /releases/latest/download/<asset>） */
+function parseGithubReleaseUrl(u) {
+  if (!u) return null;
+  var s = String(u).split("#")[0];
+  var m = /^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/releases\/download\/([^\/]+)\/(.+)$/i.exec(s);
+  if (m) {
+    var tagAndAsset = { owner: m[1], repo: m[2], tag: safeDecode(m[3]), asset: safeDecode(m[4].split("?")[0]) };
+    return tagAndAsset;
+  }
+  m = /^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/releases\/latest\/download\/(.+)$/i.exec(s);
+  if (m) return { owner: m[1], repo: m[2], tag: null, asset: safeDecode(m[3].split("?")[0]) };
+  return null;
+}
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch (e) { return String(s); }
+}
+function isSha256Digest(d) {
+  return typeof d === "string" && /^sha256:[0-9a-f]{64}$/i.test(d);
+}
+/* 查询 GitHub 官方 digest 并回调；official 为 null 表示无法比对（非 GitHub/无 digest/API 失败/超时）。
+   回调保证恰好执行一次。 */
+function verifyGithubDigest(ghUrl, actualSha, cb) {
+  var info = parseGithubReleaseUrl(ghUrl);
+  if (!info || !actualSha) { cb(null); return; }
+  var api = info.tag === null
+    ? "https://api.github.com/repos/" + info.owner + "/" + info.repo + "/releases/latest"
+    : "https://api.github.com/repos/" + info.owner + "/" + info.repo + "/releases/tags/" + encodeURIComponent(info.tag);
+  var done = false;
+  function finish(v) { if (done) return; done = true; cb(v); }
+  var ctrl = new AbortController();
+  var to = setTimeout(function () { try { ctrl.abort(); } catch (e) {} finish(null); }, 5000);
+  fetch(api, { cache: "no-store", signal: ctrl.signal, headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) {
+      if (!r.ok) { console.warn("[下载接管] GitHub API 不可用:", r.status); finish(null); return null; }
+      return r.json();
+    })
+    .then(function (j) {
+      if (!j || !Array.isArray(j.assets)) { finish(null); return; }
+      var a = null;
+      for (var i = 0; i < j.assets.length; i++) {
+        if (j.assets[i] && j.assets[i].name === info.asset) { a = j.assets[i]; break; }
+      }
+      if (!a || !isSha256Digest(a.digest)) { if (!a) console.warn("[下载接管] 未找到 GitHub 资产:", info.asset); finish(null); return; }
+      finish(a.digest.slice(7).toLowerCase());
+    })
+    .catch(function () { finish(null); })
+    .finally(function () { clearTimeout(to); });
+}
+
 /* SPBridge 失败后把原 URL 重新交给浏览器下载（扩展发起的下载带 byExtensionId，不会再被接管） */
 function fallbackToBrowser(sourceUrl) {
   if (!sourceUrl) return;
@@ -195,7 +244,7 @@ function cancelBrowserDownload(id) {
   } catch (e) {}
 }
 
-function trackDownload(id, fallbackName, mode, sourceUrl) {
+function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
   mode = mode || "done";   // done=仅完成 / steps=每25% / steps10=每10%
   if (!id) return;
   var tries = 0, seenTask = true, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
@@ -252,8 +301,33 @@ function trackDownload(id, fallbackName, mode, sourceUrl) {
           clearInterval(timer);
           try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
           var sha = t.sha256 ? String(t.sha256) : "";
+          var sizeText = fmtSize(total || done);
+          if (sha && ghUrl) {
+            verifyGithubDigest(ghUrl, sha, function (official) {
+              /* 回调保证一次；任何无法比对的情况都回退到普通完成通知 */
+              if (official && official !== sha.toLowerCase()) {
+                try {
+                  chrome.notifications.create("pcl-hash-" + id, {
+                    type: "basic", iconUrl: "icon128.png",
+                    title: "哈希不匹配",
+                    message: name + " · 官方 " + official.slice(0, 12) + "… / 实际 " + sha.slice(0, 12) + "…（建议删除并核对来源）",
+                    priority: 2, requireInteraction: true
+                  });
+                } catch (e) {}
+                console.warn("[下载接管] 哈希不匹配", { official: official, actual: sha, file: t.file, url: ghUrl });
+                return;
+              }
+              if (official) {
+                notifyDone(name, sizeText + " · 官方 SHA256 匹配");
+                return;
+              }
+              console.warn("[下载接管] 未能获取 GitHub 官方哈希，按普通完成处理:", name);
+              notifyDone(name, sizeText + " · SHA256 " + sha.slice(0, 12));
+            });
+            return;
+          }
           if (sha) console.log("[下载接管] SHA-256 " + sha + "  " + name);
-          notifyDone(name, fmtSize(total || done) + (sha ? " · SHA256 " + sha.slice(0, 12) : ""));
+          notifyDone(name, sizeText + (sha ? " · SHA256 " + sha.slice(0, 12) : ""));
           return;
         }
 
@@ -342,7 +416,7 @@ async function handleDownload(item, cfg) {
       cancelBrowserDownload(item.id);
       console.log("[下载接管] 已转发:", url);
       var guessed = String(url).split("?")[0].split("/").pop();
-      trackDownload(j.id, guessed, cfg.notify, url);
+      trackDownload(j.id, guessed, cfg.notify, url, item.url || "");
       return true;
     }
     if (cfg.type === "qb") await sendToQB(cfg, url);

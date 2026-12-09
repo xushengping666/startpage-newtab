@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.43.151 / build 963
+
+- GitHub Release 下载完成后自动查询官方 API 的 `sha256` digest 并与实际哈希比对：
+  - 匹配：完成通知显示“官方 SHA256 匹配”；
+  - 不匹配：弹出“哈希不匹配”通知（官方/实际各前 12 位，提示建议删除并核对来源），不自动重发；
+  - 无法获取（非 GitHub / 旧资产无 digest / API 限速或失败 / 超时）回退为显示实际哈希前 12 位。
+- 支持 `/releases/download/<tag>/<asset>` 与 `/releases/latest/download/<asset>` 两种链接；tag 与文件名做 URL 解码容错。
+- 验证：19 项纯函数测试通过（普通/latest/编码 tag/畸形编码解析、匹配/不匹配/无 digest/404/网络异常，回调恰好一次）。
+
 ## 2.43.150 / build 962
 
 - 修复设置页 choice 类按钮（下载类型 SPBridge/aria2/qBittorrent、WE 渲染质量、下载通知频率等）点击后只写值、不触发 `onChange` 的问题。
