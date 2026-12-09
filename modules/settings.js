@@ -89,6 +89,27 @@
       { label: "壁纸遮罩", controls: [{ t: "range", key: "overlay", min: 0, max: 80, suffix: "%" }] },
       { label: "壁纸模糊", controls: [{ t: "range", key: "bgBlur", min: 0, max: 24, suffix: "px" }] },
       { label: "WE 渲染质量", controls: [{ t: "choice", key: "weQuality", opts: [["high", "高"], ["medium", "中"], ["low", "低"]] }] }
+    ],
+    "ex-search": [
+      { label: "搜索框样式", controls: [{ t: "choice", key: "searchStyle", opts: [["glass", "玻璃（同 Dock）"], ["outline", "描边"]] }] },
+      { label: "描边粗细", controls: [{ t: "range", key: "searchBorder", min: 1, max: 6, suffix: "px", w: 160 }] },
+      { label: "搜索框字重", controls: [{ t: "choice", key: "searchWeight", opts: [[300, "细"], [400, "常规"], [600, "较粗"], [700, "粗"]] }] },
+      { label: "剪贴板历史", controls: [{ t: "toggle", key: "clipHistory", text: "记录（类似 Win+V）" }] },
+      { label: "垂直位置", controls: [{ t: "choice", key: "searchPos", opts: [["top", "顶部"], ["center", "页面居中"]] }] }
+    ],
+    "ex-look": [
+      { label: "玻璃强度", controls: [{ t: "range", key: "glass", min: 0, max: 40, suffix: "px" }] },
+      { label: "玻璃渲染", controls: [{ t: "choice", key: "glassMode", opts: [["blur", "实时模糊"], ["flat", "半透明（省电）"]] }] },
+      { label: "玻璃饱和度", controls: [{ t: "range", key: "glassSat", min: 100, max: 220, suffix: "%" }] },
+      { label: "玻璃亮度", controls: [{ t: "range", key: "glassBright", min: 60, max: 140, suffix: "%" }] },
+      { label: "玻璃描边", controls: [{ t: "range", key: "glassBorder", min: 0, max: 60, suffix: "%" }] },
+      { label: "玻璃填充", controls: [{ t: "range", key: "glassFill", min: 0, max: 40, suffix: "%" }] },
+      { label: "玻璃字体颜色", controls: [{ t: "color", key: "frostTextInk", text: "实时毛玻璃字体颜色" }] },
+      { label: "玻璃图标颜色", controls: [{ t: "color", key: "frostIconInk", text: "实时毛玻璃图标颜色" }] }
+    ],
+    "ex-look-monet": [
+      { label: "莫奈取色", controls: [{ t: "toggle", key: "monet", text: "跟随壁纸取色" }] },
+      { label: "莫奈风格", controls: [{ t: "choice", key: "monetVariant", opts: [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]] }] }
     ]
   };
   function controlEl(c) {
@@ -140,24 +161,12 @@
     ));
 
     /* ---- 搜索 ---- */
-    add("ex-search", mkRow("搜索框样式", mkChoice("searchStyle", [["glass", "玻璃（同 Dock）"], ["outline", "描边"]])));
-    add("ex-search", mkRow("描边粗细", mkRange("searchBorder", 1, 6, "px", 160)));
-    add("ex-search", mkRow("搜索框字重", mkChoice("searchWeight", [[300, "细"], [400, "常规"], [600, "较粗"], [700, "粗"]])));
-    add("ex-search", mkRow("剪贴板历史", mkToggle("clipHistory", "记录（类似 Win+V）")));
-    add("ex-search", mkRow("垂直位置", mkChoice("searchPos", [["top", "顶部"], ["center", "页面居中"]])));
+    renderRows("ex-search", ROW_SCHEMA["ex-search"]);
 
     /* ---- 外观 ---- */
-    add("ex-look", mkRow("玻璃强度", mkRange("glass", 0, 40, "px")));
-    add("ex-look", mkRow("玻璃渲染", mkChoice("glassMode", [["blur", "实时模糊"], ["flat", "半透明（省电）"]])));
-    add("ex-look", mkRow("玻璃饱和度", mkRange("glassSat", 100, 220, "%")));
-    add("ex-look", mkRow("玻璃亮度", mkRange("glassBright", 60, 140, "%")));
-    add("ex-look", mkRow("玻璃描边", mkRange("glassBorder", 0, 60, "%")));
-    add("ex-look", mkRow("玻璃填充", mkRange("glassFill", 0, 40, "%")));
-    add("ex-look", mkRow("玻璃字体颜色", mkColor("frostTextInk", "实时毛玻璃字体颜色")));
-    add("ex-look", mkRow("玻璃图标颜色", mkColor("frostIconInk", "实时毛玻璃图标颜色")));
+    renderRows("ex-look", ROW_SCHEMA["ex-look"]);
     try { syncRealtimeOpts(); } catch (e) {}
-    add("ex-look", mkRow("莫奈取色", mkToggle("monet", "跟随壁纸取色")));
-    add("ex-look", mkRow("莫奈风格", mkChoice("monetVariant", [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]])));
+    renderRows("ex-look", ROW_SCHEMA["ex-look-monet"]);
 
     /* ---- 组件 ---- */
     add("ex-widget", mkRow("天气", mkToggle("showWeather", "显示天气"),

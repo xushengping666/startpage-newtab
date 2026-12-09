@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.129 / build 941`（本地，待发布）
+- 版本：`2.43.130 / build 942`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -70,6 +70,7 @@
 | 2.43.127 | Monet 订阅 wallpaper:changed（350ms debounce）事件驱动取色 |
 | 2.43.128 | 设置控件工厂内聚进 settings.js；extra.js 只留 mkRow；新增控件探针 |
 | 2.43.129 | 设置行数据化试点：背景页 3 行改用 ROW_SCHEMA + renderRows |
+| 2.43.130 | 搜索页 5 行、外观页 10 行迁移到 ROW_SCHEMA |
 
 当前规模：
 
