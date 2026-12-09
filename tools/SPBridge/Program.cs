@@ -141,16 +141,24 @@ namespace SPBridge
                 foreach (var kv in Tasks.ToArray())
                 {
                     var t = kv.Value;
-                    var finished = t.State != null && (t.State.StartsWith("done") || t.State.StartsWith("失败") || t.State.StartsWith("探测失败"));
-                    if (finished && (now - t.CreatedAt).TotalSeconds > 60) { Tasks.TryRemove(kv.Key, out _); }
+                    var finished = IsFinished(t);
+                    if (finished && (now - (t.FinishedAt ?? t.CreatedAt)).TotalSeconds > 60) { Tasks.TryRemove(kv.Key, out _); }
                 }
                 if (Tasks.Count > 40)
                 {
-                    foreach (var kv in Tasks.OrderBy(k => k.Value.CreatedAt).Take(Tasks.Count - 40).ToArray())
+                    // 优先淘汰已结束的任务（按结束时间），避免把仍在下载的任务淘汰后扩展误判“任务消失”
+                    foreach (var kv in Tasks.OrderBy(k => IsFinished(k.Value) ? 0 : 1)
+                                             .ThenBy(k => k.Value.FinishedAt ?? k.Value.CreatedAt)
+                                             .Take(Tasks.Count - 40).ToArray())
                         Tasks.TryRemove(kv.Key, out _);
                 }
             }
             catch { }
+        }
+
+        static bool IsFinished(TaskInfo t)
+        {
+            return t.State != null && (t.State.StartsWith("done") || t.State.StartsWith("失败") || t.State.StartsWith("探测失败"));
         }
 
         static string _dirOverride = "";
@@ -1471,6 +1479,7 @@ namespace SPBridge
         {
             public int Threads = 1;
             public DateTime CreatedAt = DateTime.UtcNow;
+            public DateTime? FinishedAt;
             public string Id = Guid.NewGuid().ToString("N")[..8];
             public string Url = "";
             public string File = "";
@@ -1575,6 +1584,10 @@ namespace SPBridge
             {
                 info.State = "失败: " + ex.Message;
                 Console.WriteLine("[失败] " + info.Url + " → " + ex.Message);
+            }
+            finally
+            {
+                info.FinishedAt = DateTime.UtcNow;
             }
         }
 

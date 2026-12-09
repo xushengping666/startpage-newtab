@@ -174,10 +174,37 @@ function fallbackToBrowser(sourceUrl) {
   } catch (e) {}
 }
 
+/* 接管成功后清理浏览器下载：若已意外完成，先删磁盘文件再删记录；否则 cancel 后再 erase。
+   注意 erase 会使 id 失效，removeFile/cancel 必须先完成。 */
+function cancelBrowserDownload(id) {
+  try {
+    chrome.downloads.search({ id: id }, function (items) {
+      var it = items && items[0];
+      if (it && it.state === "complete") {
+        try {
+          chrome.downloads.removeFile(id, function () {
+            void chrome.runtime.lastError;
+            try { chrome.downloads.erase({ id: id }, function () { void chrome.runtime.lastError; }); } catch (e) {}
+          });
+          return;
+        } catch (e) {}
+      }
+      try {
+        chrome.downloads.cancel(id, function () {
+          void chrome.runtime.lastError;
+          try { chrome.downloads.erase({ id: id }, function () { void chrome.runtime.lastError; }); } catch (e) {}
+        });
+      } catch (e) {
+        try { chrome.downloads.erase({ id: id }, function () { void chrome.runtime.lastError; }); } catch (e2) {}
+      }
+    });
+  } catch (e) {}
+}
+
 function trackDownload(id, fallbackName, mode, sourceUrl) {
   mode = mode || "done";   // done=仅完成 / steps=每25% / steps10=每10%
   if (!id) return;
-  var tries = 0, seenTask = false, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
+  var tries = 0, seenTask = true, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
   var timer = setInterval(function () {
     tries++;
     if (tries > 3600) { clearInterval(timer); return; }
@@ -204,7 +231,8 @@ function trackDownload(id, fallbackName, mode, sourceUrl) {
         lastDone = done; lastTs = now;
 
         var isErr = t.state && /失败|错误|fail|error/i.test(String(t.state));
-        var isDone = !isErr && ((t.state && String(t.state).indexOf("done") === 0) || (total > 0 && pct >= 100));
+        /* 只信 SPBridge 的 state，pct 四舍五入会把 99.5% 误判为完成 */
+        var isDone = !isErr && t.state && String(t.state).indexOf("done") === 0;
 
         /* 失败状态必须先于完成判断：部分下载后失败时 done/total 可能异常 */
         if (isErr) {
@@ -309,8 +337,10 @@ function waitPclStarted(id, timeoutMs) {
   return new Promise(function (resolve) {
     var t0 = Date.now();
     function poll() {
-      fetch("http://127.0.0.1:6806/status", { cache: "no-store" })
-        .then(function (r) { return r.json(); })
+      var ctrl = new AbortController();
+      var to = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2000);
+      fetch("http://127.0.0.1:6806/status", { cache: "no-store", signal: ctrl.signal })
+        .then(function (r) { clearTimeout(to); return r.json(); })
         .then(function (j) {
           var t = (j.tasks || []).filter(function (x) { return x.id === id; })[0];
           var st = t ? String(t.state || "") : "";
@@ -321,6 +351,7 @@ function waitPclStarted(id, timeoutMs) {
           setTimeout(poll, 150);
         })
         .catch(function () {
+          clearTimeout(to);
           if (Date.now() - t0 >= timeoutMs) return resolve(false);
           setTimeout(poll, 150);
         });
@@ -336,30 +367,21 @@ async function handleDownload(item, cfg) {
   try {
     if (cfg.type === "pcl") {
       /* 先暂停浏览器下载，避免等待接管确认期间下完；接管失败再恢复 */
-      try { chrome.downloads.pause(item.id); } catch (e) {}
+      try { chrome.downloads.pause(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
       var j = await sendToPcl(cfg, url);
       if (!j || j.ok === false || !j.id) {
         console.warn("[下载接管] 下载器未接受任务，保留浏览器下载:", url);
-        try { chrome.downloads.resume(item.id); } catch (e) {}
+        try { chrome.downloads.resume(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
         return false;
       }
       var started = await waitPclStarted(j.id, 4000);
       if (!started) {
         console.warn("[下载接管] SPBridge 未开始传输，保留浏览器下载:", url);
-        try { chrome.downloads.resume(item.id); } catch (e) {}
+        try { chrome.downloads.resume(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
         return false;
       }
       /* 兜底：若浏览器下载在暂停前已完成，删除其磁盘文件，避免与 SPBridge 两份 */
-      try {
-        chrome.downloads.search({ id: item.id }, function (items) {
-          var it = items && items[0];
-          if (it && it.state === "complete") {
-            try { chrome.downloads.removeFile(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
-          }
-        });
-      } catch (e) {}
-      try { chrome.downloads.cancel(item.id); } catch (e) {}
-      try { chrome.downloads.erase({ id: item.id }); } catch (e) {}
+      cancelBrowserDownload(item.id);
       console.log("[下载接管] 已转发:", url);
       var guessed = String(url).split("?")[0].split("/").pop();
       trackDownload(j.id, guessed, cfg.notify, url);
@@ -373,7 +395,7 @@ async function handleDownload(item, cfg) {
     return true;
   } catch (e) {
     console.warn("[下载接管] 转发失败，保留浏览器下载:", e && e.message);
-    if (cfg.type === "pcl") { try { chrome.downloads.resume(item.id); } catch (e2) {} }
+    if (cfg.type === "pcl") { try { chrome.downloads.resume(item.id, function () { void chrome.runtime.lastError; }); } catch (e2) {} }
     return false;
   }
 }
