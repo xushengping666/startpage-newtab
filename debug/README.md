@@ -56,6 +56,7 @@
 | `probe-dock-magnify.js` | Dock 放大：窗口/Dock/tile 位置、mouseenter/mousemove 后的 transform 与 nametip |
 | `check-build.js` | 读取页面 version/build/页脚，确认新模块已加载 |
 | `cdp-probe.js` | 检查扩展页是否真的加载了扩展资源（默认端口 9333，可用参数改 9334） |
+| `probe-storage-paths.js` | 图片/视频 IDB 读写、应用、启动静帧与 ARGB 缓存写入；结束恢复原值 |
 | `pack.ps1` | 按白名单打包发布 zip 并解压到校验目录 |
 
 ## 运行
