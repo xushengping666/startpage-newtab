@@ -610,7 +610,7 @@ html.ui-test body .panel button.mode-card .mc-desc {
     transform: none;
     z-index: 90 !important;
   }
-  
+
 
   /* 时间卡：左上 */
   html.ui-test body:not(.mode-simple) .center {
@@ -662,7 +662,7 @@ html.ui-test body .panel button.mode-card .mc-desc {
   html.ui-test body:not(.mode-simple) .npwrap .np .btns { width: 100%; }
   html.ui-test body:not(.mode-simple) .npwrap .np .times { display: flex !important; }
   html.ui-test body:not(.mode-simple) .npwrap .np .al { display: block !important; }
-  
+
 
   /* Dock 底部居中 */
   html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center !important; left: 0; right: 0; bottom: 26px; padding: 0 20px; }
@@ -678,13 +678,13 @@ html.ui-test body .panel button.mode-card .mc-desc {
 
 /* 便签必须固定在左下，避免被内联布局位置覆盖后压住播放器 */
 @media (min-width: 1000px) {
-  
+
 }
 
 /* 播放器卡片常驻时，音量/控制按钮必须显示 */
 @media (min-width: 1000px) {
-  
-  
+
+
   html.ui-test body:not(.mode-simple) .npwrap .np .vol {
     display: flex !important;
     width: 100%;
@@ -693,25 +693,25 @@ html.ui-test body .panel button.mode-card .mc-desc {
     justify-content: space-between !important;
     padding: 0 6px;
   }
-  
-  
-  
-  
+
+
+
+
 }
 
 /* ===== 样式三：等宽双列网格 ===== */
 @media (min-width: 1000px) {
-  
-  
+
+
 
   /* 左列：时间卡 400×300 */
-  
+
   /* 左列：便签 400×180 */
   html.ui-test body:not(.mode-simple) #notes {
     box-sizing: border-box;
     }
   /* 右列：播放器 400×500 */
-  
+
   html.ui-test body:not(.mode-simple) .npwrap .np {
     flex-direction: column !important;
     }
@@ -772,10 +772,10 @@ html.ui-test body .panel button.mode-card .mc-desc {
   }
 
   /* 便签回到右侧，作为小卡片 */
-  
+
 
   /* 播放器：底部横向条 */
-  
+
   html.ui-test body:not(.mode-simple) .npwrap .np {
     width: 100% !important;
     height: auto !important;
@@ -884,7 +884,7 @@ html.ui-test body .note-fab { display: none; }
 
 /* 播放器让出按钮位置，和按钮一起居中 */
 @media (min-width: 1000px) {
-  
+
 }
 
 /* ===== 右上角工具组：2×2 统一圆形按钮 ===== */
