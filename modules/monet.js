@@ -349,4 +349,18 @@
     try { window.__reapplyMonet(); } catch (e) {}
     try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {}
   }, 10000);
+
+  /* 壁纸变化事件：合并 350ms 内的重复 emit，强制重取一次色 */
+  try {
+    var bus = window.SPModules && window.SPModules.busApi;
+    if (bus) {
+      var monetEvtTimer = 0;
+      bus.on("wallpaper:changed", function () {
+        clearTimeout(monetEvtTimer);
+        monetEvtTimer = setTimeout(function () {
+          try { window.__applyMonet(true); } catch (e) {}
+        }, 350);
+      });
+    }
+  } catch (e) {}
 })();

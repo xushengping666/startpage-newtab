@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.126 / build 938`（本地，待发布）
+- 版本：`2.43.127 / build 939`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -67,6 +67,7 @@
 | 2.43.124 | 事件总线；search 视图分离（sug-view）；删除按 value、notes 订阅 search:focus |
 | 2.43.125 | wallpaper 事件化：wallpaper:changed 替代直接 refreshContrast；新增亮/暗图探针 |
 | 2.43.126 | WE 抓帧刷新改用 wallpaper:changed，we.js 的全局对比度依赖清零 |
+| 2.43.127 | Monet 订阅 wallpaper:changed（350ms debounce）事件驱动取色 |
 
 当前规模：
 

@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.126 / build 938`
+- 版本：`2.43.127 / build 939`
 - 当前 HEAD：本次 release commit（2.43.70 为 `57ece14`）
-- GitHub 最新 Release：`v2.43.113`（2.43.114–126 待发布）
+- GitHub 最新 Release：`v2.43.113`（2.43.114–127 待发布）
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -74,6 +74,7 @@
 - 2.43.124：事件总线；search 视图分离（sug-view）；删除按 value、notes 订阅 search:focus
 - 2.43.125：wallpaper 事件化：wallpaper:changed 替代直接 refreshContrast；新增亮/暗图探针
 - 2.43.126：WE 抓帧刷新改用 wallpaper:changed，we.js 的全局对比度依赖清零
+- 2.43.127：Monet 订阅 wallpaper:changed（350ms debounce）事件驱动取色
 
 ## 3. 关键架构
 

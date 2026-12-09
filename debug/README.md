@@ -47,6 +47,7 @@
 | `probe-sess-count.js` | 会话数字徽标：三样式 × 深浅 × Monet 开关对比度 |
 | `probe-search-contract.js` | 搜索视图契约：便签事件隐藏、键盘选中、快速连删、最后一行、选中删除复位、Enter 导航 |
 | `probe-wallpaper-event.js` | 壁纸事件：白/黑图切换断言 bg-light、`wallpaper:changed` 计数与时钟颜色 |
+| `probe-monet-event.js` | Monet 事件：橙/蓝图 fixture 断言暖/冷主色与 `__applyMonet` 调用 |
 | `set-bg-mode.js` | 调试辅助：设置壁纸模式并应用（`node set-bg-mode.js we`） |
 | `smoke-layout.js` | 布局：便签默认位置、旧 weather 清理、拖动、普通模式限制 |
 | `probe-dock-anim.js` | 只加 `.press` 类，读取 `tilebounce` 时长与关键帧位移 |

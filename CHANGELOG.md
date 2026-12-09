@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.127 / build 939
+
+- Monet 订阅 `wallpaper:changed`：350ms debounce 合并短时间多次 emit，随后强制 `__applyMonet(true)` 重新取色。
+- 换图片/视频/WE 壁纸后不再等 10 秒轮询才发现模式变化；10 秒轮询保留作兜底。
+- 新增 `debug/probe-monet-event.js`：橙/蓝 fixture 断言暖/冷主色、事件监听数与 `__applyMonet` 调用，测试后恢复原壁纸与 imgKey。
+- 验证：橙图 primary 转暖、蓝图转冷；全量回归 21 项通过。
+
 ## 2.43.126 / build 938
 
 - 阶段 3 收尾：`we.js` 抓帧后的对比度刷新改用 `wallpaper:changed` 事件（extra.js 注入 bus），保留 `window.__sp.refreshContrast` 作为总线缺失时的回退。
