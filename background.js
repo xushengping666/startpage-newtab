@@ -366,21 +366,17 @@ async function handleDownload(item, cfg) {
   if (!url || url.indexOf("data:") === 0 || url.indexOf("blob:") === 0) return false;
   try {
     if (cfg.type === "pcl") {
-      /* 先暂停浏览器下载，避免等待接管确认期间下完；接管失败再恢复 */
-      try { chrome.downloads.pause(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
       var j = await sendToPcl(cfg, url);
       if (!j || j.ok === false || !j.id) {
         console.warn("[下载接管] 下载器未接受任务，保留浏览器下载:", url);
-        try { chrome.downloads.resume(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
         return false;
       }
       var started = await waitPclStarted(j.id, 4000);
       if (!started) {
         console.warn("[下载接管] SPBridge 未开始传输，保留浏览器下载:", url);
-        try { chrome.downloads.resume(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
         return false;
       }
-      /* 兜底：若浏览器下载在暂停前已完成，删除其磁盘文件，避免与 SPBridge 两份 */
+      /* 不暂停浏览器下载（避免 resume 失败的兼容性问题）；取消前检查是否已完成并删掉重复文件 */
       cancelBrowserDownload(item.id);
       console.log("[下载接管] 已转发:", url);
       var guessed = String(url).split("?")[0].split("/").pop();
@@ -395,7 +391,6 @@ async function handleDownload(item, cfg) {
     return true;
   } catch (e) {
     console.warn("[下载接管] 转发失败，保留浏览器下载:", e && e.message);
-    if (cfg.type === "pcl") { try { chrome.downloads.resume(item.id, function () { void chrome.runtime.lastError; }); } catch (e2) {} }
     return false;
   }
 }
