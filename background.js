@@ -251,7 +251,9 @@ function trackDownload(id, fallbackName, mode, sourceUrl) {
         if (isDone) {
           clearInterval(timer);
           try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
-          notifyDone(name, fmtSize(total || done));
+          var sha = t.sha256 ? String(t.sha256) : "";
+          if (sha) console.log("[下载接管] SHA-256 " + sha + "  " + name);
+          notifyDone(name, fmtSize(total || done) + (sha ? " · SHA256 " + sha.slice(0, 12) : ""));
           return;
         }
 

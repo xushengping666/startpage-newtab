@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -1282,7 +1283,7 @@ namespace SPBridge
                 if (path == "/status" || path == "/api/status")
                 {
                     PruneTasks();
-                    Json(ctx, 200, new { ok = true, tasks = Tasks.Values.Select(t => new { id = t.Id, file = t.File, state = t.State, done = t.Done, total = t.Total, percent = t.Percent, threads = t.Threads }).ToArray() });
+                    Json(ctx, 200, new { ok = true, tasks = Tasks.Values.Select(t => new { id = t.Id, file = t.File, state = t.State, done = t.Done, total = t.Total, percent = t.Percent, threads = t.Threads, sha256 = t.Sha256 }).ToArray() });
                     return;
                 }
                 if (path == "/ping")
@@ -1486,6 +1487,7 @@ namespace SPBridge
             public long Total;
             public long Done;
             public string State = "pending";
+            public string Sha256 = "";
             public double Percent => Total > 0 ? Math.Round(Done * 100.0 / Total, 1) : 0;
         }
 
@@ -1570,15 +1572,25 @@ namespace SPBridge
                 }
                 else
                 {
-                    using var fs = new FileStream(info.File, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, true);
-                    using var r = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
-                    using var s = await r.Content.ReadAsStreamAsync();
-                    var buf = new byte[1 << 20];
-                    int n;
-                    while ((n = await s.ReadAsync(buf)) > 0) { await fs.WriteAsync(buf.AsMemory(0, n)); info.Done += n; }
+                    await SingleStream(info, url, total);
                 }
+
+                /* 完整性兜底：写盘后文件长度必须与声明大小一致（仅当已知大小） */
+                try
+                {
+                    var fi = new FileInfo(info.File);
+                    if (info.Total > 0 && fi.Exists && fi.Length != info.Total)
+                        throw new Exception($"文件不完整：{fi.Length}/{info.Total} 字节");
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Console.WriteLine("[校验] 兜底长度检查跳过: " + ex.Message);
+                }
+
+                /* SHA-256：失败不阻断下载，保持 done，哈希留空 */
+                info.Sha256 = TrySha256(info.File);
                 info.State = "done";
-                Console.WriteLine($"[完成] {fileName}  {info.Done / 1024.0 / 1024.0:F1} MB  ({info.Threads} 线程)");
+                Console.WriteLine($"[完成] {fileName}  {info.Done / 1024.0 / 1024.0:F1} MB  ({info.Threads} 线程)" + (string.IsNullOrEmpty(info.Sha256) ? "" : "  SHA256 " + info.Sha256[..12]));
             }
             catch (Exception ex)
             {
@@ -1591,21 +1603,54 @@ namespace SPBridge
             }
         }
 
-        static async Task SingleStream(TaskInfo info, string url)
+        static async Task SingleStream(TaskInfo info, string url, long expectedTotal)
         {
             info.Threads = 1;
-            using var fs = new FileStream(info.File, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, true);
-            using var r = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
-            using var s = await r.Content.ReadAsStreamAsync();
-            var buf = new byte[1 << 20];
-            int n;
-            while ((n = await s.ReadAsync(buf)) > 0) { await fs.WriteAsync(buf.AsMemory(0, n)); info.Done += n; }
+            using (var fs = new FileStream(info.File, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, true))
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+                r.EnsureSuccessStatusCode();
+                /* GET 自身声明的长度优先；没有时才用 HEAD 得到的 total */
+                var getLen = r.Content.Headers.ContentLength ?? -1;
+                var expect = getLen > 0 ? getLen : expectedTotal;
+                if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
+                {
+                    /* 无 Range 请求却收到 206：必须确认分片覆盖完整文件，否则可能短内容被当完整 */
+                    var scr = r.Content.Headers.ContentRange;
+                    if (expect <= 0 || scr == null || scr.From != 0 || scr.To != expect - 1 || scr.Length != expect)
+                        throw new Exception("单流收到不完整的 206 分片，已中止");
+                }
+                if (expect > 0) info.Total = expect;
+                using var s = await r.Content.ReadAsStreamAsync();
+                var buf = new byte[1 << 20];
+                int n;
+                while ((n = await s.ReadAsync(buf)) > 0) { await fs.WriteAsync(buf.AsMemory(0, n)); info.Done += n; }
+            }
+            if (info.Total > 0 && info.Done != info.Total)
+                throw new Exception($"文件不完整：{info.Done}/{info.Total} 字节");
+        }
+
+        static string TrySha256(string path)
+        {
+            try
+            {
+                using var fs = File.OpenRead(path);
+                var hash = SHA256.HashData(fs);
+                return Convert.ToHexString(hash).ToLowerInvariant();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("[校验] SHA-256 计算失败: " + ex.Message);
+                return "";
+            }
         }
 
         static async Task ParallelRanges(TaskInfo info, string url, long total, int threads)
         {
             threads = Math.Clamp(threads, 1, 64);
-            if (threads == 1) { await SingleStream(info, url); return; }
+            if (threads == 1) { await SingleStream(info, url, total); return; }
             var partSize = total / threads;
             var ranges = new List<(long Start, long End)>();
             for (int i = 0; i < threads; i++)
@@ -1622,15 +1667,25 @@ namespace SPBridge
                 req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(ranges[idx].Start, ranges[idx].End);
                 req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                 using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+                if (r.StatusCode != System.Net.HttpStatusCode.PartialContent)
+                    throw new Exception("服务器未返回 206（不支持 Range），已中止");
+                var cr = r.Content.Headers.ContentRange;
+                if (cr == null || cr.From != ranges[idx].Start || cr.To != ranges[idx].End || cr.Length != total)
+                    throw new Exception("分片 Content-Range 与请求不一致，已中止");
                 using var ms = new MemoryStream();
                 using var s = await r.Content.ReadAsStreamAsync(ct);
                 var buf = new byte[1 << 20];
                 int n;
+                long got = 0;
                 while ((n = await s.ReadAsync(buf, ct)) > 0)
                 {
                     await ms.WriteAsync(buf.AsMemory(0, n), ct);
                     Interlocked.Add(ref info.Done, n);
+                    got += n;
                 }
+                var want = ranges[idx].End - ranges[idx].Start + 1;
+                if (got != want)
+                    throw new Exception($"分片不完整：{got}/{want} 字节");
                 parts[idx] = ms.ToArray();
             });
 
