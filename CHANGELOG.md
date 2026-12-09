@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.125 / build 937
+
+- 阶段 3 第一小步：`wallpaper` 不再直接依赖 `ctx.refreshContrast`，改为发出 `wallpaper:changed` 事件（11 处调用点全部覆盖，含图片 onload、视频切换、渐变与延时刷新）。
+- 组合根 `app.js` 在创建 bus 后立即订阅，事件触发时执行 `refreshContrast`；bus 缺失时保留旧函数回退，严格 if/else，不会双触发。
+- 新增 `debug/probe-wallpaper-event.js`：白色/黑色 data URL 壁纸切换，断言 `bg-light`、事件计数与时钟颜色；测试后恢复原壁纸。
+- 验证：白图 bg-light=true/深色时钟、黑图 bg-light 清除/浅色时钟；壁纸冒烟、全量回归 21 项通过。
+
 ## 2.43.124 / build 936
 
 - 事件总线：新增 `modules/bus.js`（`SPModules.bus.init()` 返回 `on/off/emit`，异常隔离），由 `app.js` 组合根创建；`notes` 订阅 `search:focus` 驱动便签隐藏，替代仅靠 `body.search-on` 的隐式样式链。

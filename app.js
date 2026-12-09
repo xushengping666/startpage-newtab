@@ -32,6 +32,8 @@
   if (window.SPModules) {
     Object.defineProperty(window.SPModules, "busApi", { value: appBus, configurable: true });
   }
+  /* 壁纸变化 → 对比度刷新；订阅必须在 render/applyBackground 之前完成 */
+  if (appBus) appBus.on("wallpaper:changed", function () { refreshContrast(); });
   function paintClock() { if (modClock) modClock.paint(); }
 
   // 壁纸/背景已拆到 modules/wallpaper.js（2.43.73）
@@ -40,7 +42,8 @@
     ? window.SPModules.wallpaper.init({
         S: S, save: save, toast: toast,
         idbGet: idbGet, idbPut: idbPut, idbReset: idbReset,
-        refreshContrast: refreshContrast
+        refreshContrast: refreshContrast,
+        bus: appBus
       })
     : null;
   function applyBackground() { if (modWallpaper) modWallpaper.applyBackground(); }

@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.124 / build 936`（本地，待发布）
+- 版本：`2.43.125 / build 937`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -65,6 +65,7 @@
 | 2.43.122 | 删除历史只移除单行，不再重建列表，消除剩余条目闪烁 |
 | 2.43.123 | 架构契约化试点：clock 注入 hosts；新增架构审视文档；清理重复样式文件 |
 | 2.43.124 | 事件总线；search 视图分离（sug-view）；删除按 value、notes 订阅 search:focus |
+| 2.43.125 | wallpaper 事件化：wallpaper:changed 替代直接 refreshContrast；新增亮/暗图探针 |
 
 当前规模：
 

@@ -8,7 +8,7 @@
 // - WE 模式交由窗口全局 __spMountWe / __spUnmountWe 挂载。
 //
 // 依赖 ctx：S（设置）、save（持久化）、toast（提示）、idbGet/idbPut/idbReset（图片视频存储）、
-//           refreshContrast（搜索区域明暗对比）。
+//           bus（壁纸变化事件）、refreshContrast（总线缺失时的回退）。
 // 对外 API：applyBackground()、ensurePlaying()、playVideoSrc(src)、debug()。
 // 调用方：app.js 的 applyBackground/ensurePlaying/playVideoSrc 包装，以及 __spApplyBg。
 // 调试：__spDebug().moduleDebug.wallpaper 可查看当前模式与元素状态；切换壁纸后看 #fx/#weStage 的 display。
@@ -26,6 +26,13 @@
       var S = ctx.S, save = ctx.save, toast = ctx.toast;
       var idbGet = ctx.idbGet, idbPut = ctx.idbPut, idbReset = ctx.idbReset;
       var refreshContrast = ctx.refreshContrast;
+      var bus = ctx.bus;
+
+      /* 壁纸变化统一走事件；总线缺失时回退旧函数，二者只执行一个 */
+      function notifyWallpaperChanged() {
+        if (bus) { bus.emit("wallpaper:changed", { mode: S.bgMode }); return; }
+        if (typeof refreshContrast === "function") refreshContrast();
+      }
 
       var v = document.getElementById("bgvideo");
       var im = document.getElementById("bgimg");
@@ -164,7 +171,7 @@
         v.style.display = "block";
         var p = v.play();
         if (p && p.catch) p.catch(function () {});
-        setTimeout(refreshContrast, 300);
+        setTimeout(notifyWallpaperChanged, 300);
       }
 
       // 视频/图片加载失败时统一退回动态渐变，并提示原因（只提示一次 videoWarned）
@@ -213,7 +220,7 @@
           hideAll(true, false);
           if (weStage) weStage.style.display = "block";
           try { if (window.__spMountWe) window.__spMountWe(S.weId); } catch (e) {}
-          setTimeout(refreshContrast, 900);
+          setTimeout(notifyWallpaperChanged, 900);
           return;
         }
 
@@ -234,7 +241,7 @@
               }
             };
             v.onloadeddata = function () {
-              hideAll(); v.style.display = "block"; refreshContrast(); saveBootVideoPoster(v);
+              hideAll(); v.style.display = "block"; notifyWallpaperChanged(); saveBootVideoPoster(v);
               try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {}
               var pp = v.play(); if (pp && pp.catch) pp.catch(function () { armGesturePlay(); });
             };
@@ -263,8 +270,8 @@
             im.src = S.img;
             im.style.display = "none";
             setStageWall(S.img);
-            im.onload = function () { setStageWall(im.currentSrc || im.src); refreshContrast(); };
-            setTimeout(refreshContrast, 150);
+            im.onload = function () { setStageWall(im.currentSrc || im.src); notifyWallpaperChanged(); };
+            setTimeout(notifyWallpaperChanged, 150);
             return;
           }
           if (S.imgKey) {
@@ -291,12 +298,12 @@
                   setStageWall(u);
                 }
                 im.style.display = "none";
-                im.onload = function () { try { setStageWall(im.currentSrc || im.src); } catch (e) {} refreshContrast(); };
-                setTimeout(refreshContrast, 150);
+                im.onload = function () { try { setStageWall(im.currentSrc || im.src); } catch (e) {} notifyWallpaperChanged(); };
+                setTimeout(notifyWallpaperChanged, 150);
               }).catch(function () {
                 if (tries-- > 0) { try { idbReset(); } catch (e) {} setTimeout(loadKeyed, 350); return; }
                 // 多次失败不切模式，保留已加载的画面，等自愈重试
-                if (im.getAttribute("src")) { im.style.display = "block"; refreshContrast(); return; }
+                if (im.getAttribute("src")) { im.style.display = "block"; notifyWallpaperChanged(); return; }
                 im.style.display = "none";
                 toast("壁纸读取失败，稍后自动重试；可重新选择图片");
               });
@@ -309,17 +316,17 @@
           var tryNext = function () {
             if (ci >= cands.length) { fallbackToAnim("没找到图片，已切回动态渐变。把图片命名为 bg.jpg 放进文件夹，或直接拖到页面上"); return; }
             im.onerror = function () { ci++; tryNext(); };
-            im.onload = function () { setStageWall(im.currentSrc || im.src); im.style.display = "none"; refreshContrast(); };
+            im.onload = function () { setStageWall(im.currentSrc || im.src); im.style.display = "none"; notifyWallpaperChanged(); };
             im.src = cands[ci];
             im.style.display = "block";
           };
           tryNext();
           return;
         }
-        if (mode === "grad") { fx.style.display = "block"; fx.className = ""; stopFxMotion(); refreshContrast(); return; }
+        if (mode === "grad") { fx.style.display = "block"; fx.className = ""; stopFxMotion(); notifyWallpaperChanged(); return; }
         fx.style.display = "block"; fx.className = "anim";
         startFxMotion();
-        refreshContrast();
+        notifyWallpaperChanged();
       }
 
       var api = {

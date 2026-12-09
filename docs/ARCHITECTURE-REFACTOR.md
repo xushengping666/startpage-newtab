@@ -137,10 +137,12 @@ SPModules.register("weather", {
 | 事件 | 发布者 | 订阅者 | 状态 |
 | --- | --- | --- | --- |
 | `search:focus` | search | notes（隐藏便签） | 已实现 2.43.124 |
-| `wallpaper:changed` | wallpaper | contrast、monet、dock | 规划 |
+| `wallpaper:changed` | wallpaper | contrast（monet/dock 待接） | 部分实现 2.43.125 |
 | `theme:changed` | theme | views、monet | 规划 |
 | `we:frame` | we | monet、boot | 规划 |
 | `history:changed` | search | 设置页统计（可选） | 可选 |
+
+`wallpaper:changed` 的 payload 为 `{ mode: S.bgMode }`；当前只有 contrast 消费。重复 apply/回退重试也会 emit，monet/dock 接入前需先定义“重复变化”的语义。
 
 替代当前的 `refreshContrast()`、`__spMountWe()`、`__spApplyMonetSync()` 直接调用。迁移期可保留同名适配器，内部转为事件。
 
