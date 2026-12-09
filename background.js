@@ -212,6 +212,113 @@ function verifyGithubDigest(ghUrl, actualSha, cb) {
     .finally(function () { clearTimeout(to); });
 }
 
+/* 解析 sha256sum / SHA256SUMS / BSD 格式；返回 { named, bare, lineCount }。
+   named 只在与目标文件名精确匹配时返回；裸哈希由调用方决定是否接受（仅 sidecar 单行）。 */
+function parseChecksumText(text, names) {
+  var raw = String(text || "").replace(/^﻿/, "");
+  var lines = raw.split(/\r?\n/);
+  var want = {};
+  (names || []).forEach(function (n) {
+    if (!n) return;
+    var b = String(n).replace(/\\/g, "/").split("/").pop();
+    if (b) want[b.toLowerCase()] = 1;
+  });
+  var named = null, bare = [], lineCount = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line || line.charAt(0) === "#") continue;
+    lineCount++;
+    var m = /^([0-9a-f]{64})\s+\*?(.+)$/i.exec(line);
+    if (m) {
+      var file = m[2].trim().replace(/\\/g, "/").split("/").pop();
+      if (!named && file && want[file.toLowerCase()] === 1) named = m[1].toLowerCase();
+      continue;
+    }
+    var b = /^SHA256\s*\((.+?)\)\s*=\s*([0-9a-f]{64})$/i.exec(line);
+    if (b) {
+      var file2 = b[1].trim().replace(/\\/g, "/").split("/").pop();
+      if (!named && file2 && want[file2.toLowerCase()] === 1) named = b[2].toLowerCase();
+      continue;
+    }
+    if (/^[0-9a-f]{64}$/i.test(line)) bare.push(line.toLowerCase());
+  }
+  return { named: named, bare: bare, lineCount: lineCount };
+}
+
+/* 探测同目录哈希文件：候选并行请求，总超时 5 秒，回调保证一次。
+   候选顺序：每个基址先 <file>.sha256（sidecar），再目录 SHA256SUMS / SHASUMS256.txt。 */
+function probeChecksum(baseUrls, names, cb) {
+  var candidates = [], seen = {};
+  function add(url, kind) { if (!seen[url]) { seen[url] = 1; candidates.push({ url: url, kind: kind }); } }
+  (baseUrls || []).forEach(function (base) {
+    if (!base) return;
+    var u;
+    try { u = new URL(base); } catch (e) { return; }
+    if (!/^https?:$/.test(u.protocol)) return;
+    u.search = ""; u.hash = "";
+    var path = u.pathname || "";
+    var baseName = path.split("/").pop();
+    if (!baseName) return;
+    var side = new URL(u.toString());
+    side.pathname = path + ".sha256";
+    add(side.toString(), "sidecar");
+    var dir = path.slice(0, path.length - baseName.length);
+    var sums = new URL(u.toString());
+    sums.pathname = dir + "SHA256SUMS";
+    add(sums.toString(), "sums");
+    var sums2 = new URL(u.toString());
+    sums2.pathname = dir + "SHASUMS256.txt";
+    add(sums2.toString(), "sums");
+  });
+  if (!candidates.length) { cb(null, null); return; }
+  var done = false;
+  function finish(expected, label) { if (done) return; done = true; cb(expected, label); }
+  var ctrl = new AbortController();
+  var to = setTimeout(function () { try { ctrl.abort(); } catch (e) {} finish(null, null); }, 5000);
+  var results = new Array(candidates.length).fill(null);
+  Promise.all(candidates.map(function (c, idx) {
+    return fetch(c.url, { cache: "no-store", signal: ctrl.signal })
+      .then(function (r) {
+        if (!r.ok) return null;
+        var len = Number(r.headers.get("content-length"));
+        if (len > 1024 * 1024) return null;
+        return r.text().then(function (t) {
+          if (t.length > 1024 * 1024) return null;
+          var parsed = parseChecksumText(t, names);
+          if (parsed.named) { results[idx] = { hash: parsed.named, label: c.url }; return; }
+          if (c.kind === "sidecar" && parsed.bare.length === 1 && parsed.lineCount === 1) {
+            results[idx] = { hash: parsed.bare[0], label: c.url };
+          }
+        });
+      })
+      .catch(function () {});
+  })).then(function () {
+    clearTimeout(to);
+    for (var i = 0; i < results.length; i++) {
+      if (results[i]) { finish(results[i].hash, results[i].label); return; }
+    }
+    finish(null, null);
+  });
+}
+
+/* 从 URL 与文件名收集候选匹配名 */
+function checksumNames(urls, file) {
+  var names = [];
+  function add(n) { if (n && names.indexOf(n) < 0) names.push(n); }
+  (urls || []).forEach(function (u) {
+    if (!u) return;
+    try {
+      var p = new URL(u).pathname || "";
+      var raw = p.split("/").pop();
+      if (!raw) return;
+      add(raw);
+      add(safeDecode(raw));
+    } catch (e) {}
+  });
+  if (file) add(String(file).split(/[\\/]/).pop());
+  return names;
+}
+
 /* SPBridge 失败后把原 URL 重新交给浏览器下载（扩展发起的下载带 byExtensionId，不会再被接管） */
 function fallbackToBrowser(sourceUrl) {
   if (!sourceUrl) return;
@@ -302,32 +409,42 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
           try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
           var sha = t.sha256 ? String(t.sha256) : "";
           var sizeText = fmtSize(total || done);
-          if (sha && ghUrl) {
-            verifyGithubDigest(ghUrl, sha, function (official) {
-              /* 回调保证一次；任何无法比对的情况都回退到普通完成通知 */
-              if (official && official !== sha.toLowerCase()) {
-                try {
-                  chrome.notifications.create("pcl-hash-" + id, {
-                    type: "basic", iconUrl: "icon128.png",
-                    title: "哈希不匹配",
-                    message: name + " · 官方 " + official.slice(0, 12) + "… / 实际 " + sha.slice(0, 12) + "…（建议删除并核对来源）",
-                    priority: 2, requireInteraction: true
-                  });
-                } catch (e) {}
-                console.warn("[下载接管] 哈希不匹配", { official: official, actual: sha, file: t.file, url: ghUrl });
+          if (!sha) { notifyDone(name, sizeText); return; }
+          var shaLower = sha.toLowerCase();
+          function hashMismatch(expected, source) {
+            var label = source === "official" ? "官方" : "同目录校验文件";
+            try {
+              chrome.notifications.create("pcl-hash-" + id, {
+                type: "basic", iconUrl: "icon128.png",
+                title: "哈希不匹配（" + label + "）",
+                message: name + " · 期望 " + expected.slice(0, 12) + "… / 实际 " + sha.slice(0, 12) + "…（建议删除并核对来源）",
+                priority: 2, requireInteraction: true
+              });
+            } catch (e) {}
+            console.warn("[下载接管] 哈希不匹配（" + label + "）", { expected: expected, actual: sha, file: t.file, url: ghUrl || url });
+          }
+          function localProbe() {
+            var names = checksumNames([ghUrl, url], t.file);
+            probeChecksum([ghUrl, url], names, sha, function (expected, label) {
+              if (expected && expected !== shaLower) { hashMismatch(expected, "local"); return; }
+              if (expected) {
+                notifyDone(name, sizeText + " · 与同目录 " + String(label).split("/").pop() + " 一致");
                 return;
               }
-              if (official) {
-                notifyDone(name, sizeText + " · 官方 SHA256 匹配");
-                return;
-              }
-              console.warn("[下载接管] 未能获取 GitHub 官方哈希，按普通完成处理:", name);
               notifyDone(name, sizeText + " · SHA256 " + sha.slice(0, 12));
+            });
+          }
+          if (ghUrl && parseGithubReleaseUrl(ghUrl)) {
+            verifyGithubDigest(ghUrl, sha, function (official) {
+              if (official && official !== shaLower) { hashMismatch(official, "official"); return; }
+              if (official) { notifyDone(name, sizeText + " · 官方 SHA256 匹配"); return; }
+              /* GitHub API 无法比对（旧资产/限流/超时）：再尝试同目录校验文件 */
+              localProbe();
             });
             return;
           }
-          if (sha) console.log("[下载接管] SHA-256 " + sha + "  " + name);
-          notifyDone(name, sizeText + (sha ? " · SHA256 " + sha.slice(0, 12) : ""));
+          console.log("[下载接管] SHA-256 " + sha + "  " + name);
+          localProbe();
           return;
         }
 

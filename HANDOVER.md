@@ -98,6 +98,7 @@
 - 2.43.149：SPBridge 下载完整性校验（单流/并行）与 SHA-256；通知显示哈希前 12 位
 - 2.43.150：修复 choice 类设置不触发 onChange（下载类型接口地址、WE 质量等不应用）
 - 2.43.151：GitHub Release 下载自动比对官方 sha256 digest；无法获取时回退显示实际哈希
+- 2.43.152：非 GitHub 下载自动探测同目录 .sha256/SHA256SUMS/SHASUMS256.txt 并比对
 - 回归缺口已补：`debug/probe-storage-paths.js` 覆盖图片/视频 IDB 成功路径、启动静帧与 ARGB 缓存写入
 
 ## 3. 关键架构
