@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.122 / build 934`（本地，待发布）
+- 版本：`2.43.123 / build 935`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -63,6 +63,7 @@
 | 2.43.120 | 便签聚焦淡出/上浮动效；历史删除折叠 + 剩余行 FLIP 上移 |
 | 2.43.121 | 修复删除历史后联想框闪烁：重建时禁用行入场动画 |
 | 2.43.122 | 删除历史只移除单行，不再重建列表，消除剩余条目闪烁 |
+| 2.43.123 | 架构契约化试点：clock 注入 hosts；新增架构审视文档；清理重复样式文件 |
 
 当前规模：
 

@@ -1,5 +1,6 @@
 // 时钟模块：时间/日期/农历渲染，自动主题跨昼夜分界时重算。
-// 依赖 ctx：S（设置）、applyTheme（主题重算）、autoLight（昼夜判断）。
+// 依赖 ctx：S（设置）、applyTheme（主题重算）、autoLight（昼夜判断）、
+//          hosts（组合根注入的 DOM：clock/date/simpleTime/simpleDate）。
 // 对外 API：paint()（由 app.js 每秒调用；页面隐藏时跳过）。
 (function () {
   var M = window.SPModules;
@@ -10,6 +11,9 @@
 
     init: function (ctx) {
       var S = ctx.S, applyTheme = ctx.applyTheme, autoLight = ctx.autoLight;
+      var hosts = ctx.hosts || {};
+      var clockEl = hosts.clock, dateEl = hosts.date;
+      var simpleTimeEl = hosts.simpleTime, simpleDateEl = hosts.simpleDate;
 
       function two(n) { return n < 10 ? "0" + n : "" + n; }
 
@@ -17,15 +21,15 @@
       var _seg = [], _lunarCache = { key: "", v: "" };
 
       function renderClockText(txt) {
-        var el = document.getElementById("clock");
-        if (!S.blinkColon) { if (el.textContent !== txt) el.textContent = txt; _seg = []; return; }
+        if (!clockEl) return;
+        if (!S.blinkColon) { if (clockEl.textContent !== txt) clockEl.textContent = txt; _seg = []; return; }
         var parts = txt.split(":");
         if (_seg.length !== parts.length) {
-          el.innerHTML = "";
+          clockEl.innerHTML = "";
           _seg = [];
           parts.forEach(function (p, i) {
-            if (i) { var c = document.createElement("span"); c.className = "colon"; c.textContent = ":"; el.appendChild(c); }
-            var s = document.createElement("span"); s.textContent = p; el.appendChild(s); _seg.push(s);
+            if (i) { var c = document.createElement("span"); c.className = "colon"; c.textContent = ":"; clockEl.appendChild(c); }
+            var s = document.createElement("span"); s.textContent = p; clockEl.appendChild(s); _seg.push(s);
           });
         } else {
           parts.forEach(function (p, i) { if (_seg[i].textContent !== p) _seg[i].textContent = p; });
@@ -33,7 +37,7 @@
       }
 
       function paintClock() {
-        if (document.hidden) return;
+        if (!clockEl || document.hidden) return;
         var d = new Date(), h = d.getHours(), m = two(d.getMinutes());
         var secPart = S.showSeconds ? (":" + two(d.getSeconds())) : "";
         var txt = S.clock24
@@ -46,13 +50,9 @@
         if (stamp !== _lastStamp) {
           _lastStamp = stamp;
           renderClockText(txt);
-          document.getElementById("date").textContent = dateStr;
-          var sc = document.getElementById("simpleClock");
-          if (sc) {
-            var st = sc.querySelector(".sc-time"), sd = sc.querySelector(".sc-date");
-            if (st) st.textContent = txt;
-            if (sd) sd.textContent = dateStr;
-          }
+          if (dateEl) dateEl.textContent = dateStr;
+          if (simpleTimeEl) simpleTimeEl.textContent = txt;
+          if (simpleDateEl) simpleDateEl.textContent = dateStr;
           // 自动主题只在跨过昼夜分界时重算，避免每次时钟变化重复计算主题与写存储
           if ((S.theme || "auto") === "auto") {
             if (autoLight(h) !== document.body.classList.contains("light")) applyTheme();
@@ -87,8 +87,8 @@
         paint: paintClock,
         debug: function () {
           return {
-            text: (document.getElementById("clock") || {}).textContent || "",
-            date: (document.getElementById("date") || {}).textContent || "",
+            text: clockEl ? clockEl.textContent : "",
+            date: dateEl ? dateEl.textContent : "",
             cache: _lunarCache.v
           };
         }

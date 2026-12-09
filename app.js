@@ -16,7 +16,15 @@
   };
   // 时钟已拆到 modules/clock.js（2.43.72）；此处保留包装供调用点与 __sp 导出使用
   var modClock = window.SPModules && window.SPModules.clock
-    ? window.SPModules.clock.init({ S: S, applyTheme: applyTheme, autoLight: autoLight })
+    ? window.SPModules.clock.init({
+        S: S, applyTheme: applyTheme, autoLight: autoLight,
+        hosts: {
+          clock: document.getElementById("clock"),
+          date: document.getElementById("date"),
+          simpleTime: document.querySelector("#simpleClock .sc-time"),
+          simpleDate: document.querySelector("#simpleClock .sc-date")
+        }
+      })
     : null;
   function paintClock() { if (modClock) modClock.paint(); }
 

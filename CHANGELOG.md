@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.123 / build 935
+
+- 模块契约化试点：`clock` 改为由组合根注入 DOM（`ctx.hosts`），模块内部不再 `getElementById/querySelector`；主时钟、日期、样式二 `simpleClock` 都由同一组引用更新。
+- 新增 `docs/ARCHITECTURE-REFACTOR.md`：高内聚低耦合、依赖倒置与分阶段迁移方案（组合根、视图/服务契约、事件总线、样式包）。
+- 清理未引用的重复样式文件 `ui-m3.css`、`ui-test.css`（与 `styles/style3/` 内容重复，无任何引用）。
+- 验证：时钟 12/24 小时、冒号、日期/农历、moduleDebug 通过；样式二 simpleClock 与主时钟同步；全量回归 21 项通过。
+
 ## 2.43.122 / build 934
 
 - 修复删除历史后剩余条目仍会闪一下：删除后原来用 `innerHTML` 重建整个列表，玻璃面板合成层会重绘一帧。
