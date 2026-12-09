@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.135 / build 947
+
+- `we` 模块现在通过 `init` 返回完整 API 并写入 `SPModules.we.api`；`wallpaper` 挂载/卸载优先走模块 API，全局函数保留作回退。
+- `we.js` 内部对自身全局函数的调用改为局部函数（mountWe/unmountWe/revealWe/weFrameSync）；`window.__spGesture` 改为模块内变量。
+- 耦合基线：`window.__sp*` 从 57 降到 44（we.js 26 → 16、wallpaper 10 → 7），剩余多为兼容导出与回退路径。
+- 验证：WE 挂载/切换（image ↔ we）正常、全量回归 21 项通过。
+
 ## 2.43.134 / build 946
 
 - 阶段 5：删除 `dock.css` 中紧邻的完全重复规则（`.menu-mask.on .menu-panel`）。

@@ -27,6 +27,11 @@
       var idbGet = ctx.idbGet, idbPut = ctx.idbPut, idbReset = ctx.idbReset;
       var refreshContrast = ctx.refreshContrast;
       var bus = ctx.bus;
+      var gestureBusy = false;
+      function weApi() {
+        var m = window.SPModules && window.SPModules.we;
+        return m && m.api ? m.api : null;
+      }
 
       /* 壁纸变化统一走事件；总线缺失时回退旧函数，二者只执行一个 */
       function notifyWallpaperChanged() {
@@ -138,10 +143,10 @@
 
       // 浏览器阻止自动播放时，等用户第一次点击/按键再恢复视频
       function armGesturePlay() {
-        if (window.__spGesture) return;
-        window.__spGesture = true;
+        if (gestureBusy) return;
+        gestureBusy = true;
         var once = function () {
-          window.__spGesture = false;
+          gestureBusy = false;
           document.removeEventListener("pointerdown", once);
           document.removeEventListener("keydown", once);
           ensurePlaying();
@@ -213,13 +218,19 @@
         hideAll(mode !== "video", mode === "image");
         var wr = document.getElementById("weRow");
         if (wr) wr.style.display = (mode === "we") ? "" : "none";
-        if (mode !== "we" && window.__spUnmountWe) { try { window.__spUnmountWe(); } catch (e) {} }
+        if (mode !== "we") {
+          var wu = weApi();
+          if (wu) { try { wu.unmount(); } catch (e) {} }
+          else if (window.__spUnmountWe) { try { window.__spUnmountWe(); } catch (e) {} }
+        }
 
         // WE：交给 extra.js 的挂载器；weStage 作为画布容器
         if (mode === "we") {
           hideAll(true, false);
           if (weStage) weStage.style.display = "block";
-          try { if (window.__spMountWe) window.__spMountWe(S.weId); } catch (e) {}
+          var wm = weApi();
+          if (wm) { try { wm.mount(S.weId); } catch (e) {} }
+          else { try { if (window.__spMountWe) window.__spMountWe(S.weId); } catch (e) {} }
           setTimeout(notifyWallpaperChanged, 900);
           return;
         }
