@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.132 / build 944
+
+- 阶段 5 第一步：清理完全未引用的 `ui-monet.css`（60 行规则，相关样式已由 `ui-glass.css` / `ui-final.css` 承载）。
+- 新增 `tools/check-coupling.js`：只读统计 CSS `!important`、模块 DOM 查询与 `window.__sp*` 引用，作为后续清账基线。
+- 当前基线：`!important` 1888 处（style3/material 626、ui-final 582、ui-glass 220）、模块 DOM 查询 102、`window.__sp*` 94、CSS 文件 14 个。
+- 验证：对比度审计全部通过、全量回归 21 项通过。
+
 ## 2.43.131 / build 943
 
 - 阶段 4：组件页（时钟、便签）、Dock 页（三样式图标大小、全局 Dock、Dock 行为）、交互页（输入、性能）迁移到 `ROW_SCHEMA`。
