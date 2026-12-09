@@ -39,7 +39,7 @@
    */
   var MODULES = window.SPModules || {};
   var modWeather = MODULES.weather ? MODULES.weather.init({ S: S, $: $, persist: persist }) : null;
-  var modNotes = MODULES.notes ? MODULES.notes.init({ S: S, $: $, SP: SP, persist: persist, applyVars: applyVars }) : null;
+  var modNotes = MODULES.notes ? MODULES.notes.init({ S: S, $: $, SP: SP, persist: persist, applyVars: applyVars, bus: window.SPModules && window.SPModules.busApi }) : null;
   var modHotkeys = MODULES.hotkeys ? MODULES.hotkeys.init({ S: S, $: $ }) : null;
   var modSearchPrefix = MODULES.searchPrefix ? MODULES.searchPrefix.init({ S: S, $: $, SP: SP, persist: persist }) : null;
   var modCtxMenu = MODULES.ctxMenu ? MODULES.ctxMenu.init({ S: S, $: $, SP: SP, persist: persist, addToMenu: addToMenu }) : null;

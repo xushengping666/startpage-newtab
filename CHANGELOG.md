@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.124 / build 936
+
+- 事件总线：新增 `modules/bus.js`（`SPModules.bus.init()` 返回 `on/off/emit`，异常隔离），由 `app.js` 组合根创建；`notes` 订阅 `search:focus` 驱动便签隐藏，替代仅靠 `body.search-on` 的隐式样式链。
+- search 视图分离：新增 `modules/sug-view.js`，独占 `.sug` 的渲染、开合、键盘选中与删除折叠动画；`search.js` 只保留前缀/历史/联想/doSearch 与聚焦虚化，API 增加 `pick/removeHistory/clearHistory`，debug 改读视图。
+- 删除按 value 落地：快速连删、重渲染、清空、最后一行均不会删错；过期 DOM 不再回调；删除/清空按钮的焦点保持随视图迁移。
+- 组合根创建 bus 与 sugView（host=`#sug`，handlers 惰性调用 search），再注入 `search.init`；search 不再直接查 `#sug`。
+- 验证：快速连删剩余项正确、最后一行删除后列表关闭、ArrowDown 选中正常、Enter 导航到 Bing；便签 `search-hidden` + opacity 0；全量回归 21 项通过。
+
 ## 2.43.123 / build 935
 
 - 模块契约化试点：`clock` 改为由组合根注入 DOM（`ctx.hosts`），模块内部不再 `getElementById/querySelector`；主时钟、日期、样式二 `simpleClock` 都由同一组引用更新。

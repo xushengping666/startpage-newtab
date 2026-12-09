@@ -134,12 +134,13 @@ SPModules.register("weather", {
 
 ### 3.4 事件契约
 
-| 事件 | 发布者 | 订阅者 |
-| --- | --- | --- |
-| `wallpaper:changed` | wallpaper | contrast、monet、dock |
-| `theme:changed` | theme | views、monet |
-| `we:frame` | we | monet、boot |
-| `history:changed` | search | 设置页统计（可选） |
+| 事件 | 发布者 | 订阅者 | 状态 |
+| --- | --- | --- | --- |
+| `search:focus` | search | notes（隐藏便签） | 已实现 2.43.124 |
+| `wallpaper:changed` | wallpaper | contrast、monet、dock | 规划 |
+| `theme:changed` | theme | views、monet | 规划 |
+| `we:frame` | we | monet、boot | 规划 |
+| `history:changed` | search | 设置页统计（可选） | 可选 |
 
 替代当前的 `refreshContrast()`、`__spMountWe()`、`__spApplyMonetSync()` 直接调用。迁移期可保留同名适配器，内部转为事件。
 
@@ -154,17 +155,16 @@ SPModules.register("weather", {
 - 加一个只读检查脚本 `tools/check-coupling.js`：统计模块内 `document.*`、`window.__sp*`、`!important` 数量，作为迁移基线。
 - 目标：不改行为，先让“耦合”可见、可度量。
 
-### 阶段 1：低风险试点（clock 或 weather）
+### 阶段 1：低风险试点（clock）—— 已完成 2.43.123
 
-- 选 DOM 结构最简单的 `clock`：把“查 DOM + 写文本”改成 `mount(host, services)`。
-- `index.html` 只保留 `<div data-sp-component="clock">` 容器；样式包通过锚点定位。
-- 验收：时钟功能、12/24 小时、日期/农历、回归全过；时钟相关改动只涉及 1 个模块 + 1 个样式文件。
+- `clock` 已改为由组合根注入 `hosts`，模块内无 DOM 查询。
+- 验收：时钟功能、12/24 小时、日期/农历、样式二 simpleClock、回归全过。
 
-### 阶段 2：search 数据与视图分离
+### 阶段 2：search 数据与视图分离 —— 已完成 2.43.124
 
-- 把历史/联想的数据逻辑留在 `search` 服务；列表渲染抽成 `sug-view`。
-- 删除跨模块对 `#sug` 内部结构的假设；删除/清空只操作视图契约。
-- 验收：删除历史、联想、键盘选择、聚焦虚化、便签隐藏全部回归。
+- 历史/联想/doSearch 留在 `search`；列表渲染、开合、键盘选中、删除动画抽到 `modules/sug-view.js`。
+- 删除按 value 回调，快速连删/最后一行/过期 DOM 均安全；`notes` 订阅 `search:focus` 驱动便签隐藏。
+- 验收：删除历史、联想、键盘选择、Enter 导航、聚焦虚化、便签隐藏全部回归。
 
 ### 阶段 3：事件总线替换全局函数
 
@@ -224,12 +224,18 @@ SPModules.register("weather", {
 
 ---
 
-## 8. 建议的第一步
+## 8. 当前进度与下一步
 
-先做**阶段 0 + 阶段 1**：
+已完成：
 
-1. 删除未引用的 `ui-m3.css`、`ui-test.css`。
-2. 写 `tools/check-coupling.js`，把当前 107 / 37 / 2489 作为基线。
-3. 用 `clock` 做第一个 `mount(host, services)` 试点，保持视觉与回归不变。
+1. 阶段 0：清理 `ui-m3.css`、`ui-test.css`；契约文档与审视基线落地。
+2. 阶段 1：`clock` 注入 `hosts`（2.43.123）。
+3. 阶段 2：`search` 视图分离 + 事件总线首个真实消费者 `notes`（2.43.124）。
 
-完成后，新增/修改时钟只需动 `modules/clock.js` 和对应样式包，不再需要理解 `app.js` 的闭包与 `index.html` 的 DOM 结构。
+下一步优先级：
+
+1. 用 `bus` 替换 `refreshContrast` / `__spMountWe` 等跨模块全局函数（阶段 3）。
+2. 设置面板 schema 化（阶段 4），降低新增设置项成本。
+3. 样式包契约化与 `!important` 清账（阶段 5）。
+
+完成后，新增/修改时钟只需动 `modules/clock.js` 和对应样式包，搜索列表只需动 `sug-view.js`，不再需要理解 `app.js` 的闭包与 `index.html` 的 DOM 结构。

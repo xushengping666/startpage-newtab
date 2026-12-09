@@ -1,6 +1,8 @@
 // 搜索模块：搜索前缀、联想建议、搜索历史、搜索框聚焦虚化与每日引用。
-// 依赖 ctx：S（设置）、save（持久化）、toast（提示）、ENG（搜索引擎表）。
-// 对外 API：doSearch(q)、hideSug()、pushHistory(q)、parsePrefix(text)；事件绑定在 init 内完成。
+// 依赖 ctx：S、save、toast、ENG、sugView（组合根注入的列表视图）、bus（事件总线）。
+// 对外 API：doSearch(q)、hideSug()、pushHistory(q)、parsePrefix(text)、
+//          pick(v)、removeHistory(v)、clearHistory()。
+// 视图职责已拆到 modules/sug-view.js：本模块不再直接操作 #sug 的 DOM。
 (function () {
   var M = window.SPModules;
   if (!M || typeof M.register !== "function") return;
@@ -10,6 +12,7 @@
 
     init: function (ctx) {
       var S = ctx.S, save = ctx.save, toast = ctx.toast, ENG = ctx.ENG;
+      var view = ctx.sugView, bus = ctx.bus;
 
       var PREFIX_ENG = { g: "google", gg: "google", b: "bing", bd: "baidu", z: "zhihu", tb: "taobao", gh: "github" };
       var sugLabel = null;
@@ -34,13 +37,7 @@
         return { alias: alias, engine: PREFIX_ENG[alias], query: query };
       }
 
-      var sugEl = document.getElementById("sug");
       var qEl = document.getElementById("q");
-
-      /* 点历史删除/清空时保持输入框焦点，避免 blur 定时器把联想框收起 */
-      if (sugEl) sugEl.addEventListener("mousedown", function (ev) {
-        if (ev.target.closest(".rm, .clr")) ev.preventDefault();
-      });
 
       /* 搜索聚焦：除搜索框与联想外全部虚化 */
       var blurEl = document.createElement("div");
@@ -151,8 +148,14 @@
           })
           .catch(function () {});
       }
-      function showSearchBlur() { showQuote(); blurEl.classList.add("on"); document.body.classList.add("search-on"); }
-      function hideSearchBlur() { blurEl.classList.remove("on"); document.body.classList.remove("search-on"); }
+      function showSearchBlur() {
+        showQuote(); blurEl.classList.add("on"); document.body.classList.add("search-on");
+        if (bus) bus.emit("search:focus", true);
+      }
+      function hideSearchBlur() {
+        blurEl.classList.remove("on"); document.body.classList.remove("search-on");
+        if (bus) bus.emit("search:focus", false);
+      }
       qEl.addEventListener("focus", showSearchBlur);
       qEl.addEventListener("blur", function () {
         setTimeout(function () {
@@ -165,9 +168,9 @@
       qEl.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { hideSearchBlur(); qEl.blur(); } });
       var sf = document.getElementById("sf");
       if (sf) sf.addEventListener("submit", function () { hideSearchBlur(); });
-      var sugItems = [], selIdx = -1, sugTimer = null, jsonpN = 0;
+      var sugTimer = null, jsonpN = 0;
 
-      function hideSug() { sugEl.classList.remove("on"); sugItems = []; selIdx = -1; }
+      function hideSug() { if (view) view.close(); }
 
       function pushHistory(q) {
         var lim = (S.historyLimit === undefined || S.historyLimit === null) ? 12 : S.historyLimit;
@@ -177,66 +180,6 @@
         S.history.unshift(q);
         S.history = S.history.slice(0, lim);
         save();
-      }
-
-      function renderList(kind, list, q) {
-        sugItems = list.slice();
-        selIdx = -1;
-        if (!list.length) { hideSug(); return; }
-        var html = "";
-        if (kind === "history") {
-          html += '<div class="hd"><b>搜索历史</b><span class="clr" id="clrHis">清空</span></div>';
-        } else {
-          html += '<div class="hd"><b>搜索建议</b><span style="opacity:.6">' + (sugLabel || (S.engine === "baidu" ? "百度" : "必应")) + '</span></div>';
-        }
-        list.forEach(function (s, i) {
-          var t = s.replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; });
-          html += '<div class="it" data-i="' + i + '"><span class="tx">' + t + '</span>' +
-                  (kind === "history" ? '<span class="rm" data-rm="' + i + '">&#10005;</span>' : '') + '</div>';
-        });
-        sugEl.innerHTML = html;
-        sugEl.classList.add("on");
-        var clr = document.getElementById("clrHis");
-        if (clr) clr.onclick = function (ev) { ev.stopPropagation(); S.history = []; save(); hideSug(); };
-        Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el) {
-          el.onclick = function (ev) {
-            if (ev.target.dataset && ev.target.dataset.rm !== undefined) {
-              ev.stopPropagation();
-              if (el.dataset.removing) return;
-              el.dataset.removing = "1";
-              var i = parseInt(ev.target.dataset.rm, 10);
-              var cs = getComputedStyle(el);
-              var h = el.getBoundingClientRect().height;
-              var pt = parseFloat(cs.paddingTop) || 0;
-              var pb = parseFloat(cs.paddingBottom) || 0;
-              el.style.overflow = "hidden";
-              el.style.pointerEvents = "none";
-              /* 单行折叠：高度/内边距收起 + 左移淡出 */
-              el.animate([
-                { height: h + "px", paddingTop: pt + "px", paddingBottom: pb + "px", opacity: 1, transform: "translateX(0)" },
-                { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0, transform: "translateX(-10px)" }
-              ], { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
-              setTimeout(function () {
-                S.history.splice(i, 1); save();
-                sugItems.splice(i, 1);
-                selIdx = -1;
-                if (!S.history.length) { hideSug(); return; }
-                /* 只移除这一行，不重建整个列表（避免玻璃面板重绘闪烁） */
-                el.remove();
-                Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (row, idx) {
-                  row.dataset.i = idx;
-                  var rm = row.querySelector(".rm");
-                  if (rm) rm.dataset.rm = idx;
-                });
-              }, 200);
-              return;
-            }
-            var v = sugItems[parseInt(el.dataset.i, 10)];
-            qEl.value = v;
-            hideSug();
-            doSearch(v);
-          };
-        });
       }
 
       function jsonp(url, cb, cs) {
@@ -264,7 +207,7 @@
         sugLabel = cur ? (cur.engine ? ENG[cur.engine].n : "未知前缀 !" + cur.alias) : null;
         list = (list || []).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
         if (!list.length) { hideSug(); return; }
-        renderList("sug", list.slice(0, 8), q);
+        if (view) view.render("sug", list.slice(0, 8), sugLabel || (S.engine === "baidu" ? "百度" : "必应"));
       }
 
       function tryJson(urls) {
@@ -384,14 +327,14 @@
       }
 
       qEl.addEventListener("focus", function () {
-        if (!qEl.value.trim() && (S.history || []).length) renderList("history", S.history, "");
+        if (!qEl.value.trim() && (S.history || []).length && view) view.render("history", S.history, "");
       });
 
       qEl.addEventListener("input", function () {
         clearTimeout(sugTimer);
         var raw = qEl.value.trim();
         if (!raw) {
-          if ((S.history || []).length) renderList("history", S.history, ""); else hideSug();
+          if ((S.history || []).length && view) view.render("history", S.history, ""); else hideSug();
           return;
         }
         var pf2 = parseSearchPrefix(raw);
@@ -410,21 +353,17 @@
       qEl.addEventListener("blur", function () { setTimeout(hideSug, 160); });
 
       qEl.addEventListener("keydown", function (e) {
-        if (!sugEl.classList.contains("on") || !sugItems.length) return;
-        if (e.key === "ArrowDown") { e.preventDefault(); selIdx = Math.min(selIdx + 1, sugItems.length - 1); mark(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); selIdx = Math.max(selIdx - 1, -1); mark(); }
-        else if (e.key === "Enter" && selIdx >= 0) {
+        if (!view || !view.isOpen()) return;
+        if (e.key === "ArrowDown") { e.preventDefault(); view.move(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); view.move(-1); }
+        else if (e.key === "Enter") {
+          var v = view.selected();
+          if (v == null) return;
           e.preventDefault();
-          var v = sugItems[selIdx];
           var pfEnter = parseSearchPrefix(qEl.value);
           qEl.value = pfEnter ? ("!" + pfEnter.alias + " " + v) : v;
           hideSug();
           doSearch(qEl.value);
-        }
-        function mark() {
-          Array.prototype.forEach.call(sugEl.querySelectorAll(".it"), function (el, i) {
-            el.classList.toggle("sel", i === selIdx);
-          });
         }
       });
 
@@ -439,11 +378,27 @@
         hideSug: hideSug,
         pushHistory: pushHistory,
         parsePrefix: parseSearchPrefix,
+        /* 视图回调：选择建议、删除/清空历史 */
+        pick: function (v) {
+          if (v == null) return;
+          qEl.value = v;
+          hideSug();
+          doSearch(v);
+        },
+        removeHistory: function (v) {
+          S.history = (S.history || []).filter(function (x) { return x !== v; });
+          save();
+        },
+        clearHistory: function () {
+          S.history = [];
+          save();
+          hideSug();
+        },
         debug: function () {
           return {
             history: (S.history || []).length,
-            sugOpen: !!(sugEl && sugEl.classList.contains("on")),
-            items: sugItems.length,
+            sugOpen: !!(view && view.isOpen()),
+            items: view ? view.items().length : 0,
             engine: S.engine || "bing"
           };
         }

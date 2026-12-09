@@ -17,7 +17,14 @@
   M.notes = {
     init: function (ctx) {
       var S = ctx.S, $ = ctx.$, SP = ctx.SP, persist = ctx.persist, applyVars = ctx.applyVars;
+      var bus = ctx.bus;
       var noteTimer = null;
+
+      /* 搜索聚焦时由事件驱动隐藏便签，不再只依赖 body.search-on 的隐式样式链 */
+      if (bus) bus.on("search:focus", function (on) {
+        var box = $("notes");
+        if (box) box.classList.toggle("search-hidden", !!on);
+      });
 
       function renderNotes() {
         var box = $("notes");

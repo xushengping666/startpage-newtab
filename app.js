@@ -26,6 +26,12 @@
         }
       })
     : null;
+
+  /* 组合根：创建事件总线，供模块间通信（notes 订阅 search:focus 等） */
+  var appBus = window.SPModules && window.SPModules.bus ? window.SPModules.bus.init() : null;
+  if (window.SPModules) {
+    Object.defineProperty(window.SPModules, "busApi", { value: appBus, configurable: true });
+  }
   function paintClock() { if (modClock) modClock.paint(); }
 
   // 壁纸/背景已拆到 modules/wallpaper.js（2.43.73）
@@ -2187,9 +2193,19 @@
     save(); render(); openPanel(true);
   };
 
-  // 搜索已拆到 modules/search.js（2.43.72）
+  // 搜索已拆到 modules/search.js（2.43.72）；列表视图由组合根注入
+  var modSugView = window.SPModules && window.SPModules.sugView
+    ? window.SPModules.sugView.init({
+        host: document.getElementById("sug"),
+        handlers: {
+          onPick: function (v) { if (modSearch) modSearch.pick(v); },
+          onRemove: function (v) { if (modSearch) modSearch.removeHistory(v); },
+          onClear: function () { if (modSearch) modSearch.clearHistory(); }
+        }
+      })
+    : null;
   var modSearch = window.SPModules && window.SPModules.search
-    ? window.SPModules.search.init({ S: S, save: save, toast: toast, ENG: ENG })
+    ? window.SPModules.search.init({ S: S, save: save, toast: toast, ENG: ENG, sugView: modSugView, bus: appBus })
     : null;
 
   document.addEventListener("keydown", function (e) {
