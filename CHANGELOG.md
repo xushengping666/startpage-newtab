@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.126 / build 938
+
+- 阶段 3 收尾：`we.js` 抓帧后的对比度刷新改用 `wallpaper:changed` 事件（extra.js 注入 bus），保留 `window.__sp.refreshContrast` 作为总线缺失时的回退。
+- 至此壁纸/WE 两条路径都不再直接调用对比度函数；`modules/we.js` 的该全局依赖清零。
+- 验证：WE 模式事件计数 1、`bg-light=true`、启动帧缓存正常；全量回归 21 项通过。
+
 ## 2.43.125 / build 937
 
 - 阶段 3 第一小步：`wallpaper` 不再直接依赖 `ctx.refreshContrast`，改为发出 `wallpaper:changed` 事件（11 处调用点全部覆盖，含图片 onload、视频切换、渐变与延时刷新）。

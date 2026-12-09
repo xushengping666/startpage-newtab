@@ -137,7 +137,7 @@ SPModules.register("weather", {
 | 事件 | 发布者 | 订阅者 | 状态 |
 | --- | --- | --- | --- |
 | `search:focus` | search | notes（隐藏便签） | 已实现 2.43.124 |
-| `wallpaper:changed` | wallpaper | contrast（monet/dock 待接） | 部分实现 2.43.125 |
+| `wallpaper:changed` | wallpaper / we | contrast（monet/dock 待接） | 已接入 contrast 2.43.126 |
 | `theme:changed` | theme | views、monet | 规划 |
 | `we:frame` | we | monet、boot | 规划 |
 | `history:changed` | search | 设置页统计（可选） | 可选 |

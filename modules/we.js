@@ -16,6 +16,7 @@
     init: function (ctx) {
   var SP = ctx.SP; if (!SP) return;
   var S = ctx.S;
+  var bus = ctx.bus;
   var $ = function (id) { return document.getElementById(id); };
   var mkRow = ctx.mkRow;
   var weItems = [], weInst = null, weLoading = null, weMountToken = 0, weLastCover = "", weCurrentKey = "", weCurrentSize = 0, weCaptureTimer = 0, weLastFrame = "", weMountedId = "", weMountingId = "", weDiag = [], weListRetry = 0, weListTimer = 0, weListBusy = false;
@@ -91,7 +92,9 @@
           localStorage.setItem("sp.we.bootFrame", d);
           localStorage.setItem("sp.we.bootFrameId", id);
           localStorage.setItem("sp.we.bootFrameProps", JSON.stringify(wePropsFor(id)));
-          if (window.__sp && window.__sp.refreshContrast) window.__sp.refreshContrast();
+          /* 抓帧后刷新对比度：优先走事件，兼容旧的全局入口 */
+          if (bus) bus.emit("wallpaper:changed", { mode: "we" });
+          else if (window.__sp && window.__sp.refreshContrast) window.__sp.refreshContrast();
         } catch (e) {}
         /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
         try {

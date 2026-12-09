@@ -1114,7 +1114,8 @@
     ? window.SPModules.we.init({
         SP: window.__sp,
         S: window.__sp && window.__sp.S,
-        mkRow: window.__sp && window.__sp.mkRow
+        mkRow: window.__sp && window.__sp.mkRow,
+        bus: window.SPModules.busApi
       })
     : null;
 
