@@ -60,7 +60,7 @@
         opts.forEach(function (o) {
           var b = document.createElement("button");
           b.textContent = o[1];
-          b.onclick = function () { S[key] = o[0]; persist(); btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); };
+          b.onclick = function () { S[key] = o[0]; persist(); btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); onChange(key); };
           btns.push(b);
           wrap.appendChild(b);
         });

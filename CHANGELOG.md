@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.150 / build 962
+
+- 修复设置页 choice 类按钮（下载类型 SPBridge/aria2/qBittorrent、WE 渲染质量、下载通知频率等）点击后只写值、不触发 `onChange` 的问题。
+- 受影响的行为：切换下载类型时接口地址不按类型更新；切换 WE 渲染质量不提示、不应用；其他依赖 `onChange` 的设置同样不生效。
+- 现在 choice 与 toggle/range 一致，变更后调用 `onChange`。
+
 ## 2.43.149 / build 961
 
 - SPBridge 下载完整性校验：
