@@ -174,8 +174,8 @@ function fallbackToBrowser(sourceUrl) {
   } catch (e) {}
 }
 
-/* 接管成功后清理浏览器下载：若已意外完成，先删磁盘文件再删记录；否则 cancel 后再 erase。
-   注意 erase 会使 id 失效，removeFile/cancel 必须先完成。 */
+/* 接管成功后清理浏览器下载：若已意外完成，先删磁盘文件再删记录；否则 cancel 后立即 erase。
+   注意：cancel 与 erase 必须连续发出，否则 Edge 会先显示“无法下载 - 网络问题”再移除条目。 */
 function cancelBrowserDownload(id) {
   try {
     chrome.downloads.search({ id: id }, function (items) {
@@ -189,14 +189,8 @@ function cancelBrowserDownload(id) {
           return;
         } catch (e) {}
       }
-      try {
-        chrome.downloads.cancel(id, function () {
-          void chrome.runtime.lastError;
-          try { chrome.downloads.erase({ id: id }, function () { void chrome.runtime.lastError; }); } catch (e) {}
-        });
-      } catch (e) {
-        try { chrome.downloads.erase({ id: id }, function () { void chrome.runtime.lastError; }); } catch (e2) {}
-      }
+      try { chrome.downloads.cancel(id, function () { void chrome.runtime.lastError; }); } catch (e) {}
+      try { chrome.downloads.erase({ id: id }, function () { void chrome.runtime.lastError; }); } catch (e) {}
     });
   } catch (e) {}
 }
