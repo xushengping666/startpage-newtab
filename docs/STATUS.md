@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.133 / build 945`（本地，待发布）
+- 版本：`2.43.134 / build 946`（本地，待发布）
 - GitHub 最新 Release：`v2.43.113`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -74,6 +74,7 @@
 | 2.43.131 | 组件页、Dock 页、交互页简单行迁移到 ROW_SCHEMA |
 | 2.43.132 | 阶段 5：清理未引用 ui-monet.css；新增耦合基线工具（!important 1888 / DOM 102 / 全局 94） |
 | 2.43.133 | we.js 的 window.__sp.S 改为注入 S；全局引用 94 → 57 |
+| 2.43.134 | 阶段 5：清理 dock.css 重复规则；基线工具增加预算提示 |
 
 当前规模：
 

@@ -62,4 +62,12 @@ console.log("总计:", globalsTotal);
 for (const [f, n] of globalsByFile) console.log(String(n).padStart(4), f);
 
 console.log("\n== CSS 文件数 ==", cssFiles.length);
+
+/* 阶段 5 预算：只提示，不阻断；目标见 docs/ARCHITECTURE-REFACTOR.md */
+const budgets = { important: 944, dom: 30, globals: 0 };
+console.log("\n== 阶段 5 预算（目标） ==");
+console.log("!important:", importantTotal, "/", budgets.important, importantTotal <= budgets.important ? "OK" : "OVER");
+console.log("DOM 查询:", domTotal, "/", budgets.dom, domTotal <= budgets.dom ? "OK" : "OVER");
+console.log("window.__sp*:", globalsTotal, "/", budgets.globals, globalsTotal <= budgets.globals ? "OK" : "OVER");
+
 process.exit(0);

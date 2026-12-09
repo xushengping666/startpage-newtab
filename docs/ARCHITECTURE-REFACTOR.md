@@ -188,7 +188,7 @@ SPModules.register("weather", {
 
 - 已完成：删除未引用的 `ui-monet.css`；新增 `tools/check-coupling.js` 基线工具。
 - 基线（2.43.133）：`!important` 1888、模块 DOM 查询 102、`window.__sp*` 57、CSS 文件 14 个。
-- 待办：合并重复选择器、按文件设 `!important` 预算、逐步用锚点替代内部结构选择器。
+- 待办：合并重复选择器、按文件设 `!important` 预算、逐步用锚点替代内部结构选择器。`tools/check-coupling.js` 已输出预算对照（`!important ≤944`、DOM ≤30、全局 0），仅提示。
 
 - 合并 `style3` 与历史 `ui-*` 的重复规则，`ui-final` 只保留兼容垫片并逐步清空。
 - 每套样式包按锚点重写选择器；新增样式不改核心。
