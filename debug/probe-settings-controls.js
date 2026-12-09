@@ -48,13 +48,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   function check(name, ok, extra) { checks.push({ name, ok: !!ok, extra: extra || null }); }
 
   const original = JSON.parse(await ev(c, `(() => {
-    window.__scOrig = { monet: SPCore.S.monet, monetVariant: SPCore.S.monetVariant, glass: SPCore.S.glass, frostTextInk: SPCore.S.frostTextInk };
+    window.__scOrig = { monet: SPCore.S.monet, monetVariant: SPCore.S.monetVariant, glass: SPCore.S.glass, frostTextInk: SPCore.S.frostTextInk, overlay: SPCore.S.overlay, weQuality: SPCore.S.weQuality };
     return JSON.stringify(window.__scOrig);
   })()`));
 
   try {
     await ev(c, `document.getElementById('gear').click()`);
     await sleep(1800);
+
+    // 背景页 schema 行：渲染 + range/choice 交互
+    const bgSchema = JSON.parse(await ev(c, `(() => {
+      var labels = [...document.querySelectorAll('#ex-bg .row .lab')].map(x => x.textContent.trim());
+      var row = [...document.querySelectorAll('#ex-bg .row')].find(x => x.querySelector('.lab') && x.querySelector('.lab').textContent.trim() === '壁纸遮罩');
+      var r = row && row.querySelector('input[type=range]');
+      var overlayBefore = SPCore.S.overlay;
+      if (r) { r.value = String(parseInt(r.value, 10) === 20 ? 30 : 20); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); }
+      var qRow = [...document.querySelectorAll('#ex-bg .row')].find(x => x.querySelector('.lab') && x.querySelector('.lab').textContent.trim() === 'WE 渲染质量');
+      var target = SPCore.S.weQuality === 'low' ? '高' : '低';
+      var qBtn = qRow && [...qRow.querySelectorAll('button')].find(x => x.textContent.trim() === target);
+      var qualityBefore = SPCore.S.weQuality;
+      if (qBtn) qBtn.click();
+      return JSON.stringify({ labels, overlayBefore, overlayAfter: SPCore.S.overlay, qualityBefore, qualityAfter: SPCore.S.weQuality, qOn: qBtn ? qBtn.classList.contains('on') : null });
+    })()`));
+    check('schema rows render', ['壁纸遮罩', '壁纸模糊', 'WE 渲染质量'].every(x => bgSchema.labels.indexOf(x) >= 0), bgSchema);
+    check('schema range writes S', bgSchema.overlayBefore !== bgSchema.overlayAfter, bgSchema);
+    check('schema choice writes S', bgSchema.qualityBefore !== bgSchema.qualityAfter && bgSchema.qOn === true, bgSchema);
+
     // 导航外观
     await ev(c, `(() => { var a = [...document.querySelectorAll('.pnl-nav a')].find(x => x.textContent.indexOf('外观') >= 0); if (a) a.click(); })()`);
     await sleep(700);
@@ -134,6 +153,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         SPCore.S.monetVariant = window.__scOrig.monetVariant;
         SPCore.S.glass = window.__scOrig.glass;
         SPCore.S.frostTextInk = window.__scOrig.frostTextInk;
+        SPCore.S.overlay = window.__scOrig.overlay;
+        SPCore.S.weQuality = window.__scOrig.weQuality;
         SPCore.save();
       })()`);
       await sleep(400);

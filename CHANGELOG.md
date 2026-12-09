@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.129 / build 941
+
+- 阶段 4：设置行数据化试点。背景与壁纸页的壁纸遮罩、壁纸模糊、WE 渲染质量改为 `ROW_SCHEMA` 描述 + `renderRows` 统一渲染；新增同类设置项只需加一条 spec。
+- 轮播行仍保留命令式（含文件选择/按钮等自定义控件），不强行 schema 化。
+- 扩展 `probe-settings-controls.js`：增加 schema 行渲染、range/choice 写 S 的断言，共 16 项。
+- 验证：控件探针 16 项、全量回归 21 项通过。
+
 ## 2.43.128 / build 940
 
 - 阶段 4 第一步：设置控件工厂（toggle/range/choice/color）从 `extra.js` 内聚进 `modules/settings.js`，依赖由组合根注入；`extra.js` 只保留 `mkRow`。

@@ -83,6 +83,23 @@
         wrap.appendChild(inp); wrap.appendChild(auto);
         return wrap;
       }
+  /* 简单设置行的数据定义：新增同类项只需在对应页面数组里加一条 */
+  var ROW_SCHEMA = {
+    "ex-bg": [
+      { label: "壁纸遮罩", controls: [{ t: "range", key: "overlay", min: 0, max: 80, suffix: "%" }] },
+      { label: "壁纸模糊", controls: [{ t: "range", key: "bgBlur", min: 0, max: 24, suffix: "px" }] },
+      { label: "WE 渲染质量", controls: [{ t: "choice", key: "weQuality", opts: [["high", "高"], ["medium", "中"], ["low", "低"]] }] }
+    ]
+  };
+  function controlEl(c) {
+    if (!c) return null;
+    if (c.t === "range") return mkRange(c.key, c.min, c.max, c.suffix, c.w);
+    if (c.t === "choice") return mkChoice(c.key, c.opts);
+    if (c.t === "toggle") return mkToggle(c.key, c.text);
+    if (c.t === "color") return mkColor(c.key, c.text);
+    return null;
+  }
+
   var panelBuilt = false;
   function buildPanel() {
     if (panelBuilt) return;
@@ -98,11 +115,15 @@
     var btn = function (text, fn) {
       var b = document.createElement("button"); b.textContent = text; b.onclick = fn; return b;
     };
+    var renderRows = function (hostId, specs) {
+      (specs || []).forEach(function (spec) {
+        var kids = (spec.controls || []).map(controlEl).filter(Boolean);
+        add(hostId, mkRow.apply(null, [spec.label].concat(kids)));
+      });
+    };
 
     /* ---- 背景与壁纸 ---- */
-    add("ex-bg", mkRow("壁纸遮罩", mkRange("overlay", 0, 80, "%")));
-    add("ex-bg", mkRow("壁纸模糊", mkRange("bgBlur", 0, 24, "px")));
-    add("ex-bg", mkRow("WE 渲染质量", mkChoice("weQuality", [["high", "高"], ["medium", "中"], ["low", "低"]])));
+    renderRows("ex-bg", ROW_SCHEMA["ex-bg"]);
     add("ex-bg", mkRow("轮播",
       mkToggle("slideshow", "启用轮播"), mkRange("slideSec", 10, 300, "s"),
       btn("添加图片", function () { $("slideFile").click(); }),
