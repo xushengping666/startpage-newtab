@@ -14,9 +14,12 @@
  */
 (function () {
   var M = window.SPModules = window.SPModules || {};
+  var settingsS = null;
+  var settingsCardsBuilt = false;
   M.settings = {
     init: function (ctx) {
       var S = ctx.S, $ = ctx.$, SP = ctx.SP, persist = ctx.persist, syncers = ctx.syncers;
+      settingsS = S;
       var toast = ctx.toast, applyVars = ctx.applyVars, onChange = ctx.onChange;
       var applyLayout = ctx.applyLayout, applyOverflow = ctx.applyOverflow;
       var mkRow = ctx.mkRow;
@@ -302,7 +305,6 @@
       try { ok = !!(chrome && chrome.runtime && chrome.runtime.id); } catch (e) {}
       if (!ok && !warned) {
         warned = true;
-        try { window.__spCtxWatch = true; } catch (e) {}
         SP.toast("扩展已更新：请按 Ctrl+R 刷新页面");
       }
     }, 15000);
@@ -481,8 +483,8 @@
   }
 
   function groupSettingsCards() {
-    if (window.__spSettingsCards) return;
-    window.__spSettingsCards = true;
+    if (settingsCardsBuilt) return;
+    settingsCardsBuilt = true;
     var main = document.getElementById("pnlMain");
     if (!main) return;
     function makeCard(rows) {
@@ -619,7 +621,7 @@
       chrome.storage.local.get("spDownloader", function (r) {
         var d = r && r.spDownloader;
         if (!d) return;
-        var S = window.__sp && window.__sp.S;
+        var S = settingsS;
         if (!S) return;
         if (typeof d.enabled === "boolean") S.dlEnabled = d.enabled;
         if (d.type) S.dlType = d.type;

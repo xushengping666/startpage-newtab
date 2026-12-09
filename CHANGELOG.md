@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.136 / build 948
+
+- `settings` 模块状态内聚：新增模块级 `settingsS` / `settingsCardsBuilt`，去掉 `window.__spCtxWatch`、`window.__spSettingsCards` 两个诊断标志。
+- `restoreDlConfig` 改用注入的 `S`，不再通过 `window.__sp` 取状态；`__spApplyDlType` / `__spRefreshDl` 仍保留兼容。
+- 耦合基线：`window.__sp*` 从 44 降到 39。
+- 验证：设置控件探针、全量回归 21 项通过。
+
 ## 2.43.135 / build 947
 
 - `we` 模块现在通过 `init` 返回完整 API 并写入 `SPModules.we.api`；`wallpaper` 挂载/卸载优先走模块 API，全局函数保留作回退。
