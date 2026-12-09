@@ -89,12 +89,7 @@ html.ui-test body:not(.light):not(.mode-simple) .center .date {
   border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
 }
 
-html.ui-test body.light:not(.mode-simple) .center #weather,
-html.ui-test body:not(.light):not(.mode-simple) .center #weather {
-  background: var(--monet-secondary-container) !important;
-  color: var(--monet-on-secondary-container) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline) 24%, transparent) !important;
-}
+
 
 html.ui-test body.light:not(.mode-simple) .center .date::before,
 html.ui-test body:not(.light):not(.mode-simple) .center .date::before,
@@ -132,11 +127,7 @@ html.ui-test body #dock .addbtn {
 html.ui-test body #dock .tile .icon img { width: 82% !important; height: 82% !important; }
 
 html.ui-test body:not(.mode-simple) #notes {
-  background: color-mix(in srgb, var(--monet-surface, #fdf8fd) 96%, transparent) !important;
-  color: var(--monet-on-surface, #1d1b20) !important;
   border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 16%, transparent) !important;
-  border-radius: 28px !important;
-  box-shadow: 0 20px 48px rgba(0,0,0,.16) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -153,28 +144,15 @@ html.ui-test body:not(.mode-simple) #notes .note-title {
   letter-spacing: .6px;
 }
 
-html.ui-test body:not(.mode-simple) #notes .note-tabs {
-  gap: 3px; padding: 3px; border-radius: 999px;
-  background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 6%, transparent) !important;
-}
 
-html.ui-test body:not(.mode-simple) #notes .note-tab {
-  border: 0 !important; border-radius: 999px !important;
-  padding: 5px 10px !important;
-  color: var(--monet-on-surface-variant, #49454f) !important;
-  background: transparent !important;
-}
 
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary-container, #eaddff) !important;
-  color: var(--monet-on-primary-container, #21005d) !important;
-  border: 0 !important;
-}
+
+
+
 
 html.ui-test body:not(.mode-simple) #notes textarea {
   color: var(--monet-on-surface, #1d1b20) !important;
   background-color: transparent !important;
-  background-image: none !important;
   border: 0 !important; box-shadow: none !important;
 }
 
@@ -211,8 +189,7 @@ html.ui-test body:not(.mode-simple) #notes .note-tabs {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
-  flex: 1 1 auto !important;
-  width: auto !important; height: auto !important;
+  height: auto !important;
   gap: 3px !important; padding: 3px !important;
   border-radius: 999px !important;
   background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 7%, transparent) !important;
@@ -231,14 +208,10 @@ html.ui-test body:not(.mode-simple) #notes .note-tab {
 }
 
 html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary, #6750a4) !important;
-  color: var(--monet-on-primary, #ffffff) !important;
   border: 0 !important;
 }
 
 html.ui-test body:not(.mode-simple) #notes textarea {
-  width: 100% !important;
-  height: 120px !important;
   margin-top: 6px !important;
   background: transparent !important;
   background-image: none !important;

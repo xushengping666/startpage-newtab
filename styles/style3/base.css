@@ -16,76 +16,55 @@ html.ui-test body:not(.mode-simple) .ui { position: relative; z-index: 2; }
 
 /* 纸张主卡 */
 html.ui-test body:not(.mode-simple) .ui::before {
-  content: ""; position: fixed; left: 50%; top: 9vh; transform: translateX(-50%);
-  width: min(760px, 88vw); height: 560px;
-  background: rgba(250,247,240,.94);
-  border: 1px solid rgba(27,23,18,.14);
-  border-radius: 6px;
-  box-shadow: 0 24px 60px rgba(20,14,10,.22);
+  content: ""; position: fixed; left: 50%; transform: translateX(-50%);
   z-index: 0;
 }
 
 /* 搜索 */
-html.ui-test body:not(.mode-simple) .topbar { position: fixed; top: 14vh; left: 50%; transform: translateX(-50%); width: min(620px, 76vw); padding: 0; z-index: 3; }
+html.ui-test body:not(.mode-simple) .topbar { position: fixed; left: 50%; transform: translateX(-50%); padding: 0; z-index: 3; }
 html.ui-test body:not(.mode-simple) .searchwrap { width: 100%; }
-html.ui-test body:not(.mode-simple) form.search {
-  border-radius: 2px !important;
-  background: #fffdf8 !important;
-  border: 1px solid rgba(27,23,18,.22) !important;
-  box-shadow: 0 2px 0 rgba(27,23,18,.04);
-}
+
 html.ui-test body:not(.mode-simple) form.search:focus-within {
   border-color: var(--ink) !important;
-  box-shadow: 0 0 0 3px rgba(27,23,18,.06);
-}
+  }
 html.ui-test body:not(.mode-simple) form.search input { color: var(--ink); }
 html.ui-test body:not(.mode-simple) form.search input::placeholder { color: rgba(27,23,18,.38); }
 html.ui-test body:not(.mode-simple) form.search .eng { color: var(--accent); letter-spacing: 1px; }
 
 /* 时钟与日期 */
 html.ui-test body:not(.mode-simple) .center {
-  position: fixed; left: 50%; top: 24vh; transform: translateX(-50%);
-  width: min(620px, 76vw); align-items: flex-start; text-align: left;
-  padding: 0; gap: 14px; z-index: 3;
+  position: fixed; left: 50%; transform: translateX(-50%);
+  align-items: flex-start; text-align: left;
+  padding: 0; z-index: 3;
 }
 html.ui-test body:not(.mode-simple) .clock {
   font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif !important;
-  font-size: clamp(84px, 8.4vw, 132px) !important;
-  font-weight: 300 !important; letter-spacing: -3px; line-height: .92;
-  color: var(--ink) !important; text-shadow: none !important;
+  font-weight: 300 !important; color: var(--ink) !important; text-shadow: none !important;
   font-variant-numeric: tabular-nums;
 }
 html.ui-test body:not(.mode-simple) .date {
   color: var(--ink-2) !important;
-  font-size: 13px; letter-spacing: 3px; text-transform: none;
+  text-transform: none;
   text-shadow: none !important;
-  padding-top: 12px; border-top: 1px solid var(--line); width: 100%;
+  width: 100%;
 }
 html.ui-test body:not(.mode-simple) .date::after {
-  content: ""; display: inline-block; width: 26px; height: 2px;
-  margin-left: 12px; vertical-align: 3px; background: var(--accent);
+  content: ""; display: inline-block; background: var(--accent);
 }
 
 /* Dock */
 html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center; bottom: 28px; padding: 0 20px; z-index: 4; }
 html.ui-test body:not(.mode-simple) .dock {
   border-radius: 4px !important;
-  background: rgba(250,247,240,.92) !important;
   border: 1px solid rgba(27,23,18,.16) !important;
   box-shadow: 0 16px 40px rgba(20,14,10,.20) !important;
-  padding: 12px 14px;
   backdrop-filter: blur(10px);
 }
 html.ui-test body:not(.mode-simple) .tile .icon {
-  border-radius: 6px !important;
   box-shadow: 0 2px 8px rgba(20,14,10,.16) !important;
 }
-html.ui-test body:not(.mode-simple) .tile:hover .icon {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 18px rgba(20,14,10,.22) !important;
-}
+
 html.ui-test body:not(.mode-simple) .addbtn {
-  border-radius: 6px !important;
   border-color: rgba(27,23,18,.28) !important;
   color: var(--ink) !important;
   background: rgba(27,23,18,.04) !important;
@@ -94,11 +73,9 @@ html.ui-test body:not(.mode-simple) .addbtn {
 /* 便签 */
 html.ui-test body:not(.mode-simple) #notes {
   border-radius: 4px !important;
-  background: rgba(255,253,248,.97) !important;
   border: 1px solid rgba(27,23,18,.18) !important;
-  box-shadow: 8px 8px 0 rgba(27,23,18,.05), 0 18px 40px rgba(20,14,10,.12) !important;
-}
-html.ui-test body:not(.mode-simple) #notes .note-title { color: var(--ink-2) !important; letter-spacing: 2px; }
+  }
+html.ui-test body:not(.mode-simple) #notes .note-title { color: var(--ink-2) !important; }
 html.ui-test body:not(.mode-simple) #notes .note-tab { color: rgba(27,23,18,.5) !important; background: transparent !important; border-radius: 0 !important; }
 html.ui-test body:not(.mode-simple) #notes .note-tab.on {
   color: var(--ink) !important; background: transparent !important;
@@ -114,17 +91,10 @@ html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: rgba(2
 html.ui-test body:not(.mode-simple) #notes .note-grip { background: rgba(27,23,18,.24) !important; }
 
 /* 工具 */
-html.ui-test body:not(.mode-simple) .gear,
-html.ui-test body:not(.mode-simple) #scriptBtn {
-  border-radius: 3px !important;
-  background: rgba(250,247,240,.92) !important;
-  border: 1px solid rgba(27,23,18,.16) !important;
-  color: var(--ink) !important;
-  box-shadow: 3px 3px 0 rgba(27,23,18,.05);
-}
+
 html.ui-test body:not(.mode-simple) .gear { top: 20px; right: 6vw; }
 html.ui-test body:not(.mode-simple) #scriptBtn { top: 64px; right: 6vw; }
-html.ui-test body:not(.mode-simple) .sesswrap { background: rgba(250,247,240,.9); border: 1px solid rgba(27,23,18,.16); border-radius: 3px; }
+
 html.ui-test body:not(.mode-simple) .sessbtn { color: var(--ink); }
 html.ui-test body:not(.mode-simple) .sess-count { background: var(--monet-primary-container, var(--accent)); color: var(--monet-on-primary-container, #1B1B1F); }
 
@@ -138,8 +108,7 @@ html.ui-test body:not(.mode-simple) .tile .icon { transition: transform .18s eas
 html.ui-test body:not(.mode-simple) #weather {
   color: var(--ink) !important;
   text-shadow: none !important;
-  margin-top: 2px;
-}
+  }
 html.ui-test body:not(.mode-simple) #weather .w-main { color: var(--ink) !important; font-weight: 400; }
 html.ui-test body:not(.mode-simple) #weather .w-city { color: var(--ink-2) !important; }
 html.ui-test body:not(.mode-simple) #weather .w-days { color: var(--ink-2) !important; opacity: .8; }
@@ -161,7 +130,6 @@ html.ui-test body:not(.mode-simple) .ui::before {
   box-shadow: 0 34px 90px rgba(20,14,10,.26), 0 0 0 1px rgba(255,255,255,.35) inset;
 }
 html.ui-test body:not(.mode-simple) .ui::after {
-  content: "START PAGE · 个人首页";
   position: fixed;
   left: 50%; transform: translateX(-50%);
   top: calc(8vh + 24px);
@@ -171,7 +139,6 @@ html.ui-test body:not(.mode-simple) .ui::after {
   border-left: 0;
   border-bottom: 1px solid rgba(27,23,18,.12);
   font: 500 10px/1 "Microsoft YaHei UI", sans-serif;
-  letter-spacing: 3px;
   color: rgba(27,23,18,.48);
   pointer-events: none;
   z-index: 3;
@@ -211,8 +178,7 @@ html.ui-test body:not(.mode-simple) .clock {
 html.ui-test body:not(.mode-simple) .date {
   font-size: 12px;
   letter-spacing: 2.4px;
-  padding-top: 10px;
-}
+  }
 html.ui-test body:not(.mode-simple) .date::after {
   width: 22px; height: 2px; margin-left: 10px; vertical-align: 2px;
 }

@@ -29,14 +29,11 @@ html.ui-test {
   --m3-ease: cubic-bezier(.2, 0, 0, 1);
 }
 
-html.ui-test body:not(.mode-simple)::before {
-  background: linear-gradient(180deg, rgba(29,27,32,.34), rgba(29,27,32,.22) 45%, rgba(29,27,32,.42));
-}
+
 
 /* 背景色块 */
 html.ui-test body:not(.mode-simple) .ui::after {
   content: ""; position: fixed;
-  left: 8vw; bottom: 12vh; width: 28vw; height: 28vw;
   max-width: 420px; max-height: 420px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 40%, rgba(103,80,164,.42), rgba(103,80,164,0) 68%);
@@ -49,34 +46,19 @@ html.ui-test body:not(.mode-simple) .ui::after {
 /* 主卡 */
 html.ui-test body:not(.mode-simple) .ui::before {
   left: 50%; transform: translateX(-50%);
-  top: 8vh;
-  width: min(760px, 90vw);
-  height: 554px;
-  background: rgba(254,247,255,.96);
   border: 0;
   border-radius: 28px;
-  box-shadow: 0 36px 90px rgba(20,12,36,.28);
-}
+  }
 
 /* 搜索 pill */
-html.ui-test body:not(.mode-simple) .topbar {
-  left: 50%; transform: translateX(-50%);
-  top: 14vh;
-  width: min(640px, 82vw);
-}
+
 html.ui-test body:not(.mode-simple) form.search {
-  height: 56px;
   padding: 0 var(--sp-space-4);
-  border: 0 !important;
   border-radius: var(--sp-r-pill) !important;
-  background: var(--m3-surface-3) !important;
-  box-shadow: none !important;
-  backdrop-filter: none;
-}
+  }
 html.ui-test body:not(.mode-simple) form.search:focus-within {
   border: 0 !important;
-  box-shadow: 0 0 0 2px var(--m3-primary) !important;
-}
+  }
 html.ui-test body:not(.mode-simple) form.search input {
   font-size: 15px; color: var(--m3-on-surface);
 }
@@ -88,26 +70,16 @@ html.ui-test body:not(.mode-simple) form.search .eng {
 /* 时钟 */
 html.ui-test body:not(.mode-simple) .center {
   left: 50%; transform: translateX(-50%);
-  top: 24vh;
-  width: min(640px, 82vw);
-  align-items: center; text-align: center; gap: 12px;
-}
+  align-items: center; text-align: center; }
 html.ui-test body:not(.mode-simple) .clock {
   font-family: "Google Sans", "Segoe UI Variable Display", Roboto, "Microsoft YaHei UI", sans-serif !important;
-  font-size: clamp(88px, 8.2vw, 120px) !important;
   font-weight: 400 !important;
-  letter-spacing: -2.5px;
-  color: var(--m3-on-surface) !important;
-  text-shadow: none !important;
-}
+  }
 html.ui-test body:not(.mode-simple) .date {
   display: inline-flex; align-items: center;
-  padding: 7px 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--m3-primary-container);
-  color: var(--m3-on-primary-container) !important;
-  font-size: 12px; letter-spacing: .6px;
+  letter-spacing: .6px;
   text-shadow: none !important;
 }
 html.ui-test body:not(.mode-simple) .date::before { content: "TODAY"; font-size: 9px; letter-spacing: 1.6px; margin-right: 8px; opacity: .75; }
@@ -118,8 +90,6 @@ html.ui-test body:not(.mode-simple) #weather {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: var(--m3-secondary-container);
-  color: var(--m3-on-secondary-container) !important;
   text-shadow: none !important;
 }
 html.ui-test body:not(.mode-simple) #weather::before { content: "WEATHER"; font-size: 9px; letter-spacing: 1.6px; opacity: .6; margin-right: 4px; }
@@ -128,16 +98,9 @@ html.ui-test body:not(.mode-simple) #weather .w-city { font-size: 12px !importan
 html.ui-test body:not(.mode-simple) #weather .w-days { display: none; }
 
 /* Dock */
-html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center; padding: 0 20px; bottom: 26px; }
-html.ui-test body:not(.mode-simple) .dock {
-  border: 0;
-  border-radius: 24px;
-  padding: 12px 16px;
-  background: rgba(254,247,255,.94) !important;
-  box-shadow: 0 24px 60px rgba(20,12,36,.26);
-}
+html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center; padding: 0 20px; }
+
 html.ui-test body:not(.mode-simple) .tile .icon {
-  border-radius: 16px !important;
   box-shadow: 0 4px 12px rgba(20,12,36,.16) !important;
 }
 html.ui-test body:not(.mode-simple) .tile:hover .icon {
@@ -145,7 +108,6 @@ html.ui-test body:not(.mode-simple) .tile:hover .icon {
   box-shadow: 0 10px 22px rgba(20,12,36,.24), 0 0 0 3px var(--m3-secondary-container) !important;
 }
 html.ui-test body:not(.mode-simple) .addbtn {
-  border-radius: 16px !important;
   border-color: transparent !important;
   background: var(--m3-surface-3) !important;
   color: var(--m3-on-surface-variant) !important;
@@ -153,19 +115,14 @@ html.ui-test body:not(.mode-simple) .addbtn {
 
 /* 便签 */
 html.ui-test body:not(.mode-simple) #notes {
-  width: 310px;
-  right: 5vw; top: 17vh;
   border: 0;
   border-radius: 24px;
-  background: rgba(254,247,255,.97) !important;
-  box-shadow: 0 24px 60px rgba(20,12,36,.2) !important;
-}
+  }
 html.ui-test body:not(.mode-simple) #notes::after { display: none; }
 html.ui-test body:not(.mode-simple) #notes .note-title { color: var(--m3-on-surface-variant) !important; letter-spacing: .8px; }
-html.ui-test body:not(.mode-simple) #notes .note-tabs { gap: 4px; padding: 3px; border-radius: 999px; background: var(--m3-surface-3); }
+html.ui-test body:not(.mode-simple) #notes .note-tabs { border-radius: 999px; background: var(--m3-surface-3); }
 html.ui-test body:not(.mode-simple) #notes .note-tab {
   border: 0 !important; border-radius: 999px !important;
-  padding: 5px 10px !important;
   color: var(--m3-on-surface-variant) !important;
   background: transparent !important;
 }
@@ -186,13 +143,12 @@ html.ui-test body:not(.mode-simple) .gear,
 html.ui-test body:not(.mode-simple) #scriptBtn {
   border: 0 !important;
   border-radius: 50% !important;
-  background: var(--m3-primary-container) !important;
   color: var(--m3-on-primary-container) !important;
   box-shadow: 0 6px 18px rgba(20,12,36,.18);
   width: 40px; height: 40px;
 }
 html.ui-test body:not(.mode-simple) .gear { top: 20px; right: 5vw; }
-html.ui-test body:not(.mode-simple) #scriptBtn { top: 68px; right: 5vw; }
+
 html.ui-test body:not(.mode-simple) .sesswrap {
   background: var(--m3-surface-3);
   border: 0; border-radius: 999px;
@@ -225,18 +181,11 @@ html.ui-test body:not(.mode-simple) .ui::before {
   background: linear-gradient(180deg, var(--monet-surface) 0%, var(--monet-surface-2) 100%);
   box-shadow: 0 30px 70px rgba(20,12,36,.22), 0 0 0 1px rgba(255,255,255,.4) inset;
 }
-html.ui-test body:not(.mode-simple) .topbar {
-  top: 14vh;
-  width: min(600px, 80vw);
-}
+
 html.ui-test body:not(.mode-simple) form.search {
   height: 52px;
 }
-html.ui-test body:not(.mode-simple) .center {
-  top: 22vh;
-  width: min(600px, 80vw);
-  gap: 10px;
-}
+
 html.ui-test body:not(.mode-simple) .clock {
   font-size: clamp(78px, 7.6vw, 112px) !important;
   letter-spacing: -2px;
@@ -244,8 +193,6 @@ html.ui-test body:not(.mode-simple) .clock {
 html.ui-test body:not(.mode-simple) .date {
   width: auto !important;
   align-self: center;
-  background: var(--m3-primary-container);
-  color: var(--m3-on-primary-container) !important;
   padding: 7px 16px;
   font-size: 11.5px;
 }
@@ -255,8 +202,6 @@ html.ui-test body:not(.mode-simple) #weather {
   margin-top: 0;
 }
 html.ui-test body:not(.mode-simple) #notes {
-  width: 300px;
-  top: 18vh;
   padding: 14px 14px 16px;
 }
 html.ui-test body:not(.mode-simple) #notes .note-tabs {
@@ -265,18 +210,12 @@ html.ui-test body:not(.mode-simple) #notes .note-tabs {
 html.ui-test body:not(.mode-simple) #notes .note-tab {
   padding: 5px 9px !important; font-size: 11px;
 }
-html.ui-test body:not(.mode-simple) .dock {
-  border-radius: 22px;
-  padding: 10px 14px;
-}
+
 html.ui-test body:not(.mode-simple) .tile .icon {
-  width: 50px !important; height: 50px !important;
   flex-basis: 50px !important;
   border-radius: 14px !important;
 }
-html.ui-test body:not(.mode-simple) .addbtn {
-  width: 50px !important; height: 50px !important;
-}
+
 html.ui-test body:not(.mode-simple) .ui::after {
   left: 10vw; bottom: 16vh;
   width: 22vw; height: 22vw;
@@ -336,7 +275,6 @@ html.ui-test body:not(.mode-simple) .addbtn {
 
 /* ===== Material You 播放器 ===== */
 html.ui-test body .np {
-  background: rgba(254,247,255,.98) !important;
   color: var(--monet-on-surface) !important;
   border-radius: 28px !important;
   box-shadow: 0 26px 64px rgba(20,12,36,.26), 0 0 0 1px rgba(255,255,255,.5) inset !important;
@@ -344,7 +282,6 @@ html.ui-test body .np {
   padding: 14px 14px 16px !important;
 }
 html.ui-test body .np.big {
-  background: linear-gradient(180deg, var(--monet-surface) 0%, #f6effa 100%) !important;
   width: 300px !important;
 }
 html.ui-test body .np .tt { color: var(--monet-on-surface) !important; font-weight: 600; }
@@ -365,14 +302,11 @@ html.ui-test body .np .btns button {
   border-radius: 50% !important;
 }
 html.ui-test body .np .btns button:hover {
-  background: var(--monet-surface-3) !important;
   color: var(--monet-on-surface) !important;
 }
 html.ui-test body .np .btns button[data-a=playpause] {
-  background: var(--monet-primary) !important;
   color: var(--monet-on-primary, #FFFFFF) !important;
-  box-shadow: 0 8px 22px rgba(103,80,164,.32) !important;
-}
+  }
 html.ui-test body .np .btns button[data-a=playpause]:hover {
   background: #7C65B8 !important;
   transform: scale(1.04);
@@ -399,7 +333,6 @@ html.ui-test body .np .vol input[type=range] {
   accent-color: var(--monet-primary);
 }
 html.ui-test body .np .vol input[type=range]::-webkit-slider-thumb {
-  background: var(--monet-primary) !important;
   width: 14px !important; height: 14px !important;
   box-shadow: 0 2px 6px rgba(20,12,36,.25) !important;
 }
@@ -407,24 +340,15 @@ html.ui-test body .np .vol .vlab { color: var(--monet-on-surface-variant) !impor
 html.ui-test body .np .vol svg { color: var(--monet-primary) !important; opacity: .9; }
 
 /* ===== 壁纸优先版：去掉大卡片 ===== */
-html.ui-test body:not(.mode-simple)::before {
-  background: linear-gradient(180deg, rgba(10,8,16,.20), rgba(10,8,16,.02) 38%, rgba(10,8,16,.22));
-}
+
 html.ui-test body:not(.mode-simple) .ui::before { display: none !important; }
 html.ui-test body:not(.mode-simple) .ui::after { display: none !important; }
 
-html.ui-test body:not(.mode-simple) .topbar {
-  top: 13vh;
-  width: min(600px, 80vw);
-}
+
 html.ui-test body:not(.mode-simple) form.search {
-  background: rgba(254,247,255,.82) !important;
-  box-shadow: 0 10px 30px rgba(10,8,16,.18) !important;
   backdrop-filter: blur(16px) saturate(150%);
 }
-html.ui-test body:not(.mode-simple) form.search:focus-within {
-  box-shadow: 0 0 0 2px var(--m3-primary), 0 12px 34px rgba(10,8,16,.22) !important;
-}
+
 
 html.ui-test body:not(.mode-simple) .center {
   top: 21vh;
@@ -458,11 +382,7 @@ html.ui-test body:not(.mode-simple) #notes {
   box-shadow: 0 18px 44px rgba(10,8,16,.20) !important;
   backdrop-filter: blur(16px) saturate(140%);
 }
-html.ui-test body:not(.mode-simple) .dock {
-  background: rgba(254,247,255,.86) !important;
-  box-shadow: 0 18px 44px rgba(10,8,16,.20);
-  backdrop-filter: blur(18px) saturate(150%);
-}
+
 html.ui-test body:not(.mode-simple) .gear,
 html.ui-test body:not(.mode-simple) #scriptBtn {
   background: rgba(234,221,255,.88) !important;
@@ -685,36 +605,20 @@ html.ui-test body .panel button.mode-card .mc-desc {
 @media (min-width: 1000px) {
   /* 搜索：顶部居中 */
   html.ui-test body:not(.mode-simple) .topbar {
-    top: 7vh !important;
     left: 0; right: 0; width: auto;
     display: flex; justify-content: center;
     transform: none;
     z-index: 90 !important;
   }
-  html.ui-test body:not(.mode-simple) .searchwrap { width: min(620px, 60vw); }
+  
 
   /* 时间卡：左上 */
   html.ui-test body:not(.mode-simple) .center {
-    left: 6vw; top: 16vh;
-    transform: none;
-    width: 420px; height: 286px;
     box-sizing: border-box;
-    padding: 26px 28px;
-    border-radius: 28px;
-    background: var(--monet-primary-container);
     color: var(--monet-on-primary-container);
-    align-items: flex-start;
-    justify-content: center;
-    text-align: left;
-    gap: 10px;
-    box-shadow: 0 24px 60px rgba(20,12,36,.18);
     z-index: 3;
   }
   html.ui-test body:not(.mode-simple) .center .clock {
-    font-size: clamp(64px, 5.6vw, 82px) !important;
-    color: var(--monet-on-primary-container) !important;
-    text-shadow: none !important;
-    letter-spacing: -2px;
     line-height: .94;
   }
   html.ui-test body:not(.mode-simple) .center .date {
@@ -732,47 +636,33 @@ html.ui-test body .panel button.mode-card .mc-desc {
 
   /* 便签：左下 */
   html.ui-test body:not(.mode-simple) #notes {
-    left: 6vw; right: auto;
-    top: calc(16vh + 306px);
-    width: 420px; height: 196px;
-    box-sizing: border-box;
     border-radius: 28px;
-    padding: 18px 20px;
     background: rgba(254,247,255,.97) !important;
     box-shadow: 0 20px 50px rgba(20,12,36,.16) !important;
   }
 
   /* 音乐播放器：右侧常驻卡片，隐藏唱片 */
   html.ui-test body:not(.mode-simple) .npwrap {
-    left: auto !important;
-    right: 6vw !important;
-    top: 16vh !important;
-    bottom: auto !important;
     position: fixed !important;
-    z-index: 4;
-  }
+    }
   html.ui-test body:not(.mode-simple) .disc { display: none !important; }
   html.ui-test body:not(.mode-simple) .npwrap .np {
     position: relative !important;
     left: auto !important;
     bottom: auto !important;
-    width: 380px !important;
-    box-sizing: border-box;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
     transform: none !important;
-    padding: 16px !important;
-  }
-  html.ui-test body:not(.mode-simple) .npwrap .np .row { flex-direction: column; align-items: stretch; width: 100%; }
+    }
+  html.ui-test body:not(.mode-simple) .npwrap .np .row { width: 100%; }
   html.ui-test body:not(.mode-simple) .npwrap .np .cv {
-    width: 100% !important; height: 176px !important; flex-basis: auto !important;
-    margin-bottom: 12px; border-radius: 22px !important;
-  }
-  html.ui-test body:not(.mode-simple) .npwrap .np .btns { width: 100%; justify-content: center; gap: 18px; margin-top: 12px; }
+    flex-basis: auto !important;
+    }
+  html.ui-test body:not(.mode-simple) .npwrap .np .btns { width: 100%; }
   html.ui-test body:not(.mode-simple) .npwrap .np .times { display: flex !important; }
   html.ui-test body:not(.mode-simple) .npwrap .np .al { display: block !important; }
-  html.ui-test body:not(.mode-simple) .npwrap .np .pbar { margin-top: 6px; }
+  
 
   /* Dock 底部居中 */
   html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center !important; left: 0; right: 0; bottom: 26px; padding: 0 20px; }
@@ -788,22 +678,13 @@ html.ui-test body .panel button.mode-card .mc-desc {
 
 /* 便签必须固定在左下，避免被内联布局位置覆盖后压住播放器 */
 @media (min-width: 1000px) {
-  html.ui-test body:not(.mode-simple) #notes {
-    position: fixed !important;
-    left: 6vw !important;
-    right: auto !important;
-    top: calc(16vh + 306px) !important;
-    bottom: auto !important;
-    width: 420px !important;
-    height: 196px !important;
-    transform: none !important;
-  }
+  
 }
 
 /* 播放器卡片常驻时，音量/控制按钮必须显示 */
 @media (min-width: 1000px) {
-  html.ui-test body:not(.mode-simple) .npwrap { z-index: 6; }
-  html.ui-test body:not(.mode-simple) #notes { z-index: 2; }
+  
+  
   html.ui-test body:not(.mode-simple) .npwrap .np .vol {
     display: flex !important;
     width: 100%;
@@ -812,66 +693,32 @@ html.ui-test body .panel button.mode-card .mc-desc {
     justify-content: space-between !important;
     padding: 0 6px;
   }
-  html.ui-test body:not(.mode-simple) .npwrap .np .btns button {
-    width: 34px !important; height: 34px !important;
-    font-size: 15px !important;
-  }
-  html.ui-test body:not(.mode-simple) .npwrap .np .btns button[data-a=playpause] {
-    width: 54px !important; height: 54px !important;
-    font-size: 20px !important;
-  }
-  html.ui-test body:not(.mode-simple) .npwrap .np .pbar { margin-top: 10px; }
-  html.ui-test body:not(.mode-simple) .npwrap .np .times { margin-top: 5px; }
+  
+  
+  
+  
 }
 
 /* ===== 样式三：等宽双列网格 ===== */
 @media (min-width: 1000px) {
-  html.ui-test body:not(.mode-simple) .topbar {
-    top: 7.5vh !important;
-  }
-  html.ui-test body:not(.mode-simple) .searchwrap { width: min(620px, 56vw); }
+  
+  
 
   /* 左列：时间卡 400×300 */
-  html.ui-test body:not(.mode-simple) .center {
-    left: calc(50% - 420px) !important;
-    top: 18vh !important;
-    transform: none !important;
-    width: 400px !important;
-    height: 300px !important;
-    padding: 26px 28px !important;
-    border-radius: 28px !important;
-  }
+  
   /* 左列：便签 400×180 */
   html.ui-test body:not(.mode-simple) #notes {
-    left: calc(50% - 420px) !important;
-    top: calc(18vh + 320px) !important;
-    width: 400px !important;
-    height: 180px !important;
     box-sizing: border-box;
-    padding: 16px 18px !important;
-  }
+    }
   /* 右列：播放器 400×500 */
-  html.ui-test body:not(.mode-simple) .npwrap {
-    left: calc(50% + 20px) !important;
-    right: auto !important;
-    top: 18vh !important;
-    bottom: auto !important;
-  }
+  
   html.ui-test body:not(.mode-simple) .npwrap .np {
-    width: 400px !important;
-    height: 500px !important;
-    display: flex !important;
     flex-direction: column !important;
-    padding: 16px !important;
-  }
+    }
   html.ui-test body:not(.mode-simple) .npwrap .np .row { flex-direction: column; align-items: stretch; }
   html.ui-test body:not(.mode-simple) .npwrap .np .cv {
-    width: 100% !important;
-    height: 218px !important;
-    flex: 0 0 218px !important;
     margin-bottom: 10px;
-    border-radius: 22px !important;
-  }
+    }
   html.ui-test body:not(.mode-simple) .npwrap .np .meta { flex: none; }
   html.ui-test body:not(.mode-simple) .npwrap .np .btns {
     margin-top: auto !important;
@@ -925,31 +772,13 @@ html.ui-test body .panel button.mode-card .mc-desc {
   }
 
   /* 便签回到右侧，作为小卡片 */
-  html.ui-test body:not(.mode-simple) #notes {
-    left: auto !important;
-    right: 5vw !important;
-    top: 18vh !important;
-    width: 300px !important;
-    height: 210px !important;
-    padding: 16px 18px !important;
-    z-index: 3;
-  }
+  
 
   /* 播放器：底部横向条 */
-  html.ui-test body:not(.mode-simple) .npwrap {
-    left: 50% !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: 112px !important;
-    transform: translateX(-50%) !important;
-    width: min(620px, 66vw) !important;
-    z-index: 5;
-  }
+  
   html.ui-test body:not(.mode-simple) .npwrap .np {
     width: 100% !important;
     height: auto !important;
-    min-height: 0 !important;
-    box-sizing: border-box;
     padding: 12px 16px 10px !important;
     display: grid !important;
     grid-template-columns: 56px minmax(0, 1fr) auto;
@@ -1010,12 +839,8 @@ html.ui-test body .panel button.mode-card .mc-desc {
   html.ui-test body:not(.mode-simple) #notes textarea { font-size: 12px; }
 
   html.ui-test body:not(.mode-simple) .npwrap {
-    left: calc(50% - 152px) !important;
-    right: auto !important;
     top: auto !important;
     bottom: 112px !important;
-    transform: none !important;
-    width: 620px !important;
     z-index: 5;
   }
   html.ui-test body:not(.mode-simple) .npwrap .np {
@@ -1048,28 +873,18 @@ html.ui-test body .note-fab { display: none; }
   html.ui-test body.notes-pop:not(.mode-simple) #notes {
     display: flex !important;
     position: fixed !important;
-    left: calc(50% - 346px) !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: 222px !important;
-    width: 330px !important;
-    height: 250px !important;
     padding: 16px 18px !important;
     transform: none !important;
     border-radius: 24px !important;
     background: rgba(254,247,255,.99) !important;
     box-shadow: 0 26px 64px rgba(20,12,36,.28) !important;
-    z-index: 7;
-  }
+    }
   html.ui-test body.notes-pop:not(.mode-simple) #notes textarea { font-size: 13px; }
 }
 
 /* 播放器让出按钮位置，和按钮一起居中 */
 @media (min-width: 1000px) {
-  html.ui-test body:not(.mode-simple) .npwrap {
-    left: calc(50% - 274px) !important;
-    width: 620px !important;
-  }
+  
 }
 
 /* ===== 右上角工具组：2×2 统一圆形按钮 ===== */
@@ -1148,11 +963,8 @@ html.ui-test body:not(.mode-simple) .note-fab {
 
 /* ===== Dock 统一 Material You 样式 ===== */
 html.ui-test body:not(.mode-simple) .dock {
-  background: var(--monet-surface) !important;
-  border: 0 !important;
   border-radius: 24px !important;
   padding: 10px 14px !important;
-  box-shadow: 0 24px 60px rgba(20,12,36,.24), 0 0 0 1px rgba(255,255,255,.5) inset !important;
   backdrop-filter: none !important;
   gap: 8px !important;
 }
@@ -1204,21 +1016,11 @@ html.ui-test body.bg-light:not(.mode-simple) .center .clock {
   color: var(--monet-primary) !important;
   text-shadow: 0 2px 24px rgba(255,255,255,.55) !important;
 }
-html.ui-test body:not(.mode-simple) .center .date {
-  background: color-mix(in srgb, var(--monet-primary-container) 88%, transparent) !important;
-  color: var(--monet-on-primary-container) !important;
-}
-html.ui-test body:not(.mode-simple) .center #weather {
-  background: color-mix(in srgb, var(--monet-secondary-container) 88%, transparent) !important;
-  color: var(--monet-on-secondary-container) !important;
-}
+
+
 
 /* Dock 外框与图标统一为白色表面 */
-html.ui-test body:not(.mode-simple) .dock {
-  background: #FFFFFF !important;
-  border: 0 !important;
-  box-shadow: 0 20px 48px rgba(20,12,36,.20), 0 0 0 1px rgba(20,12,36,.04) inset !important;
-}
+
 
 /* Dock 外框跟随莫奈取色 */
 html.ui-test body:not(.mode-simple) .dock {
@@ -1241,10 +1043,7 @@ html.ui-test body .np .btns button[data-a=playpause] {
   background: var(--monet-primary) !important;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--monet-primary) 32%, transparent) !important;
 }
-html.ui-test body .np .pfill,
-html.ui-test body .np .pthumb {
-  background: var(--monet-primary) !important;
-}
+
 html.ui-test body .np .vol input[type=range]::-webkit-slider-thumb {
   background: var(--monet-primary) !important;
 }
@@ -1272,10 +1071,7 @@ html.ui-test body:not(.light) .addbtn {
 html.ui-test body:not(.light) #notes {
   background: var(--monet-surface) !important;
 }
-html.ui-test body:not(.light) .clippanel {
-  background: var(--monet-surface) !important;
-  color: var(--monet-on-surface) !important;
-}
+
 html.ui-test body:not(.light) .clippanel .cp-head,
 html.ui-test body:not(.light) .clippanel .cp-foot,
 html.ui-test body:not(.light) .clippanel .cp-tm { color: var(--monet-on-surface-variant) !important; }
@@ -1343,8 +1139,6 @@ html.ui-test body:not(.mode-simple) .npwrap .np.big.flip {
   bottom: auto !important;
   transform: none !important;
   width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
   padding: 16px !important;
   margin: 0 !important;
 }
@@ -1354,12 +1148,8 @@ html.ui-test body:not(.mode-simple) .npwrap .np,
 html.ui-test body:not(.mode-simple) .npwrap .np.big,
 html.ui-test body:not(.mode-simple) .npwrap .np.flip,
 html.ui-test body:not(.mode-simple) .npwrap .np.big.flip {
-  height: 300px !important;
-  min-height: 300px !important;
-  max-height: 300px !important;
   box-sizing: border-box !important;
-  overflow: hidden !important;
-}
+  }
 
 /* 样式三播放器高度由内容决定，点击不再切换 big */
 html.ui-test body:not(.mode-simple) .npwrap .np,
@@ -1388,14 +1178,8 @@ html.ui-test body .np .foot .vol input[type=range]::-webkit-slider-thumb {
 }
 
 /* 样式三 chips 对比度固定 */
-html.ui-test body:not(.mode-simple) .center .date {
-  background: var(--monet-primary-container) !important;
-  color: var(--monet-on-primary-container) !important;
-}
-html.ui-test body:not(.mode-simple) .center #weather {
-  background: var(--monet-secondary-container) !important;
-  color: var(--monet-on-secondary-container) !important;
-}
+
+
 
 /* 样式三：chips 与工具按钮改为中性 tonal，避免深色下亮蓝大块 */
 html.ui-test body:not(.mode-simple) .center .date {
@@ -1440,9 +1224,8 @@ html.ui-test body:not(.light) .clippanel .cp-tx { color: var(--monet-on-surface)
 html.ui-test body:not(.light) .clippanel .cp-tm,
 html.ui-test body:not(.light) .clippanel .cp-foot { color: var(--monet-on-surface-variant) !important; }
 html.ui-test body:not(.light) .clippanel .cp-item:hover { background: var(--monet-surface-2) !important; }
-html.ui-test body:not(.light) .np .foot .modesw { color: var(--monet-on-surface) !important; }
-html.ui-test body:not(.light) .np .vol svg,
-html.ui-test body:not(.light) .np .vol .vlab { color: var(--monet-on-surface-variant) !important; }
+
+
 
 /* 样式三进度行强制显示 */
 html.ui-test body:not(.mode-simple) .npwrap .np .progline {
@@ -1573,7 +1356,7 @@ html.ui-test body[data-bg-mode="video"]::after {
 
 /* 设置页切换过渡 */
 #pnlMain { transition: opacity .18s ease, transform .18s ease; }
-#pnlMain.pnl-switching { opacity: 0; transform: translateY(6px); }
+
 #pnlNav a { transition: background-color .18s ease, color .18s ease, transform .18s ease; }
 
 /* 设置版块切换：淡出 + 新内容滑入 */
