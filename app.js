@@ -1756,7 +1756,12 @@
     root.style.setProperty("--mode-x", x.toFixed(0) + "px");
     root.style.setProperty("--mode-y", y.toFixed(0) + "px");
     root.style.setProperty("--mode-r", rad.toFixed(0) + "px");
-    document.startViewTransition(apply);
+    // 连续快速切换时前一个 view transition 会被跳过，其 promise 以 AbortError 拒绝；此处吞掉避免 unhandledrejection
+    var vt = document.startViewTransition(apply);
+    if (vt) {
+      if (vt.ready) vt.ready.catch(function () {});
+      if (vt.finished) vt.finished.catch(function () {});
+    }
   }
 
   function switchMode(mode, el) {

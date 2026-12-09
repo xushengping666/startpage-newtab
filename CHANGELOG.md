@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.137 / build 949
+
+- 播放器进度条 rAF 按需启停：仅在 `data.playing && data.dur` 时驱动 `progressTick`，暂停/无数据时不再保留动画帧；验证暂停后 profiler 不再出现 `progressTick`，恢复播放后进度正常推进（55.42%→56.59%）。
+- WebWallGL 动态 vendor URL 的缓存参数由 `?v=802` 改为跟随 build（`?v=949`），避免发布后继续命中旧缓存；`tools/preflight.js` 增加该 query 与 build 一致性检查。
+- 修复连续快速切换时 `startViewTransition` 被跳过产生的 unhandledrejection（AbortError）：只捕获 `ready`/`finished` promise，不改揭示动画本身。
+- 性能/内存基线（干净 image 单标签）：10s 空闲 TaskDuration 0.312s、Script 23ms、JSHeap 3.1MB、Nodes 4070；WE 模式约 2.7s/10s（场景渲染为主）。开关设置面板 15 次、image↔WE 切换 8 次后 Nodes 18926 回落到基线 18854，无泄漏；WE 隐藏时已有 `pause()`。
+- `debug/smoke-full2.js` 的 Dock 放大探针改为轮询等待弹簧推进，后台标签页 rAF 节流不再误报；全量回归 21 项通过。
+
 ## 2.43.136 / build 948
 
 - `settings` 模块状态内聚：新增模块级 `settingsS` / `settingsCardsBuilt`，去掉 `window.__spCtxWatch`、`window.__spSettingsCards` 两个诊断标志。

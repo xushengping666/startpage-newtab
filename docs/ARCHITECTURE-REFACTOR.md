@@ -195,6 +195,13 @@ SPModules.register("weather", {
 - 设 `!important` 预算并纳入 `check-coupling`；新增超预算需在 PR 说明。
 - 验收：三样式 × 深浅截图一致；新增样式只需 1 个包文件。
 
+### 性能与内存基线（2.43.137）
+
+- 干净 image 单标签、空闲 10s：TaskDuration 0.312s、Script 23ms、Layout 3ms、RecalcStyle 63ms、JSHeap 3.1MB、Nodes 4070。
+- WE 模式同条件约 2.7s/10s，主要是场景渲染；播放器暂停时进度 rAF 不再运行，页面隐藏时 WE 调用 `pause()`。
+- 泄漏矩阵：开关设置面板 15 次后 Nodes +2001（设置面板首次构建后常驻，属预期）；image↔WE 切换 8 次后 Nodes 回落到基线，JSHeap 无增长。
+- 复测：`node debug/probe-memory-leak.js`（需调试端口 9334）；全量回归 `node debug/smoke-full2.js`。
+
 ---
 
 ## 5. 优先级与收益/风险

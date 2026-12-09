@@ -148,17 +148,19 @@ async function waitFor(c, expr, tries = 400, gap = 50) {
       dock.addEventListener('mousemove', probeMove);
       const r = tile.getBoundingClientRect();
       const cx = r.left + r.width / 2;
-      dock.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: cx }));
-      dock.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: cx }));
-      await sleep(140);
-      during = tile.style.transform || '';
-      // 环境 rAF 抖动时重试一次，避免把时序问题误报成产品回归
-      if (!during) {
+      // 后台标签页 rAF 节流时弹簧最多要等约 1s 才推进，轮询等待而不是固定 sleep
+      async function fireAndWait() {
         dock.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: cx }));
         dock.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: cx }));
-        await sleep(350);
-        during = tile.style.transform || '';
+        for (let i = 0; i < 25; i++) {
+          if (tile.style.transform) return true;
+          await sleep(100);
+        }
+        return false;
       }
+      await fireAndWait();
+      if (!tile.style.transform) await fireAndWait();
+      during = tile.style.transform || '';
       dock.removeEventListener('mousemove', probeMove);
       dockProbe = { moveSeen, tipExists: !!document.querySelector('.nametip') };
       const tipEl = document.querySelector('.nametip');

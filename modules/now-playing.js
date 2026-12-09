@@ -427,6 +427,7 @@
     pfill.style.width = pct + "%";
     tcur.textContent = fmt(pos);
     tdur.textContent = fmt(dur);
+    startProgress();
   }
 
   var seeking = false;
@@ -476,11 +477,20 @@
       });
   }
 
-  /* 本地推进进度：用 rAF 而不是 setInterval，前台更平滑，后台自动暂停 */
+  /* 本地推进进度：用 rAF 按需启停；无播放/暂停时不占用每帧 */
   var progressLast = 0;
   var progressUiAt = 0;
+  var progressRaf = 0;
+  function startProgress() {
+    if (progressRaf) return;
+    if (!(data && data.playing && data.dur)) return;
+    progressLast = 0;
+    progressRaf = requestAnimationFrame(progressTick);
+  }
   function progressTick(ts) {
-    if (progressLast && data && data.playing && data.dur) {
+    progressRaf = 0;
+    if (!(data && data.playing && data.dur)) { progressLast = 0; return; }
+    if (progressLast) {
       var dt = Math.min(0.12, Math.max(0, (ts - progressLast) / 1000));
       data.pos = Math.min(data.dur, data.pos + dt);
       /* DOM 写入降到约 6fps，位置计算仍逐帧；避免每帧改 textContent 引发重排 */
@@ -493,9 +503,9 @@
       }
     }
     progressLast = ts;
-    requestAnimationFrame(progressTick);
+    progressRaf = requestAnimationFrame(progressTick);
   }
-  requestAnimationFrame(progressTick);
+  startProgress();
 
   var loopAt = 0;
   function checkLoop() {
