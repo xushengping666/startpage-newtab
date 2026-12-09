@@ -1,6 +1,5 @@
 /* 随浏览器启动：通过原生消息（Native Messaging）拉起 SPBridge，浏览器关闭时由 Chrome 结束它 */
 var nativePort = null;
-var lastPclId = null;
 var nativeErr = "";
 function pushThreads() {
   if (!nativePort) return;
@@ -164,10 +163,21 @@ function notifyDone(name, sizeText) {
   }, 1500);
 }
 
-function trackDownload(id, fallbackName, mode) {
+/* SPBridge 失败后把原 URL 重新交给浏览器下载（扩展发起的下载带 byExtensionId，不会再被接管） */
+function fallbackToBrowser(sourceUrl) {
+  if (!sourceUrl) return;
+  try {
+    chrome.downloads.download({ url: sourceUrl, conflictAction: "uniquify" }, function (dlId) {
+      if (chrome.runtime.lastError) console.warn("[下载接管] 回退浏览器下载失败:", chrome.runtime.lastError.message);
+      else console.log("[下载接管] 已回退浏览器下载:", dlId);
+    });
+  } catch (e) {}
+}
+
+function trackDownload(id, fallbackName, mode, sourceUrl) {
   mode = mode || "done";   // done=仅完成 / steps=每25% / steps10=每10%
   if (!id) return;
-  var tries = 0, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
+  var tries = 0, seenTask = false, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
   var timer = setInterval(function () {
     tries++;
     if (tries > 3600) { clearInterval(timer); return; }
@@ -175,7 +185,12 @@ function trackDownload(id, fallbackName, mode) {
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var t = (j.tasks || []).filter(function (x) { return x.id === id; })[0];
-        if (!t) { if (tries > 4) clearInterval(timer); return; }
+        if (!t) {
+          /* 任务从列表消失且从未完成：兜底交回浏览器下载 */
+          if (tries > 4) { clearInterval(timer); if (seenTask) fallbackToBrowser(sourceUrl); }
+          return;
+        }
+        seenTask = true;
 
         var name = String(t.file || fallbackName || "下载").split(/[\\/]/).pop();
         if (name.length > 46) name = name.slice(0, 43) + "…";
@@ -188,28 +203,33 @@ function trackDownload(id, fallbackName, mode) {
         }
         lastDone = done; lastTs = now;
 
-        var isDone = (t.state && String(t.state).indexOf("done") === 0) || (total > 0 && pct >= 100);
         var isErr = t.state && /失败|错误|fail|error/i.test(String(t.state));
+        var isDone = !isErr && ((t.state && String(t.state).indexOf("done") === 0) || (total > 0 && pct >= 100));
 
-        if (isDone) {
-          clearInterval(timer);
-          try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
-          notifyDone(name, fmtSize(total || done));
-          return;
-        }
-
+        /* 失败状态必须先于完成判断：部分下载后失败时 done/total 可能异常 */
         if (isErr) {
           clearInterval(timer);
+          /* 下载器中途失败时浏览器下载已被取消，这里把原 URL 重新交给浏览器，
+             避免用户无文件；由扩展发起的下载会带 byExtensionId，不会再被接管。 */
+          fallbackToBrowser(sourceUrl);
           try {
             chrome.notifications.clear("pcl-" + id);
             chrome.notifications.create("pcl-err-" + id, {
               type: "basic", iconUrl: "icon128.png",
-              title: "下载失败", message: name + "  ·  " + t.state,
+              title: "下载失败",
+              message: name + "  ·  " + t.state,
               priority: 2
             }, function () {
               setTimeout(function () { try { chrome.notifications.clear("pcl-err-" + id); } catch (e) {} }, 6000);
             });
           } catch (e) {}
+          return;
+        }
+
+        if (isDone) {
+          clearInterval(timer);
+          try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
+          notifyDone(name, fmtSize(total || done));
           return;
         }
 
@@ -234,7 +254,10 @@ function trackDownload(id, fallbackName, mode) {
           } catch (e) {}
         }
       })
-      .catch(function () { if (tries > 6) clearInterval(timer); });
+      .catch(function () {
+        /* 桥长时间不可达：已取消的浏览器下载无法自动恢复，用回退兜底 */
+        if (tries > 6) { clearInterval(timer); if (seenTask) fallbackToBrowser(sourceUrl); }
+      });
   }, 700);
 }
 
@@ -264,8 +287,7 @@ function sendToPcl(cfg, url) {
   var th = Math.max(1, Math.min(64, cfg.threads || 8));
   var dirPart = cfg.dir ? ("&dir=" + encodeURIComponent(cfg.dir)) : "";
   return fetch(base + "/add?url=" + encodeURIComponent(url) + "&threads=" + th + dirPart)
-    .then(function (r) { return r.json(); })
-    .then(function (j) { if (j && j.id) lastPclId = j.id; return j; });
+    .then(function (r) { return r.json(); });
 }
 
 function sendToQB(cfg, url) {
@@ -280,22 +302,78 @@ function sendToQB(cfg, url) {
   });
 }
 
+/* 等待 SPBridge 真正开始传输。
+   注意：任务状态会先置 downloading，再发 GET；GET 失败时仍可能短暂是 downloading，
+   因此只有 done > 0（已收到数据）才算真正开始；失败状态优先于 done 判断。 */
+function waitPclStarted(id, timeoutMs) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now();
+    function poll() {
+      fetch("http://127.0.0.1:6806/status", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var t = (j.tasks || []).filter(function (x) { return x.id === id; })[0];
+          var st = t ? String(t.state || "") : "";
+          if (t && /失败|错误|fail|error/i.test(st)) return resolve(false);
+          if (t && st.indexOf("done") === 0) return resolve(true);
+          if (t && Number(t.done) > 0) return resolve(true);
+          if (Date.now() - t0 >= timeoutMs) return resolve(false);
+          setTimeout(poll, 150);
+        })
+        .catch(function () {
+          if (Date.now() - t0 >= timeoutMs) return resolve(false);
+          setTimeout(poll, 150);
+        });
+    }
+    poll();
+  });
+}
+
 async function handleDownload(item, cfg) {
   var url = item.finalUrl || item.url || "";
   if (cfg.type === "pcl") { ensureNativeHost(); pushThreads(); pushDir(); }
   if (!url || url.indexOf("data:") === 0 || url.indexOf("blob:") === 0) return false;
   try {
-    if (cfg.type === "pcl") await sendToPcl(cfg, url);
-    else if (cfg.type === "qb") await sendToQB(cfg, url);
+    if (cfg.type === "pcl") {
+      /* 先暂停浏览器下载，避免等待接管确认期间下完；接管失败再恢复 */
+      try { chrome.downloads.pause(item.id); } catch (e) {}
+      var j = await sendToPcl(cfg, url);
+      if (!j || j.ok === false || !j.id) {
+        console.warn("[下载接管] 下载器未接受任务，保留浏览器下载:", url);
+        try { chrome.downloads.resume(item.id); } catch (e) {}
+        return false;
+      }
+      var started = await waitPclStarted(j.id, 4000);
+      if (!started) {
+        console.warn("[下载接管] SPBridge 未开始传输，保留浏览器下载:", url);
+        try { chrome.downloads.resume(item.id); } catch (e) {}
+        return false;
+      }
+      /* 兜底：若浏览器下载在暂停前已完成，删除其磁盘文件，避免与 SPBridge 两份 */
+      try {
+        chrome.downloads.search({ id: item.id }, function (items) {
+          var it = items && items[0];
+          if (it && it.state === "complete") {
+            try { chrome.downloads.removeFile(item.id, function () { void chrome.runtime.lastError; }); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+      try { chrome.downloads.cancel(item.id); } catch (e) {}
+      try { chrome.downloads.erase({ id: item.id }); } catch (e) {}
+      console.log("[下载接管] 已转发:", url);
+      var guessed = String(url).split("?")[0].split("/").pop();
+      trackDownload(j.id, guessed, cfg.notify, url);
+      return true;
+    }
+    if (cfg.type === "qb") await sendToQB(cfg, url);
     else await sendToAria2(cfg, url);
     try { chrome.downloads.cancel(item.id); } catch (e) {}
     try { chrome.downloads.erase({ id: item.id }); } catch (e) {}
     console.log("[下载接管] 已转发:", url);
-    var guessed = String(url).split("?")[0].split("/").pop();
-    trackDownload(lastPclId, guessed, cfg.notify);
     return true;
   } catch (e) {
     console.warn("[下载接管] 转发失败，保留浏览器下载:", e && e.message);
+    if (cfg.type === "pcl") { try { chrome.downloads.resume(item.id); } catch (e2) {} }
     return false;
   }
 }
