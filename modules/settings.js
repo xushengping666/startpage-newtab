@@ -110,6 +110,25 @@
     "ex-look-monet": [
       { label: "莫奈取色", controls: [{ t: "toggle", key: "monet", text: "跟随壁纸取色" }] },
       { label: "莫奈风格", controls: [{ t: "choice", key: "monetVariant", opts: [["tonal", "标准 TonalSpot"], ["vibrant", "鲜艳 Vibrant"]] }] }
+    ],
+    "ex-widget": [
+      { label: "时钟", controls: [{ t: "toggle", key: "showSeconds", text: "显示秒数" }, { t: "toggle", key: "blinkColon", text: "冒号呼吸" }, { t: "toggle", key: "showLunar", text: "农历" }] },
+      { label: "便签", controls: [{ t: "toggle", key: "showNotes", text: "显示便签" }] }
+    ],
+    "ex-dock": [
+      { label: "样式一图标大小", controls: [{ t: "range", key: "dockSize", min: 32, max: 80, suffix: "px", w: 180 }] },
+      { label: "样式二图标大小", controls: [{ t: "range", key: "dockSize2", min: 32, max: 80, suffix: "px", w: 180 }] },
+      { label: "样式三图标大小", controls: [{ t: "range", key: "dockSize3", min: 32, max: 80, suffix: "px", w: 180 }] }
+    ],
+    "ex-dock-global": [
+      { label: "全局 Dock", controls: [{ t: "toggle", key: "globalDock", text: "在任意网页启用" }, { t: "range", key: "globalDockCount", min: 4, max: 12, suffix: " 个", w: 150 }, { t: "toggle", key: "dockHandle", text: "底部把手" }] }
+    ],
+    "ex-dock-behavior": [
+      { label: "Dock 行为", controls: [{ t: "toggle", key: "ctxMenu", text: "右键菜单" }, { t: "toggle", key: "intro", text: "入场动画" }] }
+    ],
+    "ex-input": [
+      { label: "输入", controls: [{ t: "toggle", key: "prefix", text: "搜索前缀 !b !g" }, { t: "toggle", key: "hotkeys", text: "快捷键" }] },
+      { label: "性能", controls: [{ t: "toggle", key: "memSave", text: "后台释放视频内存" }] }
     ]
   };
   function controlEl(c) {
@@ -181,17 +200,10 @@
         return inp;
       })()
     ));
-    add("ex-widget", mkRow("时钟",
-      mkToggle("showSeconds", "显示秒数"),
-      mkToggle("blinkColon", "冒号呼吸"),
-      mkToggle("showLunar", "农历")
-    ));
-    add("ex-widget", mkRow("便签", mkToggle("showNotes", "显示便签")));
+    renderRows("ex-widget", ROW_SCHEMA["ex-widget"]);
 
     /* ---- Dock 与菜单 ---- */
-    add("ex-dock", mkRow("样式一图标大小", mkRange("dockSize", 32, 80, "px", 180)));
-    add("ex-dock", mkRow("样式二图标大小", mkRange("dockSize2", 32, 80, "px", 180)));
-    add("ex-dock", mkRow("样式三图标大小", mkRange("dockSize3", 32, 80, "px", 180)));
+    renderRows("ex-dock", ROW_SCHEMA["ex-dock"]);
     add("ex-dock", mkRow("图标上限", mkRange("dockLimit", 4, 24, " 个"),
       btn("全部显示", function () { S.dockLimit = 24; persist(); syncers.forEach(function (f) { try { f(); } catch (e) {} }); applyOverflow(); })));
     add("ex-dock", mkRow("首位菜单", mkToggle("dockMenu", "显示菜单按钮"),
@@ -219,11 +231,7 @@
       wrap.appendChild(tip); wrap.appendChild(ta);
       add("ex-dock", wrap);
     })();
-    add("ex-dock", mkRow("全局 Dock",
-      mkToggle("globalDock", "在任意网页启用"),
-      mkRange("globalDockCount", 4, 12, " 个", 150),
-      mkToggle("dockHandle", "底部把手")
-    ));
+    renderRows("ex-dock", ROW_SCHEMA["ex-dock-global"]);
     add("ex-dock", mkRow("快捷键",
       (function () {
         var b = document.createElement("button");
@@ -232,23 +240,14 @@
         return b;
       })()
     ));
-    add("ex-dock", mkRow("Dock 行为",
-      mkToggle("ctxMenu", "右键菜单"),
-      mkToggle("intro", "入场动画")
-    ));
+    renderRows("ex-dock", ROW_SCHEMA["ex-dock-behavior"]);
 
     /* ---- 交互 ---- */
     add("ex-input", mkRow("布局",
       mkToggle("freeLayout", "自由拖动组件"),
       btn("重置位置", function () { S.layout = {}; persist(); applyLayout(); SP.toast("位置已重置"); })
     ));
-    add("ex-input", mkRow("输入",
-      mkToggle("prefix", "搜索前缀 !b !g"),
-      mkToggle("hotkeys", "快捷键")
-    ));
-    add("ex-input", mkRow("性能",
-      mkToggle("memSave", "后台释放视频内存")
-    ));
+    renderRows("ex-input", ROW_SCHEMA["ex-input"]);
 
     /* ---- 下载接管 ---- */
   function sendBg(msg, cb) {
