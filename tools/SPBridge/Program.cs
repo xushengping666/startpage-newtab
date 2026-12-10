@@ -1493,10 +1493,16 @@ namespace SPBridge
 
         static TaskInfo Start(string url, string dir, string name, int threads)
         {
-            var info = new TaskInfo { Url = url };
-            Tasks[info.Id] = info;
-            _ = Task.Run(async () => await Download(info, url, dir, name, threads));
-            return info;
+            lock (StartLock)
+            {
+                /* 同一 URL 已有活动任务：幂等返回，避免重复下载同一文件 */
+                var active = Tasks.Values.FirstOrDefault(t => t.Url == url && !IsFinished(t));
+                if (active != null) return active;
+                var info = new TaskInfo { Url = url };
+                Tasks[info.Id] = info;
+                _ = Task.Run(async () => await Download(info, url, dir, name, threads));
+                return info;
+            }
         }
 
         static string CleanName(string s)
@@ -1508,8 +1514,88 @@ namespace SPBridge
             return s;
         }
 
+        class PartMeta
+        {
+            public string Url { get; set; } = "";
+            public long Size { get; set; }
+            public string ETag { get; set; } = "";
+            public string LastModified { get; set; } = "";
+            public string Mode { get; set; } = "single";
+            public List<long[]> Ranges { get; set; } = new();
+            public List<int> Completed { get; set; } = new();
+        }
+
+        static readonly ConcurrentDictionary<string, string> ActiveFiles = new(StringComparer.OrdinalIgnoreCase);
+        static readonly object StartLock = new();
+
+        static string PartPath(string finalPath) { return finalPath + ".spbridge.part"; }
+
+        static PartMeta? ReadMeta(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return null;
+                return JsonSerializer.Deserialize<PartMeta>(File.ReadAllText(path));
+            }
+            catch { return null; }
+        }
+
+        static void WriteMeta(string path, PartMeta meta)
+        {
+            try
+            {
+                var tmp = path + ".tmp";
+                File.WriteAllText(tmp, JsonSerializer.Serialize(meta));
+                File.Move(tmp, path, true);
+            }
+            catch { }
+        }
+
+        static void DeletePart(string part, string meta)
+        {
+            try { if (File.Exists(part)) File.Delete(part); } catch { }
+            try { if (File.Exists(meta)) File.Delete(meta); } catch { }
+        }
+
+        /* 续传一致性：大小必须一致；优先强 ETag，其次 Last-Modified；都没有则不续传 */
+        static bool MetaMatches(PartMeta? m, long size, string etag, string lastMod)
+        {
+            if (m == null) return false;
+            if (m.Size > 0 && size > 0 && m.Size != size) return false;
+            if (!string.IsNullOrEmpty(etag)) return string.Equals(m.ETag, etag, StringComparison.Ordinal);
+            if (!string.IsNullOrEmpty(lastMod)) return string.Equals(m.LastModified, lastMod, StringComparison.Ordinal);
+            return false;
+        }
+
+        /* ranges 必须是 [0..total-1] 的连续、无重叠分段 */
+        static bool ValidRanges(List<long[]> ranges, long total)
+        {
+            if (ranges == null || ranges.Count == 0) return false;
+            long expect = 0;
+            foreach (var r in ranges)
+            {
+                if (r == null || r.Length != 2) return false;
+                if (r[0] != expect || r[1] < r[0]) return false;
+                expect = r[1] + 1;
+            }
+            return expect == total;
+        }
+
+        /* 206 响应的 validator 必须与 meta 一致（服务器忽略 If-Range 时仍能发现内容变化） */
+        static bool ResponseValidatorMatches(HttpResponseMessage r, PartMeta meta)
+        {
+            var et = r.Headers.ETag;
+            if (et != null && !et.IsWeak && !string.IsNullOrEmpty(meta.ETag))
+                return string.Equals(et.Tag, meta.ETag, StringComparison.Ordinal);
+            var lm = r.Content.Headers.LastModified?.ToString("R");
+            if (!string.IsNullOrEmpty(lm) && !string.IsNullOrEmpty(meta.LastModified))
+                return string.Equals(lm, meta.LastModified, StringComparison.Ordinal);
+            return true;
+        }
+
         static async Task Download(TaskInfo info, string url, string dir, string name, int threads)
         {
+            string? registeredPath = null;
             try
             {
                 Directory.CreateDirectory(dir);
@@ -1520,11 +1606,14 @@ namespace SPBridge
 
                 long total = -1;
                 bool ranges = false;
+                string etag = "", lastMod = "";
 
                 if (resp != null && resp.IsSuccessStatusCode)
                 {
                     total = resp.Content.Headers.ContentLength ?? -1;
                     ranges = resp.Headers.AcceptRanges.Contains("bytes");
+                    if (resp.Headers.ETag != null && !resp.Headers.ETag.IsWeak) etag = resp.Headers.ETag.Tag;
+                    lastMod = resp.Content.Headers.LastModified?.ToString("R") ?? "";
                 }
                 else
                 {
@@ -1535,6 +1624,8 @@ namespace SPBridge
                         probe.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                         probe.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 0);
                         using var pr = await Http.SendAsync(probe, HttpCompletionOption.ResponseHeadersRead);
+                        if (pr.Headers.ETag != null && !pr.Headers.ETag.IsWeak) etag = pr.Headers.ETag.Tag;
+                        lastMod = pr.Content.Headers.LastModified?.ToString("R") ?? "";
                         if (pr.StatusCode == System.Net.HttpStatusCode.PartialContent)
                         {
                             ranges = true;
@@ -1566,29 +1657,35 @@ namespace SPBridge
                 info.Total = total;
                 info.State = "downloading";
 
+                /* 同一最终文件同一时刻只允许一个任务使用 part/meta */
+                var fullPath = Path.GetFullPath(info.File);
+                if (!ActiveFiles.TryAdd(fullPath, info.Id))
+                {
+                    info.State = "失败: 同名文件正在下载";
+                    return;
+                }
+                registeredPath = fullPath;
+
                 if (ranges && total > 1024 * 1024)
                 {
-                    await ParallelRanges(info, url, total, threads);
+                    await ParallelRanges(info, url, total, threads, etag, lastMod);
                 }
                 else
                 {
-                    await SingleStream(info, url, total);
+                    await SingleStream(info, url, total, etag, lastMod);
                 }
 
-                /* 完整性兜底：写盘后文件长度必须与声明大小一致（仅当已知大小） */
-                try
-                {
-                    var fi = new FileInfo(info.File);
-                    if (info.Total > 0 && fi.Exists && fi.Length != info.Total)
-                        throw new Exception($"文件不完整：{fi.Length}/{info.Total} 字节");
-                }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                {
-                    Console.WriteLine("[校验] 兜底长度检查跳过: " + ex.Message);
-                }
+                /* 完成校验：part 长度必须与声明大小一致，然后原子改名 */
+                var partPath = PartPath(info.File);
+                var partInfo = new FileInfo(partPath);
+                if (!partInfo.Exists) throw new Exception("下载文件不存在");
+                if (info.Total > 0 && partInfo.Length != info.Total)
+                    throw new Exception($"文件不完整：{partInfo.Length}/{info.Total} 字节");
 
                 /* SHA-256：失败不阻断下载，保持 done，哈希留空 */
-                info.Sha256 = TrySha256(info.File);
+                info.Sha256 = TrySha256(partPath);
+                File.Move(partPath, info.File, true);
+                try { File.Delete(partPath + ".meta"); } catch { }
                 info.State = "done";
                 Console.WriteLine($"[完成] {fileName}  {info.Done / 1024.0 / 1024.0:F1} MB  ({info.Threads} 线程)" + (string.IsNullOrEmpty(info.Sha256) ? "" : "  SHA256 " + info.Sha256[..12]));
             }
@@ -1599,37 +1696,115 @@ namespace SPBridge
             }
             finally
             {
+                if (registeredPath != null) ActiveFiles.TryRemove(registeredPath, out _);
                 info.FinishedAt = DateTime.UtcNow;
             }
         }
 
-        static async Task SingleStream(TaskInfo info, string url, long expectedTotal)
+        static async Task SingleStream(TaskInfo info, string url, long expectedTotal, string etag, string lastMod)
         {
             info.Threads = 1;
-            using (var fs = new FileStream(info.File, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, true))
+            string partPath = PartPath(info.File);
+            string metaPath = partPath + ".meta";
+            long have = 0;
+            try { if (File.Exists(partPath)) have = new FileInfo(partPath).Length; } catch { have = 0; }
+            var meta = ReadMeta(metaPath);
+            /* 只有单流模式且 validator 一致才续传；part 完整（have==expectedTotal）也走快速路径 */
+            bool canResume = have > 0 && expectedTotal > 0 && have <= expectedTotal
+                             && meta != null && meta.Mode == "single"
+                             && MetaMatches(meta, expectedTotal, etag, lastMod);
+            if (have > 0 && !canResume)
             {
-                using var req = new HttpRequestMessage(HttpMethod.Get, url);
-                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
-                using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
-                r.EnsureSuccessStatusCode();
-                /* GET 自身声明的长度优先；没有时才用 HEAD 得到的 total */
+                /* 无 validator 或大小不一致：不信任旧临时文件 */
+                DeletePart(partPath, metaPath);
+                have = 0;
+            }
+            if (canResume)
+            {
+                info.Done = have;
+            }
+            else
+            {
+                WriteMeta(metaPath, new PartMeta { Url = url, Size = expectedTotal, ETag = etag, LastModified = lastMod, Mode = "single" });
+            }
+
+            if (expectedTotal > 0 && have == expectedTotal)
+            {
+                /* 上次已下完但未改名：直接进入校验/改名 */
+                info.Done = have;
+                return;
+            }
+
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+            if (canResume)
+            {
+                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
+                if (!string.IsNullOrEmpty(etag)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(etag);
+                else if (!string.IsNullOrEmpty(lastMod)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(DateTimeOffset.Parse(lastMod));
+            }
+            using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+            bool append = canResume && r.StatusCode == System.Net.HttpStatusCode.PartialContent;
+            if (append)
+            {
+                var cr = r.Content.Headers.ContentRange;
+                if (cr == null || cr.From != have || (expectedTotal > 0 && cr.Length != expectedTotal))
+                {
+                    DeletePart(partPath, metaPath);
+                    throw new Exception("续传范围不一致，已重置临时文件");
+                }
+                if (!ResponseValidatorMatches(r, meta!))
+                {
+                    DeletePart(partPath, metaPath);
+                    throw new Exception("续传响应校验不一致，已重置临时文件");
+                }
+                info.Total = expectedTotal;
+            }
+            else if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
+            {
+                /* 未请求 Range 却收到 206：必须确认覆盖完整文件 */
                 var getLen = r.Content.Headers.ContentLength ?? -1;
                 var expect = getLen > 0 ? getLen : expectedTotal;
-                if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
-                {
-                    /* 无 Range 请求却收到 206：必须确认分片覆盖完整文件，否则可能短内容被当完整 */
-                    var scr = r.Content.Headers.ContentRange;
-                    if (expect <= 0 || scr == null || scr.From != 0 || scr.To != expect - 1 || scr.Length != expect)
-                        throw new Exception("单流收到不完整的 206 分片，已中止");
-                }
-                if (expect > 0) info.Total = expect;
+                var scr = r.Content.Headers.ContentRange;
+                if (expect <= 0 || scr == null || scr.From != 0 || scr.To != expect - 1 || scr.Length != expect)
+                    throw new Exception("单流收到不完整的 206 分片，已中止");
+                have = 0;
+                info.Done = 0;
+                info.Total = expect;
+            }
+            else
+            {
+                r.EnsureSuccessStatusCode();
+                have = 0;
+                info.Done = 0;
+                var getLen = r.Content.Headers.ContentLength ?? -1;
+                if (getLen > 0) info.Total = getLen;
+                else if (expectedTotal > 0) info.Total = expectedTotal;
+                /* 200 回退：用 GET 的 validator 更新 meta，避免旧 validator 污染后续续传 */
+                var newEtag = (r.Headers.ETag != null && !r.Headers.ETag.IsWeak) ? r.Headers.ETag.Tag : etag;
+                var newLm = r.Content.Headers.LastModified?.ToString("R") ?? lastMod;
+                WriteMeta(metaPath, new PartMeta { Url = url, Size = info.Total, ETag = newEtag, LastModified = newLm, Mode = "single" });
+            }
+
+            using (var fs = new FileStream(partPath, append ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.ReadWrite, 1 << 20, true))
+            {
                 using var s = await r.Content.ReadAsStreamAsync();
                 var buf = new byte[1 << 20];
+                long remaining = info.Total > 0 ? info.Total - (append ? have : 0) : long.MaxValue;
                 int n;
-                while ((n = await s.ReadAsync(buf)) > 0) { await fs.WriteAsync(buf.AsMemory(0, n)); info.Done += n; }
+                while ((n = await s.ReadAsync(buf)) > 0)
+                {
+                    if (n > remaining) throw new Exception("响应字节数超过预期，已中止");
+                    await fs.WriteAsync(buf.AsMemory(0, n));
+                    remaining -= n;
+                    info.Done += n;
+                }
+                await fs.FlushAsync();
             }
-            if (info.Total > 0 && info.Done != info.Total)
-                throw new Exception($"文件不完整：{info.Done}/{info.Total} 字节");
+
+            var len = new FileInfo(partPath).Length;
+            if (info.Total > 0 && len != info.Total)
+                throw new Exception($"文件不完整：{len}/{info.Total} 字节");
         }
 
         static string TrySha256(string path)
@@ -1647,50 +1822,97 @@ namespace SPBridge
             }
         }
 
-        static async Task ParallelRanges(TaskInfo info, string url, long total, int threads)
+        static async Task ParallelRanges(TaskInfo info, string url, long total, int threads, string etag, string lastMod)
         {
             threads = Math.Clamp(threads, 1, 64);
-            if (threads == 1) { await SingleStream(info, url, total); return; }
-            var partSize = total / threads;
-            var ranges = new List<(long Start, long End)>();
-            for (int i = 0; i < threads; i++)
+            if (threads == 1) { await SingleStream(info, url, total, etag, lastMod); return; }
+            string partPath = PartPath(info.File);
+            string metaPath = partPath + ".meta";
+            var meta = ReadMeta(metaPath);
+            /* 续传前提：part 存在且长度==total（并行首次预分配后的不变量），meta 分段连续、validator 一致 */
+            bool resume = meta != null && meta.Mode == "multi" && MetaMatches(meta, total, etag, lastMod)
+                          && File.Exists(partPath) && new FileInfo(partPath).Length == total
+                          && ValidRanges(meta.Ranges, total);
+            if (!resume)
             {
-                long start = i * partSize;
-                long end = (i == threads - 1) ? total - 1 : (start + partSize - 1);
-                ranges.Add((start, end));
+                DeletePart(partPath, metaPath);
+                meta = new PartMeta { Url = url, Size = total, ETag = etag, LastModified = lastMod, Mode = "multi" };
+                var partSize = total / threads;
+                for (int i = 0; i < threads; i++)
+                {
+                    long start = i * partSize;
+                    long end = (i == threads - 1) ? total - 1 : (start + partSize - 1);
+                    meta.Ranges.Add(new[] { start, end });
+                }
+                WriteMeta(metaPath, meta);
             }
-            info.Threads = threads;
-            var parts = new byte[ranges.Count][];
-            await Parallel.ForEachAsync(Enumerable.Range(0, ranges.Count), new ParallelOptions { MaxDegreeOfParallelism = threads }, async (idx, ct) =>
+            if (meta.Completed == null) meta.Completed = new List<int>();
+            var ranges = meta.Ranges;
+            var doneSet = new HashSet<int>(meta.Completed);
+            var pending = new List<int>();
+            for (int i = 0; i < ranges.Count; i++) if (!doneSet.Contains(i)) pending.Add(i);
+            info.Threads = Math.Max(1, Math.Min(threads, pending.Count));
+            info.Done = 0;
+            for (int i = 0; i < ranges.Count; i++)
+                if (doneSet.Contains(i)) info.Done += ranges[i][1] - ranges[i][0] + 1;
+
+            using (var fs = new FileStream(partPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
             {
+                if (!resume || fs.Length != total) fs.SetLength(total);
+            }
+
+            if (pending.Count == 0) return;   /* 全部已下完：直接进入校验/改名 */
+
+            var metaLock = new object();
+            await Parallel.ForEachAsync(pending, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, threads) }, async (idx, ct) =>
+            {
+                long start = ranges[idx][0], end = ranges[idx][1];
+                long want = end - start + 1;
                 using var req = new HttpRequestMessage(HttpMethod.Get, url);
-                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(ranges[idx].Start, ranges[idx].End);
+                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, end);
                 req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                if (!string.IsNullOrEmpty(etag)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(etag);
+                else if (!string.IsNullOrEmpty(lastMod)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(DateTimeOffset.Parse(lastMod));
                 using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
                 if (r.StatusCode != System.Net.HttpStatusCode.PartialContent)
                     throw new Exception("服务器未返回 206（不支持 Range），已中止");
                 var cr = r.Content.Headers.ContentRange;
-                if (cr == null || cr.From != ranges[idx].Start || cr.To != ranges[idx].End || cr.Length != total)
+                if (cr == null || cr.From != start || cr.To != end || cr.Length != total)
                     throw new Exception("分片 Content-Range 与请求不一致，已中止");
-                using var ms = new MemoryStream();
+                if (!ResponseValidatorMatches(r, meta))
+                    throw new Exception("分片响应校验不一致，已中止");
                 using var s = await r.Content.ReadAsStreamAsync(ct);
-                var buf = new byte[1 << 20];
-                int n;
-                long got = 0;
-                while ((n = await s.ReadAsync(buf, ct)) > 0)
+                using (var partFs = new FileStream(partPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
                 {
-                    await ms.WriteAsync(buf.AsMemory(0, n), ct);
-                    Interlocked.Add(ref info.Done, n);
-                    got += n;
+                    partFs.Position = start;
+                    var buf = new byte[1 << 20];
+                    long written = 0;
+                    int n;
+                    while ((n = await s.ReadAsync(buf, ct)) > 0)
+                    {
+                        if (written + n > want) throw new Exception("分片响应超过边界，已中止");
+                        await partFs.WriteAsync(buf.AsMemory(0, n), ct);
+                        written += n;
+                        Interlocked.Add(ref info.Done, n);
+                    }
+                    if (written != want) throw new Exception($"分片不完整：{written}/{want} 字节");
+                    await partFs.FlushAsync(ct);
                 }
-                var want = ranges[idx].End - ranges[idx].Start + 1;
-                if (got != want)
-                    throw new Exception($"分片不完整：{got}/{want} 字节");
-                parts[idx] = ms.ToArray();
+                /* 分片句柄关闭并刷盘后，才记录完成，避免崩溃后留下“已标记但有洞”的分片 */
+                lock (metaLock)
+                {
+                    if (!meta.Completed.Contains(idx)) meta.Completed.Add(idx);
+                    WriteMeta(metaPath, meta);
+                }
             });
 
-            using var fs = new FileStream(info.File, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, false);
-            foreach (var p in parts) await fs.WriteAsync(p);
+            var m2 = ReadMeta(metaPath);
+            if (m2 == null) throw new Exception("任务元数据丢失，已中止");
+            var done2 = new HashSet<int>(m2.Completed ?? new List<int>());
+            for (int i = 0; i < m2.Ranges.Count; i++)
+                if (!done2.Contains(i)) throw new Exception("分片未全部完成");
+            var len = new FileInfo(partPath).Length;
+            if (len != total) throw new Exception($"文件不完整：{len}/{total} 字节");
         }
     }
 }

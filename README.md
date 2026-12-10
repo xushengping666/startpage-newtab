@@ -10,7 +10,7 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 
 支持 Edge / Chrome（Manifest V3，版本 ≥ 88）。
 
-> **当前版本：2.43.153 / build 965**
+> **当前版本：2.43.154 / build 966**
 >
 > 架构与模块边界：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 > AI 修改指南：[docs/AI-DEV.md](docs/AI-DEV.md) ·

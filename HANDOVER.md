@@ -13,7 +13,7 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.153 / build 965`
+- 版本：`2.43.154 / build 966`
 - 当前 HEAD：`47583c9`（2.43.70 为 `57ece14`）
 - GitHub 最新 Release：`v2.43.153`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
@@ -100,6 +100,7 @@
 - 2.43.151：GitHub Release 下载自动比对官方 sha256 digest；无法获取时回退显示实际哈希
 - 2.43.152：非 GitHub 下载自动探测同目录 .sha256/SHA256SUMS/SHASUMS256.txt 并比对
 - 2.43.153：aria2/qB RPC 失败不取消浏览器下载；qB 仅接管 .torrent 链接
+- 2.43.154：SPBridge 按偏移写盘 + `.spbridge.part` 断点续传；失败不残留最终文件、不截断旧文件
 - 回归缺口已补：`debug/probe-storage-paths.js` 覆盖图片/视频 IDB 成功路径、启动静帧与 ARGB 缓存写入
 
 ## 3. 关键架构
