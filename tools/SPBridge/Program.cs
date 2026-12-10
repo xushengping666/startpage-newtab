@@ -640,6 +640,7 @@ namespace SPBridge
 
             var listener = new HttpListener();
             listener.Prefixes.Add("http://127.0.0.1:" + port + "/");
+            CleanupStaleParts(DefaultDir);
             try { listener.Start(); }
             catch (Exception ex) { Console.WriteLine("端口占用或无法监听: " + ex.Message); return 1; }
 
@@ -1514,6 +1515,36 @@ namespace SPBridge
             return s;
         }
 
+        const int StalePartDays = 7;
+        static readonly DateTime BootTimeUtc = DateTime.UtcNow - TimeSpan.FromMilliseconds(Environment.TickCount64);
+        static readonly ConcurrentDictionary<string, byte> CleanedDirs = new(StringComparer.OrdinalIgnoreCase);
+
+        /* 清理过期临时文件（.spbridge.part 专属后缀），每进程每目录只扫一次。
+           该后缀为 SPBridge 保留；7 天未修改的 part/meta/tmp 会被删除。 */
+        static void CleanupStaleParts(string dir)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) return;
+                var full = Path.GetFullPath(dir);
+                if (!CleanedDirs.TryAdd(full, 0)) return;
+                var cutoff = DateTime.UtcNow.AddDays(-StalePartDays);
+                foreach (var f in Directory.EnumerateFiles(full, "*.spbridge.part*"))
+                {
+                    try
+                    {
+                        if (new FileInfo(f).LastWriteTimeUtc < cutoff)
+                        {
+                            File.Delete(f);
+                            Console.WriteLine("[清理] 过期临时文件: " + f);
+                        }
+                    }
+                    catch (Exception ex) { Console.WriteLine("[清理] 跳过: " + f + " → " + ex.Message); }
+                }
+            }
+            catch (Exception ex) { Console.WriteLine("[清理] 目录扫描失败: " + ex.Message); }
+        }
+
         class PartMeta
         {
             public string Url { get; set; } = "";
@@ -1542,19 +1573,24 @@ namespace SPBridge
 
         static void WriteMeta(string path, PartMeta meta)
         {
+            var tmp = path + ".tmp";
             try
             {
-                var tmp = path + ".tmp";
                 File.WriteAllText(tmp, JsonSerializer.Serialize(meta));
                 File.Move(tmp, path, true);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Console.WriteLine("[续传] 写入 meta 失败: " + ex.Message);
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            }
         }
 
         static void DeletePart(string part, string meta)
         {
-            try { if (File.Exists(part)) File.Delete(part); } catch { }
-            try { if (File.Exists(meta)) File.Delete(meta); } catch { }
+            try { if (File.Exists(part)) File.Delete(part); } catch (Exception ex) { Console.WriteLine("[续传] 删除 part 失败: " + ex.Message); }
+            try { if (File.Exists(meta)) File.Delete(meta); } catch (Exception ex) { Console.WriteLine("[续传] 删除 meta 失败: " + ex.Message); }
+            try { if (File.Exists(meta + ".tmp")) File.Delete(meta + ".tmp"); } catch { }
         }
 
         /* 续传一致性：大小必须一致；优先强 ETag，其次 Last-Modified；都没有则不续传 */
@@ -1599,6 +1635,7 @@ namespace SPBridge
             try
             {
                 Directory.CreateDirectory(dir);
+                CleanupStaleParts(dir);
                 using var head = new HttpRequestMessage(HttpMethod.Head, url);
                 head.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                 HttpResponseMessage? resp = null;
@@ -1656,6 +1693,7 @@ namespace SPBridge
                 info.File = Path.Combine(dir, fileName);
                 info.Total = total;
                 info.State = "downloading";
+                try { resp?.Dispose(); } catch { }
 
                 /* 同一最终文件同一时刻只允许一个任务使用 part/meta */
                 var fullPath = Path.GetFullPath(info.File);
@@ -1685,7 +1723,7 @@ namespace SPBridge
                 /* SHA-256：失败不阻断下载，保持 done，哈希留空 */
                 info.Sha256 = TrySha256(partPath);
                 File.Move(partPath, info.File, true);
-                try { File.Delete(partPath + ".meta"); } catch { }
+                DeletePart(partPath, partPath + ".meta");
                 info.State = "done";
                 Console.WriteLine($"[完成] {fileName}  {info.Done / 1024.0 / 1024.0:F1} MB  ({info.Threads} 线程)" + (string.IsNullOrEmpty(info.Sha256) ? "" : "  SHA256 " + info.Sha256[..12]));
             }
@@ -1709,8 +1747,9 @@ namespace SPBridge
             long have = 0;
             try { if (File.Exists(partPath)) have = new FileInfo(partPath).Length; } catch { have = 0; }
             var meta = ReadMeta(metaPath);
-            /* 只有单流模式且 validator 一致才续传；part 完整（have==expectedTotal）也走快速路径 */
+            /* 只有单流模式、validator 一致、且 part 是本次开机内写入的才续传（断电后不信任尾部数据） */
             bool canResume = have > 0 && expectedTotal > 0 && have <= expectedTotal
+                             && File.GetLastWriteTimeUtc(partPath) >= BootTimeUtc
                              && meta != null && meta.Mode == "single"
                              && MetaMatches(meta, expectedTotal, etag, lastMod);
             if (have > 0 && !canResume)
@@ -1800,6 +1839,7 @@ namespace SPBridge
                     info.Done += n;
                 }
                 await fs.FlushAsync();
+                fs.Flush(true);
             }
 
             var len = new FileInfo(partPath).Length;
@@ -1897,6 +1937,7 @@ namespace SPBridge
                     }
                     if (written != want) throw new Exception($"分片不完整：{written}/{want} 字节");
                     await partFs.FlushAsync(ct);
+                    partFs.Flush(true);
                 }
                 /* 分片句柄关闭并刷盘后，才记录完成，避免崩溃后留下“已标记但有洞”的分片 */
                 lock (metaLock)
