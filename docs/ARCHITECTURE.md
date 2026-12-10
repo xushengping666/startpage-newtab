@@ -332,7 +332,7 @@ weId : fileSize : hash(排序后的 weProps)
 | 可执行文件 | `host/SPBridge.exe` |
 | 原生消息 ID | `com.spbridge.bridge`（旧 ID 回退 `com.pclbridge.bridge`） |
 | HTTP | `http://127.0.0.1:6806` |
-| 默认目录 | `%USERPROFILE%\Downloads\PCL扩展下载` |
+| 默认目录 | `%USERPROFILE%\Downloads\StartPage下载`（旧 `PCL扩展下载` 首次启动自动迁移） |
 
 主要接口：
 

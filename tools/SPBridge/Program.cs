@@ -165,14 +165,45 @@ namespace SPBridge
         static string _dirOverride = "";
         static bool _lastOpened = false;
 
+        static readonly object DirLock = new();
+        static string _resolvedDefault = null;
+
         static string DefaultDir
         {
             get
             {
                 if (!string.IsNullOrWhiteSpace(_dirOverride)) return _dirOverride;
-                var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "PCL扩展下载");
-                try { Directory.CreateDirectory(d); } catch { }
-                return d;
+                lock (DirLock) return _resolvedDefault ??= ResolveDefaultDirOnce();
+            }
+        }
+
+        /* 默认目录解析/旧目录迁移只在进程内执行一次；迁移失败则继续用旧目录，下次启动再试 */
+        static string ResolveDefaultDirOnce()
+        {
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var oldDir = Path.Combine(home, "Downloads", "PCL扩展下载");
+            var newDir = Path.Combine(home, "Downloads", "StartPage下载");
+            try
+            {
+                if (!Directory.Exists(newDir) && Directory.Exists(oldDir))
+                {
+                    try { Directory.Move(oldDir, newDir); }
+                    catch
+                    {
+                        // 另一实例可能已完成迁移
+                        if (Directory.Exists(newDir)) return newDir;
+                        // 迁移失败：继续用旧目录，且不要创建空的新目录（否则下次不再迁移）
+                        return oldDir;
+                    }
+                }
+                if (Directory.Exists(newDir)) return newDir;
+                try { Directory.CreateDirectory(newDir); } catch { }
+                return newDir;
+            }
+            catch
+            {
+                try { if (Directory.Exists(oldDir)) return oldDir; } catch { }
+                return newDir;
             }
         }
 

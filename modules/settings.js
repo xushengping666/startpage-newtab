@@ -408,7 +408,7 @@
     var inp = document.createElement("input");
     inp.type = "text"; inp.className = "txt"; inp.style.width = "250px";
     inp.value = S.dlDir || "";
-    inp.placeholder = "留空 = 下载\\PCL扩展下载";
+    inp.placeholder = "留空 = 下载\\StartPage下载";
     inp.addEventListener("change", function () {
       S.dlDir = inp.value.trim(); persist();
       SP.toast(S.dlDir ? ("保存到：" + S.dlDir) : "已恢复默认目录");
