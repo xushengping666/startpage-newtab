@@ -587,7 +587,6 @@ html.ui-test body .panel button.mode-card {
   outline: none !important;
 }
 html.ui-test body .panel button.mode-card.on {
-  outline: 2px solid var(--monet-primary) !important;
   outline-offset: 2px;
   border-radius: 14px !important;
 }

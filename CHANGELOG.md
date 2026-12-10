@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.43.157 / build 969
+
+- 阶段 5 第一批：删除样式三选中描边的 `outline: 2px solid var(--monet-primary) !important`。该声明被 `ui-final.css` 的 `#pnlMain .mode-card.on { outline: none !important }` 以更高（ID）特异性完全覆盖，属跨选择器死声明。
+- 其余 6 条 `outline` 相关 `!important`（播放器按钮 focus-visible、Dock hover、设置卡片等）保留：删除会让键盘聚焦/悬停时出现浏览器默认描边，属行为变化。
+- `!important` 基线 1627 → 1626，`tools/css-budget.json` 同步。
+- 验证：三样式 × 深浅的选中态计算样式快照零差异（移除该条后 outline 仍为 none）。
+
 ## 2.43.156 / build 968
 
 - SPBridge 默认下载目录改为 `%USERPROFILE%\Downloads\StartPage下载`。
