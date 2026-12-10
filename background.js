@@ -494,7 +494,15 @@ function sendToAria2(cfg, url) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  }).then(function (r) { return r.json(); });
+  }).then(function (r) {
+    if (!r.ok) throw new Error("aria2 HTTP " + r.status);
+    return r.json();
+  }).then(function (j) {
+    /* 成功必须返回 GID；error 或空 result 都视为未接受任务 */
+    if (!j || j.error || typeof j.result !== "string" || !j.result)
+      throw new Error((j && j.error && j.error.message) || "aria2 未返回任务 ID");
+    return j;
+  });
 }
 
 function sendToPcl(cfg, url) {
@@ -505,15 +513,29 @@ function sendToPcl(cfg, url) {
     .then(function (r) { return r.json(); });
 }
 
+/* qBittorrent 两代 API：≤5.1 成功为 "Ok."、失败为 200 + "Fails."；≥5.2 成功为 204/JSON、失败为非 2xx。
+   只拒绝明确的 "Fails."，其余 2xx 视为成功。 */
+function qbRejected(text) {
+  return String(text || "").trim().toLowerCase() === "fails.";
+}
 function sendToQB(cfg, url) {
   return fetch(cfg.endpoint + "/api/v2/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "username=admin&password=" + encodeURIComponent(cfg.token || ""),
-  }).then(function () {
+  }).then(function (r) {
+    if (!r.ok) throw new Error("qBittorrent 登录 HTTP " + r.status);
+    return r.text();
+  }).then(function (t) {
+    if (qbRejected(t)) throw new Error("qBittorrent 登录失败");
     var fd = new FormData();
     fd.append("urls", url);
     return fetch(cfg.endpoint + "/api/v2/torrents/add", { method: "POST", body: fd });
+  }).then(function (r2) {
+    if (!r2.ok) throw new Error("qBittorrent 添加 HTTP " + r2.status);
+    return r2.text();
+  }).then(function (t2) {
+    if (qbRejected(t2)) throw new Error("qBittorrent 拒绝任务");
   });
 }
 
@@ -536,8 +558,15 @@ async function handleDownload(item, cfg) {
       trackDownload(j.id, guessed, cfg.notify, url, item.url || "");
       return true;
     }
-    if (cfg.type === "qb") await sendToQB(cfg, url);
-    else await sendToAria2(cfg, url);
+    if (cfg.type === "qb") {
+      /* qB 对普通 http(s) 链接会“同步接受、异步失败”，无法跟踪；只接管种子链接 */
+      var isTorrent = /\.torrent(?:[?#]|$)/i.test(url) || /\.torrent(?:[?#]|$)/i.test(item.url || "");
+      if (!isTorrent) {
+        console.log("[下载接管] qBittorrent 仅接管 .torrent 链接，保留浏览器下载:", url);
+        return false;
+      }
+      await sendToQB(cfg, url);
+    } else await sendToAria2(cfg, url);
     try { chrome.downloads.cancel(item.id); } catch (e) {}
     try { chrome.downloads.erase({ id: item.id }); } catch (e) {}
     console.log("[下载接管] 已转发:", url);

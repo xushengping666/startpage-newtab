@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.153 / build 965
+
+- aria2 / qBittorrent 分支不再在 RPC 失败时取消浏览器下载：
+  - aria2 校验 HTTP 状态、`error` 字段与 GID（`result` 必须为非空字符串）；
+  - qBittorrent 兼容两代 API：≤5.1 的 `Ok.`/`Fails.` 与 ≥5.2 的 204/JSON，只拒绝明确的 `Fails.`，登录失败后不再调用添加接口，添加接口也校验响应体。
+- qBittorrent 只接管 `.torrent` 链接：qB 对普通 http(s) 链接会“同步接受、异步失败”，无法跟踪，普通文件保留浏览器下载。
+- 验证：18 项 RPC 与 handleDownload 测试（两代 qB、aria2 各失败分支、失败不调用 cancel/erase、成功各调用一次）。
+
 ## 2.43.152 / build 964
 
 - 非 GitHub 下载完成后自动探测同目录哈希文件：`<文件>.sha256`、`SHA256SUMS`、`SHASUMS256.txt`（并行请求，总超时 5 秒，响应上限 1MB）。

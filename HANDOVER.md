@@ -13,9 +13,9 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.138 / build 950`
-- 当前 HEAD：`3c070ff`（2.43.70 为 `57ece14`）
-- GitHub 最新 Release：`v2.43.138`
+- 版本：`2.43.153 / build 965`
+- 当前 HEAD：本次 release commit（2.43.70 为 `57ece14`）
+- GitHub 最新 Release：`v2.43.138`（2.43.139–153 尚未发布）
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
 - 不要恢复 2.43.62 的“中图按窗口放大”改动；当前 WE 启动帧沿用 2.43.61 逻辑
@@ -99,6 +99,7 @@
 - 2.43.150：修复 choice 类设置不触发 onChange（下载类型接口地址、WE 质量等不应用）
 - 2.43.151：GitHub Release 下载自动比对官方 sha256 digest；无法获取时回退显示实际哈希
 - 2.43.152：非 GitHub 下载自动探测同目录 .sha256/SHA256SUMS/SHASUMS256.txt 并比对
+- 2.43.153：aria2/qB RPC 失败不取消浏览器下载；qB 仅接管 .torrent 链接
 - 回归缺口已补：`debug/probe-storage-paths.js` 覆盖图片/视频 IDB 成功路径、启动静帧与 ARGB 缓存写入
 
 ## 3. 关键架构
