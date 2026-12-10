@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.158 / build 970`（未发布）
+- 版本：`2.43.159 / build 971`（未发布）
 - GitHub 最新 Release：`v2.43.157`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`

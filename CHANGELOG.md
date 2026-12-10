@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.43.159 / build 971
+
+- SPBridge 新增 `GET /config?threads=N`（仅 127.0.0.1），用于 native 推送不可用时同步线程数。
+- 扩展 `pushThreads()` 改为：native 消息之外同时通过 HTTP `/config` 兜底；设置页加载（`sp-ensure-host`）时主动同步一次。
+- 解决普通启动的 SPBridge 实例占用 6806、浏览器 native host 无法监听时，设置里的线程数不生效（`/ping` 停留在默认 8）的问题。
+- 验证：临时禁用 native 清单并让普通实例占用 6806，`storage threads=48` → `/ping` 48，恢复 64；恢复 native host 后 `/ping` 64，进程为 `chrome-extension://...` 模式。
+- 安全边界：`/config` 仅本机监听、无鉴权，与既有 `/add` 等端点同一信任模型；不含目录同步，避免空值歧义。
+
 ## 2.43.158 / build 970
 
 - 修复搜索框「描边粗细」在深色模式下无效：`ui-glass.css` / `glass-real.css` 后加载的固定 1px 玻璃边框以 `#sf#sf` 等高特异性选择器覆盖了 `--search-bw`。

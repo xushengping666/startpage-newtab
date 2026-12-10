@@ -1117,6 +1117,17 @@ namespace SPBridge
                 var path = ctx.Request.Url!.AbsolutePath.TrimEnd('/').ToLowerInvariant();
                 var q = ctx.Request.QueryString;
 
+                if (path == "/config" || path == "/api/config")
+                {
+                    /* HTTP 兜底：native 推送不可用（普通实例占用端口）时同步线程数；不含目录，避免空值歧义 */
+                    if (q["threads"] != null && int.TryParse(q["threads"], out var ct))
+                    {
+                        DefaultThreads = Math.Clamp(ct, 1, 64);
+                        Console.WriteLine("线程数更新为 " + DefaultThreads);
+                    }
+                    Json(ctx, 200, new { ok = true, threads = DefaultThreads, dir = DefaultDir });
+                    return;
+                }
                 if (path == "/add" || path == "/api/add")
                 {
                     var url = q["url"];

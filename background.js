@@ -2,11 +2,12 @@
 var nativePort = null;
 var nativeErr = "";
 function pushThreads() {
-  if (!nativePort) return;
   try {
     chrome.storage.local.get("spDownloader", function (r) {
       var th = (r && r.spDownloader && r.spDownloader.threads) || 8;
-      try { nativePort.postMessage({ threads: th }); } catch (e) {}
+      if (nativePort) { try { nativePort.postMessage({ threads: th }); } catch (e) {} }
+      /* HTTP 兜底：普通实例占用 6806 时 native 推送无效 */
+      try { fetch("http://127.0.0.1:6806/config?threads=" + encodeURIComponent(th), { cache: "no-store" }).catch(function () {}); } catch (e) {}
     });
   } catch (e) {}
 }
@@ -48,6 +49,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
   // 页面加载时确保宿主在线
   if (msg && msg.type === "sp-ensure-host") {
     var ok0 = ensureNativeHost();
+    pushThreads();   // 立即走 HTTP 兜底，不依赖 nativePort
     setTimeout(function () { sendResponse({ ok: !!nativePort, err: nativeErr, started: ok0 }); }, 900);
     return true;
   }
