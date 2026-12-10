@@ -135,7 +135,7 @@ gh release create vX.Y.Z C:\tmp\StartPage-X.Y.Z.zip C:\tmp\SPBridge-X.Y.Z.exe \
 
 ## 文档索引
 
-- `HANDOVER.md`：架构、模块表、发布与踩坑（不进入发布 zip）
+- `docs/HANDOVER.md`：架构、模块表、发布与踩坑（不进入发布 zip）
 - `CHANGELOG.md`：版本变更记录
 - `docs/AI-DEV.md`：AI 调试修改技术文档
 - `docs/DEBUG.md`：调试命令速查

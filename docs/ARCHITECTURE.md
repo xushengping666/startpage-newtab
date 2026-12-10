@@ -385,7 +385,7 @@ weId : fileSize : hash(排序后的 weProps)
 ## 13. 发布
 
 1. 更新 `manifest.json` 的 `version`、`index.html` 的 `build N` 与全部资源 `?v=N`。
-2. 更新 `CHANGELOG.md`、`docs/STATUS.md`、`HANDOVER.md`。
+2. 更新 `CHANGELOG.md`、`docs/STATUS.md`、`docs/HANDOVER.md`。
 3. `node tools/preflight.js`（安装目录再跑一次）。
 4. `debug/smoke-full2.js` 全量回归，确认 `failed: []` / `errors: []`。
 5. 打包 `StartPage-<ver>.zip`，检查 zip 内 manifest/build/query/语法。

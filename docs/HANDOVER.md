@@ -1,6 +1,6 @@
 # StartPage 交接文档
 
-更新时间：2026-12-07
+更新时间：2026-12-10
 
 ## 1. 项目位置
 
@@ -164,8 +164,8 @@ var modWeather = MODULES.weather ? MODULES.weather.init({ S, $, persist }) : nul
 - `modules/core.js`：核心状态与存储（KEY/DEF/load/save/toast/syncGlobalDock/siteKey/canonUrl）
 - `modules/debug.js`：`__spDebug()` 调试入口、模块 debug 汇总与最近错误收集
 - `modules/component-template.js`：新增组件模板（不加载，复制使用）
-- 扩展步骤：`docs/EXTENDING.md`；调试命令：`docs/DEBUG.md`；模块索引：`modules/README.md`
-- 项目状态与待办：`docs/STATUS.md`；AI 调试修改手册：`docs/AI-DEV.md`；回归/探针/打包脚本：`debug/`（不进入发布 zip）
+- 扩展步骤：`EXTENDING.md`；调试命令：`DEBUG.md`；模块索引：`modules/README.md`
+- 项目状态与待办：`STATUS.md`；AI 调试修改手册：`AI-DEV.md`；回归/探针/打包脚本：`debug/`（不进入发布 zip）
 
 ### 样式目录
 
@@ -272,7 +272,7 @@ motion.css       ← 最后
 - `body.intro` 生命周期：`extra.js` / `app.js` 共用 `__introDone`，3600ms 后移除
 - 便签/唱片机：`transition + @starting-style`，避免 `display:none` 切换时动画首帧闪出
 - Dock 点击：`.tile.press` 的 `tilebounce` 为 `!important`；点击时给 body 加 `intro-tiles-done` 让 `tileIntro` 退出
-- 动效清单：`docs/MOTION.md`
+- 动效清单：`MOTION.md`
 
 ## 7. 发布流程
 
@@ -294,7 +294,7 @@ node tools/preflight.js
 
 ### 7.3 打包
 
-发布 zip 白名单（不含 `HANDOVER.md`、`docs/`、`tools/`、`CHANGELOG.md`）：
+发布 zip 白名单（不含 `HANDOVER.md`、``、`tools/`、`CHANGELOG.md`）：
 
 ```text
 app.js background.js boot.js boot-theme.js boot-mode.js boot-body.js dock.js extra.js menu.js motion.js ui-registry.js
@@ -350,7 +350,7 @@ sha256sum /tmp/check/StartPage-X.Y.Z.zip
 ```
 
 - 常用 CDP 脚本在 `C:\Users\25039\AppData\Local\Temp\sp-audit`（临时目录，不是仓库）
-- 统一调试入口：`window.__spDebug()`（版本/模块/S/样式类/Monet/DOM/最近错误），详见 `docs/DEBUG.md`
+- 统一调试入口：`window.__spDebug()`（版本/模块/S/样式类/Monet/DOM/最近错误），详见 `DEBUG.md`
 - 页内诊断：F12 Console 读 `--monet-*`、`getComputedStyle`、`window.__spWeDebug()`
 - 取色缓存：`localStorage["sp.monet"]`；异常时删除后重载
 - 发布前必须重载扩展并确认页脚 build
