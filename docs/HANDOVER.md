@@ -14,7 +14,7 @@
 ## 2. 当前状态
 
 - 版本：`2.43.159 / build 971`
-- 当前 HEAD：`8b2453c`（2.43.70 为 `57ece14`）
+- 当前 HEAD：`fbadba5`（2.43.70 为 `57ece14`）
 - GitHub 最新 Release：`v2.43.157`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
 - `v2.43.63` 未发布，相关改动已回滚
