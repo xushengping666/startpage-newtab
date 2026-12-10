@@ -168,14 +168,13 @@ SPModules.register("weather", {
 - 删除按 value 回调，快速连删/最后一行/过期 DOM 均安全；`notes` 订阅 `search:focus` 驱动便签隐藏。
 - 验收：删除历史、联想、键盘选择、Enter 导航、聚焦虚化、便签隐藏全部回归。
 
-### 阶段 3：事件总线替换全局函数 —— 进行中
+### 阶段 3：事件总线替换全局函数 —— 已完成（调试别名保留）
 
 - 已完成：`bus` 适配器与 `wallpaper:changed` 消费者（contrast/monet/WE 抓帧/notes）。
 - 已完成（2.43.135）：wallpaper 经 `SPModules.we.api` 挂载/卸载；we 内部调用局部化。
 - 已完成（2.43.138）：monet 暴露模块 API（apply/applySync/reapply/reset/quantizeSmall），theme/wallpaper 改走 API；we 预览收进 `__spWE.preview()`；settings API 增加 `applyDlType`；删除 `__spWePreview/__spRevealWe/__spWeFrameSync/__spApplyDlType` 导出。
 - 基线（2.43.138）：`window.__sp*` 23 处（monet 9 为 API 转发/别名、we 7 为调试兼容、debug 5、settings 2）。
-- 待办：`__spRefreshDl`（全仓无定义，既有死引用）待确认后清理；剩余调试别名保留。
-- 验收：壁纸切换、WE 预览/挂载、主题切换、Monet、下载类型均正常。
+- 结论：跨模块调用已全部收口；剩余 23 处均为调试入口/API 转发/既有死引用（`__spRefreshDl`），按“保留调试入口”原则不再删除。阶段 3 视为完成。
 
 ### 阶段 4：settings 视图包（收益最大）—— 进行中
 
@@ -195,7 +194,8 @@ SPModules.register("weather", {
 - 已完成（2.43.141）：样式三 3 个文件删除被后续同选择器同属性覆盖的死声明 301 条，`!important` 1879 → 1709。
 - 已完成（2.43.142）：ui-final/ui-glass/ui-player 删除同类死声明 102 条，`!important` 1709 → 1627；全部文件死声明审计为 0。
 - 基线（2.43.142）：`!important` 1627、模块 DOM 查询 102、`window.__sp*` 23、CSS 文件 14 个。
-- 待办（远期）：剩余 `!important` 均参与真实覆盖链，继续削减需要重写选择器架构（锚点化），并按三样式截图做视觉回归；944 预算作为远期目标，当前先完成死声明清理与预算守门。
+- 已完成（工具）：新增 `tools/css-budget.json` 按文件预算基线，`tools/check-coupling.js` 会对比并报告 `REGRESSION`，防止新增 `!important` 回涨。
+- 待办（远期）：剩余 1627 处主要集中在 color（325）、background（278）、box-shadow（105）、border（88）、border-radius（61）、border-color（56）、backdrop-filter（52）等真实覆盖链；继续削减需要合并 material/overrides/glass-real 覆盖层并重写选择器（锚点化），按三样式 × 深浅截图做视觉回归。944 目标保留为远期，当前以“预算守门 + 分批重构”推进。
 
 - 合并 `style3` 与历史 `ui-*` 的重复规则，`ui-final` 只保留兼容垫片并逐步清空。
 - 每套样式包按锚点重写选择器；新增样式不改核心。

@@ -70,4 +70,26 @@ console.log("!important:", importantTotal, "/", budgets.important, importantTota
 console.log("DOM 查询:", domTotal, "/", budgets.dom, domTotal <= budgets.dom ? "OK" : "OVER");
 console.log("window.__sp*:", globalsTotal, "/", budgets.globals, globalsTotal <= budgets.globals ? "OK" : "OVER");
 
+/* 按文件预算守门：防止 !important 回涨；基线见 tools/css-budget.json */
+try {
+  const budgetPath = path.join(__dirname, "css-budget.json");
+  if (fs.existsSync(budgetPath)) {
+    const budget = JSON.parse(fs.readFileSync(budgetPath, "utf8"));
+    const regressions = [];
+    for (const [f, n] of importantByFile) {
+      const limit = budget.files && budget.files[f];
+      if (typeof limit === "number" && n > limit) regressions.push([f, n, limit]);
+    }
+    console.log("\n== CSS !important 按文件预算 ==");
+    console.log("基线总计:", budget.total, "当前:", importantTotal);
+    if (regressions.length) {
+      for (const [f, n, limit] of regressions) console.log("REGRESSION", f, n, ">", limit);
+    } else {
+      console.log("无回涨");
+    }
+  }
+} catch (e) {
+  console.log("\n[预算] 读取 css-budget.json 失败:", e.message);
+}
+
 process.exit(0);
