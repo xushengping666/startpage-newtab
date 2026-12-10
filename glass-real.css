@@ -143,3 +143,15 @@ html.monet-off body:not(.glass-flat) .sug.sug {
     linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 36%, transparent 62%),
     var(--glass-noise) !important;
 }
+
+/* 描边模式最终覆盖：玻璃层的固定 1px 边框会盖掉设置里的描边宽度（#sf 双 ID 提权） */
+html body.search-outline #sf#sf,
+html body.search-outline form#sf {
+  border-style: solid !important;
+  border-width: var(--search-bw, 2px) !important;
+  border-color: rgba(244, 239, 244, .72) !important;
+}
+html body.light.search-outline #sf#sf,
+html body.light.search-outline form#sf {
+  border-color: rgba(24, 28, 38, .48) !important;
+}

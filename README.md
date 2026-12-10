@@ -8,7 +8,7 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
   <img src="docs/search-focus.png" alt="搜索聚焦：背景虚化 + 每日一句" width="760">
 </p>
 
-支持 Edge / Chrome（Manifest V3，版本 ≥ 88）。当前版本 **2.43.157 / build 969**。
+支持 Edge / Chrome（Manifest V3，版本 ≥ 88）。当前版本 **2.43.158 / build 970**。
 
 ## 功能一览
 

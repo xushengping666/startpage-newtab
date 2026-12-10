@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.43.158 / build 970
+
+- 修复搜索框「描边粗细」在深色模式下无效：`ui-glass.css` / `glass-real.css` 后加载的固定 1px 玻璃边框以 `#sf#sf` 等高特异性选择器覆盖了 `--search-bw`。
+- 在最后加载的 `glass-real.css` 末尾增加描边模式最终覆盖：宽度使用 `var(--search-bw)`，颜色按深/浅色恢复为设计值。
+- 验证：三样式 × 深浅下 `border-width` 均跟随设置（设为 3px 时实测 2.67px，页面缩放折算）；描边颜色正确。
+
 ## 2.43.157 / build 969
 
 - 阶段 5 第一批：删除样式三选中描边的 `outline: 2px solid var(--monet-primary) !important`。该声明被 `ui-final.css` 的 `#pnlMain .mode-card.on { outline: none !important }` 以更高（ID）特异性完全覆盖，属跨选择器死声明。

@@ -13,7 +13,7 @@
 
 ## 2. 当前状态
 
-- 版本：`2.43.157 / build 969`
+- 版本：`2.43.158 / build 970`
 - 当前 HEAD：`4aad106`（2.43.70 为 `57ece14`）
 - GitHub 最新 Release：`v2.43.157`
 - `v2.43.62` 已撤回：Release 和 tag 已删除，但 commit `0efdaa8` 仍在 main 历史里
@@ -104,6 +104,7 @@
 - 2.43.155：SPBridge 过期 part 清理、meta 失败日志、单流跨重启不续传、Flush(true) 刷盘
 - 2.43.156：SPBridge 默认下载目录改为 `StartPage下载`，旧目录首次启动自动迁移
 - 2.43.157：阶段 5 第一批：删除 1 条被 ID 特异性覆盖的 outline !important；基线 1626
+- 2.43.158：修复搜索框描边粗细在深色模式被玻璃层 1px 边框覆盖
 - 回归缺口已补：`debug/probe-storage-paths.js` 覆盖图片/视频 IDB 成功路径、启动静帧与 ARGB 缓存写入
 
 ## 3. 关键架构
