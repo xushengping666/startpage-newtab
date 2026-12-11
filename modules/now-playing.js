@@ -401,6 +401,7 @@
           cv.textContent = "";
           coverBg = "url(\"" + src + "\")";
           label.style.backgroundImage = coverBg;
+          label.textContent = "";
           pickAccent(src, key);
         };
         probe.onerror = function () {
@@ -419,8 +420,13 @@
     disc.classList.toggle("playing", !!(d && d.playing && has));
     var ppBtn = el.querySelector('.btns button[data-a=playpause]');
     if (ppBtn) ppBtn.innerHTML = (d && d.playing) ? ICON_PAUSE : ICON_PLAY;
-    if (!coverBg) label.textContent = has ? (album || title || "♪").slice(0, 1) : "♪";
-    if (coverBg) label.style.backgroundImage = coverBg; else label.style.backgroundImage = "";
+    if (coverBg) {
+      label.style.backgroundImage = coverBg;
+      label.textContent = "";
+    } else {
+      label.style.backgroundImage = "";
+      label.textContent = has ? (album || title || "♪").slice(0, 1) : "♪";
+    }
 
     var pos = has ? (d.pos || 0) : 0, dur = has ? (d.dur || 0) : 0;
     var pct = dur > 0 ? Math.min(100, pos / dur * 100) : 0;
