@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.163 / build 975`（未发布）
+- 版本：`2.43.164 / build 976`（未发布）
 - GitHub 最新 Release：`v2.43.157`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -103,6 +103,7 @@
 - 2.43.161：修复单曲循环时进度条卡在结尾；下载默认直连、失败切代理，分片数跟随探测并发
 - 2.43.162：修复唱片封面加载后仍残留占位首字
 - 2.43.163：其他播放器接管时标题/封面正确切换
+- 2.43.164：修复浅色主题下音乐组件文字仍为白色
 
 ## 待办
 

@@ -924,8 +924,8 @@ html.monet-off body:not(.light) .sug {
 }
 
 /* 真实感毛玻璃：色调 + 高光 + 细噪点 + 内边缘 */
-html body.light { --sfg-bg: rgba(255,255,255,.66); --sfg-line: rgba(255,255,255,.72); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 10%, transparent); }
-html body:not(.light) { --sfg-bg: rgba(28,28,34,.58); --sfg-line: rgba(255,255,255,.16); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 12%, transparent); }
+html body.light { --sfg-bg: rgba(255,255,255,.66); --sfg-line: rgba(255,255,255,.72); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 10%, transparent); --frost-ink: #1d2026; }
+html body:not(.light) { --sfg-bg: rgba(28,28,34,.58); --sfg-line: rgba(255,255,255,.16); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 12%, transparent); --frost-ink: #f4eff4; }
 html.monet-off body.light { --sfg-bg: rgba(255,255,255,.72); --sfg-line: rgba(0,0,0,.12); --sfg-tint: transparent; }
 html.monet-off body:not(.light) { --sfg-bg: rgba(26,26,30,.62); --sfg-line: rgba(255,255,255,.14); --sfg-tint: transparent; }
 html body:not(.glass-flat) .dock,
