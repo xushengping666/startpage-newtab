@@ -78,6 +78,15 @@ namespace SPBridge
             {
                 _spCoverUrl = cover;
             }
+            else if (cover.StartsWith("/", StringComparison.Ordinal))
+            {
+                /* SPlayer 返回相对路径（如 /images/song.jpg?asset），补全为其本地服务地址 */
+                _spCoverUrl = "http://127.0.0.1:25884" + cover;
+            }
+            else if (File.Exists(cover))
+            {
+                _spCoverPath = cover;
+            }
             var artist = "";
             if (e.TryGetProperty("artistName", out var an) && an.ValueKind == JsonValueKind.String) artist = an.GetString() ?? "";
             if (artist.Length == 0 && e.TryGetProperty("artists", out var ar) && ar.ValueKind == JsonValueKind.Array)
