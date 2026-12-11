@@ -145,20 +145,22 @@ function notifyDone(name, sizeText) {
     var items = __doneQ; __doneQ = []; __doneTimer = null;
     if (!items.length) return;
     try { chrome.notifications.clear("pcl-done"); } catch (e) {}
+    /* 每次完成用唯一 ID：固定 ID 在 Windows 通知中心已存在时不会再次弹横幅 */
+    var nid = "pcl-done-" + Date.now();
     try {
       if (items.length === 1) {
-        chrome.notifications.create("pcl-done", {
+        chrome.notifications.create(nid, {
           type: "basic", iconUrl: "icon128.png",
           title: "下载完成",
           message: items[0].name + "  ·  " + items[0].size,
-          priority: 1
+          priority: 1, requireInteraction: true
         });
       } else {
-        chrome.notifications.create("pcl-done", {
+        chrome.notifications.create(nid, {
           type: "basic", iconUrl: "icon128.png",
           title: "下载完成 · " + items.length + " 个文件",
           message: items[0].name + " 等",
-          priority: 1
+          priority: 1, requireInteraction: true
         });
       }
     } catch (e) {}
