@@ -1617,6 +1617,80 @@ namespace SPBridge
             return Random.Shared.Next(0, cap + 1);
         }
 
+        /* 按服务器实测/学习并发上限：不同 CDN 的限流阈值差异很大，不能一刀切 */
+        static readonly ConcurrentDictionary<string, (int cap, DateTime at)> HostCaps = new();
+
+        static string HostKey(string url)
+        {
+            try { return new Uri(url).Authority.ToLowerInvariant(); }
+            catch { return url; }
+        }
+
+        static async Task<int[]> ProbeLevelAsync(string url, long total, int level)
+        {
+            var tasks = new Task<int>[level];
+            for (int i = 0; i < level; i++)
+            {
+                int idx = i;
+                tasks[i] = Task.Run(async () =>
+                {
+                    try
+                    {
+                        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                        long span = Math.Max(1, total / level);
+                        long start = Math.Max(0, Math.Min(idx * span, total - 1024));
+                        req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, start + 1023);
+                        req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                        using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+                        if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
+                            await r.Content.ReadAsByteArrayAsync(cts.Token);
+                        return (int)r.StatusCode;
+                    }
+                    catch { return -1; }
+                });
+            }
+            return await Task.WhenAll(tasks);
+        }
+
+        /* 逐级探测 4/8/16/32/64：全 206 则继续升级；遇到限流则停在上一级；结果缓存 10 分钟 */
+        static async Task<int> DiscoverCapAsync(string url, int threads, long total)
+        {
+            int wanted = Math.Max(1, Math.Min(threads, 64));
+            string key = HostKey(url);
+            if (HostCaps.TryGetValue(key, out var cached) && (DateTime.UtcNow - cached.at).TotalMinutes < 10)
+                return Math.Max(1, Math.Min(cached.cap, wanted));
+            if (wanted < 4) return wanted;
+            int safe = 1;
+            bool limited = false;
+            foreach (int level in new[] { 4, 8, 16, 32, 64 })
+            {
+                if (level > wanted) break;
+                var codes = await ProbeLevelAsync(url, total, level);
+                if (codes.Any(c => c == 200)) return 0;   /* 服务器忽略 Range */
+                if (codes.Any(c => c == 429 || c == 503 || c == 504 || c == 514))
+                {
+                    /* 部分 206 说明服务器当时至少能承受这么多并发，按成功数取上限（保守到 level-1） */
+                    int ok = codes.Count(c => c == 206);
+                    safe = Math.Max(safe, Math.Min(level - 1, ok));
+                    limited = true;
+                    break;
+                }
+                if (!codes.All(c => c == 206)) return wanted;   /* 探测结果不可信，不施加限制 */
+                safe = level;
+            }
+            if (limited) safe = Math.Max(2, safe);
+            HostCaps[key] = (safe, DateTime.UtcNow);
+            /* 实测大分片被 514 后约 3 秒恢复；等窗口过去再开始正式下载 */
+            if (limited) await Task.Delay(3000);
+            return safe;
+        }
+
+        static void RememberHostCap(string url, int cap)
+        {
+            try { HostCaps[HostKey(url)] = (Math.Max(2, Math.Min(cap, 64)), DateTime.UtcNow); } catch { }
+        }
+
         static readonly ConcurrentDictionary<string, string> ActiveFiles = new(StringComparer.OrdinalIgnoreCase);
         static readonly object StartLock = new();
 
@@ -1970,11 +2044,13 @@ namespace SPBridge
             var metaLock = new object();
             /* 多个分片可能同时收到 200；Parallel 只会透出先发生的异常，用共享标志兜底 */
             bool noRangeDetected = false;
-            /* 单服务器并发上限 16：更高的并发在限流 CDN 上反而更慢，仍保持真实多线程 */
-            int ceiling = Math.Min(threads, 16);
+            /* 按服务器探测可承受的并发，不再给所有服务器套同一个硬上限 */
+            int ceiling = await DiscoverCapAsync(url, threads, total);
+            if (ceiling == 0) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+            ceiling = Math.Max(1, Math.Min(ceiling, threads));
             int limit = Math.Max(1, Math.Min(ceiling, ranges.Count));
-            /* 起步保守，成功后再逐轮翻倍；遇到限流则回退并记住上限，避免再次撞墙 */
-            int concurrency = Math.Min(4, limit);
+            /* 探测/缓存的服务器并发直接开跑，遇限流再退；不再从 4 逐轮爬升，减少等待 */
+            int concurrency = limit;
             int minRetries = 0;
             while (true)
             {
@@ -2090,7 +2166,7 @@ namespace SPBridge
                 if (noRangeDetected) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
                 if (!rateLimited)
                 {
-                    /* 本轮未被限流：还有剩余分片时逐轮提高并发，直到用户设定值 */
+                    /* 本轮未被限流：重置最低并发重试计数（并发已在探测出的上限） */
                     minRetries = 0;
                     if (concurrency < limit) concurrency = Math.Min(limit, concurrency * 2);
                     continue;
@@ -2107,8 +2183,9 @@ namespace SPBridge
                 }
                 limit = Math.Max(2, concurrency / 2);
                 concurrency = limit;
-                Console.WriteLine($"[限流] 并发降至 {concurrency}，等待 1.2 秒后继续");
-                await Task.Delay(1200);
+                RememberHostCap(url, limit);   /* 记住该服务器的安全并发，后续下载不再撞墙 */
+                Console.WriteLine($"[限流] 并发降至 {concurrency}，等待 3 秒后继续");
+                await Task.Delay(3000);
             }
 
             var m2 = ReadMeta(metaPath);
