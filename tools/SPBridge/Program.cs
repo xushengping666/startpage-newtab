@@ -33,6 +33,7 @@ namespace SPBridge
         static string _spCoverUrl = "";
         static bool _spPlaying = false;
         static string _spTitle = "";
+        static string _npApp = "";
 
         static string FixSpText(string s)
         {
@@ -62,7 +63,12 @@ namespace SPBridge
         static async Task<(bool ok, string title, string artist, string album, double pos, double dur, string cover, bool playing)> FetchSPlayerAsync()
         {
             var d = await SpApiAsync("song-info");
-            if (d == null) return (false, "", "", "", 0, 0, "", false);
+            if (d == null)
+            {
+                /* SPlayer API 不可用时清空缓存，否则会把上一首的标题/封面继续套给别的播放器 */
+                _spCoverPath = ""; _spCoverUrl = ""; _spPlaying = false; _spTitle = "";
+                return (false, "", "", "", 0, 0, "", false);
+            }
             var e = d.Value;
             string Get(string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
             bool playing = e.TryGetProperty("playStatus", out var ps) && (ps.ValueKind == JsonValueKind.True);
@@ -386,7 +392,8 @@ namespace SPBridge
             {
                 var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
                 var s = PickSession(mgr);
-                if (s == null) return ("", "", "", "", 0, 0, "");
+                if (s == null) { _npApp = ""; return ("", "", "", "", 0, 0, ""); }
+                _npApp = s.SourceAppUserModelId ?? "";
                 var st = s.GetPlaybackInfo().PlaybackStatus.ToString().ToLowerInvariant();
                 var props = await s.TryGetMediaPropertiesAsync();
                 var tl = s.GetTimelineProperties();
@@ -405,7 +412,7 @@ namespace SPBridge
                 catch { }
                 return (st, props.Title ?? "", props.Artist ?? "", props.AlbumTitle ?? "", tl.Position.TotalSeconds, tl.EndTime.TotalSeconds, cover);
             }
-            catch { return ("", "", "", "", 0, 0, ""); }
+            catch { _npApp = ""; return ("", "", "", "", 0, 0, ""); }
         }
 
         static async Task<(string state, string title, string artist, string album, double pos, double dur, string cover)> GetNowPlayingAsync()
@@ -1423,6 +1430,32 @@ namespace SPBridge
                     Json(ctx, 200, AudioSpectrum.Instance.Snapshot());
                     return;
                 }
+                if (path == "/sessions" || path == "/api/sessions")
+                {
+                    /* 诊断：列出所有 Windows 媒体会话，确认目标播放器是否提供封面 */
+                    var list = new List<object>();
+                    try
+                    {
+                        var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+                        foreach (var s in mgr.GetSessions())
+                        {
+                            string t = "", a = "";
+                            bool thumb = false;
+                            try
+                            {
+                                var p = await s.TryGetMediaPropertiesAsync();
+                                t = p.Title ?? ""; a = p.Artist ?? ""; thumb = p.Thumbnail != null;
+                            }
+                            catch { }
+                            string status = "";
+                            try { status = s.GetPlaybackInfo().PlaybackStatus.ToString(); } catch { }
+                            list.Add(new { app = s.SourceAppUserModelId, title = t, artist = a, status, thumb });
+                        }
+                    }
+                    catch (Exception ex) { list.Add(new { error = ex.Message }); }
+                    Json(ctx, 200, new { ok = true, sessions = list });
+                    return;
+                }
                 if (path == "/nowplaying" || path == "/api/nowplaying")
                 {
                     var sp = await FetchSPlayerAsync();
@@ -1463,7 +1496,7 @@ namespace SPBridge
                     Json(ctx, 200, new
                     {
                         ok = true,
-                        app = "SPlayer",
+                        app = string.IsNullOrEmpty(_npApp) ? "SPlayer" : _npApp,
                         running = raw.Length > 0 || title.Length > 0,
                         title,
                         artist,
