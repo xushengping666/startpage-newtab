@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.159 / build 971`（未发布）
+- 版本：`2.43.160 / build 972`（未发布）
 - GitHub 最新 Release：`v2.43.157`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -99,6 +99,7 @@
 - 2.43.64：WE 封面回退模糊压暗
 - 2.43.65：Monet 缓存明暗写反
 - 2.43.74：Dock 点击无动画（`lastDragEnd` 悬空引用）
+- 2.43.160：修复非 GitHub 下载成功后误回退并循环下载；SPBridge 自适应并发与 514 限流重试，保持真实多线程
 
 ## 待办
 

@@ -399,7 +399,7 @@
     (function () {
       var s = document.createElement("span");
       s.style.cssText = "font-size:12px;color:#8d96a5";
-      s.textContent = "1 = 单线程";
+      s.textContent = "1 = 单线程；实际并发按服务器限流自适应（单服务器最多 16）";
       return s;
     })()
   ));

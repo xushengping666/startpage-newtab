@@ -321,9 +321,19 @@ function checksumNames(urls, file) {
   return names;
 }
 
-/* SPBridge 失败后把原 URL 重新交给浏览器下载（扩展发起的下载带 byExtensionId，不会再被接管） */
+/* 扩展回退下载的 URL：Edge 在 downloads.onCreated 时 byExtensionId 可能为空，
+   仅靠它无法识别自己发起的下载，会被再次接管形成循环 */
+function normUrl(u) {
+  try { return new URL(u).href; } catch (e) { return String(u || ""); }
+}
+var fallbackAt = Object.create(null);
+/* SPBridge 失败后把原 URL 重新交给浏览器下载；回退下载不再接管 */
 function fallbackToBrowser(sourceUrl) {
   if (!sourceUrl) return;
+  var now = Date.now();
+  var key = normUrl(sourceUrl);
+  fallbackAt[key] = now;
+  for (var k in fallbackAt) if (now - fallbackAt[k] > 60000) delete fallbackAt[k];
   try {
     chrome.downloads.download({ url: sourceUrl, conflictAction: "uniquify" }, function (dlId) {
       if (chrome.runtime.lastError) console.warn("[下载接管] 回退浏览器下载失败:", chrome.runtime.lastError.message);
@@ -356,17 +366,21 @@ function cancelBrowserDownload(id) {
 function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
   mode = mode || "done";   // done=仅完成 / steps=每25% / steps10=每10%
   if (!id) return;
-  var tries = 0, seenTask = true, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
+  var tries = 0, fails = 0, seenTask = true, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0, settled = false;
+  function stopTracking() { settled = true; clearInterval(timer); }
   var timer = setInterval(function () {
+    if (settled) return;
     tries++;
-    if (tries > 3600) { clearInterval(timer); return; }
+    if (tries > 3600) { stopTracking(); return; }
     fetch("http://127.0.0.1:6806/status", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        if (settled) return;
+        fails = 0;
         var t = (j.tasks || []).filter(function (x) { return x.id === id; })[0];
         if (!t) {
           /* 任务从列表消失且从未完成：兜底交回浏览器下载 */
-          if (tries > 4) { clearInterval(timer); if (seenTask) fallbackToBrowser(sourceUrl); }
+          if (tries > 4) { stopTracking(); if (seenTask) fallbackToBrowser(sourceUrl); }
           return;
         }
         seenTask = true;
@@ -388,9 +402,9 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
 
         /* 失败状态必须先于完成判断：部分下载后失败时 done/total 可能异常 */
         if (isErr) {
-          clearInterval(timer);
+          stopTracking();
           /* 下载器中途失败时浏览器下载已被取消，这里把原 URL 重新交给浏览器，
-             避免用户无文件；由扩展发起的下载会带 byExtensionId，不会再被接管。 */
+             避免用户无文件；回退下载由 fallbackAt 标记，不再被接管。 */
           fallbackToBrowser(sourceUrl);
           try {
             chrome.notifications.clear("pcl-" + id);
@@ -407,7 +421,7 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
         }
 
         if (isDone) {
-          clearInterval(timer);
+          stopTracking();
           try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
           var sha = t.sha256 ? String(t.sha256) : "";
           var sizeText = fmtSize(total || done);
@@ -423,11 +437,11 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
                 priority: 2, requireInteraction: true
               });
             } catch (e) {}
-            console.warn("[下载接管] 哈希不匹配（" + label + "）", { expected: expected, actual: sha, file: t.file, url: ghUrl || url });
+            console.warn("[下载接管] 哈希不匹配（" + label + "）", { expected: expected, actual: sha, file: t.file, url: ghUrl || sourceUrl });
           }
           function localProbe() {
-            var names = checksumNames([ghUrl, url], t.file);
-            probeChecksum([ghUrl, url], names, sha, function (expected, label) {
+            var names = checksumNames([ghUrl, sourceUrl], t.file);
+            probeChecksum([ghUrl, sourceUrl], names, function (expected, label) {
               if (expected && expected !== shaLower) { hashMismatch(expected, "local"); return; }
               if (expected) {
                 notifyDone(name, sizeText + " · 与同目录 " + String(label).split("/").pop() + " 一致");
@@ -472,8 +486,11 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
         }
       })
       .catch(function () {
-        /* 桥长时间不可达：已取消的浏览器下载无法自动恢复，用回退兜底 */
-        if (tries > 6) { clearInterval(timer); if (seenTask) fallbackToBrowser(sourceUrl); }
+        /* 桥长时间不可达：已取消的浏览器下载无法自动恢复，用回退兜底。
+           只认连续失败，避免慢下载中途一次状态抖动就误回退。 */
+        if (settled) return;
+        fails++;
+        if (fails > 6) { stopTracking(); if (seenTask) fallbackToBrowser(sourceUrl); }
       });
   }, 700);
 }
@@ -599,6 +616,15 @@ chrome.downloads.onCreated.addListener(function (item) {
     if (item.byExtensionId) return;                    // 扩展自己产生的下载不接管
   } catch (e) {}
   var u = item.finalUrl || item.url || "";
+  var ku = normUrl(u), ki = item.url ? normUrl(item.url) : "";
+  var fbAt = (ku && fallbackAt[ku]) || (ki && fallbackAt[ki]) || 0;
+  if (fbAt && Date.now() - fbAt < 20000) {
+    // Edge 的 onCreated 可能不带 byExtensionId；本扩展近期回退的下载直接放行给浏览器
+    if (ku) delete fallbackAt[ku];
+    if (ki) delete fallbackAt[ki];
+    console.log("[下载接管] 跳过自身回退下载:", u.slice(0, 80));
+    return;
+  }
   getCfg().then(function (cfg) {
     if (!cfg || !cfg.enabled) return;
     if (u && urlThrottled(u)) { console.log("[下载接管] 限流跳过:", u.slice(0, 80)); return; }

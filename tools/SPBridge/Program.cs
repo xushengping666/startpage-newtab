@@ -1598,6 +1598,25 @@ namespace SPBridge
             public List<int> Completed { get; set; } = new();
         }
 
+        /* 服务器声称支持 Range 却对 Range 请求返回 200：改单流下载 */
+        class NoRangeSupportException : Exception
+        {
+            public NoRangeSupportException(string message) : base(message) { }
+        }
+
+        /* 并发分片持续被限流（已降到最低并发仍 514）：改单流收尾 */
+        class RateLimitExhaustedException : Exception
+        {
+            public RateLimitExhaustedException(string message) : base(message) { }
+        }
+
+        /* 指数退避 + full jitter：被限流的分片错开重试，避免同一刻再次触发频率上限 */
+        static int RetryDelay(int attempt)
+        {
+            int cap = Math.Min(5000, 500 * (1 << Math.Min(attempt - 1, 5)));
+            return Random.Shared.Next(0, cap + 1);
+        }
+
         static readonly ConcurrentDictionary<string, string> ActiveFiles = new(StringComparer.OrdinalIgnoreCase);
         static readonly object StartLock = new();
 
@@ -1748,7 +1767,19 @@ namespace SPBridge
 
                 if (ranges && total > 1024 * 1024)
                 {
-                    await ParallelRanges(info, url, total, threads, etag, lastMod);
+                    try
+                    {
+                        await ParallelRanges(info, url, total, threads, etag, lastMod);
+                    }
+                    catch (Exception ex) when (ex is NoRangeSupportException || ex is RateLimitExhaustedException)
+                    {
+                        /* HEAD 声称支持 Range，实际 GET 返回 200，或并发持续被限流：清掉多线程 part 改单流 */
+                        var fallbackPart = PartPath(info.File);
+                        DeletePart(fallbackPart, fallbackPart + ".meta");
+                        info.Done = 0;
+                        Console.WriteLine((ex is NoRangeSupportException ? "[下载] 服务器忽略 Range，改用单流: " : "[下载] 并发下载持续被限流，改用单流: ") + info.File);
+                        await SingleStream(info, url, total, etag, lastMod);
+                    }
                 }
                 else
                 {
@@ -1930,64 +1961,155 @@ namespace SPBridge
             }
             if (meta.Completed == null) meta.Completed = new List<int>();
             var ranges = meta.Ranges;
-            var doneSet = new HashSet<int>(meta.Completed);
-            var pending = new List<int>();
-            for (int i = 0; i < ranges.Count; i++) if (!doneSet.Contains(i)) pending.Add(i);
-            info.Threads = Math.Max(1, Math.Min(threads, pending.Count));
-            info.Done = 0;
-            for (int i = 0; i < ranges.Count; i++)
-                if (doneSet.Contains(i)) info.Done += ranges[i][1] - ranges[i][0] + 1;
 
             using (var fs = new FileStream(partPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
             {
                 if (!resume || fs.Length != total) fs.SetLength(total);
             }
 
-            if (pending.Count == 0) return;   /* 全部已下完：直接进入校验/改名 */
-
             var metaLock = new object();
-            await Parallel.ForEachAsync(pending, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, threads) }, async (idx, ct) =>
+            /* 多个分片可能同时收到 200；Parallel 只会透出先发生的异常，用共享标志兜底 */
+            bool noRangeDetected = false;
+            /* 单服务器并发上限 16：更高的并发在限流 CDN 上反而更慢，仍保持真实多线程 */
+            int ceiling = Math.Min(threads, 16);
+            int limit = Math.Max(1, Math.Min(ceiling, ranges.Count));
+            /* 起步保守，成功后再逐轮翻倍；遇到限流则回退并记住上限，避免再次撞墙 */
+            int concurrency = Math.Min(4, limit);
+            int minRetries = 0;
+            while (true)
             {
-                long start = ranges[idx][0], end = ranges[idx][1];
-                long want = end - start + 1;
-                using var req = new HttpRequestMessage(HttpMethod.Get, url);
-                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, end);
-                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
-                if (!string.IsNullOrEmpty(etag)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(etag);
-                else if (!string.IsNullOrEmpty(lastMod)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(DateTimeOffset.Parse(lastMod));
-                using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-                if (r.StatusCode != System.Net.HttpStatusCode.PartialContent)
-                    throw new Exception("服务器未返回 206（不支持 Range），已中止");
-                var cr = r.Content.Headers.ContentRange;
-                if (cr == null || cr.From != start || cr.To != end || cr.Length != total)
-                    throw new Exception("分片 Content-Range 与请求不一致，已中止");
-                if (!ResponseValidatorMatches(r, meta))
-                    throw new Exception("分片响应校验不一致，已中止");
-                using var s = await r.Content.ReadAsStreamAsync(ct);
-                using (var partFs = new FileStream(partPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
+                var doneSet = new HashSet<int>(meta.Completed);
+                var pending = new List<int>();
+                info.Done = 0;
+                for (int i = 0; i < ranges.Count; i++)
                 {
-                    partFs.Position = start;
-                    var buf = new byte[1 << 20];
-                    long written = 0;
-                    int n;
-                    while ((n = await s.ReadAsync(buf, ct)) > 0)
+                    if (doneSet.Contains(i)) info.Done += ranges[i][1] - ranges[i][0] + 1;
+                    else pending.Add(i);
+                }
+                if (pending.Count == 0) break;   /* 全部已下完：进入校验/改名 */
+                var wave = new List<int>();
+                for (int i = 0; i < pending.Count && wave.Count < concurrency; i++) wave.Add(pending[i]);
+                info.Threads = wave.Count;
+
+                bool rateLimited = false;   /* 本轮有分片被限流；不打断其它分片，降并发后重试剩余分片 */
+                try
+                {
+                    await Parallel.ForEachAsync(wave, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, wave.Count) }, async (idx, ct) =>
                     {
-                        if (written + n > want) throw new Exception("分片响应超过边界，已中止");
-                        await partFs.WriteAsync(buf.AsMemory(0, n), ct);
-                        written += n;
-                        Interlocked.Add(ref info.Done, n);
-                    }
-                    if (written != want) throw new Exception($"分片不完整：{written}/{want} 字节");
-                    await partFs.FlushAsync(ct);
-                    partFs.Flush(true);
+                        long start = ranges[idx][0], end = ranges[idx][1];
+                        long want = end - start + 1;
+                        const int maxAttempts = 6;
+                        for (int attempt = 1; ; attempt++)
+                        {
+                            long written = 0;
+                            /* 单次尝试的空闲超时：60 秒没有任何进展就重试，避免连接挂死 */
+                            using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                            attemptCts.CancelAfter(TimeSpan.FromSeconds(60));
+                            var at = attemptCts.Token;
+                            try
+                            {
+                                using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, end);
+                                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                                if (!string.IsNullOrEmpty(etag)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(etag);
+                                else if (!string.IsNullOrEmpty(lastMod)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(DateTimeOffset.Parse(lastMod));
+                                using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, at);
+                                if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
+                                {
+                                    var cr = r.Content.Headers.ContentRange;
+                                    if (cr == null || cr.From != start || cr.To != end || cr.Length != total)
+                                        throw new Exception("分片 Content-Range 与请求不一致，已中止");
+                                    if (!ResponseValidatorMatches(r, meta))
+                                        throw new Exception("分片响应校验不一致，已中止");
+                                    using var s = await r.Content.ReadAsStreamAsync(at);
+                                    using (var partFs = new FileStream(partPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
+                                    {
+                                        partFs.Position = start;
+                                        var buf = new byte[1 << 20];
+                                        int n;
+                                        while ((n = await s.ReadAsync(buf, at)) > 0)
+                                        {
+                                            if (written + n > want) throw new Exception("分片响应超过边界，已中止");
+                                            await partFs.WriteAsync(buf.AsMemory(0, n), at);
+                                            written += n;
+                                            Interlocked.Add(ref info.Done, n);
+                                            attemptCts.CancelAfter(TimeSpan.FromSeconds(60));
+                                            if (rateLimited) return;   /* 其它分片已触发限流，尽快结束本轮 */
+                                        }
+                                        if (written != want) throw new IOException($"分片不完整：{written}/{want} 字节");
+                                        await partFs.FlushAsync(at);
+                                        partFs.Flush(true);
+                                    }
+                                    /* 分片句柄关闭并刷盘后，才记录完成，避免崩溃后留下“已标记但有洞”的分片 */
+                                    lock (metaLock)
+                                    {
+                                        if (!meta.Completed.Contains(idx)) meta.Completed.Add(idx);
+                                        WriteMeta(metaPath, meta);
+                                    }
+                                    return;
+                                }
+                                if (r.StatusCode == System.Net.HttpStatusCode.OK)
+                                {
+                                    noRangeDetected = true;
+                                    throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+                                }
+                                int code = (int)r.StatusCode;
+                                /* 429/503/504/514 是服务器频率限制：标记本轮，交回外层降并发；本分片留待下一轮 */
+                                if (code == 429 || code == 503 || code == 504 || code == 514)
+                                {
+                                    rateLimited = true;
+                                    return;
+                                }
+                                if (code == 408)
+                                {
+                                    if (attempt >= maxAttempts || ct.IsCancellationRequested)
+                                        throw new Exception("服务器返回 HTTP 408，已重试仍失败");
+                                    Interlocked.Add(ref info.Done, -written);
+                                    await Task.Delay(RetryDelay(attempt), ct);
+                                    continue;
+                                }
+                                throw new Exception($"服务器返回 HTTP {code}（{r.ReasonPhrase}），已中止");
+                            }
+                            catch (Exception ex) when (ex is HttpRequestException || ex is IOException || ex is OperationCanceledException)
+                            {
+                                if (ct.IsCancellationRequested) throw;
+                                if (attempt >= maxAttempts)
+                                    throw new Exception($"网络错误（{ex.Message}），已重试仍失败");
+                                Console.WriteLine($"[重试] 分片 {start}-{end} {ex.GetType().Name}，第 {attempt} 次");
+                                Interlocked.Add(ref info.Done, -written);
+                                await Task.Delay(RetryDelay(attempt), ct);
+                            }
+                        }
+                    });
                 }
-                /* 分片句柄关闭并刷盘后，才记录完成，避免崩溃后留下“已标记但有洞”的分片 */
-                lock (metaLock)
+                catch
                 {
-                    if (!meta.Completed.Contains(idx)) meta.Completed.Add(idx);
-                    WriteMeta(metaPath, meta);
+                    if (noRangeDetected) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+                    throw;
                 }
-            });
+                if (noRangeDetected) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+                if (!rateLimited)
+                {
+                    /* 本轮未被限流：还有剩余分片时逐轮提高并发，直到用户设定值 */
+                    minRetries = 0;
+                    if (concurrency < limit) concurrency = Math.Min(limit, concurrency * 2);
+                    continue;
+                }
+                if (concurrency <= 2)
+                {
+                    /* 已到最低并发仍被限流：短暂冷却再试，仍不行就改单流收尾（保证文件能下完） */
+                    minRetries++;
+                    if (minRetries > 2)
+                        throw new RateLimitExhaustedException("服务器持续限流（HTTP 514），改用单流");
+                    Console.WriteLine($"[限流] 最低并发仍被限流，等待 {1500 * minRetries / 1000.0:F1} 秒后重试");
+                    await Task.Delay(1500 * minRetries);
+                    continue;
+                }
+                limit = Math.Max(2, concurrency / 2);
+                concurrency = limit;
+                Console.WriteLine($"[限流] 并发降至 {concurrency}，等待 1.2 秒后继续");
+                await Task.Delay(1200);
+            }
 
             var m2 = ReadMeta(metaPath);
             if (m2 == null) throw new Exception("任务元数据丢失，已中止");
