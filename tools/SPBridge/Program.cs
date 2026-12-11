@@ -31,6 +31,8 @@ namespace SPBridge
         static readonly HttpClient SpHttp = new HttpClient(new HttpClientHandler { UseProxy = false }) { Timeout = TimeSpan.FromMilliseconds(900) };
         static string _spCoverPath = "";
         static string _spCoverUrl = "";
+        static bool _spPlaying = false;
+        static string _spTitle = "";
 
         static string FixSpText(string s)
         {
@@ -99,6 +101,8 @@ namespace SPBridge
             var album = FixSpText(Get("albumName"));
             if (album.Length == 0 && e.TryGetProperty("album", out var alb) && alb.ValueKind == JsonValueKind.Object && alb.TryGetProperty("name", out var aln) && aln.ValueKind == JsonValueKind.String)
                 album = FixSpText(aln.GetString() ?? "");
+            _spPlaying = playing;
+            _spTitle = FixSpText(Get("name"));
             return (true, FixSpText(Get("name")), FixSpText(artist), album, cur, total, cover, playing);
         }
 
@@ -366,12 +370,13 @@ namespace SPBridge
         static Windows.Media.Control.GlobalSystemMediaTransportControlsSession PickSession(Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager mgr)
         {
             var list = mgr.GetSessions();
-            var byId = list.FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
-            if (byId != null) return byId;
+            /* 先选正在播放的会话：SPlayer 暂停时也要让其他播放器接管显示 */
             foreach (var x in list)
             {
                 try { if (x.GetPlaybackInfo().PlaybackStatus.ToString() == "Playing") return x; } catch { }
             }
+            var byId = list.FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (byId != null) return byId;
             return list.FirstOrDefault();
         }
 
@@ -419,6 +424,31 @@ namespace SPBridge
             var r = await task;
             lock (_npLock) { _npCache = r; _npAt = DateTime.UtcNow; }
             return r;
+        }
+
+        /* 尝试返回 SPlayer 的封面；成功返回 true。仅应在 SPlayer 为当前播放源时优先调用 */
+        static async Task<bool> ServeSpCover(HttpListenerContext ctx)
+        {
+            if (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath))
+            {
+                var ext = Path.GetExtension(_spCoverPath).ToLowerInvariant();
+                Bin(ctx, _spCoverPath, ext == ".png" ? "image/png" : "image/jpeg");
+                return true;
+            }
+            if (!string.IsNullOrEmpty(_spCoverUrl))
+            {
+                try
+                {
+                    var bytes = await SpHttp.GetByteArrayAsync(_spCoverUrl);
+                    var tmp = Path.Combine(Path.GetTempPath(), "spbridge-cover.jpg");
+                    File.WriteAllBytes(tmp, bytes);
+                    _spCoverPath = tmp;
+                    Bin(ctx, tmp, "image/jpeg");
+                    return true;
+                }
+                catch { }
+            }
+            return false;
         }
 
         static async Task<bool> TogglePlayAsync()
@@ -1396,7 +1426,8 @@ namespace SPBridge
                 if (path == "/nowplaying" || path == "/api/nowplaying")
                 {
                     var sp = await FetchSPlayerAsync();
-                    if (sp.ok)
+                    /* 只有 SPlayer 正在播放时才优先用它的 API；暂停时让其他播放器（SMTC）接管 */
+                    if (sp.ok && sp.playing)
                     {
                         Json(ctx, 200, new
                         {
@@ -1415,6 +1446,20 @@ namespace SPBridge
                     var (wtTitle, wtArtist, raw) = ReadPlayerTitle();
                     var title = psTitle.Length > 0 ? psTitle : wtTitle;
                     var artist = psArtist.Length > 0 ? psArtist : wtArtist;
+                    if (title.Length == 0 && raw.Length == 0 && sp.ok)
+                    {
+                        /* SMTC/窗口都拿不到标题时，退回 SPlayer 的暂停信息 */
+                        Json(ctx, 200, new
+                        {
+                            ok = true, app = "SPlayer", running = true,
+                            title = sp.title, artist = sp.artist, album = sp.album,
+                            state = sp.playing ? "playing" : "paused", playing = sp.playing,
+                            pos = sp.pos, dur = sp.dur,
+                            cover = (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath)) || !string.IsNullOrEmpty(_spCoverUrl) ? 1 : 0,
+                            raw = sp.title + " - " + sp.artist + " | SPlayer"
+                        });
+                        return;
+                    }
                     Json(ctx, 200, new
                     {
                         ok = true,
@@ -1434,30 +1479,17 @@ namespace SPBridge
                 }
                 if (path == "/cover" || path == "/api/cover")
                 {
-                    if (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath))
-                    {
-                        var ext = Path.GetExtension(_spCoverPath).ToLowerInvariant();
-                        Bin(ctx, _spCoverPath, ext == ".png" ? "image/png" : "image/jpeg");
-                        return;
-                    }
-                    if (!string.IsNullOrEmpty(_spCoverUrl))
-                    {
-                        try
-                        {
-                            var bytes = await SpHttp.GetByteArrayAsync(_spCoverUrl);
-                            var tmp = Path.Combine(Path.GetTempPath(), "spbridge-cover.jpg");
-                            File.WriteAllBytes(tmp, bytes);
-                            _spCoverPath = tmp;
-                            Bin(ctx, tmp, "image/jpeg");
-                            return;
-                        }
-                        catch { }
-                    }
+                    /* SPlayer 正在播放时优先它自己的封面；否则优先当前 SMTC 会话（可能是别的播放器） */
+                    if (_spPlaying && await ServeSpCover(ctx)) return;
 
+                    var (_, npTitle, _, _, _, _, coverPath) = await GetNowPlayingAsync();
+                    if (!string.IsNullOrEmpty(coverPath) && File.Exists(coverPath)) { Bin(ctx, coverPath, "image/jpeg"); return; }
 
-                    var (_, _, _, _, _, _, coverPath) = await GetNowPlayingAsync();
-                    if (!string.IsNullOrEmpty(coverPath) && File.Exists(coverPath)) Bin(ctx, coverPath, "image/jpeg");
-                    else Json(ctx, 404, new { ok = false, error = "no cover" });
+                    /* 当前会话是暂停中的 SPlayer 时才回退到它的 API 封面，避免把上一首的封面套给别的播放器 */
+                    bool spSession = !string.IsNullOrEmpty(_spTitle) && !string.IsNullOrEmpty(npTitle)
+                                     && (npTitle.Contains(_spTitle) || _spTitle.Contains(npTitle));
+                    if (spSession && await ServeSpCover(ctx)) return;
+                    Json(ctx, 404, new { ok = false, error = "no cover" });
                     return;
                 }
                 if (path == "/volume" || path == "/api/volume")

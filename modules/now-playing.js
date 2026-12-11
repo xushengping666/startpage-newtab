@@ -405,8 +405,12 @@
           pickAccent(src, key);
         };
         probe.onerror = function () {
+          /* 封面加载失败时清掉上一首的封面，避免别的播放器接管后仍显示旧图 */
+          coverBg = "";
           cv.style.backgroundImage = "";
           cv.textContent = (album || title || "♪").slice(0, 1);
+          label.style.backgroundImage = "";
+          label.textContent = (album || title || "♪").slice(0, 1);
         };
         cv.textContent = (album || title || "♪").slice(0, 1);
         probe.src = src;
