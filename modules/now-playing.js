@@ -448,9 +448,13 @@
         if (seeking && prev) nextPos = prev.pos;
         else if (prev && prev.playing && d.playing && lastRefreshAt && prev.dur) {
           if (sameTrack) {
-            /* 同一首歌后端 pos 回退到 0/旧值是 SPlayer 的已知抖动，保留本地进度 */
-            if (nextPos < prev.pos - 1.5) nextPos = prev.pos;
-            else if (nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+            /* 同一首歌后端 pos 回退到 0/旧值是 SPlayer 的已知抖动，保留本地进度；
+               但“原来接近结尾、现在回到开头”是单曲循环重播，必须接受归零，否则进度条卡在满格 */
+            var looped = prev.pos >= prev.dur - 3 && nextPos <= 2;
+            if (!looped) {
+              if (nextPos < prev.pos - 1.5) nextPos = prev.pos;
+              else if (nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+            }
           }
         }
         lastRefreshAt = Date.now();
