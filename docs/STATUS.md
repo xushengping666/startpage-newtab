@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-- 版本：`2.43.164 / build 976`（未发布）
+- 版本：`2.43.165 / build 977`（未发布）
 - GitHub 最新 Release：`v2.43.157`
 - 扩展 ID：`jbbpipijnhljkkhdbfimmohcdjmlfcnf`
 - 源码目录：`C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage`
@@ -104,6 +104,7 @@
 - 2.43.162：修复唱片封面加载后仍残留占位首字
 - 2.43.163：其他播放器接管时标题/封面正确切换
 - 2.43.164：修复浅色主题下音乐组件文字仍为白色
+- 2.43.165：音乐组件按钮/进度条按主题明暗
 
 ## 待办
 

@@ -155,3 +155,54 @@ html body.light.search-outline #sf#sf,
 html body.light.search-outline form#sf {
   border-color: rgba(24, 28, 38, .48) !important;
 }
+
+/* 播放器控件明暗：深色模式用深一档的强调色/轨道，浅色模式用浅一档 */
+html body .np { --np-ctl: rgb(var(--np-accent, 255, 255, 255)); }
+html body:not(.light) .np {
+  --np-ctl: color-mix(in srgb, rgb(var(--np-accent, 255, 255, 255)) 46%, #141018);
+  --np-ctl-ink: #f4eff4;
+  --np-track: rgba(255, 255, 255, .18);
+}
+html body.light .np {
+  --np-ctl: color-mix(in srgb, rgb(var(--np-accent, 255, 255, 255)) 60%, #ffffff);
+  --np-ctl-ink: #1d2026;
+  --np-track: rgba(0, 0, 0, .12);
+}
+html body:not(.light) .np .pfill,
+html body.light .np .pfill { background: var(--np-ctl) !important; }
+html body:not(.light) .np .pfill::after,
+html body.light .np .pfill::after { background: var(--np-ctl) !important; }
+
+html body:not(.light) .np .pbar,
+html body.light .np .pbar { background: var(--np-track) !important; }
+html body:not(.light) .np .pthumb,
+html body.light .np .pthumb {
+  background: var(--np-ctl) !important;
+  border-color: var(--np-ctl-ink) !important;
+}
+html body:not(.light) .np.big .btns button[data-a=playpause],
+html body.light .np.big .btns button[data-a=playpause] {
+  background: var(--np-ctl) !important;
+  color: var(--np-ctl-ink) !important;
+  -webkit-text-fill-color: var(--np-ctl-ink) !important;
+}
+html body:not(.light) .np .vol input[type=range],
+html body.light .np .vol input[type=range] {
+  background: linear-gradient(90deg, var(--np-ctl) 0 var(--vol, 30%), var(--np-track) var(--vol, 30%) 100%) !important;
+}
+html body:not(.light) .np .vol input[type=range]::-webkit-slider-thumb,
+html body.light .np .vol input[type=range]::-webkit-slider-thumb {
+  background: var(--np-ctl) !important;
+  border-color: var(--np-ctl-ink) !important;
+}
+
+/* 深色+非取色：覆盖 ui-final 的“暂停键强制白底”，改为深色控件 */
+html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpause] {
+  background: var(--np-ctl) !important;
+  color: var(--np-ctl-ink) !important;
+  -webkit-text-fill-color: var(--np-ctl-ink) !important;
+}
+html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpause] svg {
+  color: var(--np-ctl-ink) !important;
+  stroke: var(--np-ctl-ink) !important;
+}
