@@ -118,18 +118,56 @@ namespace SPBridge
 
         static string _proxy = DetectSystemProxy();
 
+        /* 线路：默认直连（实测直连比代理快）；HEAD 失败时记住该域名改走代理 10 分钟 */
+        static readonly ConcurrentDictionary<string, (bool direct, DateTime at)> RouteCache = new();
+
+        class SmartProxy : IWebProxy
+        {
+            private readonly Uri _proxyUri;
+            public SmartProxy(string proxy) { _proxyUri = new Uri(proxy); }
+            public ICredentials Credentials { get; set; }
+            public Uri GetProxy(Uri destination) { return _proxyUri; }
+            public bool IsBypassed(Uri host)
+            {
+                try
+                {
+                    var key = host.Authority.ToLowerInvariant();
+                    if (RouteCache.TryGetValue(key, out var c) && (DateTime.UtcNow - c.at).TotalMinutes < 10)
+                        return c.direct;
+                    return true;   /* 默认直连 */
+                }
+                catch { return true; }
+            }
+        }
+
         static HttpClient BuildHttp(string proxy)
         {
             var h = new HttpClientHandler { AllowAutoRedirect = true };
             if (!string.IsNullOrEmpty(proxy))
             {
-                h.Proxy = new WebProxy(proxy);
+                h.Proxy = new SmartProxy(proxy);
                 h.UseProxy = true;
             }
             return new HttpClient(h) { Timeout = TimeSpan.FromMinutes(30) };
         }
 
         static HttpClient Http = BuildHttp(_proxy);
+
+        static string HostOf(string url)
+        {
+            try { return new Uri(url).Authority.ToLowerInvariant(); }
+            catch { return url; }
+        }
+
+        static bool IsProxyMarked(string url)
+        {
+            return RouteCache.TryGetValue(HostOf(url), out var c) && (DateTime.UtcNow - c.at).TotalMinutes < 10 && !c.direct;
+        }
+
+        static void MarkProxy(string url)
+        {
+            try { RouteCache[HostOf(url)] = (false, DateTime.UtcNow); } catch { }
+        }
 
         static readonly ConcurrentDictionary<string, TaskInfo> Tasks = new();
 
@@ -1774,7 +1812,33 @@ namespace SPBridge
                 using var head = new HttpRequestMessage(HttpMethod.Head, url);
                 head.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                 HttpResponseMessage? resp = null;
-                try { resp = await Http.SendAsync(head); } catch { }
+                try
+                {
+                    using var headCts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    resp = await Http.SendAsync(head, headCts.Token);
+                }
+                catch { }
+                bool routeFailed = resp == null
+                    || resp.StatusCode == System.Net.HttpStatusCode.Forbidden
+                    || resp.StatusCode == System.Net.HttpStatusCode.ProxyAuthenticationRequired
+                    || resp.StatusCode == System.Net.HttpStatusCode.UnavailableForLegalReasons
+                    || resp.StatusCode == System.Net.HttpStatusCode.BadGateway
+                    || resp.StatusCode == System.Net.HttpStatusCode.GatewayTimeout;
+                if (routeFailed && !IsProxyMarked(url))
+                {
+                    /* 直连不可用或被拦截：记住该域名改走代理，再试一次 */
+                    MarkProxy(url);
+                    Console.WriteLine("[线路] 直连不可用，改用代理: " + url);
+                    try { resp?.Dispose(); } catch { }
+                    resp = null;
+                    try
+                    {
+                        using var head2 = new HttpRequestMessage(HttpMethod.Head, url);
+                        head2.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                        resp = await Http.SendAsync(head2);
+                    }
+                    catch { }
+                }
 
                 long total = -1;
                 bool ranges = false;
@@ -2013,6 +2077,10 @@ namespace SPBridge
         {
             threads = Math.Clamp(threads, 1, 64);
             if (threads == 1) { await SingleStream(info, url, total, etag, lastMod); return; }
+            /* 先探测服务器可承受的并发；分片数也按它来，请求越少越不容易触发频率限制 */
+            int cap = await DiscoverCapAsync(url, threads, total);
+            if (cap == 0) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+            int effective = Math.Max(1, Math.Min(threads, cap));
             string partPath = PartPath(info.File);
             string metaPath = partPath + ".meta";
             var meta = ReadMeta(metaPath);
@@ -2024,11 +2092,11 @@ namespace SPBridge
             {
                 DeletePart(partPath, metaPath);
                 meta = new PartMeta { Url = url, Size = total, ETag = etag, LastModified = lastMod, Mode = "multi" };
-                var partSize = total / threads;
-                for (int i = 0; i < threads; i++)
+                var partSize = total / effective;
+                for (int i = 0; i < effective; i++)
                 {
                     long start = i * partSize;
-                    long end = (i == threads - 1) ? total - 1 : (start + partSize - 1);
+                    long end = (i == effective - 1) ? total - 1 : (start + partSize - 1);
                     meta.Ranges.Add(new[] { start, end });
                 }
                 WriteMeta(metaPath, meta);
@@ -2044,11 +2112,7 @@ namespace SPBridge
             var metaLock = new object();
             /* 多个分片可能同时收到 200；Parallel 只会透出先发生的异常，用共享标志兜底 */
             bool noRangeDetected = false;
-            /* 按服务器探测可承受的并发，不再给所有服务器套同一个硬上限 */
-            int ceiling = await DiscoverCapAsync(url, threads, total);
-            if (ceiling == 0) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
-            ceiling = Math.Max(1, Math.Min(ceiling, threads));
-            int limit = Math.Max(1, Math.Min(ceiling, ranges.Count));
+            int limit = Math.Max(1, Math.Min(effective, ranges.Count));
             /* 探测/缓存的服务器并发直接开跑，遇限流再退；不再从 4 逐轮爬升，减少等待 */
             int concurrency = limit;
             int minRetries = 0;
@@ -2149,6 +2213,12 @@ namespace SPBridge
                             catch (Exception ex) when (ex is HttpRequestException || ex is IOException || ex is OperationCanceledException)
                             {
                                 if (ct.IsCancellationRequested) throw;
+                                if (attempt >= 2 && !IsProxyMarked(url))
+                                {
+                                    /* 直连连续失败：后续重试改走代理 */
+                                    MarkProxy(url);
+                                    Console.WriteLine("[线路] 直连连续失败，改用代理: " + url);
+                                }
                                 if (attempt >= maxAttempts)
                                     throw new Exception($"网络错误（{ex.Message}），已重试仍失败");
                                 Console.WriteLine($"[重试] 分片 {start}-{end} {ex.GetType().Name}，第 {attempt} 次");

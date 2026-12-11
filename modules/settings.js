@@ -399,7 +399,7 @@
     (function () {
       var s = document.createElement("span");
       s.style.cssText = "font-size:12px;color:#8d96a5";
-      s.textContent = "1 = 单线程；实际并发先探测服务器可承受的并发（最高为设置的线程数）";
+      s.textContent = "1 = 单线程；分片数与并发按服务器实测自适应";
       return s;
     })()
   ));
