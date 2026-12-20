@@ -1,5 +1,7 @@
 # StartPage · 新标签页
 
+🌐 介绍站：[startpage.cv](https://startpage.cv) · ⬇️ [下载最新版](https://github.com/xushengping666/startpage-newtab/releases/latest)
+
 Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Dock、壁纸、三种页面样式与 Material You 莫奈取色，外加**本地多线程下载器**和**音乐小组件**。纯前端 + 一个本地小工具，无服务器、无账号、不收集数据。
 
 ![界面预览](docs/preview.png)
