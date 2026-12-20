@@ -45,6 +45,7 @@
 
       function apply() {
         var def = current();
+        if (M.busApi) M.busApi.emit("mode:changing", def.id || "style1");
         var reg = window.SP_MODES || [];
         if (reg.length) {
           var bodyClasses = {}, htmlClasses = {};
@@ -64,8 +65,13 @@
         }
         if (def && def.bodyOn && ctx.renderSimpleApps) ctx.renderSimpleApps();
         paintCards();
+        /* 样式切换不改变壁纸与主题色板：优先同步复用已有 Monet 色板，避免在 760ms 揭示第 60ms 触发主线程重新量化掉帧 */
         try {
-          if (window.__applyMonet) setTimeout(function () { window.__applyMonet(S.monet !== false); }, 60);
+          var ma = window.SPModules && window.SPModules.monet && window.SPModules.monet.api;
+          var synced = ma && ma.applySync ? !!ma.applySync() : false;
+          if (!synced && window.__applyMonet) {
+            setTimeout(function () { try { window.__applyMonet(S.monet !== false); } catch (e) {} }, 820);
+          }
         } catch (e) {}
       }
 

@@ -45,7 +45,8 @@
           a.appendChild(ic); a.appendChild(nm);
           a.addEventListener("click", function (ev) {
             if (Date.now() - lastDragEnd < 400) { ev.preventDefault(); return; }
-            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+            /* 漂浮模式没有弹跳动画，直接使用链接的默认导航。 */
+            if (S.mode === "style3" || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
             ev.preventDefault();
             var href = a.href;
             /* 用户开始点击，入场规则立即退出，避免覆盖 tilebounce 点击动画 */

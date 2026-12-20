@@ -22,7 +22,7 @@
 
       function renderClockText(txt) {
         if (!clockEl) return;
-        if (!S.blinkColon) { if (clockEl.textContent !== txt) clockEl.textContent = txt; _seg = []; return; }
+        if (!S.blinkColon && S.mode !== "style3") { if (clockEl.textContent !== txt) clockEl.textContent = txt; _seg = []; return; }
         var parts = txt.split(":");
         if (_seg.length !== parts.length) {
           clockEl.innerHTML = "";
@@ -44,15 +44,16 @@
           ? (two(h) + ":" + m + secPart)
           : ((h % 12 || 12) + ":" + m + secPart + (h < 12 ? " AM" : " PM"));
         var wd = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"][d.getDay()];
-        var lunar = S.showLunar ? lunarStr(d) : "";
-        var dateStr = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 · " + wd + (lunar ? " · " + lunar : "");
+        var greeting = h < 6 ? "夜深了" : h < 12 ? "早上好" : h < 18 ? "下午好" : "晚上好";
+        var detail = S.mode === "style3" ? greeting : (S.showLunar ? lunarStr(d) : "");
+        var dateStr = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 · " + wd + (detail ? " · " + detail : "");
         var stamp = txt + "|" + dateStr;
         if (stamp !== _lastStamp) {
           _lastStamp = stamp;
           renderClockText(txt);
-          if (dateEl) dateEl.textContent = dateStr;
-          if (simpleTimeEl) simpleTimeEl.textContent = txt;
-          if (simpleDateEl) simpleDateEl.textContent = dateStr;
+          if (dateEl && dateEl.textContent !== dateStr) dateEl.textContent = dateStr;
+          if (simpleTimeEl && simpleTimeEl.textContent !== txt) simpleTimeEl.textContent = txt;
+          if (simpleDateEl && simpleDateEl.textContent !== dateStr) simpleDateEl.textContent = dateStr;
           // 自动主题只在跨过昼夜分界时重算，避免每次时钟变化重复计算主题与写存储
           if ((S.theme || "auto") === "auto") {
             if (autoLight(h) !== document.body.classList.contains("light")) applyTheme();

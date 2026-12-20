@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 216">
+  <title>样式二 · 搜索与图标网格</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#467caa"/><stop offset=".62" stop-color="#e4bbba"/><stop offset="1" stop-color="#f8e3c8"/>
+    </linearGradient>
+    <circle id="link" r="4.5" fill="white" fill-opacity=".48"/>
+    <g id="tile" fill="white">
+      <rect x="-10" width="20" height="20" rx="6" opacity=".6"/>
+      <rect x="-6" y="24" width="12" height="2" rx="1" opacity=".72"/>
+    </g>
+    <g id="row">
+      <use href="#tile" x="80"/><use href="#tile" x="120"/><use href="#tile" x="160"/>
+      <use href="#tile" x="200"/><use href="#tile" x="240"/><use href="#tile" x="280"/>
+    </g>
+  </defs>
+  <rect width="360" height="216" fill="url(#sky)"/>
+  <path fill="#7492aa" opacity=".45" d="M0 178Q90 189 204 180T360 157V216H0Z"/>
+  <path fill="#526e85" opacity=".3" d="M0 149Q30 188 183 188T360 181V216H0Z"/>
+  <g fill="white" text-anchor="middle" font-family="Segoe UI Light, sans-serif">
+    <g transform="translate(0 11)"><use href="#link" x="319"/><use href="#link" x="333"/><use href="#link" x="347"/></g>
+    <rect x="98" y="14" width="164" height="13" rx="6.5" opacity=".5"/>
+    <use href="#row" y="76"/>
+    <use href="#row" y="116"/>
+    <g transform="translate(180 202)">
+      <rect x="-13" y="-6" width="26" height="12" rx="6" opacity=".5"/>
+      <path stroke="#526e85" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" d="M-5 0h.1M0 0h.1M5 0h.1"/>
+    </g>
+  </g>
+</svg>

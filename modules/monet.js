@@ -15,9 +15,17 @@
   if (!SP) return;
   var root = document.documentElement;
   var token = 0;
-  var KEYS = ["primary","primary-container","on-primary-container","secondary-container","on-secondary-container","surface","surface-2","surface-3","on-surface","on-surface-variant","outline"];
+  var KEYS = [
+    "primary","on-primary","primary-container","on-primary-container",
+    "secondary","on-secondary","secondary-container","on-secondary-container",
+    "surface","surface-low","surface-2","surface-high","surface-3","surface-highest",
+    "on-surface","on-surface-variant","outline","outline-variant",
+    "inverse-surface","inverse-on-surface"
+  ];
   function clear() {
     token++;
+    /* 切回中性色后，重新开启同一张壁纸也要重新应用色板。 */
+    lastAppliedKey = "";
     root.classList.remove("monet-boot");
     for (var i = root.style.length - 1; i >= 0; i--) {
       var nm = root.style[i];
@@ -25,30 +33,48 @@
     }
     var defaults = {
       "primary": "#5D5D63",
+      "on-primary": "#FFFFFF",
       "primary-container": "#E3E1E6",
       "on-primary-container": "#1B1B1F",
+      "secondary": "#5E5E63",
+      "on-secondary": "#FFFFFF",
       "secondary-container": "#E4E1E6",
       "on-secondary-container": "#1B1B1F",
       "surface": "#FCF8F8",
+      "surface-low": "#F6F3F6",
       "surface-2": "#F1EFF2",
+      "surface-high": "#ECE9EE",
       "surface-3": "#E7E5E8",
+      "surface-highest": "#E2E0E5",
       "on-surface": "#1B1B1F",
       "on-surface-variant": "#47464B",
-      "outline": "#77767B"
+      "outline": "#77767B",
+      "outline-variant": "#CAC4D0",
+      "inverse-surface": "#313033",
+      "inverse-on-surface": "#F4EFF4"
     };
     if (!document.body.classList.contains("light")) {
       defaults = {
         "primary": "#CAC5CB",
+        "on-primary": "#323035",
         "primary-container": "#49454F",
         "on-primary-container": "#E6E0E9",
+        "secondary": "#CAC5CB",
+        "on-secondary": "#323035",
         "secondary-container": "#4A454E",
         "on-secondary-container": "#E6E0E9",
         "surface": "#131316",
+        "surface-low": "#131316",
         "surface-2": "#1F1F23",
+        "surface-high": "#1F1F23",
         "surface-3": "#2A2A2F",
+        "surface-highest": "#2A2A2F",
         "on-surface": "#E6E0E9",
         "on-surface-variant": "#CAC4D0",
-        "outline": "#938F99"
+        "outline": "#938F99",
+        "outline-variant": "#49454F",
+        "inverse-surface": "#E6E0E9",
+        "inverse-on-surface": "#1B1B1F"
       };
     }
     KEYS.forEach(function (k) {
@@ -60,19 +86,24 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   var lastArgb = 0;
   var lastMode = "";
+  var lastAppliedKey = "";
   var monetRetryTimer = null;
   var weMonetImg = null, weMonetUrl = "";
-  function applyArgb(argb) {
+  function applyArgb(argb, force) {
     if (SP.S.monet === false || SP.S.monet === 0) return;
     lastArgb = argb;
     lastMode = SP.S.bgMode;
     try {
       var mcu = window.MCU;
       var isDark = !document.body.classList.contains("light");
+      var variantName = SP.S.monetVariant === "vibrant" ? "vibrant" : "tonal";
+      var keyNow = argb + ":" + (isDark ? "d" : "l") + ":" + variantName;
+      /* 相同主色与主题已应用时直接跳过，避免定时轮询触发全页样式重算与存储写入 */
+      if (!force && keyNow === lastAppliedKey && !root.classList.contains("monet-boot")) return;
       var s = null;
       /* 使用 Android 官方 Vibrant 方案：源色不变，仅换 tone 映射 */
       try {
-        var variant = SP.S.monetVariant === "vibrant" ? mcu.SchemeVibrant : mcu.SchemeTonalSpot;
+        var variant = variantName === "vibrant" ? mcu.SchemeVibrant : mcu.SchemeTonalSpot;
         if (variant && mcu.Hct) {
           s = new variant(mcu.Hct.fromInt(argb), isDark, 0);
         }
@@ -116,23 +147,37 @@
         set("surface-high", s.surface);
         set("surface-highest", s.surface);
       }
+      lastAppliedKey = keyNow;
       try {
-        var cached = {};
-        try { cached = JSON.parse(localStorage.getItem("sp.monet") || "{}") || {}; } catch (e2) {}
         var isLightNow = !isDark;
-        cached.vars = vars;
-        cached.sig = {
-          light: isLightNow,
-          theme: SP.S.theme || "auto",
-          bgMode: SP.S.bgMode || "",
-          weId: SP.S.weId || "",
-          imgKey: SP.S.imgKey || ""
-        };
-        if (isLightNow) cached.lightVars = vars; else cached.darkVars = vars;
-        localStorage.setItem("sp.monet", JSON.stringify(cached));
+        if (window.SPCache) {
+          window.SPCache.setMonetPalette(isLightNow, SP.S, vars);
+        } else {
+          var cached = {};
+          try { cached = JSON.parse(localStorage.getItem("sp.monet") || "{}") || {}; } catch (e2) {}
+          cached.vars = vars;
+          cached.sig = {
+            light: isLightNow,
+            theme: SP.S.theme || "auto",
+            bgMode: SP.S.bgMode || "",
+            weId: SP.S.weId || "",
+            imgKey: SP.S.imgKey || ""
+          };
+          if (isLightNow) cached.lightVars = vars; else cached.darkVars = vars;
+          localStorage.setItem("sp.monet", JSON.stringify(cached));
+        }
       } catch (e) {}
       root.classList.remove("monet-boot");
     } catch (e) {}
+  }
+  /* 只保留最近一次 96×96 采样（36 KiB）。同一帧复用主色，深浅和风格仍由 applyArgb 判断。 */
+  var samplePixels = null, sampleArgb = 0;
+  function sameSample(frame) {
+    if (!samplePixels) return false;
+    for (var i = 0; i < frame.length; i++) {
+      if (frame[i] !== samplePixels[i]) return false;
+    }
+    return true;
   }
   function quantizeSmall(src, w, h) {
     var c = document.createElement("canvas");
@@ -141,6 +186,8 @@
     ctx.drawImage(src, 0, 0, w, h);
     var data = ctx.getImageData(0, 0, w, h).data;
     if (!window.MCU || !window.MCU.QuantizerCelebi || !window.MCU.Score) return 0;
+    var frame = w === 96 && h === 96 ? new Uint32Array(data.buffer, data.byteOffset, data.length / 4) : null;
+    if (frame && sameSample(frame)) return sampleArgb;
     /* Celebi 接受的是 ARGB uint32 数组，不是 RGBA 字节；直接传 bytes 会得到错误主色 */
     var pixels = [];
     for (var i = 0; i < data.length; i += 4) {
@@ -160,13 +207,17 @@
         if (n > bestN) { bestN = n; best = argb; }
       });
     }
-    if (best && total && bestN / total > 0.12) return best;
-    var ranked = window.MCU.Score.score(q);
-    return ranked && ranked.length ? ranked[0] : 0;
+    if (!best || !total || bestN / total <= 0.12) {
+      var ranked = window.MCU.Score.score(q);
+      best = ranked && ranked.length ? ranked[0] : 0;
+    }
+    if (frame && best) { samplePixels = frame; sampleArgb = best; }
+    return best;
   }
   /* 图片 ARGB 缓存签名：必须与 modules/wallpaper.js 的 bootStillSig() 完全一致。
      两处任一处修改时同步另一处，否则 sp.imgArgb 永远 miss，图片每次都会重新量化。 */
   function imageSigValue() {
+    if (window.SPCache) return window.SPCache.imageSig(SP.S);
     if (SP.S.imgKey) return "k:" + SP.S.imgKey;
     if (SP.S.img) return "f:" + SP.S.img.length + ":" + SP.S.img.slice(-18);
     return "file";
@@ -196,23 +247,12 @@
       if (SP.S.bgMode === "we" && SP.S.weId) {
         /* 冷启动优先用本机已保存的 WE 首帧取色，不依赖宿主/封面接口先就绪 */
         try {
-          var thumb = localStorage.getItem("sp.we.bootThumb");
-          var thumbId = localStorage.getItem("sp.we.bootThumbId") || "";
-          if (thumb && thumbId === SP.S.weId) {
-            if (weMonetUrl !== thumb) {
-              weMonetUrl = thumb;
+          var weCached = window.SPCache ? window.SPCache.getWeVisual(SP.S, true) : "";
+          if (weCached) {
+            if (weMonetUrl !== weCached) {
+              weMonetUrl = weCached;
               weMonetImg = new Image();
-              weMonetImg.src = thumb;
-            }
-            return weMonetImg;
-          }
-          var boot = localStorage.getItem("sp.we.bootFrame");
-          var bootId = localStorage.getItem("sp.we.bootFrameId") || "";
-          if (boot && bootId === SP.S.weId) {
-            if (weMonetUrl !== boot) {
-              weMonetUrl = boot;
-              weMonetImg = new Image();
-              weMonetImg.src = boot;
+              weMonetImg.src = weCached;
             }
             return weMonetImg;
           }
@@ -228,9 +268,8 @@
       }
       if (SP.S.bgMode === "image") {
         try {
-          var sig = imageSigValue();
-          var ith = localStorage.getItem("sp.bootImageThumb");
-          if (ith && (localStorage.getItem("sp.bootImageThumbId") || "") === sig) {
+          var ith = window.SPCache ? window.SPCache.getImageThumb(SP.S) : "";
+          if (ith) {
             if (weMonetUrl !== ith) { weMonetUrl = ith; weMonetImg = new Image(); weMonetImg.src = ith; }
             return weMonetImg;
           }
@@ -244,7 +283,7 @@
       }
       if (SP.S.bgMode === "video") {
         try {
-          var vth = localStorage.getItem("sp.bootVideoThumb");
+          var vth = window.SPCache ? window.SPCache.getVideoThumb() : "";
           if (vth) {
             if (weMonetUrl !== vth) { weMonetUrl = vth; weMonetImg = new Image(); weMonetImg.src = vth; }
             return weMonetImg;
@@ -271,13 +310,48 @@
     } catch (e) {}
     return null;
   }
+  var observedLight = document.body.classList.contains("light");
   window.__spApplyMonetSync = function () {
-    try { if (lastArgb) applyArgb(lastArgb); } catch (e) {}
+    try {
+      var nowLight = document.body.classList.contains("light");
+      if (SP.S.monet === false || SP.S.monet === 0) {
+        clear();
+        observedLight = nowLight;
+        return true;
+      }
+      if (SP.S.bgMode === "grad" || SP.S.bgMode === "anim") {
+        var gSrc = source();
+        if (gSrc) {
+          sample(gSrc);
+          observedLight = nowLight;
+          return true;
+        }
+        return false;
+      }
+      if (lastArgb) {
+        applyArgb(lastArgb);
+        observedLight = nowLight;
+        return true;
+      }
+      /* 尚未完成本次采样时，先从已缓存的同壁纸明暗色板同步落色，避免切换瞬间闪默认紫 */
+      var pal = window.SPCache ? window.SPCache.getMonetPalette(nowLight, SP.S) : null;
+      if (pal && pal.primary) {
+        for (var k in pal) {
+          if (pal[k]) root.style.setProperty("--monet-" + k, pal[k]);
+        }
+        lastAppliedKey = "";
+        observedLight = nowLight;
+        return true;
+      }
+    } catch (e) {}
+    return false;
   };
   window.__monetReset = function () {
     lastArgb = 0;
+    lastAppliedKey = "";
     lastMode = SP.S.bgMode;
-    clear();
+    /* 取色开启时保留当前有效色板直到新壁纸取色落定，避免切壁纸期间侧边栏/面板闪白或闪灰 */
+    if (SP.S.monet === false || SP.S.monet === 0) clear();
   };
   window.__reapplyMonet = function () {
     if (SP.S.monet === false || SP.S.monet === 0) { window.__applyMonet(false); return; }
@@ -292,11 +366,11 @@
     if (!window.__monetThemeObserver) {
       window.__monetThemeObserver = true;
       var bodyEl = document.body;
-      var lastLight = bodyEl.classList.contains("light");
+      observedLight = bodyEl.classList.contains("light");
       var obs = new MutationObserver(function () {
         var nowLight = bodyEl.classList.contains("light");
-        if (nowLight === lastLight) return;
-        lastLight = nowLight;
+        if (nowLight === observedLight) return;
+        observedLight = nowLight;
         try { if (window.__reapplyMonet) window.__reapplyMonet(); } catch (e) {}
       });
       obs.observe(bodyEl, { attributes: true, attributeFilter: ["class"] });
@@ -316,8 +390,8 @@
     /* 图片：命中一次性 ARGB 缓存就不再从不同尺寸的图重复采样 */
     if (SP.S.bgMode === "image") {
       try {
-        var ca = JSON.parse(localStorage.getItem("sp.imgArgb") || "null");
-        if (ca && ca.argb && ca.sig === imageSigValue()) { applyArgb(ca.argb); return; }
+        var cachedArgb = window.SPCache ? window.SPCache.getImgArgb(SP.S) : 0;
+        if (cachedArgb) { applyArgb(cachedArgb); return; }
       } catch (e) {}
     }
     var src = source();
@@ -338,31 +412,72 @@
     var vEl = document.getElementById("bgvideo");
     if (vEl && !vEl.__videoMonetBound) {
       vEl.__videoMonetBound = true;
+      var videoSampleTimer = 0;
       ["loadeddata","playing","seeked"].forEach(function (ev) {
-        vEl.addEventListener(ev, function () { setTimeout(function () { try { window.__applyMonet(true); } catch (e) {} }, 300); });
+        vEl.addEventListener(ev, function () {
+          clearTimeout(videoSampleTimer);
+          videoSampleTimer = setTimeout(function () {
+            if (SP.S.bgMode === "video" && SP.S.monet) window.__applyMonet(true);
+          }, 300);
+        });
       });
     }
   } catch (e) {}
-  /* 定期只复用已算好的 ARGB，不再每 5 秒对 4K 封面做全量量化 */
+  /* 仅视频壁纸按 10s 定时采样；图片/WE/渐变完全事件驱动，空闲零重算 */
   setInterval(function () {
     if (document.hidden) return;
-    try { window.__reapplyMonet(); } catch (e) {}
-    try { if (SP.S.bgMode === "video") window.__applyMonet(SP.S.monet !== false); } catch (e) {}
+    if (SP.S.bgMode !== "video" || !SP.S.monet) return;
+    try { window.__applyMonet(true); } catch (e) {}
   }, 10000);
 
-  /* 壁纸变化事件：合并 350ms 内的重复 emit，强制重取一次色 */
+  /* 事件驱动：壁纸变化合并 350ms 去抖重取；主题变化同步校验 */
   try {
     var bus = window.SPModules && window.SPModules.busApi;
     if (bus) {
       var monetEvtTimer = 0;
       bus.on("wallpaper:changed", function () {
         clearTimeout(monetEvtTimer);
+        var delay = document.documentElement.classList.contains("theme-switching") ? 820 : 350;
         monetEvtTimer = setTimeout(function () {
-          try { window.__applyMonet(true); } catch (e) {}
-        }, 350);
+          var run = function () { try { window.__applyMonet(true); } catch (e) {} };
+          if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 600 });
+          else run();
+        }, delay);
+      });
+      bus.on("theme:changed", function () {
+        var nowLight = document.body.classList.contains("light");
+        if (nowLight === observedLight) return;
+        observedLight = nowLight;
+        try { window.__reapplyMonet && window.__reapplyMonet(); } catch (e) {}
       });
     }
   } catch (e) {}
+
+  /* 供切壁纸圆形揭示前同步采样已解码元素，让设置面板和壁纸配色随圆形边界同步变化 */
+  function sampleNow(src) {
+    if (SP.S.monet === false || SP.S.monet === 0) { clear(); return true; }
+    if (src && (src.tagName === "IMG" || src.tagName === "CANVAS" || src.tagName === "VIDEO")) {
+      var ok = src.tagName === "VIDEO" ? (src.readyState >= 2 && src.videoWidth > 0)
+             : src.tagName === "IMG" ? (src.complete && src.naturalWidth > 0) : true;
+      if (ok) {
+        try {
+          var argb = quantizeSmall(src, 96, 96);
+          if (argb) { applyArgb(argb); return true; }
+        } catch (e) {}
+      }
+    }
+    try {
+      var fallback = source();
+      if (fallback) {
+        if (fallback.tagName !== "IMG" || (fallback.complete && fallback.naturalWidth > 0)) {
+          var argb2 = quantizeSmall(fallback, 96, 96);
+          if (argb2) { applyArgb(argb2); return true; }
+        }
+      }
+    } catch (e2) {}
+    return false;
+  }
+  window.__spSampleMonetNow = sampleNow;
 
   /* 模块 API：跨模块调用统一走这里；方法惰性转发，避免捕获尚未赋值的全局别名。
      原有 window.__sp* 别名保留，供调试与旧脚本兼容。 */
@@ -370,10 +485,19 @@
     var monetApi = {
       apply: function (on) { return window.__applyMonet ? window.__applyMonet(on) : undefined; },
       applySync: function () { return window.__spApplyMonetSync ? window.__spApplyMonetSync() : undefined; },
+      sampleNow: function (src) { return sampleNow(src); },
       reapply: function () { return window.__reapplyMonet ? window.__reapplyMonet() : undefined; },
       reset: function () { return window.__monetReset ? window.__monetReset() : undefined; },
-      quantizeSmall: function (img, w, h) { return window.__spQuantizeSmall ? window.__spQuantizeSmall(img, w, h) : 0; }
+      quantizeSmall: function (img, w, h) { return window.__spQuantizeSmall ? window.__spQuantizeSmall(img, w, h) : 0; },
+      debug: function () {
+        return {
+          enabled: SP.S.monet !== false && SP.S.monet !== 0,
+          variant: SP.S.monetVariant || "tonal",
+          lastArgb: lastArgb || 0,
+          lastAppliedKey: lastAppliedKey || ""
+        };
+      }
     };
-    (window.SPModules = window.SPModules || {}).monet = { api: monetApi };
+    (window.SPModules = window.SPModules || {}).monet = { api: monetApi, debug: monetApi.debug };
   } catch (e) {}
 })();

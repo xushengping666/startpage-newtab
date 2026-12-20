@@ -25,12 +25,17 @@
 修改前必须检查：
 
 1. 选择器是否同时命中其它组件（grep 选择器/ID/class）
-2. 是否被 `ui-final.css` / `ui-glass.css` / `ui-m3.css` 的高优先级规则覆盖
+2. 是否被 `ui-final.css` / `ui-glass.css` / `styles/style3/material.css` / `styles/style3/overrides.css` 的高优先级规则覆盖
 3. 是否有 JS 写入内联样式或切换 class
 4. 是否影响 Dock、播放器、便签、设置面板、主题切换等共享层
 5. 是否涉及 `!important`、 `view-transition`、`backdrop-filter`
 
 不允许盲目加全局规则或继续叠 `!important`。
+
+对于 `!important` 清理，区分失效声明删除、有效声明降级和覆盖链重构：
+- 优先证明层叠胜负不变，再做计算样式和固定内容截图对照；写入前检查预算与源码/加载目录指纹。
+- 不删除需要兼容回退的声明，不盲目降低经 JavaScript 内联样式或动画参与的优先级，也不通过提高特异性伪装减量。
+- 原版截图自身出现差异时先稳定测试环境；自动化截图通过不替代用户实际重载与交互验收。
 
 ## 3. 修改范围最小化
 

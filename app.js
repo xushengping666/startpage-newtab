@@ -36,6 +36,14 @@
   if (appBus) appBus.on("wallpaper:changed", function () { refreshContrast(); });
   function paintClock() { if (modClock) modClock.paint(); }
 
+  /* IndexedDB 读写已拆到 modules/idb.js，必须在 wallpaper/icons 初始化之前就绪 */
+  var idbApi = (window.SPModules && window.SPModules.idb && window.SPModules.idb.api) || null;
+  function idbOpen() { return idbApi ? idbApi.open() : Promise.reject(new Error("idb unavailable")); }
+  function idbReset() { if (idbApi) idbApi.reset(); }
+  function idbPut(k, val) { return idbApi ? idbApi.put(k, val) : Promise.reject(new Error("idb unavailable")); }
+  function idbDel(k) { return idbApi ? idbApi.del(k) : Promise.reject(new Error("idb unavailable")); }
+  function idbGet(k) { return idbApi ? idbApi.get(k) : Promise.resolve(null); }
+
   // 壁纸/背景已拆到 modules/wallpaper.js（2.43.73）
   // 包装保留原函数名，所有调用点与 __sp 导出不变
   var modWallpaper = window.SPModules && window.SPModules.wallpaper
@@ -83,7 +91,12 @@
         invalidateMagnify: function () { if (modDockMagnify) modDockMagnify.invalidate(); }
       })
     : null;
-  function paintDock() { if (modDockUi) modDockUi.paintDock(); }
+  function paintDock() {
+    if (modDockUi) modDockUi.paintDock();
+    if (isStyle2()) renderSimpleApps(true);
+    else saRenderedSig = "";
+    if (appBus) appBus.emit("shortcuts:changed", { count: (S.shortcuts || []).length });
+  }
   function applyDock() { if (modDockUi) modDockUi.applyDock(); }
 
   var FONTS = {
@@ -190,16 +203,26 @@
     } catch (e) {}
   }, 15000);
 
+  var contrastDeferTimer = 0;
   function refreshContrast() {
+    /* 揭示动画期间延后像素亮度采样，避免 getImageData GPU 读回导致掉帧 */
+    if (document.documentElement.classList.contains("theme-switching")) {
+      clearTimeout(contrastDeferTimer);
+      contrastDeferTimer = setTimeout(refreshContrast, 320);
+      return;
+    }
     var mode = S.bgMode;
     var form = document.getElementById("sf");
     /* WE：用当前壁纸缓存帧采样，让 bg-light 也能跟随动态壁纸 */
     if (mode === "we") {
-      var frame = localStorage.getItem("sp.we.bootFrame");
-      var fid = localStorage.getItem("sp.we.bootFrameId") || "";
-      var thumb = localStorage.getItem("sp.we.bootThumb");
-      var tid = localStorage.getItem("sp.we.bootThumbId") || "";
-      var url = (frame && fid === S.weId) ? frame : ((thumb && tid === S.weId) ? thumb : "");
+      var url = window.SPCache ? window.SPCache.getWeVisual(S, false) : "";
+      if (!url) {
+        var frame = localStorage.getItem("sp.we.bootFrame");
+        var fid = localStorage.getItem("sp.we.bootFrameId") || "";
+        var thumb = localStorage.getItem("sp.we.bootThumb");
+        var tid = localStorage.getItem("sp.we.bootThumbId") || "";
+        url = (frame && fid === S.weId) ? frame : ((thumb && tid === S.weId) ? thumb : "");
+      }
       if (!url || !form) {
         document.body.classList.remove("bg-light", "bg-very-light");
         return;
@@ -282,23 +305,104 @@
   function paintStyleCards() {
     if (ensureModes()) modModes.paintCards();
   }
-  function renderSimpleApps() {
+  var saCurPage = 0;
+  var saRenderedSig = "";
+  function simpleAppsSig() {
+    var list = S.shortcuts || [];
+    var parts = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (s && s.url) parts.push((s.name || "") + "|" + s.url + "|" + (s.icon || "") + "|" + (s.iconUrl || "") + "|" + (s.color || ""));
+    }
+    return parts.join(";;");
+  }
+  function renderSimpleApps(force) {
     var track = document.getElementById("saTrack");
     var dots = document.getElementById("saDots");
     if (!track || !dots) return;
-    var list = (S.shortcuts || []).filter(function (s) { return s && s.url; });
+    /* 样式二切换时若快捷方式未变化且 DOM 已存在，直接复用避免重建全部图标与重查 IDB */
+    var sig = simpleAppsSig();
+    if (!force && sig === saRenderedSig && track.children.length) return;
+    saRenderedSig = sig;
+    var list = [];
+    (S.shortcuts || []).forEach(function (s, idx) {
+      if (s && s.url) list.push({ item: s, idx: idx });
+    });
     var per = 17, pages = [];
     for (var i = 0; i < list.length; i += per) pages.push(list.slice(i, i + per));
     if (!pages.length) pages = [[]];
     track.innerHTML = "";
     pages.forEach(function (page) {
       var pg = document.createElement("div"); pg.className = "sa-page";
-      page.forEach(function (s) {
+      page.forEach(function (entry) {
+        var s = entry.item;
         var a = document.createElement("a");
-        a.className = "sa-item"; a.href = s.url;
+        a.className = "sa-item"; a.href = s.url; a.draggable = false;
+        a.dataset.idx = String(entry.idx);
         var ic = makeIcon(s);
         var nm = document.createElement("span"); nm.className = "sa-name"; nm.textContent = s.name || hostOf(s.url);
         a.appendChild(ic); a.appendChild(nm);
+        a.addEventListener("click", function (ev) {
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (reduce || !ic.animate) return;
+          ev.preventDefault();
+          if (a.__saLaunching) return;
+          a.__saLaunching = true;
+          var href = a.href;
+          var rect = ic.getBoundingClientRect();
+          var dx = rect.width ? Math.max(-1, Math.min(1, ((ev.clientX - rect.left) / rect.width) * 2 - 1)) : 0;
+          var dy = rect.height ? Math.max(-1, Math.min(1, ((ev.clientY - rect.top) / rect.height) * 2 - 1)) : 0;
+          var hovered = false;
+          try { hovered = a.matches(":hover"); } catch (e) {}
+          var baseY = hovered ? -3 : 0;
+          var baseS = hovered ? 1.05 : 1;
+          /* 连续解析阻尼谐振曲线 g(u) = -sin(2πu)*(1-u)^1.4：起止精准落回当前姿态，零跳帧、零悬空停顿 */
+          var frames = [];
+          var steps = 20;
+          for (var k = 0; k <= steps; k++) {
+            var u = k / steps;
+            var g = -Math.sin(Math.PI * 2 * u) * Math.pow(1 - u, 1.4);
+            var sc = baseS + g * 0.20;
+            var ty = baseY - g * 5.2;
+            var rx = dy * g * 18;
+            var ry = -dx * g * 18;
+            frames.push({
+              offset: u,
+              transform: "perspective(420px) translate3d(0," + ty.toFixed(2) + "px,0) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")"
+            });
+          }
+          var anim = ic.animate(frames, { duration: 380, easing: "linear", fill: "none" });
+          /* 临时莫奈光环与玻璃流光，仅挂载在当前被点击的单个图标上，播完立即移除不占常驻图层 */
+          var ring = document.createElement("span");
+          ring.className = "sa-launch-ring";
+          a.insertBefore(ring, ic);
+          ring.animate([
+            { opacity: 0, transform: "translate3d(0," + baseY + "px,0) scale(0.95)" },
+            { opacity: 0.78, offset: 0.24 },
+            { opacity: 0, transform: "translate3d(0," + (baseY - 2) + "px,0) scale(1.48)" }
+          ], { duration: 360, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }).onfinish = function () {
+            try { ring.remove(); } catch (e) {}
+          };
+          var sheen = document.createElement("span");
+          sheen.className = "sa-launch-sheen";
+          ic.appendChild(sheen);
+          sheen.animate([
+            { opacity: 0, transform: "translate3d(-120%,0,0) skewX(-12deg)" },
+            { opacity: 1, offset: 0.2 },
+            { opacity: 0, transform: "translate3d(120%,0,0) skewX(-12deg)" }
+          ], { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }).onfinish = function () {
+            try { sheen.remove(); } catch (e) {}
+          };
+          var navigated = false;
+          var goHref = function () {
+            if (navigated) return;
+            navigated = true;
+            location.href = href;
+          };
+          anim.onfinish = function () { setTimeout(goHref, 24); };
+          setTimeout(goHref, 430);
+        });
         pg.appendChild(a);
       });
       if (page === pages[pages.length - 1]) {
@@ -319,18 +423,23 @@
     });
     dots.style.display = pages.length > 1 ? "flex" : "none";
     dots.innerHTML = "";
-    var cur = 0;
     function go(p) {
-      cur = Math.max(0, Math.min(pages.length - 1, p));
-      track.style.transform = "translateX(" + (-cur * 100) + "%)";
-      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === cur); });
+      saCurPage = Math.max(0, Math.min(pages.length - 1, p));
+      track.style.transform = "translateX(" + (-saCurPage * 100) + "%)";
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === saCurPage); });
     }
     pages.forEach(function (_, i) {
       var d = document.createElement("div"); d.className = "sa-dot"; d.onclick = function () { go(i); };
       dots.appendChild(d);
     });
-    go(0);
+    go(saCurPage);
   }
+  window.addEventListener("pageshow", function () {
+    var track = document.getElementById("saTrack");
+    if (!track) return;
+    track.querySelectorAll(".sa-item").forEach(function (el) { el.__saLaunching = false; });
+    track.querySelectorAll(".sa-launch-ring, .sa-launch-sheen").forEach(function (n) { n.remove(); });
+  });
   function paintThemeBtns() { if (modTheme) modTheme.paintThemeBtns(); }
 
   function paintEngine() { document.getElementById("engBtn").textContent = ENG[S.engine].n; }
@@ -449,7 +558,7 @@
       "临时切换": "前缀后接搜索词，只对这一次生效；中文 ！ 也可以",
       "剪贴板历史": "记住最近复制过的文字（浏览器聚焦时捕获），点搜索框右侧按钮选一条粘贴",
       "垂直位置": "搜索框放顶部，或移到页面垂直居中的位置",
-      "页面样式": "样式一：时钟 / Dock / 便签齐全；样式二：只留搜索和快捷方式图标网格",
+      "页面样式": "样式一常驻显示便签，样式二采用快捷方式网格，样式三将音乐和便签收为漂浮胶囊。",
       "会话快照": "保存当前所有窗口的标签页，下次打开可一键恢复（保存在本机）",
       "脚本": "示教三步：① 加步骤 ② 复制给 AI 补全 ③ 把 AI 返回的 JSON 粘贴导入；也可直接运行",
       "历史条数": "聚焦搜索框时最多显示几条历史，0 为关闭",
@@ -482,7 +591,7 @@
       "收藏菜单": "Alt+M 收藏菜单的显示设置",
       "下载接管": "让扩展接管浏览器下载，转给本机 SPBridge 下载器",
       "当前状态": "下载器连接状态（需先运行安装脚本）",
-      "线程数": "单个任务的下载线程数，越大越快也越占带宽",
+      "线程数": "单个任务的下载线程数上限；分片数与并发会按服务器实测自适应，默认直连、失败自动切代理",
       "保存目录": "下载文件的保存位置",
       "下载通知": "下载完成时是否弹系统通知",
       "操作": "测试连接、打开下载器或卸载",
@@ -510,981 +619,53 @@
     });
   }
 
-  function sessPost(type, extra, cb) {
-    try {
-      chrome.runtime.sendMessage(Object.assign({ type: type }, extra || {}), function (r) {
-        void chrome.runtime.lastError;
-        cb(r || {});
-      });
-    } catch (e) { cb({}); }
-  }
-  function sessTime(t) {
-    try {
-      var d = new Date(t);
-      return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-    } catch (e) { return ""; }
-  }
-  var spSessions = [];
-  function updateSessBtn() {
-    sessPost("sp-session-list", {}, function (r) {
-      spSessions = (r && r.sessions) || [];
-      var wrap = document.getElementById("sessWrap");
-      var b = document.getElementById("sessBtn");
-      var more = document.getElementById("sessMore");
-      if (!wrap || !b) return;
-      var has = spSessions.length > 0;
-      wrap.classList.add("on");
-      if (more) more.classList.toggle("hidden", !has);
-      var lb = document.getElementById("sessLabel");
-      var ct = document.getElementById("sessCount");
-      if (lb) lb.textContent = "会话";
-      if (ct) ct.textContent = has ? String(spSessions[0].total || 0) : "0";
-    });
-  }
-  function fillSessMenu() {
-    var menu = document.getElementById("sessMenu");
-    if (!menu) return;
-    menu.innerHTML = "";
-    if (!spSessions.length) {
-      var e = document.createElement("div"); e.className = "si"; e.textContent = "还没有快照"; menu.appendChild(e); return;
-    }
-    spSessions.forEach(function (s) {
-      var it = document.createElement("div"); it.className = "si";
-      var n = document.createElement("span"); n.className = "si-name";
-      n.textContent = String(s.name || "会话").replace(/\s*·\s*\d+\s*个标签\s*$/, "");
-      var m = document.createElement("small"); m.textContent = (s.total || 0) + " 个";
-      var x = document.createElement("span"); x.className = "si-x"; x.textContent = "×"; x.title = "删除该快照";
-      x.onclick = function (ev) {
-        ev.stopPropagation();
-        var sid = s.id;
-        sessPost("sp-session-delete", { id: sid }, function () {
-          spSessions = spSessions.filter(function (z) { return z.id !== sid; });
-          fillSessMenu();
-          updateSessBtn();
-        });
-      };
-      it.appendChild(n); it.appendChild(m); it.appendChild(x);
-      it.onclick = function () {
-        menu.classList.remove("on");
-        sessPost("sp-session-restore", { id: s.id }, function (res) {
-          if (!res || !res.ok) { toast(res && res.error ? res.error : "恢复失败"); return; }
-          toast("已恢复 " + (res.restored || 0) + " 个标签");
-        });
-      };
-      menu.appendChild(it);
-    });
-  }
-  function readPost(type, extra, cb) {
-    sessPost(type, extra, cb);
-  }
-  function renderReadList() {
-    var box = document.getElementById("readList");
-    if (!box) return;
-    readPost("sp-readlater-list", {}, function (r) {
-      var items = (r && r.items) || [];
-      box.innerHTML = "";
-      var cnt = document.getElementById("rlCount");
-      if (cnt) cnt.textContent = String(items.length);
-      if (!items.length) {
-        var em = document.createElement("div"); em.className = "rl-empty";
-        em.textContent = "还没有。任意网页按 Alt + R 加入稍后阅读。";
-        box.appendChild(em); return;
-      }
-      items.forEach(function (it) {
-        var row = document.createElement("div"); row.className = "rl-item";
-        var t = document.createElement("span"); t.className = "rl-title"; t.textContent = it.title || it.url; t.title = it.url;
-        var x = document.createElement("span"); x.className = "rl-x"; x.textContent = "×";
-        x.onclick = function (ev) {
-          ev.stopPropagation();
-          readPost("sp-readlater-remove", { id: it.id }, function () { renderReadList(); });
-        };
-        row.onclick = function () { try { window.open(it.url, "_blank", "noopener"); } catch (e) {} };
-        row.appendChild(t); row.appendChild(x);
-        box.appendChild(row);
-      });
-    });
-  }
-  function bindNoteMotion() {
-    var notes = document.getElementById("notes");
-    if (!notes) return;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    var noteRect = null, noteRaf = 0, noteMx = 0, noteMy = 0;
-    function measureNote() { noteRect = notes.getBoundingClientRect(); }
-    notes.addEventListener("pointerenter", measureNote);
-    window.addEventListener("resize", function () { noteRect = null; });
-    notes.addEventListener("pointermove", function (e) {
-      if (!noteRect) measureNote();
-      if (!noteRect || !noteRect.width || !noteRect.height) return;
-      noteMx = (e.clientX - noteRect.left) / noteRect.width * 100;
-      noteMy = (e.clientY - noteRect.top) / noteRect.height * 100;
-      if (noteRaf) return;
-      noteRaf = requestAnimationFrame(function () {
-        noteRaf = 0;
-        notes.style.setProperty("--mx", noteMx.toFixed(1) + "%");
-        notes.style.setProperty("--my", noteMy.toFixed(1) + "%");
-      });
-    }, { passive: true });
-  }
-
-  function moveNoteInk() {
-    var wrap = document.querySelector("#notes .note-tabs");
-    if (!wrap) return;
-    var act = wrap.querySelector(".note-tab.on");
-    if (!act) return;
-    var wr = wrap.getBoundingClientRect(), ar = act.getBoundingClientRect();
-    wrap.style.setProperty("--tw", ar.width.toFixed(1) + "px");
-    wrap.style.setProperty("--tx", (ar.left - wr.left).toFixed(1) + "px");
-  }
-
-  function bindNoteTabs() {
-    var n1 = document.getElementById("ntNotes");
-    var n2 = document.getElementById("ntRead");
-    var notes = document.getElementById("notes");
-    if (!n1 || !n2 || !notes) return;
-    function setTab(read) {
-      notes.classList.toggle("read-mode", read);
-      n1.classList.toggle("on", !read);
-      n2.classList.toggle("on", read);
-      if (read) renderReadList();
-      moveNoteInk();
-    }
-    n1.onclick = function () { setTab(false); };
-    n2.onclick = function () { setTab(true); };
-    moveNoteInk();
-    setTimeout(moveNoteInk, 60);
-    window.addEventListener("resize", moveNoteInk);
-    try {
-      new MutationObserver(function () {
-        if (notes.classList.contains("on")) setTimeout(moveNoteInk, 30);
-      }).observe(notes, { attributes: true, attributeFilter: ["class"] });
-    } catch (e) {}
-  }
-  function migrateNoteReadLater() {
-    var notes = S.notes || "";
-    if (notes.indexOf("📌") < 0) return;
-    var keep = [], moved = 0;
-    notes.split("\n").forEach(function (line) {
-      if (line.indexOf("📌") === 0) {
-        var m = /(https?:\/\/\S+)/.exec(line);
-        if (m) {
-          var title = line.replace(/^📌\s*/, "").replace(m[1], "").trim() || m[1];
-          readPost("sp-readlater-add", { url: m[1], title: title }, function () {});
-          moved++;
-          return;
-        }
-      }
-      keep.push(line);
-    });
-    if (moved) {
-      S.notes = keep.join("\n");
-      save();
-      var ta = document.getElementById("noteBox");
-      if (ta) ta.value = S.notes;
-    }
-  }
-  function renderSessions() {
-    var box = document.getElementById("sessList");
-    if (!box) return;
-    sessPost("sp-session-list", {}, function (r) {
-      var list = (r && r.sessions) || [];
-      box.innerHTML = "";
-      if (!list.length) {
-        var e = document.createElement("div");
-        e.className = "tip";
-        e.textContent = "还没有快照。点上面「保存当前会话」把当前所有标签存下来。";
-        box.appendChild(e);
-        return;
-      }
-      list.forEach(function (s) {
-        var row = document.createElement("div");
-        row.className = "sess-item";
-        var name = document.createElement("span");
-        name.className = "sess-name"; name.textContent = s.name || "会话";
-        var meta = document.createElement("span");
-        meta.className = "sess-meta"; meta.textContent = (s.total || 0) + " 个标签";
-        var rb = document.createElement("button");
-        rb.textContent = "恢复"; rb.onclick = function () { restoreSession(s.id); };
-        var nb = document.createElement("button");
-        nb.textContent = "重命名"; nb.onclick = function () {
-          var n = prompt("重命名快照", s.name || "会话");
-          if (n === null) return;
-          sessPost("sp-session-rename", { id: s.id, name: n }, function () { renderSessions(); updateSessBtn(); });
-        };
-        var db = document.createElement("button");
-        db.textContent = "删除"; db.onclick = function () {
-          sessPost("sp-session-delete", { id: s.id }, function () { renderSessions(); updateSessBtn(); });
-        };
-        row.appendChild(name); row.appendChild(meta); row.appendChild(rb); row.appendChild(nb); row.appendChild(db);
-        box.appendChild(row);
-      });
-    });
-  }
-  function saveSession() {
-    var def = new Date().toLocaleString("zh-CN", { hour12: false });
-    var nm = prompt("快照名称", def);
-    if (nm === null) return;
-    nm = (nm || "").trim() || def;
-    sessPost("sp-session-save", { name: nm }, function (r) {
-      if (!r || !r.ok) { toast("保存失败：当前没有可保存的网页"); return; }
-      toast("已保存会话：" + r.item.total + " 个标签");
-      renderSessions(); updateSessBtn();
-    });
-  }
-  function restoreSession(id) {
-    sessPost("sp-session-restore", id ? { id: id } : {}, function (r) {
-      if (!r || !r.ok) { toast(r && r.error ? r.error : "恢复失败"); return; }
-      toast("已恢复 " + (r.restored || 0) + " 个标签");
-    });
-  }
-  function bindSessionUI() {
-    var sv = document.getElementById("sessSave");
-    if (sv) sv.onclick = saveSession;
-    var qb = document.getElementById("sessBtn");
-    if (qb) qb.onclick = function () {
-      if (spSessions.length) restoreSession("");
-      else { try { saveSession(); } catch (e) {} }
-    };
-    var more = document.getElementById("sessMore");
-    var menu = document.getElementById("sessMenu");
-    if (more && menu) {
-      more.onclick = function (ev) {
-        ev.stopPropagation();
-        fillSessMenu();
-        menu.classList.toggle("on");
-      };
-      document.addEventListener("click", function (ev) {
-        if (!menu.classList.contains("on")) return;
-        if (menu.contains(ev.target) || more.contains(ev.target)) return;
-        menu.classList.remove("on");
-      });
-    }
-    renderSessions(); updateSessBtn();
-  }
-
-  function saveScripts() { save(); renderScripts(); }
-  function renderScripts() {
-    var box = document.getElementById("scriptList");
-    if (!box) return;
-    var list = S.scripts || [];
-    box.innerHTML = "";
-    if (!list.length) {
-      var e = document.createElement("div"); e.className = "tip"; e.textContent = "还没有脚本。点「新建脚本」添加。"; box.appendChild(e); return;
-    }
-    list.forEach(function (sc) {
-      var row = document.createElement("div"); row.className = "sess-item";
-      var n = document.createElement("span"); n.className = "sess-name"; n.textContent = sc.name || "未命名";
-      var m = document.createElement("span"); m.className = "sess-meta"; m.textContent = (sc.steps || []).length + " 步";
-      var rb = document.createElement("button"); rb.textContent = "运行"; rb.onclick = function () { modScriptRunner && modScriptRunner.run(sc); };
-      var eb = document.createElement("button"); eb.textContent = "编辑"; eb.onclick = function () { openScriptEditor(sc.id); };
-      var db = document.createElement("button"); db.textContent = "删除"; db.onclick = function () {
-        S.scripts = (S.scripts || []).filter(function (x) { return x.id !== sc.id; });
-        if (sc.src === "file") {
-          S.scriptDeleted = S.scriptDeleted || [];
-          if (S.scriptDeleted.indexOf(sc.id) < 0) S.scriptDeleted.push(sc.id);
-        }
-        saveScripts();
-      };
-      row.appendChild(n); row.appendChild(m); row.appendChild(rb); row.appendChild(eb); row.appendChild(db);
-      box.appendChild(row);
-    });
-  }
-  function findScript(id) { return (S.scripts || []).filter(function (x) { return x.id === id; })[0] || null; }
-  function syncFileScripts(showToast, cb) {
-    try {
-      fetch(chrome.runtime.getURL("scripts.json") + "?t=" + Date.now(), { cache: "no-store" })
-        .then(function (r) { return r.ok ? r.json() : []; })
-        .then(function (arr) {
-          if (!Array.isArray(arr)) arr = [];
-          var added = 0, changed = 0;
-          S.scripts = S.scripts || [];
-          var deleted = S.scriptDeleted || [];
-          arr.forEach(function (x) {
-            if (!x || !x.steps || !Array.isArray(x.steps)) return;
-            var id = x.id || ("file-" + (x.name || Date.now()));
-            if (deleted.indexOf(id) >= 0) return;
-            var cur = findScript(id);
-            if (!cur) {
-              S.scripts.push({ id: id, name: x.name || "AI 脚本", steps: x.steps, src: "file" });
-              added++;
-            } else if (cur.src === "file") {
-              cur.name = x.name || cur.name; cur.steps = x.steps; changed++;
-            }
-          });
-          if (added || changed) save();
-          renderScripts();
-          if (showToast) toast("脚本文件已同步：新增 " + added + "，更新 " + changed);
-          if (cb) cb(added, changed);
-        })
-        .catch(function () { if (showToast) toast("没有可读取的 scripts.json"); if (cb) cb(0, 0); });
-    } catch (e) { if (cb) cb(0, 0); }
-  }
-  function exportScripts() {
-    var txt = JSON.stringify(S.scripts || [], null, 2);
-    function fallback() {
-      var ta = document.createElement("textarea");
-      ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); toast("脚本 JSON 已复制"); }
-      catch (e) { toast("复制失败，请手动选择控制台输出"); console.log(txt); }
-      ta.remove();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () { toast("脚本 JSON 已复制"); }, fallback);
-    } else fallback();
-  }
-  function insertStepTemplate(ta, step) {
-    var arr = [];
-    try { arr = JSON.parse(ta.value || "[]"); } catch (e) { arr = []; }
-    if (!Array.isArray(arr)) arr = [];
-    arr.push(step);
-    ta.value = JSON.stringify(arr, null, 2);
-  }
-  function parseScriptJson(text) {
-    text = (text || "").trim();
-    if (!text) return [];
-    try { return JSON.parse(text); } catch (e) {}
-    var fixed = text.replace(/\\(.)/g, function (m, ch) {
-      if ('"\\/bfnrtu'.indexOf(ch) >= 0) return m;
-      return "\\\\" + ch;
-    });
-    var obj = JSON.parse(fixed);
-    toast("已自动修复路径反斜杠");
-    return obj;
-  }
-
-  function openScriptEditor(id) {
-    var sc = id ? findScript(id) : null;
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m) return;
-    m.classList.add("on");
-    title.textContent = sc ? "编辑脚本" : "新建脚本";
-    body.innerHTML = ""; if (foot) foot.innerHTML = "";
-    var nm = document.createElement("input");
-    nm.type = "text"; nm.placeholder = "脚本名称，例如：打开 ChatGPT 发提示词";
-    nm.value = sc ? sc.name : "";
-    nm.style.cssText = "width:100%;margin-bottom:8px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font-size:13px;outline:none";
-    var ta = document.createElement("textarea");
-    ta.className = "qm-note"; ta.style.height = "250px"; ta.spellcheck = false;
-    ta.placeholder = '[\n  {"type":"open","url":"https://chatgpt.com"},\n  {"type":"wait","selector":"textarea","timeout":15000},\n  {"type":"type","selector":"textarea","text":"帮我写一个周报","submit":true}\n]';
-    ta.value = sc ? JSON.stringify(sc.steps || [], null, 2) : "";
-    var hint = document.createElement("div");
-    hint.className = "tip"; hint.style.cssText = "font-size:11.5px;margin-top:6px";
-    hint.textContent = "步骤类型：open / app / kill / clipboard / uia / win / keys / click / wait / type / key / js。桌面操作需 SPBridge。type 的 submit:true 会回车发送。";
-    var tpl = document.createElement("div");
-    tpl.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:8px 0";
-    function tplBtn(label, step) {
-      var b = document.createElement("button"); b.type = "button"; b.textContent = label;
-      b.style.cssText = "font-size:11.5px;padding:4px 9px";
-      b.onclick = function () { insertStepTemplate(ta, step); };
-      tpl.appendChild(b);
-    }
-    tplBtn("+ 打开网页", { type: "open", url: "https://" });
-    tplBtn("+ 等待", { type: "wait", ms: 1500 });
-    tplBtn("+ 聚焦窗口", { type: "win", title: "" });
-    tplBtn("+ UIA 控件", { type: "uia", action: "invoke", title: "", name: "", typeName: "Button" });
-    tplBtn("+ 点击坐标", { type: "click", title: "", rx: 0, ry: 0 });
-    body.appendChild(nm); body.appendChild(tpl); body.appendChild(ta); body.appendChild(hint);
-    var pickB = document.createElement("button"); pickB.textContent = "拾取控件";
-    pickB.onclick = function () {
-      toast("5 秒内把鼠标移到目标控件上…");
-      bridgeCall("/uia/pick?seconds=5", function (j) {
-        if (!j || !j.ok) { toast(j && j.error ? j.error : "拾取失败（需要 SPBridge 在运行）"); return; }
-        var el = j.element || {};
-        var act = /Button/i.test(el.type || "") ? "invoke" : (/Edit|Document|ComboBox/i.test(el.type || "") ? "set" : "click");
-        var step = { type: "uia", action: act, title: j.window || "", name: el.name || "", typeName: el.type || "", id: el.id || "" };
-        if (act === "set") step.value = "";
-        if (el.cls) step.cls = el.cls;
-        if (el.left !== undefined) step.rect = { left: el.left, top: el.top, width: el.width, height: el.height };
-        if (j.windowProcess) step.process = j.windowProcess;
-        if (j.windowPath) step.path = j.windowPath;
-        if (j.windowPid) step.pid = j.windowPid;
-        insertStepTemplate(ta, step);
-        toast("已插入：" + (el.name || el.type || "控件"));
-      });
-    };
-    var sv = document.createElement("button"); sv.textContent = "保存";
-    sv.onclick = function () {
-      var steps;
-      try { steps = parseScriptJson(ta.value); } catch (e) { toast("步骤 JSON 格式错误"); return; }
-      if (!Array.isArray(steps)) { toast("步骤必须是数组"); return; }
-      var name = (nm.value || "").trim() || "未命名脚本";
-      if (steps.length && steps[0] && Array.isArray(steps[0].steps) && !steps[0].type) {
-        S.scripts = S.scripts || [];
-        var n = 0;
-        steps.forEach(function (x) {
-          if (!x || !Array.isArray(x.steps) || !x.steps.length) return;
-          S.scripts.push({ id: "sc" + Date.now().toString(36) + n, name: x.name || ("脚本" + (n + 1)), steps: x.steps });
-          n++;
-        });
-        saveScripts(); closeQuick(); toast("已按脚本列表导入 " + n + " 个脚本");
-        return;
-      }
-      if (sc) { sc.name = name; sc.steps = steps; if (sc.src === "file") sc.src = "user"; }
-      else { S.scripts = S.scripts || []; S.scripts.push({ id: "sc" + Date.now().toString(36), name: name, steps: steps }); }
-      saveScripts(); closeQuick(); toast("脚本已保存");
-    };
-    var aiB = document.createElement("button"); aiB.textContent = "复制给 AI 补全";
-    aiB.onclick = function () {
-      var arr = [];
-      try { arr = JSON.parse(ta.value || "[]"); } catch (e) { arr = []; }
-      copyForAi(arr, "");
-    };
-    if (foot) { foot.appendChild(aiB); foot.appendChild(pickB); foot.appendChild(sv); }
-    setTimeout(function () { nm.focus(); }, 50);
-  }
-  function bridgeCall(path, cb) {
-    fetch("http://127.0.0.1:6806" + path, { cache: "no-store", headers: BRIDGE_HEADERS })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { cb(j); })
-      .catch(function (e) { cb({ ok: false, error: "本机桥接不可用：" + (e && e.message ? e.message : e) }); });
-  }
+  /* 会话快照 / 稍后阅读、脚本界面、快捷弹窗已分别拆到 modules/sessions.js、scripts-ui.js、quick-modal.js */
   var BRIDGE_TOKEN = "sp-bridge-7f3a9c2e5b1d4a6f";
   var BRIDGE_HEADERS = { "X-SP-Token": BRIDGE_TOKEN };
-  function showRunResult(sc, log) {
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m) return;
-    m.classList.add("on");
-    title.textContent = "运行结果：" + (sc.name || "脚本");
-    body.innerHTML = ""; if (foot) foot.innerHTML = "";
-    (sc.steps || []).forEach(function (st, idx) {
-      var e = null;
-      log.forEach(function (x) { if (x.step === idx + 1) e = e || x; });
-      var row = document.createElement("div");
-      row.className = "qm-item";
-      row.style.alignItems = "flex-start";
-      var icon = document.createElement("span");
-      icon.textContent = e ? "✗" : "✓";
-      icon.style.cssText = "flex:none;font-weight:700;color:" + (e ? "#ff8a8a" : "#4ade80");
-      var txt = document.createElement("span");
-      txt.className = "nm";
-      txt.style.whiteSpace = "normal";
-      txt.textContent = (idx + 1) + ". " + st.type + " " + (st.name || st.title || st.path || st.selector || st.text || st.ms || "") + (e ? " — " + e.err : "");
-      row.appendChild(icon); row.appendChild(txt);
-      body.appendChild(row);
-    });
-    var b = document.createElement("button"); b.textContent = "关闭"; b.onclick = closeQuick;
-    if (foot) foot.appendChild(b);
-  }
 
-  function openAiImport() {
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m) return;
-    m.classList.add("on");
-    title.textContent = "AI 生成 / 导入脚本";
-    body.innerHTML = ""; if (foot) foot.innerHTML = "";
+  var modSessions = window.SPModules && window.SPModules.sessions
+    ? window.SPModules.sessions.init({ S: S, save: save, toast: toast })
+    : null;
+  function sessPost(type, extra, cb) { if (modSessions) modSessions.sessPost(type, extra, cb); else if (cb) cb({}); }
+  function sessTime(t) { return modSessions ? modSessions.sessTime(t) : ""; }
+  function updateSessBtn() { if (modSessions) modSessions.updateSessBtn(); }
+  function renderReadList() { if (modSessions) modSessions.renderReadList(); }
+  function bindNoteMotion() { if (modSessions) modSessions.bindNoteMotion(); }
+  function bindNoteTabs() { if (modSessions) modSessions.bindNoteTabs(); }
+  function migrateNoteReadLater() { if (modSessions) modSessions.migrateNoteReadLater(); }
+  function renderSessions() { if (modSessions) modSessions.renderSessions(); }
+  function saveSession() { if (modSessions) modSessions.saveSession(); }
+  function bindSessionUI() { if (modSessions) modSessions.bindSessionUI(); }
 
-    var promptText = "请帮我写一个 StartPage 脚本，只输出 JSON 数组，不要解释。\n" +
-      "格式：[{\"name\":\"脚本名\",\"steps\":[...]}]\n" +
-      "可用步骤：\n" +
-      "{\"type\":\"open\",\"url\":\"https://...\"}\n" +
-      "{\"type\":\"wait\",\"ms\":1500} 或 {\"type\":\"wait\",\"selector\":\"textarea\"}\n" +
-      "{\"type\":\"type\",\"selector\":\"textarea\",\"text\":\"你好\",\"submit\":true}\n" +
-      "{\"type\":\"app\",\"path\":\"notepad.exe\"}\n" +
-      "{\"type\":\"uia\",\"action\":\"invoke\",\"title\":\"计算器\",\"name\":\"一\",\"typeName\":\"Button\"}\n" +
-      "{\"type\":\"keys\",\"title\":\"Notepad\",\"text\":\"hello\",\"enter\":true}\n" +
-      "我的操作需求：";
+  var modScriptsUi = window.SPModules && window.SPModules.scriptsUi
+    ? window.SPModules.scriptsUi.init({
+        S: S, save: save, toast: toast,
+        bridgeHeaders: BRIDGE_HEADERS,
+        runScript: function (sc) { if (modScriptRunner) modScriptRunner.run(sc); },
+        closeQuick: function () { closeQuick(); }
+      })
+    : null;
+  function renderScripts() { if (modScriptsUi) modScriptsUi.renderScripts(); }
+  function syncFileScripts(showToast, cb) { if (modScriptsUi) modScriptsUi.syncFileScripts(showToast, cb); else if (cb) cb(); }
+  function exportScripts() { if (modScriptsUi) modScriptsUi.exportScripts(); }
+  function openScriptEditor(id) { if (modScriptsUi) modScriptsUi.openScriptEditor(id); }
+  function openTeachWizard() { if (modScriptsUi) modScriptsUi.openTeachWizard(); }
+  function openScriptManager() { if (modScriptsUi) modScriptsUi.openScriptManager(); }
+  function showRunResult(sc, log) { if (modScriptsUi) modScriptsUi.showRunResult(sc, log); }
 
-    var tip = document.createElement("div");
-    tip.className = "tip"; tip.style.cssText = "font-size:12px;margin-bottom:6px";
-    tip.textContent = "把需求发给 AI（或直接告诉我），把 AI 返回的 JSON 粘到下面导入。";
-    var ta = document.createElement("textarea");
-    ta.className = "qm-note"; ta.style.height = "130px"; ta.value = promptText;
-    var copyB = document.createElement("button"); copyB.textContent = "复制提示词";
-    copyB.onclick = function () {
-      var done = function () { toast("提示词已复制"); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptText).then(done, done);
-      else done();
-    };
-    var impTa = document.createElement("textarea");
-    impTa.className = "qm-note"; impTa.style.height = "120px";
-    impTa.placeholder = '粘贴 AI 返回的 JSON，例如 [{"name":"打开必应","steps":[...]}]';
-    var impB = document.createElement("button"); impB.textContent = "导入";
-    impB.onclick = function () {
-      var arr;
-      try { arr = parseScriptJson(impTa.value); } catch (e) { toast("JSON 格式错误：Windows 路径的反斜杠要写成 \\\\"); return; }
-      if (!Array.isArray(arr)) arr = [arr];
-      var n = 0;
-      S.scripts = S.scripts || [];
-      arr.forEach(function (x) {
-        if (!x || !Array.isArray(x.steps) || !x.steps.length) return;
-        S.scripts.push({ id: "sc" + Date.now().toString(36) + n, name: x.name || "AI 脚本", steps: x.steps });
-        n++;
-      });
-      if (!n) { toast("没有可导入的步骤"); return; }
-      saveScripts(); closeQuick(); toast("已导入 " + n + " 个脚本");
-    };
-    body.appendChild(tip); body.appendChild(ta);
-    body.appendChild(copyB);
-    var hr = document.createElement("div"); hr.style.height = "8px"; body.appendChild(hr);
-    body.appendChild(impTa);
-    if (foot) foot.appendChild(impB);
-    setTimeout(function () { ta.focus(); ta.select(); }, 50);
-  }
-
-  function copyText(text) {
-    var done = function () { toast("已复制，发给 AI 即可"); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
-    else done();
-  }
-  function showAiPayload(text) {
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m) return;
-    m.classList.add("on");
-    title.textContent = "发给 AI 的内容";
-    body.innerHTML = ""; if (foot) foot.innerHTML = "";
-    var tip = document.createElement("div");
-    tip.className = "tip"; tip.style.cssText = "font-size:12px;margin-bottom:6px";
-    tip.textContent = "点「复制」后粘贴给 AI；如果复制失败，可手动全选复制。";
-    var ta = document.createElement("textarea");
-    ta.className = "qm-note"; ta.style.height = "240px"; ta.value = text;
-    body.appendChild(tip); body.appendChild(ta);
-    var copy = document.createElement("button"); copy.textContent = "复制";
-    copy.onclick = function () {
-      ta.focus(); ta.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) {}
-      if (ok) { toast("已复制，发给 AI 即可"); return; }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { toast("已复制"); }, function () { toast("复制失败，请手动全选复制"); });
-      } else toast("复制失败，请手动全选复制");
-    };
-    var close = document.createElement("button"); close.textContent = "关闭"; close.onclick = closeQuick;
-    if (foot) { foot.appendChild(close); foot.appendChild(copy); }
-    setTimeout(function () { ta.focus(); ta.select(); }, 80);
-  }
-
-  function copyForAi(steps, goal) {
-    steps = steps || [];
-    var titles = [];
-    steps.forEach(function (s) { if (s && s.title && titles.indexOf(s.title) < 0) titles.push(s.title); });
-    titles = titles.slice(0, 3);
-    var ctx = [];
-    var left = titles.length;
-    function finish() {
-      var payload = [
-        "我在用 StartPage 的脚本系统，请把草稿补全/修正成可运行脚本。",
-        "只输出 JSON 数组：[{\"name\":\"脚本名\",\"steps\":[...]}]，不要解释。",
-        "",
-        "步骤类型：",
-        "1) open: {type:'open',url}",
-        "2) wait: {type:'wait',ms} 或 {type:'wait',selector} 或 {type:'wait',uia:{title,name,typeName,id,cls},timeout}",
-        "3) type: {type:'type',selector,text,submit}",
-        "4) click: {type:'click',selector} 网页；桌面 {type:'click',title,rx,ry}",
-        "5) key: {type:'key',selector,key}",
-        "6) js: {type:'js',code}",
-        "7) app: {type:'app',path,args,dir,waitFor,timeout}；waitFor 写窗口标题片段，会等窗口出现再继续",
-        "8) win: {type:'win',title}",
-        "9) keys: {type:'keys',title,text,enter,combo}",
-        "10) uia: {type:'uia',action,title,name,typeName,id,cls,value}",
-        "11) kill: {type:'kill',name}",
-        "12) clipboard: {type:'clipboard',text}",
-        "",
-        "uia.action 支持：invoke / set / get / toggle / focus / click。",
-        "uia 定位规则：提供的字段同时匹配（name 模糊、cls 模糊、typeName 精确、id 精确）；按钮没有名字时用 cls 里的稳定片段（如 play-pause）。",
-        "invoke 不支持时会自动回退为点击。",
-        "",
-        "硬性要求：",
-        "- app.path 必须是绝对路径，不要只写应用名；JSON 中的反斜杠必须双写，例如 D:\\\\App\\\\app.exe。",
-        "- app 后禁止直接写 win：要么给 app 加 waitFor:'窗口标题片段'，要么先写一个等待（如 wait 5000），再写 win。",
-        "- win / uia 之前必须确保窗口已经出现；如果之前没有 waitFor，就先加 wait 或 waitFor。",
-        "- 运行结果里出现「找不到窗口」，优先检查是不是 app 后缺少等待，而不是标题写错。",
-        "- Electron/Chromium 应用（豆包、SPlayer 等）如果控件树只有标题栏，给 app 加 args:'--force-renderer-accessibility'，并先 kill 再启动。",
-        "- contenteditable/Electron 输入框不要用 uia.set，改成先 uia click 聚焦，再 keys 输入，最后 enter。",
-        "- 每步之间加合理 wait，等待界面加载。",
-        "- 尽量用 uia + cls/id/name 定位，少用坐标；坐标点击仅作兜底。",
-        "- 浏览器里的操作（打开网站、点网页按钮、填网页表单）优先用 open / type / click / js，不要用 app + uia 去点浏览器界面。",
-        "- app + uia 只用于桌面应用内部（如 SPlayer、CC Switch、豆包）。",
-        "- 打开网址不要启动 msedge.exe 再找控件，直接 {type:'open',url:'https://...'}。",
-        "- 只使用上面列出的步骤类型和字段，不要编造。",
-        "",
-        "草稿步骤（含控件 id/class/进程信息）：",
-        JSON.stringify(steps, null, 2),
-        "",
-        "参考控件树：",
-        JSON.stringify(ctx, null, 2),
-        "",
-        "我的目标：" + ((goal || "").trim() || "（未填写）")
-      ].join("\n");
-      showAiPayload(payload);
-    }
-    if (!left) { finish(); return; }
-    titles.forEach(function (t) {
-      bridgeCall("/uia/tree?title=" + encodeURIComponent(t) + "&limit=150", function (j) {
-        if (j && j.ok) ctx.push({ window: t, controls: j.controls || [] });
-        if (--left === 0) finish();
-      });
-    });
-  }
-  function openTeachWizard() {
-    var steps = [];
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m) return;
-    m.classList.add("on");
-    title.textContent = "示教新脚本";
-    body.innerHTML = ""; foot.innerHTML = "";
-
-    var guide = document.createElement("div");
-    guide.style.cssText = "font-size:12px;line-height:1.8;background:color-mix(in srgb, var(--monet-primary, #6750a4) 10%, transparent);border:1px solid color-mix(in srgb, var(--monet-primary, #6750a4) 25%, transparent);border-radius:10px;padding:9px 12px;margin-bottom:10px";
-    guide.innerHTML = "<b>三步生成脚本：</b><br>① 用下面的按钮加步骤（打开应用 / 点击控件 / 输入文字）<br>② 点「复制给 AI 补全」，把内容发给 AI，并告诉它你要做什么<br>③ 把 AI 返回的 JSON 粘到最下面的输入框，点「导入并保存」";
-    body.appendChild(guide);
-
-    var goal = document.createElement("input");
-    goal.type = "text";
-    goal.placeholder = "你的目标，例如：打开计算器算 1+2（复制给 AI 时会一起带上）";
-    goal.style.cssText = "width:100%;margin-bottom:8px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font-size:12.5px;outline:none";
-    body.appendChild(goal);
-
-    function addStep(s) { steps.push(s); renderList(); }
-    function renderList() {
-      listWrap.innerHTML = "";
-      if (!steps.length) {
-        listWrap.textContent = "还没有步骤：点上面的按钮开始示教";
-        listWrap.style.color = "var(--monet-on-surface-variant, #8d96a5)";
-        return;
-      }
-      listWrap.style.color = "";
-      steps.forEach(function (s, idx) {
-        var d = document.createElement("div");
-        d.style.cssText = "display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid color-mix(in srgb, var(--monet-outline, #79747e) 24%, transparent)";
-        var t = document.createElement("span");
-        t.style.flex = "1"; t.style.fontSize = "12px";
-        t.textContent = (idx + 1) + ". " + s.type + "  " + (s.name || s.title || s.path || s.value || s.ms || "");
-        var x = document.createElement("span"); x.textContent = "×"; x.style.cssText = "cursor:pointer;color:var(--monet-on-surface-variant, #8d96a5);padding:0 4px";
-        x.onclick = function () { steps.splice(idx, 1); renderList(); };
-        d.appendChild(t); d.appendChild(x); listWrap.appendChild(d);
-      });
-    }
-
-    var acts = [
-      ["打开应用", function () {
-        var p = prompt("应用路径或名称", "notepad.exe");
-        if (p) addStep({ type: "app", path: p });
-      }],
-      ["聚焦窗口", function () {
-        var t = prompt("窗口标题（可只写一部分）", "");
-        if (t) addStep({ type: "win", title: t });
-      }],
-      ["等待", function () {
-        var ms = prompt("等待毫秒数", "1500");
-        if (ms) addStep({ type: "wait", ms: parseInt(ms, 10) || 1000 });
-      }],
-      ["点击控件", function () {
-        var sec = 5;
-        status.style.color = "#3b82f6";
-        status.textContent = sec + " 秒后自动拾取：请把鼠标停在目标控件上，别移开…";
-        var iv = setInterval(function () { sec--; if (sec >= 0) status.textContent = sec + " 秒后自动拾取：请把鼠标停在目标控件上，别移开…"; }, 1000);
-        bridgeCall("/uia/pick?seconds=5", function (j) {
-          clearInterval(iv);
-          if (!j || !j.ok) { status.style.color = "#ff8a8a"; status.textContent = "拾取失败：" + (j && j.error ? j.error : "需要 SPBridge 在运行"); return; }
-          var el = j.element || {};
-          var stp = { type: "uia", action: /Button/i.test(el.type || "") ? "invoke" : "click", title: j.window || "", name: el.name || "", typeName: el.type || "", id: el.id || "" };
-          if (el.cls) stp.cls = el.cls;
-          if (el.left !== undefined) stp.rect = { left: el.left, top: el.top, width: el.width, height: el.height };
-          if (j.windowProcess) stp.process = j.windowProcess;
-          if (j.windowPath) stp.path = j.windowPath;
-          if (j.windowPid) stp.pid = j.windowPid;
-          addStep(stp);
-          status.style.color = "#4ade80";
-          status.textContent = "已拾取：" + (j.window || "窗口") + " / " + (el.name || el.type || "控件");
-        });
-      }],
-      ["输入文字", function () {
-        var sec2 = 5;
-        status.style.color = "#3b82f6";
-        status.textContent = sec2 + " 秒后自动拾取输入框：请把鼠标停在输入框上…";
-        var iv2 = setInterval(function () { sec2--; if (sec2 >= 0) status.textContent = sec2 + " 秒后自动拾取输入框：请把鼠标停在输入框上…"; }, 1000);
-        bridgeCall("/uia/pick?seconds=5", function (j) {
-          clearInterval(iv2);
-          if (!j || !j.ok) { status.style.color = "#ff8a8a"; status.textContent = "拾取失败：" + (j && j.error ? j.error : "需要 SPBridge 在运行"); return; }
-          var el = j.element || {};
-          var txt = prompt("要输入的文字", "");
-          if (txt === null) return;
-          var stp = { type: "uia", action: "set", title: j.window || "", name: el.name || "", typeName: el.type || "", id: el.id || "", value: txt };
-          if (el.cls) stp.cls = el.cls;
-          if (el.left !== undefined) stp.rect = { left: el.left, top: el.top, width: el.width, height: el.height };
-          if (j.windowProcess) stp.process = j.windowProcess;
-          if (j.windowPath) stp.path = j.windowPath;
-          if (j.windowPid) stp.pid = j.windowPid;
-          addStep(stp);
-          status.style.color = "#4ade80";
-          status.textContent = "已拾取输入框：" + (el.name || el.type || "") + "，已填入文字";
-        });
-      }],
-      ["点击坐标", function () {
-        var sec3 = 5;
-        status.style.color = "#3b82f6";
-        status.textContent = sec3 + " 秒后记录鼠标位置：把鼠标停在要点击的位置…";
-        var iv3 = setInterval(function () { sec3--; if (sec3 >= 0) status.textContent = sec3 + " 秒后记录鼠标位置：把鼠标停在要点击的位置…"; }, 1000);
-        bridgeCall("/cursor?seconds=5", function (j) {
-          clearInterval(iv3);
-          if (!j || !j.ok) { status.style.color = "#ff8a8a"; status.textContent = "记录失败：" + (j && j.error ? j.error : "需要 SPBridge 在运行"); return; }
-          var stp;
-          if (j.window && j.window.width >= 200 && j.window.height >= 100) {
-            stp = { type: "click", title: j.window.title, rx: j.rx, ry: j.ry };
-          } else {
-            stp = { type: "click", x: j.x, y: j.y };
-          }
-          addStep(stp);
-          status.style.color = "#4ade80";
-          status.textContent = "已记录坐标：" + (stp.title ? stp.title + " 相对 (" + stp.rx + "," + stp.ry + ")" : "屏幕 (" + stp.x + "," + stp.y + ")");
-        });
-      }]
-    ];
-    var row = document.createElement("div");
-    row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px";
-    acts.forEach(function (a) {
-      var b = document.createElement("button"); b.type = "button"; b.textContent = a[0];
-      b.onclick = a[1]; row.appendChild(b);
-    });
-    body.appendChild(row);
-
-    var status = document.createElement("div");
-    status.style.cssText = "font-size:12px;color:var(--monet-on-surface-variant, #8d96a5);min-height:18px;margin-bottom:6px";
-    status.textContent = "选择上面的按钮开始示教";
-    body.appendChild(status);
-
-    var listWrap = document.createElement("div");
-    listWrap.style.cssText = "max-height:150px;overflow:auto;font-size:12px;line-height:1.6;padding:4px 0";
-    body.appendChild(listWrap);
-    renderList();
-
-    var impLabel = document.createElement("div");
-    impLabel.className = "tip"; impLabel.style.cssText = "font-size:11.5px;margin:10px 0 4px";
-    impLabel.textContent = "AI 返回的 JSON 粘贴到这里（可以是整段脚本，也可以只是步骤数组）：";
-    body.appendChild(impLabel);
-
-    var impTa = document.createElement("textarea");
-    impTa.className = "qm-note"; impTa.style.height = "90px"; impTa.spellcheck = false;
-    impTa.placeholder = '[{"type":"app","path":"calc.exe"}, ...]';
-    body.appendChild(impTa);
-
-    function saveImported() {
-      var data;
-      try { data = parseScriptJson(impTa.value); } catch (e) { toast("JSON 格式错误"); return; }
-      if (!Array.isArray(data)) data = [data];
-      var scriptsToSave = [];
-      if (data.length && data[0] && Array.isArray(data[0].steps)) {
-        data.forEach(function (x) { if (x && Array.isArray(x.steps) && x.steps.length) scriptsToSave.push({ name: x.name || "AI 脚本", steps: x.steps }); });
-      } else if (data.length) {
-        var name = prompt("脚本名称", goal.value.trim() || "AI 脚本");
-        if (name === null) return;
-        scriptsToSave.push({ name: (name || "").trim() || "AI 脚本", steps: data });
-      }
-      if (!scriptsToSave.length) { toast("没有可导入的步骤"); return; }
-      S.scripts = S.scripts || [];
-      scriptsToSave.forEach(function (x, idx) {
-        S.scripts.push({ id: "sc" + Date.now().toString(36) + idx, name: x.name, steps: x.steps });
-      });
-      saveScripts(); closeQuick(); toast("已保存 " + scriptsToSave.length + " 个脚本");
-    }
-
-    var impBtn = document.createElement("button"); impBtn.textContent = "导入并保存";
-    impBtn.onclick = saveImported;
-    var saveBtn = document.createElement("button"); saveBtn.textContent = "保存示教脚本";
-    saveBtn.onclick = function () {
-      if (!steps.length) { toast("还没有步骤"); return; }
-      var name = prompt("脚本名称", goal.value.trim() || "示教脚本");
-      if (name === null) return;
-      S.scripts = S.scripts || [];
-      S.scripts.push({ id: "sc" + Date.now().toString(36), name: (name || "").trim() || "示教脚本", steps: steps.slice() });
-      saveScripts(); closeQuick(); toast("示教脚本已保存");
-    };
-    var copyBtn = document.createElement("button"); copyBtn.textContent = "复制给 AI 补全";
-    copyBtn.onclick = function () { copyForAi(steps, goal.value); };
-    var cancel = document.createElement("button"); cancel.textContent = "取消";
-    cancel.onclick = closeQuick;
-    foot.appendChild(cancel); foot.appendChild(copyBtn); foot.appendChild(saveBtn);
-    body.appendChild(impBtn);
-    setTimeout(function () { goal.focus(); }, 60);
-  }
-
-  function openScriptManager() {
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m) return;
-    m.classList.add("on");
-    title.textContent = "脚本";
-    body.innerHTML = ""; if (foot) foot.innerHTML = "";
-    var list = S.scripts || [];
-    if (!list.length) {
-      var e = document.createElement("div"); e.className = "qm-empty"; e.textContent = "还没有脚本";
-      body.appendChild(e);
-    } else {
-      list.forEach(function (sc) {
-        var row = document.createElement("div"); row.className = "qm-item";
-        var n = document.createElement("span"); n.className = "nm"; n.textContent = sc.name || "未命名";
-        var meta = document.createElement("span"); meta.className = "meta"; meta.textContent = (sc.steps || []).length + " 步";
-        var rb = document.createElement("button"); rb.textContent = "运行"; rb.style.cssText = "flex:none";
-        rb.onclick = function () { modScriptRunner && modScriptRunner.run(sc); };
-        var eb = document.createElement("span"); eb.className = "x"; eb.textContent = "✎"; eb.title = "编辑";
-        eb.onclick = function () { openScriptEditor(sc.id); };
-        row.appendChild(n); row.appendChild(meta); row.appendChild(rb); row.appendChild(eb);
-        body.appendChild(row);
-      });
-    }
-    var nb = document.createElement("button"); nb.textContent = "新建脚本";
-    nb.onclick = function () { openScriptEditor(null); };
-    var sb = document.createElement("button"); sb.textContent = "同步脚本文件";
-    sb.onclick = function () { syncFileScripts(true, function () { openScriptManager(); }); };
-    var tb = document.createElement("button"); tb.textContent = "示教新脚本";
-    tb.onclick = openTeachWizard;
-    var ab = document.createElement("button"); ab.textContent = "AI 导入";
-    ab.onclick = openAiImport;
-    if (foot) { foot.appendChild(ab); foot.appendChild(tb); foot.appendChild(sb); foot.appendChild(nb); }
-  }
-
-  function closeQuick() {
-    var m = document.getElementById("qmodal");
-    if (m) m.classList.remove("on");
-  }
-  function openQuick(kind) {
-    var m = document.getElementById("qmodal"), title = document.getElementById("qmTitle"),
-        body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!m || !body) return;
-    m.classList.add("on");
-    body.innerHTML = ""; if (foot) foot.innerHTML = "";
-    if (kind === "session") {
-      title.textContent = "会话快照";
-      renderQuickSessions();
-    } else if (kind === "read") {
-      title.textContent = "稍后阅读";
-      renderQuickRead();
-    } else {
-      title.textContent = "便签";
-      var ta = document.createElement("textarea");
-      ta.className = "qm-note"; ta.value = S.notes || ""; ta.placeholder = "随手记点什么…";
-      var t = null;
-      ta.addEventListener("input", function () {
-        S.notes = ta.value;
-        clearTimeout(t);
-        t = setTimeout(function () {
-          save();
-          var nb = document.getElementById("noteBox");
-          if (nb) nb.value = S.notes;
-        }, 350);
-      });
-      body.appendChild(ta);
-      setTimeout(function () { ta.focus(); }, 50);
-    }
-  }
-  function renderQuickSessions() {
-    var body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!body) return;
-    var saveBtn = document.createElement("button");
-    saveBtn.textContent = "保存当前会话";
-    saveBtn.onclick = function () {
-      var def = new Date().toLocaleString("zh-CN", { hour12: false });
-      var nm = prompt("快照名称", def);
-      if (nm === null) return;
-      sessPost("sp-session-save", { name: (nm || "").trim() || def }, function (r) {
-        if (!r || !r.ok) { toast("保存失败"); return; }
-        toast("已保存会话：" + r.item.total + " 个标签");
-        renderQuickSessions(); updateSessBtn();
-      });
-    };
-    if (foot) { foot.innerHTML = ""; foot.appendChild(saveBtn); }
-    sessPost("sp-session-list", {}, function (r) {
-      var list = (r && r.sessions) || [];
-      body.innerHTML = "";
-      if (!list.length) {
-        var e = document.createElement("div"); e.className = "qm-empty"; e.textContent = "还没有快照";
-        body.appendChild(e); return;
-      }
-      list.forEach(function (s) {
-        var row = document.createElement("div"); row.className = "qm-item";
-        var n = document.createElement("span"); n.className = "nm"; n.textContent = s.name || "会话";
-        var meta = document.createElement("span"); meta.className = "meta"; meta.textContent = (s.total || 0) + " 个";
-        var rb = document.createElement("button"); rb.textContent = "恢复"; rb.style.cssText = "flex:none";
-        rb.onclick = function () {
-          sessPost("sp-session-restore", { id: s.id }, function (res) {
-            if (!res || !res.ok) { toast(res && res.error ? res.error : "恢复失败"); return; }
-            toast("已恢复 " + (res.restored || 0) + " 个标签"); closeQuick();
-          });
-        };
-        var x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "删除";
-        x.onclick = function () {
-          sessPost("sp-session-delete", { id: s.id }, function () { renderQuickSessions(); updateSessBtn(); });
-        };
-        row.appendChild(n); row.appendChild(meta); row.appendChild(rb); row.appendChild(x);
-        body.appendChild(row);
-      });
-    });
-  }
-  function renderQuickRead() {
-    var body = document.getElementById("qmBody"), foot = document.getElementById("qmFoot");
-    if (!body) return;
-    if (foot) foot.innerHTML = "";
-    sessPost("sp-readlater-list", {}, function (r) {
-      var items = (r && r.items) || [];
-      body.innerHTML = "";
-      if (!items.length) {
-        var e = document.createElement("div"); e.className = "qm-empty"; e.textContent = "还没有。任意网页按 Alt + R 加入。";
-        body.appendChild(e); return;
-      }
-      items.forEach(function (it) {
-        var row = document.createElement("div"); row.className = "qm-item";
-        var n = document.createElement("span"); n.className = "nm"; n.textContent = it.title || it.url; n.title = it.url;
-        var x = document.createElement("span"); x.className = "x"; x.textContent = "×";
-        x.onclick = function (ev) {
-          ev.stopPropagation();
-          sessPost("sp-readlater-remove", { id: it.id }, function () { renderQuickRead(); });
-        };
-        row.onclick = function () { try { window.open(it.url, "_blank", "noopener"); } catch (e) {} };
-        row.appendChild(n); row.appendChild(x);
-        body.appendChild(row);
-      });
-    });
-  }
-  function bindLauncher() {
-    var btn = document.getElementById("appLaunch");
-    var panel = document.getElementById("launchPanel");
-    if (!btn || !panel) return;
-    btn.onclick = function (ev) {
-      ev.stopPropagation();
-      var open = !panel.classList.contains("on");
-      if (open) {
-        var br = btn.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-        panel.style.transformOrigin = ((br.left - pr.left + br.width / 2) | 0) + "px " + ((br.top - pr.top + br.height / 2) | 0) + "px";
-        Array.prototype.forEach.call(panel.querySelectorAll(".lp-grid button"), function (b, i) {
-          b.style.setProperty("--i", i);
-        });
-      }
-      panel.classList.toggle("on", open);
-    };
-    panel.addEventListener("click", function (ev) {
-      var b = ev.target.closest ? ev.target.closest("button[data-act]") : null;
-      if (!b) return;
-      var act = b.getAttribute("data-act");
-      panel.classList.remove("on");
-      if (act === "settings") { openPanel(true); return; }
-      if (act === "menu") { try { window.__openAppMenu && window.__openAppMenu(); } catch (e) {} return; }
-      if (act === "scripts") { openScriptManager(); return; }
-      if (act === "session") { openQuick("session"); return; }
-      if (act === "read") { openQuick("read"); return; }
-      if (act === "note") { openQuick("note"); return; }
-      if (act === "style") { S.mode = "style1"; save(); applyMode(); return; }
-    });
-    document.addEventListener("click", function (ev) {
-      if (!panel.classList.contains("on")) return;
-      if (panel.contains(ev.target) || btn.contains(ev.target)) return;
-      panel.classList.remove("on");
-    });
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { panel.classList.remove("on"); closeQuick(); }
-    });
-    var qm = document.getElementById("qmodal");
-    if (qm) {
-      var qc = document.getElementById("qmClose");
-      if (qc) qc.onclick = closeQuick;
-      qm.addEventListener("click", function (ev) { if (ev.target === qm) closeQuick(); });
-    }
-  }
+  var modQuickModal = window.SPModules && window.SPModules.quickModal
+    ? window.SPModules.quickModal.init({
+        S: S, save: save, toast: toast,
+        openPanel: function (f) { openPanel(f); },
+        applyMode: function () { applyMode(); },
+        openScriptManager: openScriptManager,
+        sessPost: sessPost,
+        updateSessBtn: updateSessBtn
+      })
+    : null;
+  function closeQuick() { if (modQuickModal) modQuickModal.closeQuick(); }
+  function openQuick(kind) { if (modQuickModal) modQuickModal.openQuick(kind); }
+  function bindLauncher() { if (modQuickModal) modQuickModal.bindLauncher(); }
 
   var panelCloseTimer = null;
   function closePanel() {
@@ -1592,23 +773,28 @@
           row.classList.remove("drag-origin");
         }
 
+        // 一次拖动期间只有占位符移动。先集中读行位置，实际换位后再批量写入动画。
+        var rows = Array.from(list.querySelectorAll(".item")).filter(function (x) { return x !== row; });
         function placeAt(y) {
           var before = null;
-          var rows = [].slice.call(list.querySelectorAll(".item")).filter(function (x) { return x !== row; });
+          var tops = [];
           for (var k = 0; k < rows.length; k++) {
             var r = rows[k].getBoundingClientRect();
-            if (y < r.top + r.height / 2) { before = rows[k]; break; }
-          }
-          var prev = new Map();
-          rows.forEach(function (x) { prev.set(x, x.getBoundingClientRect().top); });
-          if (before) list.insertBefore(ph, before); else list.appendChild(ph);
-          rows.forEach(function (x) {
-            var nt = x.getBoundingClientRect().top;
-            var d = prev.get(x) - nt;
-            if (Math.abs(d) > 1) {
-              x.style.transition = "none";
-              x.style.transform = "translateY(" + d + "px)";
+            tops.push(r.top);
+            if (!before && y < r.top + r.height / 2) {
+              before = rows[k];
+              if (ph.nextElementSibling === before) return;
             }
+          }
+          if (ph.nextElementSibling === before) return;
+          list.insertBefore(ph, before);
+          var deltas = rows.map(function (x, idx) {
+            return tops[idx] - x.getBoundingClientRect().top;
+          });
+          rows.forEach(function (x, idx) {
+            if (Math.abs(deltas[idx]) <= 1) return;
+            x.style.transition = "none";
+            x.style.transform = "translateY(" + deltas[idx] + "px)";
           });
           void list.offsetHeight;
           requestAnimationFrame(function () {
@@ -1628,9 +814,9 @@
           if (dy) { scroller.scrollTop += dy; placeAt(lastY); }
         }
         function onMove(e) {
-          ghost.style.top = (e.clientY - offsetY) + "px";
           lastY = e.clientY;
           placeAt(lastY);
+          ghost.style.top = (lastY - offsetY) + "px";
         }
 
         function onUp() {
@@ -1724,12 +910,14 @@
   function switchBg(mode, el) {
     if (S.bgMode === mode) return;
     withReveal(el, function () {
-      S.bgMode = mode; save(); render();
-      try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {}
-      setTimeout(function () { try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {} }, 220);
-    });
-    [120, 350, 900, 1800].forEach(function (ms) {
-      setTimeout(function () { try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {} }, ms);
+      S.bgMode = mode;
+      paintModeBtns();
+      return applyBackground();
+    }, {
+      onAfter: function () {
+        try { save(); } catch (e) {}
+        try { window.__spUpdateBgPrev && window.__spUpdateBgPrev(); } catch (e) {}
+      }
     });
   }
   ["mGrad", "mAnim", "mImg", "mVid", "mWE"].forEach(function (id) {
@@ -1746,32 +934,102 @@
   };
   (document.getElementById("eBing") || {}).onclick = function () { S.engine = "bing"; save(); paintEngine(); };
   (document.getElementById("eBaidu") || {}).onclick = function () { S.engine = "baidu"; save(); paintEngine(); };
-  function withReveal(el, apply) {
+  var revealToken = 0;
+  function withReveal(el, apply, opts) {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !document.startViewTransition || !el) { apply(); return; }
+    var onAfter = opts && typeof opts.onAfter === "function" ? opts.onAfter : null;
+    if (reduce || !document.startViewTransition || !el) {
+      apply();
+      if (onAfter) onAfter();
+      return;
+    }
     var r = el.getBoundingClientRect();
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
     var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     var root = document.documentElement;
-    root.style.setProperty("--mode-x", x.toFixed(0) + "px");
-    root.style.setProperty("--mode-y", y.toFixed(0) + "px");
-    root.style.setProperty("--mode-r", rad.toFixed(0) + "px");
+    var px = x.toFixed(1) + "px", py = y.toFixed(1) + "px", pr = Math.ceil(rad) + "px";
+    var myToken = ++revealToken;
+    var oldBg = "";
+    try { oldBg = getComputedStyle(root).getPropertyValue("--monet-surface").trim(); } catch (e) {}
+    root.style.setProperty("--mode-x", px);
+    root.style.setProperty("--mode-y", py);
+    root.style.setProperty("--vt-old-bg", oldBg || (document.body.classList.contains("light") ? "#FDF8FD" : "#1B1B1F"));
+    /* 揭示动画期间临时暂停 WE WebGL 并用静帧垫底，避免旧快照透明黑屏及 30fps 着色器抢占 GPU */
+    var weApi = window.SPModules && window.SPModules.we && window.SPModules.we.api;
+    var pausedWeForReveal = false;
+    try {
+      if (S.bgMode === "we" && weApi && typeof weApi.freezePoster === "function") weApi.freezePoster();
+      if (weApi && typeof weApi.isRunning === "function" && weApi.isRunning()) {
+        weApi.pause();
+        pausedWeForReveal = true;
+      }
+    } catch (e) {}
+    function finishReveal() {
+      if (myToken === revealToken) {
+        root.classList.remove("theme-switching");
+        if (pausedWeForReveal) {
+          try { if (weApi && typeof weApi.resume === "function") weApi.resume(); } catch (e) {}
+        }
+        try { if (weApi && typeof weApi.unfreezePoster === "function") weApi.unfreezePoster(); } catch (e) {}
+      }
+      if (onAfter) {
+        try { onAfter(); } catch (e) {}
+      }
+    }
     // 连续快速切换时前一个 view transition 会被跳过，其 promise 以 AbortError 拒绝；此处吞掉避免 unhandledrejection
-    var vt = document.startViewTransition(apply);
+    // theme-switching 仅在回调内部开启、finished 下一帧移除：旧快照不被污染，新快照无过渡滞后，且支持异步等待目标壁纸解码完成后再展开揭示
+    var vt = document.startViewTransition(function () {
+      root.classList.add("theme-switching");
+      var ret = apply();
+      if (ret && typeof ret.then === "function") {
+        // 更新回调完成前浏览器暂停绘制。静帧解码后直接交还控制权，不能在此等待下一帧。
+        return ret.catch(function () {});
+      }
+      void root.offsetHeight;
+    });
     if (vt) {
-      if (vt.ready) vt.ready.catch(function () {});
-      if (vt.finished) vt.finished.catch(function () {});
+      if (vt.ready) {
+        vt.ready.then(function () {
+          try {
+            root.animate(
+              {
+                clipPath: [
+                  "circle(0px at " + px + " " + py + ")",
+                  "circle(" + pr + " at " + px + " " + py + ")"
+                ]
+              },
+              {
+                duration: (opts && opts.duration) || 760,
+                easing: (opts && opts.easing) || "cubic-bezier(0.4, 0, 0.2, 1)",
+                fill: "both",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          } catch (e) {}
+        }).catch(function () {});
+      }
+      if (vt.finished) {
+        vt.finished.catch(function () {}).then(function () {
+          requestAnimationFrame(finishReveal);
+        });
+      }
+    } else {
+      finishReveal();
     }
   }
 
   function switchMode(mode, el) {
     if (S.mode === mode) return;
     withReveal(el, function () {
-      S.mode = mode; save(); applyMode();
+      S.mode = mode; applyMode();
+    }, {
+      onAfter: function () {
+        try { save(); } catch (e) {}
+      }
     });
   }
 
-  function switchTheme(theme, el) { if (modTheme) modTheme.switchTheme(theme, el); setTimeout(refreshContrast, 0); }
+  function switchTheme(theme, el) { if (modTheme) modTheme.switchTheme(theme, el); }
 
   (function bindModes() {
     var reg = window.SP_MODES || [];
@@ -1796,7 +1054,6 @@
     quickThemeBtn.onclick = function () {
       var to = document.body.classList.contains("light") ? "dark" : "light";
       switchTheme(to, quickThemeBtn);
-      setTimeout(paintThemeQuick, 60);
     };
     setTimeout(paintThemeQuick, 200);
   }
@@ -1934,7 +1191,13 @@
                     st.style.backgroundRepeat = "no-repeat";
                   }
                 } catch (e0) {}
-                render(); updateBgPrev();
+                paintModeBtns();
+                updateBgPrev();
+                try {
+                  var ma = window.SPModules && window.SPModules.monet && window.SPModules.monet.api;
+                  if (ma && ma.sampleNow) ma.sampleNow(img);
+                } catch (e1) {}
+                return applyBackground();
               });
             } catch (e) { render(); updateBgPrev(); }
             toast("图片壁纸已设置（" + dims + "）");
@@ -2243,71 +1506,10 @@
     }
   });
 
-  var __idbP = null;
-  function idbOpen() {
-    if (__idbP) return __idbP;
-    __idbP = new Promise(function (resolve, reject) {
-      function openWith(version) {
-        var rq = version ? indexedDB.open("startpage", version) : indexedDB.open("startpage");
-        rq.onupgradeneeded = function () {
-          try { if (!rq.result.objectStoreNames.contains("assets")) rq.result.createObjectStore("assets"); } catch (e) {}
-        };
-        rq.onsuccess = function () {
-          var db = rq.result;
-          if (!db.objectStoreNames.contains("assets")) {
-            var v = db.version + 1;
-            try { db.close(); } catch (e) {}
-            __idbP = null;
-            openWith(v);
-            return;
-          }
-          db.onversionchange = function () { try { db.close(); } catch (e) {} __idbP = null; };
-          resolve(db);
-        };
-        rq.onerror = function () { __idbP = null; reject(rq.error || new Error("idb")); };
-        rq.onblocked = function () { __idbP = null; reject(new Error("idb blocked：请关闭其他新标签页后重试")); };
-      }
-      try { openWith(0); } catch (e) { __idbP = null; reject(e); }
-    });
-    return __idbP;
-  }
-  function idbReset() { __idbP = null; }
-  function idbPut(k, val) {
-    return idbOpen().then(function (db) {
-      return new Promise(function (res, rej) {
-        var tx = db.transaction("assets", "readwrite");
-        tx.objectStore("assets").put(val, k);
-        tx.oncomplete = function () { res(true); };
-        tx.onerror = function () { idbReset(); rej(tx.error); };
-      });
-    });
-  }
-  function idbDel(k) {
-    return idbOpen().then(function (db) {
-      return new Promise(function (res, rej) {
-        var tx = db.transaction("assets", "readwrite");
-        tx.objectStore("assets").delete(k);
-        tx.oncomplete = function () { res(true); };
-        tx.onerror = function () { rej(tx.error); };
-      });
-    });
-  }
-
-  function idbGet(k) {
-    return idbOpen().then(function (db) {
-      return new Promise(function (res, rej) {
-        var tx = db.transaction("assets", "readonly");
-        var rq = tx.objectStore("assets").get(k);
-        rq.onsuccess = function () { res(rq.result || null); };
-        rq.onerror = function () { rej(rq.error); };
-      });
-    });
-  }
-
   save();
   /* 脚本执行器已拆到 modules/script-runner.js */
   var modScriptRunner = window.SPModules && window.SPModules.scriptRunner
-    ? window.SPModules.scriptRunner.init({ toast: toast })
+    ? window.SPModules.scriptRunner.init({ toast: toast, showRunResult: showRunResult })
     : null;
   /* 剪贴板已拆到 modules/clipboard.js；必须在 S 赋值之后初始化 */
   var modClipboard = window.SPModules && window.SPModules.clipboard
@@ -2337,7 +1539,11 @@
     if (S.bgMode !== "video") return;
     refreshContrast();
   }, 10000);
-  window.addEventListener("resize", function () { setTimeout(refreshContrast, 300); });
+  var resizeContrastTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeContrastTimer);
+    resizeContrastTimer = setTimeout(refreshContrast, 300);
+  }, { passive: true });
   normalizeIcons();
   var snEl = document.getElementById("scriptNew");
   if (snEl) snEl.onclick = function () { openScriptEditor(null); };
@@ -2404,7 +1610,7 @@
     applyDock: applyDock,
     ENG: ENG,
     save: save, render: render, paintDock: paintDock, paintClock: paintClock, applyTheme: applyTheme,
-    applyBackground: applyBackground, applyColors: applyColors,
+    applyBackground: applyBackground, applyColors: applyColors, withReveal: withReveal,
     toast: toast, hostOf: hostOf, openPanel: openPanel,
     setImageFile: setImageFile, setVideoFile: setVideoFile,
     setClipWatch: modClipboard && modClipboard.setWatch,

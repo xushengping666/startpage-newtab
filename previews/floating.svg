@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 216">
+  <title>漂浮 · Floating</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#467caa"/><stop offset=".62" stop-color="#e4bbba"/><stop offset="1" stop-color="#f8e3c8"/>
+    </linearGradient>
+    <circle id="link" r="4.5" fill="white" fill-opacity=".48"/>
+  </defs>
+  <rect width="360" height="216" fill="url(#sky)"/>
+  <path fill="#7492aa" opacity=".45" d="M0 178Q90 189 204 180T360 157V216H0Z"/>
+  <path fill="#526e85" opacity=".3" d="M0 149Q30 188 183 188T360 181V216H0Z"/>
+  <g fill="white" text-anchor="middle" font-family="Segoe UI Light, sans-serif">
+    <text x="180" y="51" font-size="5">12月19日 · 星期六 · 夜深了</text>
+    <text x="180" y="92" font-size="44" font-weight="200">01:20:26</text>
+    <text x="180" y="105" font-size="5">2° · 阴 · 武汉</text>
+    <g opacity=".5">
+      <rect x="108" y="115" width="144" height="13" rx="7"/>
+      <rect x="110" y="198" width="140" height="11" rx="6"/>
+      <rect x="6" y="6" width="26" height="9" rx="5"/>
+    </g>
+    <g transform="translate(0 11)"><use href="#link" x="319"/><use href="#link" x="333"/><use href="#link" x="347"/></g>
+    <g transform="translate(0 141)"><use href="#link" x="135"/><use href="#link" x="150"/><use href="#link" x="165"/><use href="#link" x="180"/><use href="#link" x="195"/><use href="#link" x="210"/><use href="#link" x="225"/></g>
+    <path stroke="#283447" stroke-opacity=".5" stroke-linecap="round" stroke-width="11" d="M293 169h54m-54 14h54"/>
+    <path stroke="white" stroke-opacity=".8" stroke-width="2" d="M295 169h26m-26 14h40"/>
+  </g>
+</svg>

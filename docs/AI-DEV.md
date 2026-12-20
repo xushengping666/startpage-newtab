@@ -37,12 +37,13 @@ StartPage/
 `index.html` 中：
 
 ```text
-modules/registry.js → core.js → modes.js → ctx-menu.js → slideshow.js
-→ bookmarks.js → dock-density.js → now-playing.js → we.js → settings.js
+modules/registry.js → bus.js → core.js → cache.js → modes.js → ctx-menu.js → slideshow.js
+→ bookmarks.js → dock-density.js → now-playing.js → s2-island.js → we.js → settings.js
 → clipboard.js → script-runner.js → dock-magnify.js → weather.js → notes.js
-→ hotkeys.js → search-prefix.js → clock.js → theme.js → search.js
+→ hotkeys.js → search-prefix.js → clock.js → theme.js → sug-view.js → search.js
 → wallpaper.js → icons.js → dock-ui.js → layout.js
-→ app.js → notes-fab.js → monet.js → extra.js → debug.js
+→ idb.js → sessions.js → scripts-ui.js → quick-modal.js → mem-guard.js
+→ app.js → notes-fab.js → monet.js → extra.js → debug.js → test-api.js
 ```
 
 规则：
@@ -78,8 +79,12 @@ window.SPModules.register("example", {
 
 ## 4. 状态与全局
 
-- `window.SPCore`：`KEY/DEF/S/load/save/toast/syncGlobalDock/siteKey/canonUrl`
+- `window.SPCore`：`KEY/DEF/S/load/save/toast/syncGlobalDock/siteKey/canonUrl/autoLight/resolveLight`（唯一默认配置源）
+- `window.SPCache`：启动静帧、缩略图、图片 ARGB 与 Monet 缓存的单一事实源（唯一 `imageSig(S)`）
 - `window.SPCore.S === window.__sp.S`：同一状态对象
+- `window.SPModules.busApi`：事件总线（`on/once/off/emit/history`，事件：`search:focus`、`wallpaper:changed`、`theme:changed`、`shortcuts:changed`）
+- `window.__spTest`：面向人工与 AI 的自动化测试接口（`snapshot / setTheme / setMode / setGlass / setMonet / openPanel / openPlayer / openCtxMenu / restore / checkHealth / checkZIndex / checkContrast / checkViewportBounds / checkPerf / runAll`）
+- 层级令牌：`index.html` `:root` 定义 `--z-stage` 到 `--z-veil`，新增浮层/菜单必须使用令牌（禁止硬编码 `z-index`）
 - 设置持久化：`localStorage["startpage.v2"]`
 - 大对象（图片/视频）：IndexedDB `startpage`
 - `window.__sp`：旧调试导出（`render/paintDock/applyTheme/applyBackground/...`）
@@ -97,6 +102,13 @@ window.SPModules.register("example", {
 - **玻璃文字陷阱**：实时模糊层 `html body:not(.glass-flat)` 给玻璃组件设白色 `-webkit-text-fill-color`；只改 `color` 不生效，必须同时设 `-webkit-text-fill-color: currentColor !important`（会话数字、便签标题/正文/占位均已踩过）
 - 新增样式完整步骤见 `docs/EXTENDING.md`
 
+### CSS 优先级清理约定
+
+- 完全失效的声明：须证明后续同属性（含简写/长写）在每个适用状态、媒体条件下完整覆盖，并排除浏览器兼容回退。
+- 有效声明降级：只有证明移除 `!important` 后，与任何可能同时命中的规则之间的胜负均不变，才允许改动；检查实际加载顺序、特异性、主题/状态选择器、内联写入、伪元素、动画及第三方渲染器。不能证明就保留，不用堆叠选择器来换取减量。
+- 验证：先比计算样式与布局，再用独立页面比较截图；截图固定内容且只在测试环境冻结动画，并使用未修改的原版重复截图作控制组。渲染通道舍入差异须区分软件渲染复测，不能宣称真实扩展所有动态状态已覆盖。
+- 2.43.194 的 14 份独立 CSS 文件共 944 处，上限 944。运行 `node tools/check-coupling.js` 后，检查总数和逐文件结果。工具只报告差异，即使超预算也可能返回退出码 0。详见[当前状态](STATUS.md)。
+
 ## 6. 调试入口
 
 在扩展页 Console：
@@ -104,8 +116,12 @@ window.SPModules.register("example", {
 ```js
 __spDebug()                     // 版本、build、模块、S、样式类、Monet、DOM、errors
 __spDebug().moduleDebug         // 各模块 debug() 汇总
+__spTest.runAll()               // 一键健康、z-index 层级、对比度、视口边界自检
+await __spTest.checkPerf(1000)  // 实测 1 秒帧率、p95 帧耗时、掉帧数与内存
+__spTest.snapshot()             // 完整状态/样式/事件总线/缓存快照
 SPModules.list()                // 已注册模块
 SPModules.get('wallpaper').api  // 模块对外 API
+SPCache.debug()                 // 缓存键与大小分布
 __spWeDebug()                   // WE 实例、状态、诊断
 ```
 
@@ -165,7 +181,7 @@ node debug/probe-hover-state.js / probe-selected-btn.js   # 选中态与 hover
 2. **改代码**：最小改动；只动需求相关行；注释用中文；不顺手重构。
 3. **同步**：`cp` 到 `C:\Users\25039\Documents\StartPage`（含 `modules/`、`styles/`）。
 4. **语法**：`node --check app.js`、`node --check modules/xxx.js`。
-5. **门禁**：`node tools/preflight.js`，再对安装目录跑一次。
+5. **版本与门禁**：运行 `python3 tools/bump.py --patch`（一键同步 `manifest.json`、`index.html`、`boot.js`、`modules/we.js` 及文档版本号并跑全量门禁 + CSS 预算校验），或 `node tools/preflight.js`。
 6. **冒烟**：对应模块脚本 + `node debug/smoke-full2.js`；确认输出 `failed: []`、`errors: []`。
 7. **版本**：同步 `manifest.json` 的 `version`、`index.html` 的 `build N` 与所有 `?v=N`。
 8. **打包**：`powershell -File debug/pack.ps1 -Version X.Y.Z`，检查解压目录的版本、build、语法、无临时诊断。

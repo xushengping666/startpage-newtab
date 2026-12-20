@@ -49,32 +49,76 @@
 .np .foot .vol { flex: 1; margin-top: 0 !important; }
 .np .meta { padding-right: 0 !important; }
 
-/* 进度/音量轨道：保证浅色、深色、莫奈开关下都可见 */
-html body .np .pbar {
-  height: 4px !important;
-  background: color-mix(in srgb, var(--g-text, currentColor) 18%, transparent) !important;
-  border-radius: 999px !important;
+/* 播放器控件配色：深色模式用深色强调色+浅色图标，浅色模式用浅色强调色+深色图标 */
+html body:not(.light) .np {
+  --np-ctl: color-mix(in srgb, var(--monet-primary-container, #49454F) 80%, var(--monet-primary, #CAC5CB));
+  --np-ctl-hover: color-mix(in srgb, var(--monet-primary-container, #49454F) 72%, var(--monet-primary, #CAC5CB));
+  --np-ctl-ink: var(--monet-on-primary-container, #F4EFF4);
+  --np-track: rgba(255, 255, 255, .18);
+  --np-thumb-ring: color-mix(in srgb, var(--monet-on-primary-container, #F4EFF4) 55%, transparent);
 }
-html body .np .pfill {
-  height: 100% !important;
-  opacity: 1 !important;
-  border-radius: 999px !important;
-  box-shadow: none !important;
+html body.light .np {
+  --np-ctl: color-mix(in srgb, var(--monet-primary-container, #E3E1E6) 80%, var(--monet-primary, #5D5D63));
+  --np-ctl-hover: color-mix(in srgb, var(--monet-primary-container, #E3E1E6) 72%, var(--monet-primary, #5D5D63));
+  --np-ctl-ink: var(--monet-on-primary-container, #1D2026);
+  --np-track: rgba(0, 0, 0, .14);
+  --np-thumb-ring: color-mix(in srgb, var(--monet-surface-high, #FFFFFF) 85%, transparent);
 }
-html body .np .pthumb {
-  width: 12px !important;
-  height: 12px !important;
-  margin: -6px 0 0 -6px !important;
-  border: 2px solid color-mix(in srgb, var(--g-surface-high, #fff) 80%, transparent) !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,.25) !important;
+
+/* [ALL] 轨道、进度填充和音量滑块共用主题变量。 */
+.np .pbar {
+  position: relative;
+  height: 4px;
+  background: var(--np-track);
+  border-radius: 999px;
+  overflow: visible;
+  cursor: pointer;
 }
-html body .np .vol input[type=range] {
-  height: 4px !important;
-  }
-html body .np .vol input[type=range]::-webkit-slider-thumb {
-  width: 12px !important;
-  height: 12px !important;
-  border: 2px solid color-mix(in srgb, var(--g-surface-high, #fff) 80%, transparent) !important;
+.np .pfill {
+  position: relative;
+  width: 0;
+  height: 100%;
+  opacity: 1;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: width .4s linear;
+}
+.np .pthumb {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px solid var(--np-thumb-ring);
+  box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  pointer-events: none;
+  transition: left .2s linear;
+}
+.np .pfill,
+.np .pthumb,
+.np .pfill::after {
+  background: var(--np-ctl);
+}
+.np .vol input[type=range] {
+  -webkit-appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 3px;
+  outline: none;
+  background: linear-gradient(90deg,
+    var(--np-ctl) 0 var(--vol, 30%),
+    var(--np-track) var(--vol, 30%) 100%);
+}
+.np .vol input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--np-thumb-ring);
+  border-radius: 50%;
+  background: var(--np-ctl);
+  box-shadow: 0 1px 3px rgba(0,0,0,.35);
 }
 
 /* 播放器文字裁切，避免专辑名压到控制区 */
@@ -98,48 +142,16 @@ html body:not(.light) .np {
 html body .np .tt { color: inherit !important; }
 html body .np .btns button { color: var(--g-text, currentColor); }
 
-/* 音量条显示已填充比例 */
-html body .np .vol input[type=range] {
-  background: linear-gradient(90deg,
-    var(--g-primary, var(--monet-primary, currentColor)) 0 var(--vol, 30%),
-    color-mix(in srgb, var(--g-text, currentColor) 16%, transparent) var(--vol, 30%) 100%) !important;
+/* 播放/暂停按钮、进度条、音量条统一使用明暗适配的控件色 */
+html body .np .btns button[data-a=playpause] {
+  background: var(--np-ctl) !important;
+  color: var(--np-ctl-ink) !important;
+  -webkit-text-fill-color: var(--np-ctl-ink) !important;
+}
+html body .np .btns button[data-a=playpause]:hover {
+  background: var(--np-ctl-hover) !important;
 }
 
-/* 进度与音量统一使用同一个主色变量 */
-html body .np .pfill {
-  background: var(--g-primary, var(--monet-primary, currentColor)) !important;
-}
-html body .np .pthumb {
-  background: var(--g-primary, var(--monet-primary, currentColor)) !important;
-}
-html body .np .pfill::after { background: var(--g-primary, var(--monet-primary, currentColor)) !important; }
-
-/* 进度条与音量条统一为当前文字色（浅色主题即黑色） */
-html body .np .pfill,
-html body .np .pthumb {
-  background: var(--g-primary, var(--monet-primary, currentColor)) !important;
-}
-html body .np .vol input[type=range]::-webkit-slider-thumb {
-  background: var(--g-primary, var(--monet-primary, currentColor)) !important;
-}
-
-/* 样式三音量条：提高选择器优先级，覆盖 ui-m3 的纯色背景 */
-html.ui-test body .np .foot .vol input[type=range] {
-  min-width: 120px;
-  background: linear-gradient(90deg,
-    var(--g-primary, var(--monet-primary, currentColor)) 0 var(--vol, 30%),
-    color-mix(in srgb, var(--g-text, currentColor) 16%, transparent) var(--vol, 30%) 100%) !important;
-}
-
-/* 样式三：进度与音量完全同色 */
-html.ui-test body .np .pfill,
-html.ui-test body .np .pthumb,
-html.ui-test body .np .pfill::after {
-  background: var(--g-primary, var(--monet-primary, currentColor)) !important;
-}
-html.ui-test body .np .foot .vol input[type=range]::-webkit-slider-thumb {
-  background: var(--g-primary, var(--monet-primary, currentColor)) !important;
-}
 
 /* 上一首/下一首图标提高可见性 */
 html body .np .btns button[data-a=prev],

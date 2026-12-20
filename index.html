@@ -3,7 +3,7 @@
 <head>
 <meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
-<script src="boot-mode.js?v=971"></script>
+<script src="boot-mode.js?v=1033"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新标签页</title>
 <style>
@@ -34,6 +34,24 @@
     --sp-shadow-3: 0 12px 30px rgba(0,0,0,.14);
     --sp-shadow-4: 0 20px 50px rgba(0,0,0,.20);
     --sp-shadow-5: 0 30px 90px rgba(0,0,0,.28);
+    /* 层级令牌：统一管理全局堆叠顺序，避免菜单被 Dock/组件遮挡 */
+    --z-stage: 0;
+    --z-ui: 2;
+    --z-widget: 3;
+    --z-widget-pin: 6;
+    --z-player: 60;
+    --z-dock: 61;
+    --z-dock-inner: 62;
+    --z-search-blur: 80;
+    --z-search: 81;
+    --z-clip: 82;
+    --z-top-ctrl: 90;
+    --z-appmenu: 95;
+    --z-launcher: 96;
+    --z-menu: 120;
+    --z-modal: 1000;
+    --z-drag: 9999;
+    --z-veil: 99999;
     /* 文字层级：主 / 次 / 弱（按主题与样式覆盖） */
     --sp-text-primary: #ffffff;
     --sp-text-secondary: rgba(255,255,255,.78);
@@ -88,7 +106,7 @@
                 radial-gradient(50% 40% at 20% 80%, rgba(120,180,255,.14), transparent 70%); }
   .veil { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.05) 40%, rgba(0,0,0,.34)); }
-  .ui { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; }
+  .ui { position: relative; z-index: var(--z-ui); height: 100%; display: flex; flex-direction: column; align-items: center; }
   .topbar { width: 100%; display: flex; justify-content: center; padding: clamp(44px, 6.6vh, 96px) 20px 0; }
   form.search { position: relative; width: 100%; display: flex; align-items: center; gap: 10px; padding: var(--sp-space-3) var(--sp-space-4);
     border-radius: var(--sp-r-pill); background: transparent;
@@ -100,8 +118,8 @@
   form.search:focus-within { border-color: rgba(255,255,255,.42); }
   form.search input { flex: 1; min-width: 0; background: transparent !important; border: 0; outline: 0; color: #fff; font-size: var(--sp-fs-base); }
   form.search input::placeholder { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 10px rgba(0,0,0,.6), 0 0 22px rgba(0,0,0,.4); }
-  .searchwrap { position: relative; z-index: 81; width: min(680px, 86vw); }
-  .searchblur { position: absolute; inset: 0; z-index: 80; opacity: 0; pointer-events: none;
+  .searchwrap { position: relative; z-index: var(--z-search); width: min(680px, 86vw); }
+  .searchblur { position: absolute; inset: 0; z-index: var(--z-search-blur); opacity: 0; pointer-events: none;
     background: rgba(8, 10, 16, .34);
     backdrop-filter: blur(16px) saturate(120%);
     -webkit-backdrop-filter: blur(16px) saturate(120%);
@@ -367,7 +385,7 @@
     font-size: clamp(22px, 1.9vw, 34px); line-height: 1; user-select: none; transition: background .15s; }
   .morebtn:hover { background: #f2f5fa; }
   .morebtn::before { content: "≡"; transform: translateY(-2px); }
-  .moremenu { position: fixed; z-index: 60; max-height: 62vh; overflow: auto; padding: var(--sp-space-2); border-radius: var(--sp-r-md); display: none;
+  .moremenu { position: fixed; z-index: var(--z-menu); max-height: 62vh; overflow: auto; padding: var(--sp-space-2); border-radius: var(--sp-r-md); display: none;
     background: rgba(24,26,32,.97); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 14px 44px rgba(0,0,0,.5); }
   .moremenu.on { display: block; }
   .moremenu button { display: flex; align-items: center; gap: var(--sp-space-2); width: 100%; text-align: left; background: transparent;
@@ -378,7 +396,7 @@
   body.light .moremenu button { color: #171a20; }
   body.light .moremenu button:hover { background: rgba(0,0,0,.06); }
   /* ===== 应用菜单（网格面板） ===== */
-  .appmenu { position: fixed; inset: 0; z-index: 95; display: none; align-items: center; justify-content: center;
+  .appmenu { position: fixed; inset: 0; z-index: var(--z-appmenu); display: none; align-items: center; justify-content: center;
     background: rgba(8, 10, 16, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .appmenu.on { display: flex; }
   .am-panel { width: min(1080px, 92vw); height: 86vh; max-height: 86vh; display: flex; flex-direction: column;
@@ -428,7 +446,7 @@
   .am-item span { font-size: 12.5px; text-align: center; line-height: 1.3; max-width: 100%;
     overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
   .am-empty { color: #8d96a5; font-size: 13px; padding: var(--sp-space-2) var(--sp-space-1) 18px; }
-  .ctxmenu { position: fixed; z-index: 60; min-width: 168px; padding: var(--sp-space-2); border-radius: var(--sp-r-md); display: none;
+  .ctxmenu { position: fixed; z-index: var(--z-menu); min-width: 168px; max-height: calc(100vh - 24px); overflow-y: auto; padding: var(--sp-space-2); border-radius: var(--sp-r-md); display: none;
     background: rgba(24,26,32,.97); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 14px 44px rgba(0,0,0,.5); }
   .ctxmenu.on { display: block; }
   body .ctxmenu button { display: block; width: 100%; text-align: left; background: transparent; border: 0;
@@ -830,7 +848,7 @@
   body.light .lp-grid button:hover { background: rgba(0,0,0,.06); }
 
   /* ===== 快捷弹窗 ===== */
-  .qmodal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; background: rgba(8,10,16,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .qmodal { position: fixed; inset: 0; z-index: var(--z-modal); display: none; align-items: center; justify-content: center; background: rgba(8,10,16,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .qmodal.on { display: flex; }
   .qm-panel { width: min(440px, 92vw); max-height: 78vh; display: flex; flex-direction: column; border-radius: var(--sp-r-lg); overflow: hidden; background: rgba(26,28,36,.97); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 70px rgba(0,0,0,.5); animation: qmIn .22s cubic-bezier(.18,.9,.28,1); }
   @keyframes qmIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -910,18 +928,14 @@ body.light .note-tabs .note-tab { background: transparent !important; }
   to { opacity: 1; transform: none; }
 }
 
-/* 样式切换：径向揭示 */
+/* 样式 / 主题切换：径向揭示（CSS 先锁死初始 0 半径防首帧突变，WAAPI 驱动流畅展开） */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: modeReveal .8s cubic-bezier(.2,.8,.3,1); }
-@keyframes modeReveal {
-  from { clip-path: circle(0 at var(--mode-x, 50%) var(--mode-y, 50%)); }
-  to   { clip-path: circle(var(--mode-r, 150vmax) at var(--mode-x, 50%) var(--mode-y, 50%)); }
-}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; clip-path: circle(0px at var(--mode-x, 50%) var(--mode-y, 50%)); will-change: clip-path; }
 
 @media (prefers-reduced-motion: reduce) {
   .launchpanel.on .lp-grid button { animation: none; }
   .note-tabs::after { transition: none; }
-  ::view-transition-new(root) { animation: none; }
 }
 
 /* 设置列表拖动排序 */
@@ -1003,15 +1017,15 @@ body.bg-blur #stage::after { opacity: 1; }
 .pnl-nav svg, .pnl-nav a .ic svg { stroke-width: 1.8; }
 
 /* Dock 全局点击保护：样式一/二/三都生效 */
-.dockwrap { z-index: 61 !important; pointer-events: none; }
-.dock { position: relative; z-index: 62 !important; pointer-events: auto !important; }
+.dockwrap { z-index: var(--z-dock) !important; pointer-events: none; }
+.dock { position: relative; z-index: var(--z-dock-inner) !important; pointer-events: auto !important; }
 .dock .tile, .dock .tile .icon, .dock .morebtn, .dock .addbtn {
   pointer-events: auto !important;
 }
 
 
 .boot-veil {
-  position: fixed; inset: 0; z-index: 99999;
+  position: fixed; inset: 0; z-index: var(--z-veil);
   background: var(--monet-surface, #FEF7FF);
   opacity: 1; pointer-events: none;
   animation: bootVeilOut .28s ease 0s forwards;
@@ -1041,26 +1055,26 @@ body.search-on #notes#notes,
 }
 body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
 </style>
-<link rel="stylesheet" href="styles/style3/base.css?v=971">
-<link rel="stylesheet" href="styles/style3/material.css?v=971">
-<link rel="stylesheet" href="ui-glass.css?v=971">
-<link rel="stylesheet" href="ui-player.css?v=971">
-<script src="boot.js?v=971"></script>
-<link rel="stylesheet" href="ui-contrast.css?v=971">
-<link rel="stylesheet" href="ui-search.css?v=971">
-<link rel="stylesheet" href="ui-dark.css?v=971">
-<link rel="stylesheet" href="ui-final.css?v=971">
+<link rel="stylesheet" href="styles/style3/base.css?v=1033">
+<link rel="stylesheet" href="styles/style3/material.css?v=1033">
+<link rel="stylesheet" href="ui-glass.css?v=1033">
+<link rel="stylesheet" href="ui-player.css?v=1033">
+<script src="boot.js?v=1033"></script>
+<link rel="stylesheet" href="ui-contrast.css?v=1033">
+<link rel="stylesheet" href="ui-search.css?v=1033">
+<link rel="stylesheet" href="ui-dark.css?v=1033">
+<link rel="stylesheet" href="ui-final.css?v=1033">
 <!-- 样式专属覆盖层：在 ui-final 之后加载，逐步接管各自差异 -->
-<link rel="stylesheet" href="styles/style1.css?v=971">
-<link rel="stylesheet" href="styles/style2.css?v=971">
-<link rel="stylesheet" href="styles/style3/overrides.css?v=971">
-<link rel="stylesheet" href="glass-real.css?v=971">
+<link rel="stylesheet" href="styles/style1.css?v=1033">
+<link rel="stylesheet" href="styles/style2.css?v=1033">
+<link rel="stylesheet" href="styles/style3/overrides.css?v=1033">
+<link rel="stylesheet" href="glass-real.css?v=1033">
 <!-- 动效层：CSS 令牌与组件交互动效；结构见 docs/MOTION.md -->
-<link rel="stylesheet" href="motion.css?v=971">
+<link rel="stylesheet" href="motion.css?v=1033">
 </head>
-<body>
-<script src="boot-body.js?v=971"></script>
-<script src="boot-theme.js?v=971"></script>
+<body id="startPage">
+<script src="boot-body.js?v=1033"></script>
+<script src="boot-theme.js?v=1033"></script>
 <div id="stage">
   <div id="fx"></div>
   <div id="weStage"></div>
@@ -1079,6 +1093,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
       <div class="clippanel" id="clipPanel"><div class="cp-head"><span>剪贴板历史</span><span class="cp-clear" id="clipClear">清空</span></div><div class="cp-list" id="clipList"></div><div class="cp-foot">在浏览器窗口聚焦时自动捕获，最多保留 20 条</div></div>
       </div>
     </div>
+    <nav id="floatLinks" aria-label="快捷方式" hidden></nav>
     <div id="simpleClock" class="simple-clock"><div class="sc-time">--:--</div><div class="sc-date"></div></div>
     <div id="simpleApps" class="simple-apps">
       <div class="sa-viewport"><div class="sa-track" id="saTrack"></div></div>
@@ -1090,13 +1105,20 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
       <div id="weather"></div>
     </div>
   </div>
-  <button id="noteFab" class="note-fab" type="button" title="便签" aria-label="便签">
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M5 4.5h14a1.5 1.5 0 011.5 1.5v9.5L15 21H5a1.5 1.5 0 01-1.5-1.5V6A1.5 1.5 0 015 4.5z"/>
-    <path d="M14.5 20.5V16a1.5 1.5 0 011.5-1.5h4.5"/>
-    <path d="M7.5 9h7M7.5 12.5h4.5"/>
-  </svg>
-</button>
+  <aside id="floatingWidgets" aria-label="桌面组件" hidden>
+    <div id="floatMusic" hidden>
+      <button id="floatTrack" type="button" aria-label="展开音乐播放器" aria-expanded="false"><span id="floatCover">♪</span><span class="float-copy"><strong id="floatSong"></strong><small id="floatArtist"></small></span></button>
+      <button type="button" id="floatPlay" aria-label="播放或暂停"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <button id="noteFab" class="note-fab" type="button" title="便签" aria-label="便签">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 4.5h14a1.5 1.5 0 011.5 1.5v9.5L15 21H5a1.5 1.5 0 01-1.5-1.5V6A1.5 1.5 0 015 4.5z"/>
+        <path d="M14.5 20.5V16a1.5 1.5 0 011.5-1.5h4.5"/>
+        <path d="M7.5 9h7M7.5 12.5h4.5"/>
+      </svg>
+      <span class="float-copy"><strong>便签</strong><small id="floatNote"></small></span>
+    </button>
+  </aside>
 <div id="notes">
     <div class="note-grip" id="noteGrip" title="拖动便签"></div>
     <div class="note-bar">
@@ -1178,7 +1200,7 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
         <a data-t="s-dl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.8 10.6L12 14.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span>下载接管</a>
         <a data-t="s-data"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.2a2 2 0 012-2h3.8l2 2.4h7a2 2 0 012 2v6.6a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M3.6 11.4h16.8"/></svg></span>快捷方式与数据</a>
       </nav>
-      <div class="pnl-foot">本机存储 · build 971</div>
+      <div class="pnl-foot">本机存储 · build 1033</div>
     </aside>
     <main class="pnl-main" id="pnlMain">
       <button class="pnl-x" id="pnlClose" title="关闭">&#10005;</button>
@@ -1239,9 +1261,9 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
     <div class="row"><span class="lab">主题</span><button id="tDark">深色</button><button id="tLight">浅色</button><button id="tAuto">跟随时间</button><button id="tSys">跟随系统</button></div>
     <div class="row" style="align-items:flex-start"><span class="lab">页面样式</span>
     <div class="mode-cards">
-      <button class="mode-card on" id="mode1" type="button"><img src="previews/style1.png" alt="样式一"><span class="mc-name">样式一</span><span class="mc-desc">时钟 · Dock · 便签</span></button>
-      <button class="mode-card" id="mode2" type="button"><img src="previews/style2.png" alt="样式二"><span class="mc-name">样式二</span><span class="mc-desc">搜索 + 图标网格</span></button>
-      <button class="mode-card" id="mode3" type="button"><img src="previews/style3.png?v=971" alt="样式三"><span class="mc-name">样式三</span><span class="mc-desc">Material You · 柔和色块</span></button>
+      <button class="mode-card on" id="mode1" type="button"><img src="previews/style1.svg?v=1033" alt="样式一" draggable="false"><span class="mc-name">样式一</span><span class="mc-desc">时钟 · Dock · 便签</span></button>
+      <button class="mode-card" id="mode2" type="button"><img src="previews/style2.svg?v=1033" alt="样式二" draggable="false"><span class="mc-name">样式二</span><span class="mc-desc">搜索 + 图标网格</span></button>
+      <button class="mode-card" id="mode3" type="button"><img src="previews/floating.svg?v=1033" alt="样式三" draggable="false"><span class="mc-name">样式三</span><span class="mc-desc">漂浮 · Floating</span></button>
     </div>
   </div>
   <div class="row"><span class="lab">时钟格式</span><button id="h24">24 小时</button><button id="h12">12 小时</button></div>
@@ -1312,43 +1334,52 @@ body:has(.searchblur.on) .dockwrap { transform: translateY(4px); }
   </div>
 </div>
 
-<script src="vendor/monet.js?v=971"></script>
-<script src="ui-registry.js?v=971"></script>
+<script src="vendor/monet.js?v=1033"></script>
+<script src="ui-registry.js?v=1033"></script>
 <!-- 功能模块：只定义 SPModules.<name>.init(ctx)，由 app.js/extra.js 初始化 -->
-<script src="modules/registry.js?v=971"></script>
-<script src="modules/bus.js?v=971"></script>
-<script src="modules/core.js?v=971"></script>
-<script src="modules/modes.js?v=971"></script>
-<script src="modules/ctx-menu.js?v=971"></script>
-<script src="modules/slideshow.js?v=971"></script>
-<script src="modules/bookmarks.js?v=971"></script>
-<script src="modules/dock-density.js?v=971"></script>
-<script src="modules/now-playing.js?v=971"></script>
-<script src="modules/we.js?v=971"></script>
-<script src="modules/settings.js?v=971"></script>
-<script src="modules/clipboard.js?v=971"></script>
-<script src="modules/script-runner.js?v=971"></script>
-<script src="modules/dock-magnify.js?v=971"></script>
-<script src="modules/weather.js?v=971"></script>
-<script src="modules/notes.js?v=971"></script>
-<script src="modules/hotkeys.js?v=971"></script>
-<script src="modules/search-prefix.js?v=971"></script>
-<script src="modules/clock.js?v=971"></script>
-<script src="modules/theme.js?v=971"></script>
-<script src="modules/sug-view.js?v=971"></script>
-<script src="modules/search.js?v=971"></script>
-<script src="modules/wallpaper.js?v=971"></script>
-<script src="modules/icons.js?v=971"></script>
-<script src="modules/dock-ui.js?v=971"></script>
-<script src="modules/layout.js?v=971"></script>
-<script src="app.js?v=971"></script>
+<script src="modules/registry.js?v=1033"></script>
+<script src="modules/bus.js?v=1033"></script>
+<script src="modules/core.js?v=1033"></script>
+<script src="modules/cache.js?v=1033"></script>
+<script src="modules/idb.js?v=1033"></script>
+<script src="modules/modes.js?v=1033"></script>
+<script src="modules/sessions.js?v=1033"></script>
+<script src="modules/scripts-ui.js?v=1033"></script>
+<script src="modules/quick-modal.js?v=1033"></script>
+<script src="modules/mem-guard.js?v=1033"></script>
+<script src="modules/ctx-menu.js?v=1033"></script>
+<script src="modules/slideshow.js?v=1033"></script>
+<script src="modules/bookmarks.js?v=1033"></script>
+<script src="modules/dock-density.js?v=1033"></script>
+<script src="modules/now-playing.js?v=1033"></script>
+<script src="modules/s2-island.js?v=1033"></script>
+<script src="modules/we.js?v=1033"></script>
+<script src="modules/settings.js?v=1033"></script>
+<script src="modules/clipboard.js?v=1033"></script>
+<script src="modules/script-runner.js?v=1033"></script>
+<script src="modules/dock-magnify.js?v=1033"></script>
+<script src="modules/weather.js?v=1033"></script>
+<script src="modules/notes.js?v=1033"></script>
+<script src="modules/hotkeys.js?v=1033"></script>
+<script src="modules/search-prefix.js?v=1033"></script>
+<script src="modules/clock.js?v=1033"></script>
+<script src="modules/theme.js?v=1033"></script>
+<script src="modules/sug-view.js?v=1033"></script>
+<script src="modules/search.js?v=1033"></script>
+<script src="modules/wallpaper.js?v=1033"></script>
+<script src="modules/icons.js?v=1033"></script>
+<script src="modules/dock-ui.js?v=1033"></script>
+<script src="modules/layout.js?v=1033"></script>
+<script src="app.js?v=1033"></script>
 <!-- 依赖 app.js 已初始化，必须在 app.js 之后、extra.js 之前 -->
-<script src="modules/notes-fab.js?v=971"></script>
-<script src="modules/monet.js?v=971"></script>
-<script src="extra.js?v=971"></script>
-<!-- 调试入口：__spDebug() 与最近错误；放在最后，不影响业务初始化 -->
-<script src="modules/debug.js?v=971"></script>
+<script src="modules/monet.js?v=1033"></script>
+<script src="modules/notes-fab.js?v=1033"></script>
+<script src="modules/floating.js?v=1033"></script>
+<script src="extra.js?v=1033"></script>
+<!-- 调试与自动化测试入口：__spDebug() / __spTest；放在最后，未调用时零开销 -->
+<script src="modules/debug.js?v=1033"></script>
+<script src="modules/test-api.js?v=1033"></script>
 <!-- 动效层：Canvas 涟漪与按钮弹簧脉冲；Dock 弹簧在 app.js -->
-<script src="motion.js?v=971"></script>
+<script src="motion.js?v=1033"></script>
 </body>
 </html>

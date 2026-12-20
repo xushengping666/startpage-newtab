@@ -57,14 +57,23 @@
 | `check-build.js` | 读取页面 version/build/页脚，确认新模块已加载 |
 | `cdp-probe.js` | 检查扩展页是否真的加载了扩展资源（默认端口 9333，可用参数改 9334） |
 | `probe-storage-paths.js` | 图片/视频 IDB 读写、应用、启动静帧与 ARGB 缓存写入；结束恢复原值 |
-| `pack.ps1` | 按白名单打包发布 zip 并解压到校验目录 |
+| `test-settings-commit.js` | 隔离 Chromium 扩展：设置保存/整刷计数、玻璃实时预览、松手持久化、旧配置兼容 |
+| `test-we-switch.js` | 使用模拟壁纸验证 WE 揭示、场景释放及挂载顺序，无需运行 SPBridge |
+| `test-player-pause.js` | 隔离 Chromium：真实播放器模块配模拟宿主，验证暂停/恢复时唱臂只归位一次、命令不重复 |
+| `test-player-cover.js` | 隔离 Chromium：暂停保留封面、恢复不闪回、换歌/停止/加载失败清理与加载竞态 |
+| `pack.ps1` | 源码预检 + 按清单打包 ZIP + 检查独立解压成品；不安装、不发布 |
 
 ## 运行
 
 ```bash
 node debug/smoke-full2.js
 node debug/probe-dock-click.js
-powershell -NoProfile -ExecutionPolicy Bypass -File debug/pack.ps1 -Version 2.43.75
+powershell -NoProfile -File debug/pack.ps1
+# 两个隔离 Chromium 测试不连接本机音乐软件；需要 playwright-core 与 CHROME_BIN。
+NODE_PATH="%APPDATA%/npm/node_modules/@playwright/cli/node_modules" CHROME_BIN="<chrome.exe>" node debug/test-settings-commit.js
+NODE_PATH="%APPDATA%/npm/node_modules/@playwright/cli/node_modules" CHROME_BIN="<chrome.exe>" node debug/test-we-switch.js
+NODE_PATH="%APPDATA%/npm/node_modules/@playwright/cli/node_modules" CHROME_BIN="<chrome.exe>" node debug/test-player-pause.js
+NODE_PATH="%APPDATA%/npm/node_modules/@playwright/cli/node_modules" CHROME_BIN="<chrome.exe>" node debug/test-player-cover.js
 ```
 
 脚本默认连接 `http://127.0.0.1:9334`，并在 `chrome-extension://jbbpipijnhljkkhdbfimmohcdjmlfcnf/index.html` 打开页面。

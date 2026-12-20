@@ -21,6 +21,67 @@
   var mkRow = ctx.mkRow;
   var weItems = [], weInst = null, weLoading = null, weMountToken = 0, weLastCover = "", weCurrentKey = "", weCurrentSize = 0, weCaptureTimer = 0, weLastFrame = "", weMountedId = "", weMountingId = "", weDiag = [], weListRetry = 0, weListTimer = 0, weListBusy = false;
   var weFrameSync = null;
+  var wePropsBuildTimer = 0, wePropsApplyTimer = 0, weMediaDelayTimer = 0, weMediaUnsub = null, weGridSig = "";
+  function weCanvasToDataUrl(canvas, quality) {
+    return new Promise(function (resolve) {
+      if (!canvas) { resolve(""); return; }
+      if (canvas.toBlob) {
+        try {
+          canvas.toBlob(function (blob) {
+            if (!blob) { resolve(""); return; }
+            weBlobUrl(blob).then(resolve, function () { resolve(""); });
+          }, "image/jpeg", quality);
+          return;
+        } catch (e) {}
+      }
+      try { resolve(canvas.toDataURL("image/jpeg", quality)); } catch (e2) { resolve(""); }
+    });
+  }
+  function weIdle(fn, timeout) {
+    if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: timeout || 4000 });
+    else setTimeout(fn, 60);
+  }
+  function getWePoster() {
+    var el = $("wePoster");
+    if (el) return el;
+    var st = $("stage");
+    var ws = $("weStage");
+    if (!st) return null;
+    el = document.createElement("img");
+    el.id = "wePoster";
+    el.alt = "";
+    el.crossOrigin = "anonymous";
+    el.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0;display:none;";
+    if (ws && ws.parentNode === st) st.insertBefore(el, ws);
+    else st.appendChild(el);
+    return el;
+  }
+  function decodeImgUrl(imgEl, url, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!imgEl || !url) { resolve(); return; }
+      var done = false;
+      var finish = function () { if (!done) { done = true; clearTimeout(tm); resolve(); } };
+      var tm = setTimeout(finish, timeoutMs || 450);
+      if (imgEl.getAttribute("src") === url && imgEl.complete && imgEl.naturalWidth > 0) {
+        if (typeof imgEl.decode === "function") imgEl.decode().then(finish, finish);
+        else finish();
+        return;
+      }
+      imgEl.onload = function () {
+        if (typeof imgEl.decode === "function") imgEl.decode().then(finish, finish);
+        else finish();
+      };
+      imgEl.onerror = finish;
+      imgEl.crossOrigin = "anonymous";
+      imgEl.src = url;
+    });
+  }
+  function weSampleMonet(src) {
+    try {
+      var ma = M.monet && M.monet.api;
+      if (ma && typeof ma.sampleNow === "function") ma.sampleNow(src);
+    } catch (e) {}
+  }
   function weStatus(msg) { var el = $("weStatus"); if (el) el.textContent = msg || ""; }
   function weSnapshot() {
     try {
@@ -64,13 +125,15 @@
     weCaptureDone[key] = true;
     return false;
   }
-  function weSaveBootFrame(d) {
+  function weSaveBootFrame(d, key) {
     /* 首帧占位保存完整画面，而不是缩略图；写入放到空闲时，避免抓帧当下阻塞 */
     if (!d) return;
     var write = function () {
+      if (key !== weCurrentKey) return;
       var id = S.weId || "";
       var im = new Image();
       im.onload = function () {
+        if (key !== weCurrentKey || S.weId !== id) return;
         /* 抓帧中间态可能是全黑/全透明（WebGL 缓冲尚未就绪）；
            丢弃这类帧，保留上一张有效缓存，避免 Monet 取色被带黑。 */
         try {
@@ -97,23 +160,37 @@
           if (bus) bus.emit("wallpaper:changed", { mode: "we" });
           else if (SP.refreshContrast) SP.refreshContrast();
         } catch (e) {}
-        /* 独立生成中图/缩略图：完整帧超配额也不影响首屏 */
-        try {
-          var mid = document.createElement("canvas");
-          mid.width = 1600; mid.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
-          (function(ctx,src,W,H){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(W/sw,H/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);})(mid.getContext("2d"),im,mid.width,mid.height);
+        /* 分片空闲 + 异步 toBlob 编码缩略图与中图，避免同步 toDataURL 阻塞主线程 */
+        weIdle(function () {
+          if (S.weId !== id) return;
           try {
-            localStorage.setItem("sp.we.bootMid", mid.toDataURL("image/jpeg", .78));
-            localStorage.setItem("sp.we.bootMidId", id);
+            var c = document.createElement("canvas");
+            c.width = 192; c.height = 108;
+            (function(ctx,src){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(192/sw,108/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(192-dw)/2,(108-dh)/2,dw,dh);})(c.getContext("2d"),im);
+            weCanvasToDataUrl(c, .72).then(function (thumbUrl) {
+              if (!thumbUrl || S.weId !== id) return;
+              try {
+                localStorage.setItem("sp.we.bootThumb", thumbUrl);
+                localStorage.setItem("sp.we.bootThumbId", id);
+              } catch (e) {}
+            });
           } catch (e) {}
-        } catch (e) {}
-        try {
-          var c = document.createElement("canvas");
-          c.width = 192; c.height = 108;
-          (function(ctx,src){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(192/sw,108/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(192-dw)/2,(108-dh)/2,dw,dh);})(c.getContext("2d"),im);
-          localStorage.setItem("sp.we.bootThumb", c.toDataURL("image/jpeg", .72));
-          localStorage.setItem("sp.we.bootThumbId", id);
-        } catch (e) {}
+          weIdle(function () {
+            if (S.weId !== id) return;
+            try {
+              var mid = document.createElement("canvas");
+              mid.width = 1600; mid.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
+              (function(ctx,src,W,H){var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;var s=Math.max(W/sw,H/sh),dw=sw*s,dh=sh*s;ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);})(mid.getContext("2d"),im,mid.width,mid.height);
+              weCanvasToDataUrl(mid, .78).then(function (midUrl) {
+                if (!midUrl || S.weId !== id) return;
+                try {
+                  localStorage.setItem("sp.we.bootMid", midUrl);
+                  localStorage.setItem("sp.we.bootMidId", id);
+                } catch (e) {}
+              });
+            } catch (e) {}
+          }, 6000);
+        }, 4000);
       };
       im.onerror = function () {};
       im.src = d;
@@ -124,10 +201,17 @@
   function weCapture(inst, key) {
     if (!inst || !inst.canvas || key !== weCurrentKey || weCapturedKey(key)) return;
     var save = function (d) {
-      if (!d || d.length <= 5000) return;
+      if (key !== weCurrentKey || !d || d.length <= 5000) {
+        delete weCaptureDone[key];
+        return;
+      }
       weLastFrame = d;
       weFrameSet(key, d);
-      weSaveBootFrame(d);
+      weSaveBootFrame(d, key);
+      var poster = $("wePoster");
+      if (poster && S.bgMode === "we" && S.weId === key.split(":")[0]) {
+        try { poster.src = d; } catch (e) {}
+      }
       var img = $("wePreview");
       if (img && S.weId === key.split(":")[0]) img.src = d;
     };
@@ -207,6 +291,7 @@
     return out;
   }
   function weApplyProps(user) {
+    clearTimeout(wePropsApplyTimer);
     if (user) {
       weLastFrame = "";
       try { localStorage.removeItem("sp.we.bootFrame"); } catch (e) {}
@@ -215,13 +300,15 @@
     if (S.weId) weCurrentKey = weKey(S.weId, weCurrentSize);
     if (!weInst || !S.weId) return;
     var props = weAppliedProps(S.weId);
-    var apply = function () { try { weInst.setProperties(props); } catch (e) {} };
+    var hasCustom = Object.keys(props).length > 0;
+    /* 挂载时已传入 properties；若无用户自定义属性则跳过无意义的重复 setProperties 轰炸 */
+    if (!user && !hasCustom) return;
+    var targetInst = weInst;
+    var apply = function () { if (weInst === targetInst) { try { targetInst.setProperties(props); } catch (e) {} } };
     apply();
-    /* 某些 SceneScript 在启动后还会重置一次属性，补几次确保提示框不被重新打开 */
-    setTimeout(apply, 250);
-    setTimeout(apply, 900);
-    setTimeout(apply, 1800);
-    weScheduleFrameRefresh();
+    /* 某些 SceneScript 在启动后还会重置一次属性，仅补发 1 次避免反复触发材质重算 */
+    wePropsApplyTimer = setTimeout(apply, 650);
+    if (user) weScheduleFrameRefresh();
   }
   function weHex(color) {
     var a = String(color || "").trim().split(/\s+/).map(Number);
@@ -417,19 +504,21 @@
     }).catch(function () { box.style.display = "none"; });
   }
 
-  function wePreview(item) {
+  function wePreview(item, frameReady) {
     var img = $("wePreview");
     if (!img) return;
     // 设置面板未开时不加载预览图，减少启动期请求与图片解码
     var mk = $("mask");
     if (!mk || !mk.classList.contains("on")) return;
-    if (!item || !item.cover) { img.style.display = "none"; img.removeAttribute("src"); return; }
-    img.style.display = "block";
-    img.onerror = function () { img.style.display = "none"; };
-    img.src = weBase() + item.cover;
-    var pid = item.id;
-    weFrameGet(weKey(pid, item.size)).then(function (frame) {
-      if (frame && S.weId === pid) img.src = frame;
+    if (!item) { img.style.display = "none"; img.removeAttribute("src"); return; }
+    // 切场景时与全屏静帧复用同一次读取，单独打开设置时才自行读取。
+    (frameReady || weFrameGet(weKey(item.id, item.size))).then(function (frame) {
+      if (S.weId !== item.id || !mk.classList.contains("on")) return;
+      var src = frame || (item.cover && weBase() + item.cover);
+      if (!src) { img.style.display = "none"; img.removeAttribute("src"); return; }
+      img.style.display = "block";
+      img.onerror = function () { img.style.display = "none"; };
+      if (img.getAttribute("src") !== src) img.src = src;
     });
   }
   function weBase() { return "http://127.0.0.1:6806"; }
@@ -504,36 +593,61 @@
       }
     };
   }
+  function wePushMediaState(inst, j) {
+    if (!inst || weInst !== inst || !window.WebWallGL || !window.WebWallGL.createMediaSource) return;
+    weAudioActive = !!(j && j.playing && (j.running || j.has || j.title));
+    if (weAudioActive) weStartSpectrum();
+    else { weStopSpectrum(); weSpectrumL = null; weSpectrumR = null; }
+    if (!weAudioActive) return;
+    /* 只在歌曲/播放态/封面变化或每 8 秒更新进度，避免重建媒体纹理造成规律卡顿 */
+    var hasCov = !!(j.cover || j.coverBg);
+    var mediaSig = [j.title || "", j.artist || "", j.album || "", j.playing ? 1 : 0, hasCov ? 1 : 0, Math.floor((Number(j.pos) || 0) / 10)].join("|");
+    var now = Date.now();
+    if (mediaSig === weMediaSig && now - weMediaAt < 8000) return;
+    weMediaSig = mediaSig;
+    weMediaAt = now;
+    var src = window.WebWallGL.createMediaSource({
+      hasMedia: true,
+      state: j.playing ? 1 : 2,
+      title: j.title || "", artist: j.artist || "",
+      album: j.album || "", albumArtist: j.artist || "",
+      position: Number(j.pos) || 0, duration: Number(j.dur) || 0,
+      hasThumbnail: hasCov
+    });
+    try { inst.setMedia(src); } catch (e) {}
+  }
   function weSyncMedia(inst) {
-    if (!inst || !window.WebWallGL || !window.WebWallGL.createMediaSource) return;
+    if (!inst || weInst !== inst || !window.WebWallGL || !window.WebWallGL.createMediaSource) return;
     fetch(weBase() + "/nowplaying", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      weAudioActive = !!(j && j.ok && j.running && j.playing);
-      if (weAudioActive) weStartSpectrum();
-      else { weStopSpectrum(); weSpectrumL = null; weSpectrumR = null; }
-      if (!weAudioActive) return;
-      /* 只在歌曲/播放态/封面变化或每 8 秒更新进度，避免 2.5 秒重建媒体纹理造成规律卡顿 */
-      var mediaSig = [j.title || "", j.artist || "", j.album || "", j.playing ? 1 : 0, j.cover ? 1 : 0, Math.floor((Number(j.pos) || 0) / 10)].join("|");
-      var now = Date.now();
-      if (mediaSig === weMediaSig && now - weMediaAt < 8000) return;
-      weMediaSig = mediaSig;
-      weMediaAt = now;
-      var src = window.WebWallGL.createMediaSource({
-        hasMedia: true,
-        state: j.playing ? 1 : 2,
-        title: j.title || "", artist: j.artist || "",
-        album: j.album || "", albumArtist: j.artist || "",
-        position: Number(j.pos) || 0, duration: Number(j.dur) || 0,
-        hasThumbnail: !!j.cover
-      });
-      try { inst.setMedia(src); } catch (e) {}
+      if (j && j.ok) wePushMediaState(inst, j);
     }).catch(function () {});
   }
-  function weStartMedia(inst) {
-    try { if (inst.setAudio) inst.setAudio(weAudioSource()); } catch (e) {}
-    weSyncMedia(inst);
+  function weStopMedia() {
+    clearTimeout(weMediaDelayTimer);
     clearInterval(weMediaTimer);
-    // 纹理更新在 weSyncMedia 内有 8s 节流；轮询保持 5s，避免音频启停延迟过久
-    weMediaTimer = setInterval(function () { if (!document.hidden && weInst === inst) weSyncMedia(inst); }, 5000);
+    if (weMediaUnsub) { try { weMediaUnsub(); } catch (e) {} weMediaUnsub = null; }
+    weStopSpectrum();
+    weSpectrumL = null; weSpectrumR = null;
+    weAudioActive = false;
+  }
+  function weStartMedia(inst) {
+    weStopMedia();
+    try { if (inst.setAudio) inst.setAudio(weAudioSource()); } catch (e) {}
+    /* 延迟 450ms 待场景首帧淡入后再同步媒体，避免挂载当帧抢占主线程；优先复用 now-playing 单路订阅 */
+    weMediaDelayTimer = setTimeout(function () {
+      if (weInst !== inst) return;
+      var npApi = M.nowPlaying && M.nowPlaying.api;
+      if (npApi && typeof npApi.subscribe === "function" && typeof npApi.getState === "function") {
+        wePushMediaState(inst, npApi.getState());
+        weMediaUnsub = npApi.subscribe(function (st, kind) {
+          if (kind === "volume" || kind === "mode" || document.hidden || weInst !== inst) return;
+          wePushMediaState(inst, st);
+        });
+        return;
+      }
+      weSyncMedia(inst);
+      weMediaTimer = setInterval(function () { if (!document.hidden && weInst === inst) weSyncMedia(inst); }, 5000);
+    }, 450);
   }
   function weCachedSource(item) {
     var base = weBase() + item.project;
@@ -557,12 +671,17 @@
           if (hit) return new Uint8Array(await hit.arrayBuffer());
           var resp = await fetch(url, { signal: signal });
           if (!resp.ok) throw new Error("pkg " + resp.status);
-          /* 先落 Cache API，再读回来，避免 2 份 ArrayBuffer 同时驻留 */
-          var copy = resp.clone();
-          try { await cache.put(url, copy); } catch (e) {}
-          var saved = await cache.match(url);
-          if (saved) return new Uint8Array(await saved.arrayBuffer());
-          return new Uint8Array(await resp.arrayBuffer());
+          var buf = await resp.arrayBuffer();
+          var u8 = new Uint8Array(buf);
+          /* 立即返回给 WebWallGL 渲染；中小包在空闲时异步写入 Cache API，彻底消除“先写几十 MB 再重读”的卡顿 */
+          if (buf.byteLength > 0 && buf.byteLength <= 55 * 1024 * 1024) {
+            setTimeout(function () {
+              weIdle(function () {
+                try { cache.put(url, new Response(u8, { headers: { "Content-Type": "application/octet-stream" } })).catch(function () {}); } catch (e) {}
+              }, 8000);
+            }, 1800);
+          }
+          return u8;
         } catch (e) {
           if (signal && signal.aborted) throw e;
           var r = await fetch(url, { signal: signal });
@@ -632,11 +751,30 @@
     wePicker.addEventListener("click", function (ev) {
       var card = ev.target.closest(".we-card"); if (!card) return;
       var sel = $("weSel"); if (!sel) return;
-      sel.value = card.dataset.id;
-      sel.dispatchEvent(new Event("change", { bubbles: true }));
-      weSyncPicker();
+      var nextId = card.dataset.id;
+      if (!nextId) return;
+      if (nextId === S.weId && S.bgMode === "we") {
+        weClosePicker();
+        return;
+      }
       card.classList.add("chosen");
+      if (S.bgMode === "we" && SP.withReveal) {
+        SP.withReveal(card, function () {
+          if (wePicker) { wePicker.classList.remove("on"); wePicker.classList.remove("closing"); }
+          S.weId = nextId;
+          sel.value = nextId;
+          weSyncPicker();
+          return mountWe(S.weId, { waitVisual: true });
+        }, {
+          onAfter: function () {
+            try { SP.save(); } catch (e) {}
+          }
+        });
+        return;
+      }
       weClosePicker();
+      sel.value = nextId;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
     });
     document.addEventListener("pointerdown", function (ev) {
       if (!wePicker || !wePicker.classList.contains("on")) return;
@@ -691,8 +829,7 @@
     if (wePickBtn.textContent !== next) {
       wePickBtn.textContent = next;
       wePickBtn.classList.remove("changed");
-      void wePickBtn.offsetWidth;
-      wePickBtn.classList.add("changed");
+      requestAnimationFrame(function () { if (wePickBtn) wePickBtn.classList.add("changed"); });
     }
     if (weGrid) weGrid.querySelectorAll(".we-card").forEach(function (c) { c.classList.toggle("on", c.dataset.id === S.weId); });
   }
@@ -703,10 +840,16 @@
     if (cur) wePreview(cur);
   }
 
-  function weBuildGrid() {
+  function weBuildGrid(force) {
     weEnsurePicker();
     if (!weGrid || !weItems.length) return;
-    weGrid.innerHTML = "";
+    var sig = weItems.map(function (it) { return it.id + ":" + (it.size || 0); }).join(",");
+    if (!force && sig === weGridSig && weGrid.children.length) {
+      weSyncPicker();
+      return;
+    }
+    weGridSig = sig;
+    var frag = document.createDocumentFragment();
     weItems.forEach(function (it) {
       var card = document.createElement("button");
       card.type = "button"; card.className = "we-card"; card.dataset.id = it.id;
@@ -720,8 +863,10 @@
       var m = document.createElement("span"); m.className = "m";
       m.textContent = (it.type || "") + (it.size ? " · " + weSize(it.size) : "");
       card.appendChild(img); card.appendChild(t); card.appendChild(m);
-      weGrid.appendChild(card);
+      frag.appendChild(card);
     });
+    weGrid.innerHTML = "";
+    weGrid.appendChild(frag);
     weSyncPicker();
   }
   /* 大场景初始化会长时间占用主线程；等入场动画结束再挂载，避免动画掉帧 */
@@ -773,9 +918,8 @@
       }
       if (pick) { sel.value = pick; S.weId = pick; try { SP.save(); } catch (e) {} }
       var cur = weItems.filter(function (x) { return x.id === pick; })[0];
-      wePreview(cur);
+      if (S.bgMode !== "we" || (weInst && weMountedId === pick)) wePreview(cur);
       weBuildGrid();
-      weSyncPicker();
       weStatus(weItems.length ? (weItems.length + " 张") : "没有找到 WE 壁纸");
       if (S.bgMode === "we" && pick) {
         if (cur && cur.size > 40 * 1024 * 1024) {
@@ -804,7 +948,7 @@
     if (weLoading) return weLoading;
     weLoading = new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "vendor/webwallgl.global.min.js?v=971";
+      s.src = "vendor/webwallgl.global.min.js?v=1033";
       s.onload = function () { res(); };
       s.onerror = function () { weLoading = null; rej(new Error("WebWallGL 加载失败")); };
       document.head.appendChild(s);
@@ -816,123 +960,216 @@
     var cv = inst.canvas;
     if (cv.__weRevealed) return;
     cv.__weRevealed = true;
-    setTimeout(function () {
-      try { cv.classList.add("we-reveal"); cv.style.opacity = "1"; } catch (e) {}
-      weEndFade();
-      setTimeout(function () {
-        /* 等画布淡入完成再清缓存帧，避免中间层提前消失造成闪动 */
-        try { if (S.weId === item.id) stage.style.backgroundImage = ""; } catch (e) {}
-      }, 900);
-      // 交叉淡化完成后再移除启动静帧，避免首帧闪黑
-      setTimeout(function () { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }, 1200);
-      setTimeout(function () { weCapture({ canvas: cv }, cacheKey); }, weCaptureDelay(item.id));
-      weStatus(item.title || "");
-      try { window.__applyMonet(true); } catch (e) {}
-    }, 180);
+    /* 等 WebGL 实际渲染出两帧后再交叉淡入，确保首帧饱满无黑屏、无抢帧卡顿 */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (S.bgMode !== "we" || S.weId !== item.id || !stage.contains(cv)) return;
+        try { cv.classList.add("we-reveal"); cv.style.opacity = "1"; } catch (e) {}
+        weEndFade();
+        setTimeout(function () {
+          /* 等画布淡入完成再清缓存帧与静帧垫底，避免中间层提前消失造成闪动 */
+          try {
+            if (S.weId === item.id && stage.contains(cv)) {
+              stage.style.backgroundImage = "";
+              var poster = $("wePoster");
+              if (poster && !document.documentElement.classList.contains("theme-switching")) poster.style.display = "none";
+            }
+          } catch (e) {}
+        }, 720);
+        // 交叉淡化完成后再移除启动静帧，避免首帧闪黑
+        setTimeout(function () { try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {} }, 1050);
+        clearTimeout(weCaptureTimer);
+        weCaptureTimer = setTimeout(function () {
+          weIdle(function () { weCapture({ canvas: cv }, cacheKey); }, 4000);
+        }, weCaptureDelay(item.id));
+        weStatus(item.title || "");
+        /* 统一通过事件触发单次防抖 Monet 与对比度刷新，避免多处重复量化 */
+        if (bus) bus.emit("wallpaper:changed", { mode: "we", id: item.id });
+        else { try { window.__applyMonet && window.__applyMonet(true); } catch (e) {} }
+        /* 仅当设置面板停留在「背景与壁纸」页时，延后到空闲再构建 WE 属性面板 */
+        clearTimeout(wePropsBuildTimer);
+        wePropsBuildTimer = setTimeout(function () {
+          weIdle(function () {
+            if (S.bgMode !== "we" || S.weId !== item.id) return;
+            var mk = $("mask");
+            var activeTab = document.querySelector("#pnlNav a.on");
+            if (mk && mk.classList.contains("on") && activeTab && activeTab.getAttribute("data-t") === "s-bg") {
+              buildWeProps(item);
+            }
+          }, 3000);
+        }, 280);
+      });
+    });
   }
-  function mountWe(id) {
-    if (S.bgMode !== "we") return;
+  // 等揭示真正结束再操作 WebGL。无动效时只留选择器收起所需的时间。
+  function weAfterReveal(run, delay) {
+    var root = document.documentElement;
+    if (!root.classList.contains("theme-switching")) {
+      setTimeout(run, delay || 0);
+      return;
+    }
+    var end = new MutationObserver(function () {
+      if (root.classList.contains("theme-switching")) return;
+      end.disconnect();
+      run();
+    });
+    end.observe(root, { attributes: true, attributeFilter: ["class"] });
+  }
+  function mountWe(id, opts) {
+    if (S.bgMode !== "we") return Promise.resolve();
     id = id || S.weId || (weItems[0] && weItems[0].id);
-    if (!id) { weLoadList(); return; }
-    var stage = $("weStage"); if (!stage) return;
-    if (!weItems.length) { weLoadList(); return; }
+    if (!id) { weLoadList(); return Promise.resolve(); }
+    var stage = $("weStage"); if (!stage) return Promise.resolve();
+    if (!weItems.length) { weLoadList(); return Promise.resolve(); }
     var item = weItems.filter(function (x) { return x.id === id; })[0];
-    if (!item) { weStatus("WE 壁纸不存在"); return; }
-    if (id === weMountingId) return;
-    if (weInst && id === weMountedId) return;
+    if (!item) { weStatus("WE 壁纸不存在"); return Promise.resolve(); }
+    if (id === weMountingId) return Promise.resolve();
+    if (weInst && id === weMountedId) return Promise.resolve();
     var token = ++weMountToken;
     weMountingId = id;
-    wePreview(item);
-    var panelOn = document.getElementById("mask") && document.getElementById("mask").classList.contains("on");
-    if (panelOn) { buildWeProps(item); }
-    else { var wp0 = $("weProps"); if (wp0) { wp0.style.display = "none"; wp0.innerHTML = ""; } }
+    clearTimeout(wePropsBuildTimer);
+    clearTimeout(wePropsApplyTimer);
+    clearTimeout(weCaptureTimer);
+
+    var revealActive = document.documentElement.classList.contains("theme-switching") || !!(opts && opts.waitVisual);
+
+    /* 1. 立刻冻结旧 WebGL 渲染与频谱/媒体轮询；圆形揭示期间不加旧画面 #weFade，而是清空旧画布让新 #wePoster 在新快照里完整呈现 */
+    var prevInst = weInst;
+    weInst = null;
+    weStopMedia();
+    if (prevInst) { try { if (prevInst.pause) prevInst.pause(); } catch (e) {} }
+    if (revealActive) {
+      try { if (window.__weFadeEl) { window.__weFadeEl.remove(); window.__weFadeEl = null; } } catch (e) {}
+      stage.innerHTML = "";
+    } else {
+      var oldFrame = weSnapshot();
+      weStartFade(oldFrame);
+    }
+
     try { var fb = $("weFrameBar"); if (fb) fb.style.display = "flex"; } catch (e) {}
     var cacheKey = weKey(id, item.size);
+    weLastFrame = "";
     weCurrentKey = cacheKey;
     weCurrentSize = item.size || 0;
-    weFrameGet(cacheKey).then(function (frame) {
-      if (frame && S.bgMode === "we" && S.weId === id) {
-        stage.style.backgroundImage = "url(\"" + frame + "\")";
-        stage.style.backgroundSize = "cover";
-        stage.style.backgroundPosition = "center";
-        stage.style.backgroundRepeat = "no-repeat";
-      }
-    });
-    weStatus("加载 " + (item.title || "") + (item.size ? " · " + weSize(item.size) : "") + "…");
-    setTimeout(function () { try { window.__applyMonet(true); } catch (e) {} }, 700);
-
-    var oldFrame = weSnapshot();
     weLastCover = item.cover ? weBase() + item.cover : "";
 
-    var prevInst = weInst;
-    clearInterval(weMediaTimer);
-    weInst = null;
-    loadWeEngine().then(function () {
-      var fade = weStartFade(oldFrame);
-      stage.innerHTML = "";
-      return window.WebWallGL.mount(stage, {
-        source: String(item.type || "").toLowerCase() === "scene" ? weCachedSource(item) : window.WebWallGL.httpSource(weBase() + item.project),
-        fit: "cover",
-        properties: weAppliedProps(item.id),
-        renderDpr: wePerfOpts().renderDpr,
-        sceneFps: wePerfOpts().sceneFps,
-        mountTimeoutMs: item.size > 40 * 1024 * 1024 ? 180000 : 8000,
-        onReady: function () {
-          if (token !== weMountToken) return;
-          setTimeout(function () {
-            var cv = stage.querySelector("canvas");
-            if (cv && !cv.__weRevealed) revealWe({ canvas: cv }, item, cacheKey, stage);
-          }, 120);
-        },
-        onDiagnostic: function (msg, lvl) {
-          if (token !== weMountToken) return;
-          try { weDiag.push({ t: Date.now(), lvl: lvl, msg: String(msg || "").slice(0, 240) }); if (weDiag.length > 30) weDiag.shift(); } catch (e) {}
-          if (lvl === "error") weStatus("WE：" + String(msg || "").slice(0, 120));
-        },
-        onError: function (err) {
-          if (token !== weMountToken) return;
-          try { weDiag.push({ t: Date.now(), lvl: "error", msg: "onError: " + String((err && err.message) || err) }); } catch (e) {}
-          weStatus("渲染错误：" + String((err && err.message) || err).slice(0, 100));
-        }
-      });
-    }).then(function (inst) {
-      if (token !== weMountToken) {
-        try { inst.destroy({ releasePkgCache: false }); } catch (e) {}
-        if (weMountingId === id) weMountingId = "";
-        return;
+    /* 2. 解析并解码目标壁纸静帧到 #wePoster，同步完成莫奈取色，使圆形揭示的新快照同时呈现新壁纸与新设置色 */
+    var fallbackBg = "";
+    try {
+      if (localStorage.getItem("sp.we.bootMidId") === id) fallbackBg = localStorage.getItem("sp.we.bootMid") || "";
+      if (!fallbackBg && localStorage.getItem("sp.we.bootFrameId") === id) fallbackBg = localStorage.getItem("sp.we.bootFrame") || "";
+    } catch (e) {}
+    if (!fallbackBg && weLastCover) fallbackBg = weLastCover;
+    var poster = getWePoster();
+    var frameReady = weFrameGet(cacheKey);
+    wePreview(item, frameReady);
+    var visualReady = frameReady.then(function (frame) {
+      if (token !== weMountToken || S.bgMode !== "we" || S.weId !== id) return;
+      var bgUrl = frame || fallbackBg || weLastCover;
+      if (!bgUrl) return;
+      if (frame) weLastFrame = frame;
+      if (poster) {
+        poster.style.display = "block";
+        return decodeImgUrl(poster, bgUrl, 450).then(function () {
+          if (token !== weMountToken || S.bgMode !== "we" || S.weId !== id) return;
+          if (revealActive) weSampleMonet(poster);
+        });
       }
-      if (prevInst && prevInst !== inst) { try { prevInst.destroy({ releasePkgCache: false }); } catch (e) {} }
-      weInst = inst;
-      weStartMedia(inst);
-      weMountedId = id;
-      weMountingId = "";
-      revealWe(inst, item, cacheKey, stage);
-      weApplyProps();
-      setTimeout(function () { try { window.__applyMonet(true); } catch (e) {} }, 450);
-    }).catch(function (err) {
-      if (token !== weMountToken) return;
-      weMountingId = "";
-      if (prevInst) { try { prevInst.destroy({ releasePkgCache: false }); } catch (e) {} }
-      if (err && err.instance) { try { err.instance.destroy({ releasePkgCache: false }); } catch (e) {} }
-      weStatus("加载超时/失败：" + String((err && err.message) || err).slice(0, 100));
-    });
+      stage.style.backgroundImage = 'url("' + bgUrl + '")';
+      stage.style.backgroundSize = "cover";
+      stage.style.backgroundPosition = "center";
+      stage.style.backgroundRepeat = "no-repeat";
+      if (revealActive) weSampleMonet(null);
+    }).catch(function () {});
+    weStatus("加载 " + (item.title || "") + (item.size ? " · " + weSize(item.size) : "") + "…");
+
+    /* 3. 每次切换都负责释放自己接手的旧场景，只有最后一次可以启动新场景。 */
+    var pickerClosing = !!(wePicker && (wePicker.classList.contains("on") || wePicker.classList.contains("closing")));
+    var startDelay = prevInst ? (pickerClosing ? 150 : 48) : (pickerClosing ? 120 : 0);
+    weAfterReveal(function () {
+      if (prevInst) {
+        try { prevInst.destroy({ releasePkgCache: false }); } catch (e) {}
+        prevInst = null;
+      }
+      if (token !== weMountToken || S.bgMode !== "we") return;
+      /* 让出一帧供浏览器回收旧 WebGL 显存，再开始挂载新场景 */
+      requestAnimationFrame(function () {
+        if (token !== weMountToken || S.bgMode !== "we") return;
+        loadWeEngine().then(function () {
+          if (token !== weMountToken || S.bgMode !== "we") return null;
+          stage.innerHTML = "";
+          return window.WebWallGL.mount(stage, {
+            source: String(item.type || "").toLowerCase() === "scene" ? weCachedSource(item) : window.WebWallGL.httpSource(weBase() + item.project),
+            fit: "cover",
+            properties: weAppliedProps(item.id),
+            renderDpr: wePerfOpts().renderDpr,
+            sceneFps: wePerfOpts().sceneFps,
+            mountTimeoutMs: item.size > 40 * 1024 * 1024 ? 180000 : 12000,
+            onReady: function () {
+              if (token !== weMountToken) return;
+              requestAnimationFrame(function () {
+                if (token !== weMountToken) return;
+                var cv = stage.querySelector("canvas");
+                if (cv && !cv.__weRevealed) revealWe({ canvas: cv }, item, cacheKey, stage);
+              });
+            },
+            onDiagnostic: function (msg, lvl) {
+              if (token !== weMountToken) return;
+              try { weDiag.push({ t: Date.now(), lvl: lvl, msg: String(msg || "").slice(0, 240) }); if (weDiag.length > 30) weDiag.shift(); } catch (e) {}
+              if (lvl === "error") weStatus("WE：" + String(msg || "").slice(0, 120));
+            },
+            onError: function (err) {
+              if (token !== weMountToken) return;
+              try { weDiag.push({ t: Date.now(), lvl: "error", msg: "onError: " + String((err && err.message) || err) }); } catch (e) {}
+              weStatus("渲染错误：" + String((err && err.message) || err).slice(0, 100));
+            }
+          });
+        }).then(function (inst) {
+          if (!inst) return;
+          if (token !== weMountToken || S.bgMode !== "we") {
+            try { inst.destroy({ releasePkgCache: false }); } catch (e) {}
+            return;
+          }
+          weInst = inst;
+          weMountedId = id;
+          weMountingId = "";
+          revealWe(inst, item, cacheKey, stage);
+          weStartMedia(inst);
+          weApplyProps(false);
+        }).catch(function (err) {
+          if (err && err.instance) { try { err.instance.destroy({ releasePkgCache: false }); } catch (e) {} }
+          if (token !== weMountToken) return;
+          weMountingId = "";
+          weEndFade();
+          weStatus("加载超时/失败：" + String((err && err.message) || err).slice(0, 100));
+        });
+      });
+    }, startDelay);
+    return visualReady;
   }
   window.__spMountWe = mountWe;
   function unmountWe() {
-    clearInterval(weMediaTimer);
-    weStopSpectrum();
-    weSpectrumL = null; weSpectrumR = null;
-    weAudioActive = false;
+    clearTimeout(wePropsBuildTimer);
+    clearTimeout(wePropsApplyTimer);
+    clearTimeout(weCaptureTimer);
+    weStopMedia();
     weMountToken++;
     weMountingId = "";
     weMountedId = "";
-    if (!weInst) return;
-    try { weInst.destroy({ releasePkgCache: false }); } catch (e) {}
+    weCurrentKey = "";
+    weLastFrame = "";
+    var poster = $("wePoster");
+    if (poster) poster.style.display = "none";
+    var old = weInst;
     weInst = null;
+    try { if (old && old.pause) old.pause(); } catch (e) {}
     var stage = $("weStage"); if (stage) stage.innerHTML = "";
     try { if (window.__weFadeEl) { window.__weFadeEl.remove(); window.__weFadeEl = null; } } catch (e) {}
     var pb = $("weProps"); if (pb) { pb.style.display = "none"; pb.innerHTML = ""; }
     var fb = $("weFrameBar"); if (fb) { fb.style.display = "none"; if (weFrameSync) weFrameSync(); }
+    if (old) weAfterReveal(function () {
+      try { old.destroy({ releasePkgCache: false }); } catch (e) {}
+    });
   }
   window.__spUnmountWe = unmountWe;
   var wePropsClearTimer = null;
@@ -965,8 +1202,8 @@
     if (sel) sel.onchange = function () {
       S.weId = sel.value; try { SP.save(); } catch (e) {}
       weSyncPicker();
-      wePreview(weItems.filter(function (x) { return x.id === S.weId; })[0]);
       if (S.bgMode === "we") mountWe(S.weId);
+      else wePreview(weItems.filter(function (x) { return x.id === S.weId; })[0]);
     };
     if (btn) btn.onclick = function () { weLoadList(true); };
     document.addEventListener("visibilitychange", function () {
@@ -1018,8 +1255,34 @@
     weFrameSync = sync;
   })();
   window.__spWE = {
-    mount: function (id) { mountWe(id || S.weId); },
+    mount: function (id, opts) { return mountWe(id || S.weId, opts); },
     unmount: function () { unmountWe(); },
+    pause: function () { if (weInst && !weInst.paused) { try { weInst.pause(); } catch (e) {} } },
+    resume: function () { if (weInst && weInst.paused && !document.hidden) { try { weInst.resume(); } catch (e) {} } },
+    freezePoster: function () {
+      var poster = getWePoster();
+      if (!poster) return;
+      var src = weLastFrame || poster.getAttribute("src") || "";
+      if (!src && S.weId) {
+        try {
+          if (localStorage.getItem("sp.we.bootMidId") === S.weId) src = localStorage.getItem("sp.we.bootMid") || "";
+          if (!src && localStorage.getItem("sp.we.bootFrameId") === S.weId) src = localStorage.getItem("sp.we.bootFrame") || "";
+        } catch (e) {}
+      }
+      if (!src && weLastCover) src = weLastCover;
+      if (src) {
+        if (poster.getAttribute("src") !== src) poster.src = src;
+        poster.style.display = "block";
+      }
+    },
+    unfreezePoster: function () {
+      var poster = $("wePoster");
+      if (!poster) return;
+      if (S.bgMode !== "we" || (weInst && weInst.canvas && weInst.canvas.__weRevealed)) {
+        poster.style.display = "none";
+      }
+    },
+    isRunning: function () { return !!(weInst && !weInst.paused); },
     preview: wePreviewCurrent,
     reload: function () { weLoadList(true); },
     step: function (n) { if (!weInst) return Promise.reject(new Error("not mounted")); weInst.pause(); return weInst.step(n || 1, 60); },
@@ -1027,13 +1290,6 @@
     debug: function () { return window.__spWeDebug ? window.__spWeDebug() : null; }
   };
   window.addEventListener("load", function () {
-    var sel = $("weSel"), btn = $("weRefresh");
-    if (sel) sel.onchange = function () {
-      S.weId = sel.value; try { SP.save(); } catch (e) {}
-      wePreview(weItems.filter(function (x) { return x.id === S.weId; })[0]);
-      if (S.bgMode === "we") mountWe(S.weId);
-    };
-    if (btn) btn.onclick = function () { weLoadList(true); };
     weLoadList(true);
   });
       return {};

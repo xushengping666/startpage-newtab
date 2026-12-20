@@ -34,6 +34,7 @@
   /* ===== Dock 放大：弹簧物理 =====
      鼠标只更新目标位置，springStep 用刚度/阻尼平滑追赶；
      静止后停止 rAF。调参入口在下方 DOCK_SPRING。 */
+  var lastTipEl = null, lastTipName = "";
   function applyMagnify(e) {
     if (!bases || !bases.length) measureDock();
     var box = dockBox;
@@ -52,14 +53,18 @@
     });
     if (hovered) {
       var name = hovered.el.getAttribute("title") || "";
-      if (name) {
+      if (name && (hovered.el !== lastTipEl || name !== lastTipName)) {
+        lastTipEl = hovered.el;
+        lastTipName = name;
         tipEl.textContent = name;
         tipEl.style.left = (box.left + hovered.c) + "px";
         tipEl.style.top = "auto";
         tipEl.style.bottom = (window.innerHeight - box.top + 10) + "px";
         tipEl.classList.add("on");
       }
-    } else {
+    } else if (lastTipEl) {
+      lastTipEl = null;
+      lastTipName = "";
       tipEl.classList.remove("on");
     }
   }
@@ -107,6 +112,8 @@
     springX = null;
     springV = 0;
     if (bases) bases.forEach(function (b) { b.el.style.transform = ""; b.el.style.zIndex = ""; });
+    lastTipEl = null;
+    lastTipName = "";
     tipEl.classList.remove("on");
   }
 

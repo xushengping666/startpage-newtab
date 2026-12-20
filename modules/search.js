@@ -168,9 +168,17 @@
       qEl.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { hideSearchBlur(); qEl.blur(); } });
       var sf = document.getElementById("sf");
       if (sf) sf.addEventListener("submit", function () { hideSearchBlur(); });
-      var sugTimer = null, jsonpN = 0;
+      var sugTimer = null, jsonpN = 0, pendingSuggest = null;
+      function cancelSuggest() {
+        clearTimeout(sugTimer);
+        if (pendingSuggest) pendingSuggest.abort();
+        pendingSuggest = null;
+      }
+      function hideSug() {
+        cancelSuggest();
+        if (view) view.close();
+      }
 
-      function hideSug() { if (view) view.close(); }
 
       function pushHistory(q) {
         var lim = (S.historyLimit === undefined || S.historyLimit === null) ? 12 : S.historyLimit;
@@ -210,15 +218,19 @@
         if (view) view.render("sug", list.slice(0, 8), sugLabel || (S.engine === "baidu" ? "百度" : "必应"));
       }
 
-      function tryJson(urls) {
+      function tryJson(urls, signal) {
         var i = 0;
         function step() {
           if (i >= urls.length) return Promise.reject(new Error("all-failed"));
           var u = urls[i++];
-          return fetch(u, { credentials: "omit", cache: "no-store" })
+          return fetch(u, { credentials: "omit", cache: "no-store", signal: signal })
             .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
             .then(function (t) { if (!t || t.length < 2) throw new Error("empty"); return t; })
-            .catch(function (err) { console.warn("[联想] 失败:", u, err && err.message); return step(); });
+            .catch(function (err) {
+              if (signal.aborted) throw err;
+              console.warn("[联想] 失败:", u, err && err.message);
+              return step();
+            });
         }
         return step();
       }
@@ -260,12 +272,16 @@
         var isBaidu = (engineNow === "baidu");
         var isExt = !!(window.chrome && chrome.runtime && chrome.runtime.id);
 
+        var request = new AbortController();
+        pendingSuggest = request;
         if (!isExt) {
           // 普通网页：JSONP 可用
           var url = isBaidu
             ? "https://suggestion.baidu.com/su?wd=" + encodeURIComponent(q)
             : "https://api.bing.com/qsonhs.aspx?type=cb&q=" + encodeURIComponent(q);
           jsonp(url, function (d) {
+            if (request.signal.aborted) return;
+            pendingSuggest = null;
             var list = [];
             if (d) {
               if (isBaidu) { list = d.s || []; }
@@ -294,11 +310,14 @@
               "https://www.baidu.com/sugrec?prod=pc&wd=" + encodeURIComponent(q)
             ];
 
-        tryJson(urls).then(function (txt) {
+        tryJson(urls, request.signal).then(function (txt) {
+          if (request.signal.aborted) return;
+          pendingSuggest = null;
           var list = isBaidu ? parseBaiduJson(txt) : parseBing(txt);
-          if (!list.length) list = parseBaiduJson(txt).length ? parseBaiduJson(txt) : parseBing(txt);
+          if (!list.length) list = isBaidu ? parseBing(txt) : parseBaiduJson(txt);
           applySug(list, q);
         }).catch(function () {
+          if (request.signal.aborted) return;
           console.warn("[联想] 所有端点均失败");
           hideSug();
         });
@@ -331,7 +350,7 @@
       });
 
       qEl.addEventListener("input", function () {
-        clearTimeout(sugTimer);
+        cancelSuggest();
         var raw = qEl.value.trim();
         if (!raw) {
           if ((S.history || []).length && view) view.render("history", S.history, ""); else hideSug();
@@ -340,17 +359,22 @@
         var pf2 = parseSearchPrefix(raw);
         var engBtn = document.getElementById("engBtn");
         if (engBtn) {
-          if (pf2 && pf2.engine) { engBtn.textContent = ENG[pf2.engine].n; engBtn.style.color = ""; }
-          else if (pf2) { engBtn.textContent = "!" + pf2.alias + "?"; engBtn.style.color = "#ff8f8f"; }
-          else if (/^[!！]/.test(raw) && S.prefix === false) { engBtn.textContent = "前缀已关"; engBtn.style.color = "#ff8f8f"; }
-          else { engBtn.textContent = ENG[S.engine].n; engBtn.style.color = ""; }
+          var label = ENG[S.engine].n, color = "";
+          if (pf2 && pf2.engine) label = ENG[pf2.engine].n;
+          else if (pf2) { label = "!" + pf2.alias + "?"; color = "#ff8f8f"; }
+          else if (/^[!！]/.test(raw) && S.prefix === false) { label = "前缀已关"; color = "#ff8f8f"; }
+          if (engBtn.textContent !== label) engBtn.textContent = label;
+          engBtn.style.color = color;
         }
         var q = pf2 ? pf2.query : raw;
         if (!q) { hideSug(); return; }
         sugTimer = setTimeout(function () { fetchSuggest(q); }, 220);
       });
 
-      qEl.addEventListener("blur", function () { setTimeout(hideSug, 160); });
+      qEl.addEventListener("blur", function () {
+        cancelSuggest();
+        setTimeout(function () { if (document.activeElement !== qEl) hideSug(); }, 160);
+      });
 
       qEl.addEventListener("keydown", function (e) {
         if (!view || !view.isOpen()) return;

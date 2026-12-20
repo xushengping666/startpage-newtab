@@ -7,7 +7,7 @@
  * - 输入时 400ms 防抖持久化；
  * - 固定按钮切换 notesPinned，并调用 applyVars 让布局立即生效。
  *
- * 注意：样式三的便签是 #noteFab 打开的浮层，逻辑在 app.js 末尾，不要混用。
+ * 注意：样式三的便签是 #noteFab 打开的浮层，逻辑在 notes-fab.js，不要混用。
  * 依赖 ctx：S、$、SP（toast）、persist、applyVars。
  * 对外：init(ctx) -> { render(), bind() }
  */
@@ -35,6 +35,7 @@
         if (S.mode === "style2") box.classList.remove("on");
         var ta = $("noteBox");
         if (ta && ta.value !== S.notes) ta.value = S.notes || "";
+        if (bus) bus.emit("notes:rendered");
       }
       function bindPin() {
         var b = $("notePin");

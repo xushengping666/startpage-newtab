@@ -72,6 +72,7 @@
       // 启动静帧：图片模式把当前壁纸压成 1600px JPEG 存 localStorage，boot.js 首帧直接复用
       var lastBootStill = "";
       function bootStillSig() {
+        if (window.SPCache && typeof window.SPCache.imageSig === "function") return window.SPCache.imageSig(S);
         if (S.imgKey) return "k:" + S.imgKey;
         if (S.img) return "f:" + S.img.length + ":" + S.img.slice(-18);
         return "file";
@@ -84,36 +85,82 @@
         var dw = sw * s, dh = sh * s;
         ctx2.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
       }
+      function canvasToDataUrlAsync(canvas, quality) {
+        return new Promise(function (resolve) {
+          if (!canvas) { resolve(""); return; }
+          if (canvas.toBlob) {
+            try {
+              canvas.toBlob(function (blob) {
+                if (!blob) { resolve(""); return; }
+                var fr = new FileReader();
+                fr.onload = function () { resolve(String(fr.result || "")); };
+                fr.onerror = function () { resolve(""); };
+                fr.readAsDataURL(blob);
+              }, "image/jpeg", quality);
+              return;
+            } catch (e) {}
+          }
+          try { resolve(canvas.toDataURL("image/jpeg", quality)); } catch (e2) { resolve(""); }
+        });
+      }
+      function runIdle(fn, timeout) {
+        if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: timeout || 4000 });
+        else setTimeout(fn, 80);
+      }
+      var bootStillTimer = 0;
       function saveBootStill(url) {
         var sig = bootStillSig();
         if (!url || !sig || url === lastBootStill) return;
         lastBootStill = url;
-        var img = new Image();
-        img.onload = function () {
-          try {
-            var c = document.createElement("canvas");
-            c.width = 1600; c.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
-            drawBootCover(c.getContext("2d"), img, c.width, c.height);
-            localStorage.setItem("sp.bootImage", c.toDataURL("image/jpeg", .8));
-            localStorage.setItem("sp.bootImageId", sig);
-            try {
-              var t2 = document.createElement("canvas");
-              t2.width = 192; t2.height = 108;
-              drawBootCover(t2.getContext("2d"), img, 192, 108);
-              localStorage.setItem("sp.bootImageThumb", t2.toDataURL("image/jpeg", .72));
-              localStorage.setItem("sp.bootImageThumbId", sig);
-            } catch (e2) {}
-            try {
-              /* 同一张原图只算一次 ARGB，之后启动/运行时都用这一份。
-                 quantizeSmall 由 monet 模块 API 提供；未就绪时跳过调用。
-                 签名必须与 monet.imageSigValue() 一致。 */
-              var mq = monetApi();
-              var argb = mq ? mq.quantizeSmall(img, 96, 96) : 0;
-              if (argb) localStorage.setItem("sp.imgArgb", JSON.stringify({ sig: sig, argb: argb }));
-            } catch (e3) {}
-          } catch (e) {}
-        };
-        img.src = url;
+        clearTimeout(bootStillTimer);
+        /* 延后到壁纸/样式切换动画完成后再空闲异步编码，避免切壁纸时主线程同步 JPEG 编码掉帧 */
+        bootStillTimer = setTimeout(function () {
+          runIdle(function () {
+            if (S.bgMode !== "image" || bootStillSig() !== sig) return;
+            var img = new Image();
+            img.onload = function () {
+              if (S.bgMode !== "image" || bootStillSig() !== sig) return;
+              /* 先算轻量 96×96 ARGB 与 192×108 缩略图 */
+              try {
+                var mq = monetApi();
+                var argb = mq ? mq.quantizeSmall(img, 96, 96) : 0;
+                if (argb) {
+                  if (window.SPCache) window.SPCache.setImgArgb(S, argb);
+                  else localStorage.setItem("sp.imgArgb", JSON.stringify({ sig: sig, argb: argb }));
+                }
+              } catch (e3) {}
+              try {
+                var t2 = document.createElement("canvas");
+                t2.width = 192; t2.height = 108;
+                drawBootCover(t2.getContext("2d"), img, 192, 108);
+                canvasToDataUrlAsync(t2, .72).then(function (thumbData) {
+                  if (!thumbData || bootStillSig() !== sig) return;
+                  try {
+                    localStorage.setItem("sp.bootImageThumb", thumbData);
+                    localStorage.setItem("sp.bootImageThumbId", sig);
+                  } catch (e2) {}
+                });
+              } catch (e2) {}
+              /* 再空闲异步编码 1600px 启动静帧 */
+              runIdle(function () {
+                if (S.bgMode !== "image" || bootStillSig() !== sig) return;
+                try {
+                  var c = document.createElement("canvas");
+                  c.width = 1600; c.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
+                  drawBootCover(c.getContext("2d"), img, c.width, c.height);
+                  canvasToDataUrlAsync(c, .8).then(function (fullData) {
+                    if (!fullData || bootStillSig() !== sig) return;
+                    try {
+                      localStorage.setItem("sp.bootImage", fullData);
+                      localStorage.setItem("sp.bootImageId", sig);
+                    } catch (e) {}
+                  });
+                } catch (e) {}
+              }, 6000);
+            };
+            img.src = url;
+          }, 4000);
+        }, 900);
       }
 
       // #stage 是启动/加载期间垫在底层的壁纸层；图片模式同时负责更新启动静帧
@@ -196,17 +243,80 @@
           if (!video || !video.videoWidth || !video.videoHeight) return;
           if (Date.now() - lastVideoPosterAt < 5000) return;
           lastVideoPosterAt = Date.now();
-          var c = document.createElement("canvas");
-          c.width = 1600; c.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
-          drawBootCover(c.getContext("2d"), video, c.width, c.height);
-          localStorage.setItem("sp.bootVideo", c.toDataURL("image/jpeg", .8));
-          localStorage.setItem("sp.bootVideoId", "video");
-          try {
-            var tc = document.createElement("canvas");
-            tc.width = 192; tc.height = 108;
-            drawBootCover(tc.getContext("2d"), video, 192, 108);
-            localStorage.setItem("sp.bootVideoThumb", tc.toDataURL("image/jpeg", .72));
-          } catch (e2) {}
+          runIdle(function () {
+            if (S.bgMode !== "video" || !video.videoWidth || !video.videoHeight) return;
+            try {
+              var tc = document.createElement("canvas");
+              tc.width = 192; tc.height = 108;
+              drawBootCover(tc.getContext("2d"), video, 192, 108);
+              canvasToDataUrlAsync(tc, .72).then(function (thumbData) {
+                if (!thumbData) return;
+                try { localStorage.setItem("sp.bootVideoThumb", thumbData); } catch (e2) {}
+              });
+            } catch (e2) {}
+            runIdle(function () {
+              if (S.bgMode !== "video" || !video.videoWidth || !video.videoHeight) return;
+              try {
+                var c = document.createElement("canvas");
+                c.width = 1600; c.height = Math.max(400, Math.round(1600 * window.innerHeight / Math.max(1, window.innerWidth)));
+                drawBootCover(c.getContext("2d"), video, c.width, c.height);
+                canvasToDataUrlAsync(c, .8).then(function (fullData) {
+                  if (!fullData) return;
+                  try {
+                    localStorage.setItem("sp.bootVideo", fullData);
+                    localStorage.setItem("sp.bootVideoId", "video");
+                  } catch (e) {}
+                });
+              } catch (e) {}
+            }, 6000);
+          }, 4000);
+        } catch (e) {}
+      }
+
+      function waitImgReady(imgEl, timeoutMs) {
+        return new Promise(function (resolve) {
+          if (!imgEl) { resolve(); return; }
+          var done = false;
+          var finish = function () { if (!done) { done = true; clearTimeout(tm); resolve(); } };
+          var tm = setTimeout(finish, timeoutMs || 500);
+          var onReady = function () {
+            if (typeof imgEl.decode === "function") imgEl.decode().then(finish, finish);
+            else finish();
+          };
+          if (imgEl.complete && imgEl.naturalWidth > 0) { onReady(); return; }
+          var prevLoad = imgEl.onload, prevErr = imgEl.onerror;
+          imgEl.onload = function () {
+            if (prevLoad) { try { prevLoad.apply(this, arguments); } catch (e) {} }
+            onReady();
+          };
+          imgEl.onerror = function () {
+            if (prevErr) { try { prevErr.apply(this, arguments); } catch (e) {} }
+            finish();
+          };
+        });
+      }
+      function waitVideoReady(vidEl, timeoutMs) {
+        return new Promise(function (resolve) {
+          if (!vidEl) { resolve(); return; }
+          if (vidEl.readyState >= 2 && vidEl.videoWidth > 0) { resolve(); return; }
+          var done = false;
+          var finish = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(tm);
+            vidEl.removeEventListener("loadeddata", finish);
+            vidEl.removeEventListener("error", finish);
+            resolve();
+          };
+          var tm = setTimeout(finish, timeoutMs || 550);
+          vidEl.addEventListener("loadeddata", finish, { once: true });
+          vidEl.addEventListener("error", finish, { once: true });
+        });
+      }
+      function sampleMonetForReveal(src) {
+        try {
+          var ma = monetApi();
+          if (ma && typeof ma.sampleNow === "function") ma.sampleNow(src);
         } catch (e) {}
       }
 
@@ -228,56 +338,71 @@
           if (wu) { try { wu.unmount(); } catch (e) {} }
         }
 
-        // WE：交给 we 模块 API；weStage 作为画布容器
+        // WE：交给 we 模块 API；返回首帧解码 + 莫奈取色 Promise，供圆形揭示同步换画面与设置色
         if (mode === "we") {
           hideAll(true, false);
           if (weStage) weStage.style.display = "block";
           var wm = weApi();
-          if (wm) { try { wm.mount(S.weId); } catch (e) {} }
+          var pWe = null;
+          if (wm && wm.mount) { try { pWe = wm.mount(S.weId, { waitVisual: true }); } catch (e) {} }
           setTimeout(notifyWallpaperChanged, 900);
-          return;
+          return Promise.resolve(pWe);
         }
 
         // 视频：先查 IndexedDB（用户选的视频），没有则等 800ms 后尝试目录 bg.mp4
         if (mode === "video") {
-          var settled = false, timer = null;
-          var useFile = function () {
-            if (settled) return;
-            settled = true;
-            if (timer) clearTimeout(timer);
-            v.onerror = function () {
-              if (!S.videoWarned) {
-                S.videoWarned = true;
-                try { save(); } catch (e) {}
-                fallbackToAnim("没找到视频，已切回动态渐变。把视频命名 bg.mp4 放进文件夹即可自动播放");
+          return new Promise(function (resolveReady) {
+            var readyDone = false;
+            var markReady = function () {
+              if (readyDone) return;
+              readyDone = true;
+              sampleMonetForReveal(v);
+              resolveReady();
+            };
+            var settled = false, timer = null;
+            var useFile = function () {
+              if (settled) return;
+              settled = true;
+              if (timer) clearTimeout(timer);
+              v.onerror = function () {
+                markReady();
+                if (!S.videoWarned) {
+                  S.videoWarned = true;
+                  try { save(); } catch (e) {}
+                  fallbackToAnim("没找到视频，已切回动态渐变。把视频命名 bg.mp4 放进文件夹即可自动播放");
+                } else {
+                  fallbackToAnim("");
+                }
+              };
+              v.onloadeddata = function () {
+                hideAll(); v.style.display = "block"; notifyWallpaperChanged(); saveBootVideoPoster(v);
+                try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {}
+                var pp = v.play(); if (pp && pp.catch) pp.catch(function () { armGesturePlay(); });
+                markReady();
+              };
+              v.oncanplay = function () { ensurePlaying(); };
+              v.src = "bg.mp4";
+              v.style.display = "block";
+              var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { armGesturePlay(); });
+              waitVideoReady(v, 550).then(markReady);
+            };
+            timer = setTimeout(useFile, 800);
+            idbGet("bgvideo").then(function (blob) {
+              if (settled) return;
+              if (blob && blob.size) {
+                settled = true; clearTimeout(timer);
+                playVideoSrc(URL.createObjectURL(blob));
+                waitVideoReady(v, 550).then(markReady);
               } else {
-                fallbackToAnim("");
+                useFile();
               }
-            };
-            v.onloadeddata = function () {
-              hideAll(); v.style.display = "block"; notifyWallpaperChanged(); saveBootVideoPoster(v);
-              try { document.documentElement.classList.remove("sp-boot-we"); } catch (e) {}
-              var pp = v.play(); if (pp && pp.catch) pp.catch(function () { armGesturePlay(); });
-            };
-            v.oncanplay = function () { ensurePlaying(); };
-            v.src = "bg.mp4";
-            v.style.display = "block";
-            var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { armGesturePlay(); });
-          };
-          timer = setTimeout(useFile, 800);
-          idbGet("bgvideo").then(function (blob) {
-            if (settled) return;
-            if (blob && blob.size) { settled = true; clearTimeout(timer); playVideoSrc(URL.createObjectURL(blob)); }
-            else { useFile(); }
-          }, function () { useFile(); });
-          return;
+            }, function () { useFile(); });
+            setTimeout(markReady, 600);
+          });
         }
 
-        // 图片：S.img（外链）→ IndexedDB（S.imgKey）→ 目录候选图；#stage 显示，渐变层隐藏
+        // 图片：S.img（外链）→ IndexedDB（S.imgKey）→ 目录候选图；等解码 + 取色完成后再展开圆形揭示
         if (mode === "image") {
-          /* 图片可能异步解码，稍后重新取一次色；96×96 采样成本很低 */
-          setTimeout(function () { try { if (window.__applyMonet) window.__applyMonet(S.monet !== false); } catch (e) {} }, 360);
-          // 图片模式下由 #stage 的 background-image 承担显示，隐藏渐变层避免盖住
           fx.style.display = "none"; fx.className = ""; stopFxMotion();
           im.onerror = function () { im.style.display = "none"; fallbackToAnim("图片加载失败，已切回渐变"); toast("壁纸图片加载失败，请换一张 jpg/png 再试"); };
           if (S.img) {
@@ -286,61 +411,85 @@
             setStageWall(S.img);
             im.onload = function () { setStageWall(im.currentSrc || im.src); notifyWallpaperChanged(); };
             setTimeout(notifyWallpaperChanged, 150);
-            return;
+            return waitImgReady(im, 500).then(function () { sampleMonetForReveal(im); });
           }
           if (S.imgKey) {
-            var tries = 2;
-            var loadKeyed = function () {
-              idbGet(S.imgKey).then(function (val) {
-                if (!val) throw new Error("empty");
-                im.onerror = function () { im.style.display = "none"; toast("壁纸图片解码失败，请重新选择"); };
-                if (typeof val === "string") {
-                  im.src = val;
-                  setStageWall(val);
-                  // 旧数据：大 base64 自动转成 Blob，减少下次加载/切窗时的解码卡顿
-                  if (val.length > 900000 && S.imgKey) {
-                    fetch(val).then(function (r) { return r.blob(); }).then(function (b2) {
-                      if (b2 && b2.size > 0) idbPut(S.imgKey, b2);
-                    }).catch(function () {});
+            return new Promise(function (resolveReady) {
+              var readyDone = false;
+              var markReady = function () {
+                if (readyDone) return;
+                readyDone = true;
+                sampleMonetForReveal(im);
+                resolveReady();
+              };
+              var tries = 2;
+              var loadKeyed = function () {
+                idbGet(S.imgKey).then(function (val) {
+                  if (!val) throw new Error("empty");
+                  im.onerror = function () { im.style.display = "none"; toast("壁纸图片解码失败，请重新选择"); markReady(); };
+                  if (typeof val === "string") {
+                    im.src = val;
+                    setStageWall(val);
+                    if (val.length > 900000 && S.imgKey) {
+                      fetch(val).then(function (r) { return r.blob(); }).then(function (b2) {
+                        if (b2 && b2.size > 0) idbPut(S.imgKey, b2);
+                      }).catch(function () {});
+                    }
+                  } else {
+                    try { if (im.__blobUrl) URL.revokeObjectURL(im.__blobUrl); } catch (e0) {}
+                    var u = URL.createObjectURL(val);
+                    im.__blobUrl = u;
+                    im.src = u;
+                    setStageWall(u);
                   }
-                }
-                else {
-                  try { if (im.__blobUrl) URL.revokeObjectURL(im.__blobUrl); } catch (e0) {}
-                  var u = URL.createObjectURL(val);
-                  im.__blobUrl = u;
-                  im.src = u;
-                  setStageWall(u);
-                }
-                im.style.display = "none";
-                im.onload = function () { try { setStageWall(im.currentSrc || im.src); } catch (e) {} notifyWallpaperChanged(); };
-                setTimeout(notifyWallpaperChanged, 150);
-              }).catch(function () {
-                if (tries-- > 0) { try { idbReset(); } catch (e) {} setTimeout(loadKeyed, 350); return; }
-                // 多次失败不切模式，保留已加载的画面，等自愈重试
-                if (im.getAttribute("src")) { im.style.display = "block"; notifyWallpaperChanged(); return; }
-                im.style.display = "none";
-                toast("壁纸读取失败，稍后自动重试；可重新选择图片");
-              });
-            };
-            loadKeyed();
-            return;
+                  im.style.display = "none";
+                  im.onload = function () { try { setStageWall(im.currentSrc || im.src); } catch (e) {} notifyWallpaperChanged(); };
+                  setTimeout(notifyWallpaperChanged, 150);
+                  waitImgReady(im, 500).then(markReady);
+                }).catch(function () {
+                  if (tries-- > 0) { try { idbReset(); } catch (e) {} setTimeout(loadKeyed, 350); return; }
+                  if (im.getAttribute("src")) { im.style.display = "block"; notifyWallpaperChanged(); markReady(); return; }
+                  im.style.display = "none";
+                  toast("壁纸读取失败，稍后自动重试；可重新选择图片");
+                  markReady();
+                });
+              };
+              loadKeyed();
+              setTimeout(markReady, 600);
+            });
           }
           var cands = ["bg.jpg", "bg.jpeg", "bg.png", "bg.webp"];
           var ci = 0;
-          var tryNext = function () {
-            if (ci >= cands.length) { fallbackToAnim("没找到图片，已切回动态渐变。把图片命名为 bg.jpg 放进文件夹，或直接拖到页面上"); return; }
-            im.onerror = function () { ci++; tryNext(); };
-            im.onload = function () { setStageWall(im.currentSrc || im.src); im.style.display = "none"; notifyWallpaperChanged(); };
-            im.src = cands[ci];
-            im.style.display = "block";
-          };
-          tryNext();
-          return;
+          return new Promise(function (resolveReady) {
+            var readyDone = false;
+            var markReady = function () {
+              if (readyDone) return;
+              readyDone = true;
+              sampleMonetForReveal(im);
+              resolveReady();
+            };
+            var tryNext = function () {
+              if (ci >= cands.length) { markReady(); fallbackToAnim("没找到图片，已切回动态渐变。把图片命名为 bg.jpg 放进文件夹，或直接拖到页面上"); return; }
+              im.onerror = function () { ci++; tryNext(); };
+              im.onload = function () { setStageWall(im.currentSrc || im.src); im.style.display = "none"; notifyWallpaperChanged(); markReady(); };
+              im.src = cands[ci];
+              im.style.display = "block";
+            };
+            tryNext();
+            setTimeout(markReady, 550);
+          });
         }
-        if (mode === "grad") { fx.style.display = "block"; fx.className = ""; stopFxMotion(); notifyWallpaperChanged(); return; }
+        if (mode === "grad") {
+          fx.style.display = "block"; fx.className = ""; stopFxMotion();
+          sampleMonetForReveal(null);
+          notifyWallpaperChanged();
+          return Promise.resolve();
+        }
         fx.style.display = "block"; fx.className = "anim";
         startFxMotion();
+        sampleMonetForReveal(null);
         notifyWallpaperChanged();
+        return Promise.resolve();
       }
 
       var api = {

@@ -1,41 +1,45 @@
-# StartPage 发布打包：按白名单收集文件 → 生成 zip → 解压到校验目录
-# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File debug\pack.ps1 -Version 2.43.75
-param([string]$Version = "2.43.74")
-
-$ErrorActionPreference = "Stop"
-$src = "C:\Users\25039\Documents\deepseek-harness\default-workspace\StartPage"
-$stage = "C:\tmp\sp-pack-$Version"
-$zip = "C:\tmp\StartPage-$Version.zip"
-
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-New-Item -ItemType Directory -Path $stage | Out-Null
-
-# 发布白名单：不包含 debug/、docs/、tools/、HANDOVER.md、CHANGELOG.md
-$files = @(
-  "app.js","background.js","boot.js","boot-theme.js","boot-mode.js","boot-body.js","dock.js","extra.js","menu.js","motion.js","ui-registry.js",
-  "dock.css","glass-real.css","motion.css","index.html","manifest.json",
-  "glass-noise.png","LICENSE","README.md","scripts.json",".gitignore"
-)
-foreach ($f in $files) {
-  Copy-Item (Join-Path $src $f) (Join-Path $stage $f)
+﻿# 本地打包并复验，不安装、不发布；每次使用新的临时目录。
+param([string]$Version)
+$ErrorActionPreference = 'Stop'
+$src = Split-Path -Parent $PSScriptRoot
+$actual = (Get-Content -LiteralPath (Join-Path $src 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
+if ($actual -notmatch '^\d+\.\d+\.\d+$' -or ($Version -and $Version -ne $actual)) {
+  throw "版本不匹配：manifest=$actual，参数=$Version"
 }
-Get-ChildItem $src -Filter "*.bat" | Copy-Item -Destination $stage
-Get-ChildItem $src -Filter "ui-*.css" | Copy-Item -Destination $stage
-Get-ChildItem $src -Filter "icon*.png" | Copy-Item -Destination $stage
-foreach ($d in @("vendor","previews","modules","styles")) {
-  Copy-Item (Join-Path $src $d) (Join-Path $stage $d) -Recurse
+$checker = Join-Path $src 'tools/check-package.js'
+& node (Join-Path $src 'tools/preflight.js')
+if ($LASTEXITCODE -ne 0) { throw '源码预检未通过' }
+
+# Windows PowerShell 5.1 按控制台编码解码外部程序输出；文件清单包含中文名。
+$encoding = [Console]::OutputEncoding
+try {
+  [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+  $json = & node $checker --list $src
+  if ($LASTEXITCODE -ne 0) { throw '无法收集完整的打包文件' }
+  $files = $json | ConvertFrom-Json
+} finally {
+  [Console]::OutputEncoding = $encoding
 }
-New-Item -ItemType Directory -Path (Join-Path $stage "host") | Out-Null
-Copy-Item (Join-Path $src "host\SPBridge.exe") (Join-Path $stage "host\SPBridge.exe")
-Get-ChildItem (Join-Path $src "host") -Filter "*.bat" | Copy-Item -Destination (Join-Path $stage "host")
 
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
-Copy-Item (Join-Path $src "host\SPBridge.exe") "C:\tmp\SPBridge-$Version.exe"
-
-$check = "C:\tmp\sp-check-$Version"
-if (Test-Path $check) { Remove-Item $check -Recurse -Force }
-Expand-Archive -Path $zip -DestinationPath $check
-
-Write-Host "PACK_OK"
-Get-Item $zip | Select-Object Length
+$out = Join-Path ([IO.Path]::GetTempPath()) ('StartPage-pack-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $out | Out-Null
+$zip = Join-Path $out "StartPage-$actual.zip"
+$check = Join-Path $out 'unpacked'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+  foreach ($name in $files) {
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $src $name), $name, 'Optimal') | Out-Null
+  }
+} finally {
+  $archive.Dispose()
+}
+[IO.Compression.ZipFile]::ExtractToDirectory($zip, $check)
+& node $checker $check
+if ($LASTEXITCODE -ne 0) { throw "解压成品未通过检查：$check" }
+$hostExe = Join-Path $out "SPBridge-$actual.exe"
+Copy-Item -LiteralPath (Join-Path $check 'host/SPBridge.exe') -Destination $hostExe
+Write-Output "ZIP=$zip"
+Write-Output "CHECK=$check"
+Write-Output "HOST=$hostExe"
+Write-Output 'PACK_OK'

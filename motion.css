@@ -566,3 +566,27 @@ html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.primary:hover 
   background: var(--g-primary) !important;
   color: var(--g-on-primary, #FFFFFF) !important;
 }
+
+/* 漂浮首页。按压使用独立 scale，保留图标的悬停和拖动变换。 */
+html.ui-test #floatLinks a:focus-visible {
+  outline: 2px solid var(--monet-primary, currentColor);
+  outline-offset: 2px;
+}
+html.ui-test #startPage #sessWrap:active { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.ui-test #startPage :is(
+    #floatLinks a, #dock .tile:not(.dragging), #dock .morebtn, #dock .addbtn,
+    #engBtn, #clipBtn, #gear, #themeBtn, #scriptBtn,
+    #sessBtn, #sessMore, #floatTrack, #floatPlay, #noteFab
+  ) {
+    transition: scale 150ms ease-out, transform 150ms ease-out,
+                opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    &:active {
+      scale: var(--float-press, .94);
+      transform: none;
+      transition-duration: var(--sp-dur-press);
+    }
+  }
+  html.ui-test :is(#floatLinks a, #dock .tile) { --float-press: .88; }
+  html.ui-test :is(#floatTrack, #noteFab, #sessBtn) { --float-press: .975; }
+}

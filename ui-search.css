@@ -1,61 +1,83 @@
-/* 搜索框两种样式 × 深浅主题：统一在这里收口 */
+/* 描边宽度和颜色由 glass-real.css 统一控制。 */
 body.search-outline form.search {
-  background: transparent !important;
-  border-style: solid !important;
-  border-width: var(--search-bw, 2px) !important;
-  border-color: rgba(255, 255, 255, .78) !important;
   border-radius: 999px !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
 }
-body.light.search-outline form.search {
-  border-color: rgba(24, 28, 38, .42) !important;
-}
-body.search-outline form.search:focus-within {
-  border-color: var(--monet-primary, #6750A4) !important;
-  box-shadow: none !important;
-}
-body.search-outline form.search input {
-  color: #F4EFF4 !important;
-  -webkit-text-fill-color: #F4EFF4 !important;
-  text-shadow: none !important;
-}
-body.light.search-outline form.search input {
+
+/* [ALL] 普通搜索框。保留玻璃层对实时模式的文字和图标覆盖。 */
+html body:not(.light) form.search input,
+html body:not(.light) form.search .eng,
+html body:not(.light) form.search input::placeholder { text-shadow: none; }
+form.search input::placeholder { opacity: 1; }
+html:not(.ui-test) body #engBtn { color: var(--g-primary, #6750A4) !important; }
+html body.light:not(.search-outline) form.search input {
   color: #1D1B20 !important;
   -webkit-text-fill-color: #1D1B20 !important;
 }
-body.search-outline form.search input::placeholder {
-  color: rgba(244, 239, 244, .58) !important;
-  -webkit-text-fill-color: rgba(244, 239, 244, .58) !important;
-  opacity: 1 !important;
+html body.light:not(.search-outline) form.search input::placeholder {
+  color: rgba(29, 27, 32, .52) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .52);
 }
-body.light.search-outline form.search input::placeholder {
-  color: rgba(29, 27, 32, .45) !important;
-  -webkit-text-fill-color: rgba(29, 27, 32, .45) !important;
+html body.light:not(.search-outline) form.search .eng { color: #6750A4 !important; }
+html body.light:not(.search-outline) form.search .clipbtn { color: rgba(29,27,32,.55) !important; }
+html body:not(.light) form#sf input {
+  color: #F4EFF4 !important;
+  -webkit-text-fill-color: #F4EFF4 !important;
 }
-body.search-outline form.search .eng {
-  color: var(--monet-primary, #8fb4ff) !important;
+html body:not(.light) form#sf input::placeholder {
+  color: rgba(244, 239, 244, .64) !important;
+  -webkit-text-fill-color: rgba(244, 239, 244, .64) !important;
 }
-body.light.search-outline form.search .eng {
-  color: var(--monet-primary, #6750A4) !important;
+html body:not(.light) form#sf .eng { color: #D0BCFF !important; }
+html body:not(.light) form#sf .clipbtn { color: rgba(244,239,244,.62) !important; }
+
+/* 描边模式下根据明暗主题设置文字和阴影。 */
+html body.search-outline form#sf input {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65) !important;
 }
-body.search-outline form.search .clipbtn {
-  color: rgba(244, 239, 244, .62) !important;
+html body.search-outline form#sf input::placeholder {
+  color: rgba(255, 255, 255, .76) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, .76) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55) !important;
 }
-body.light.search-outline form.search .clipbtn {
-  color: rgba(29, 27, 32, .55) !important;
+html body.search-outline form#sf .eng {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55) !important;
+}
+html body.search-outline form#sf .clipbtn {
+  color: rgba(255,255,255,.8) !important;
+}
+html body.light.search-outline form#sf input {
+  color: #1D1B20 !important;
+  -webkit-text-fill-color: #1D1B20 !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.38) !important;
+}
+html body.light.search-outline form#sf input::placeholder {
+  color: rgba(29, 27, 32, .48) !important;
+  -webkit-text-fill-color: rgba(29, 27, 32, .48) !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.3) !important;
+}
+html body.light.search-outline form#sf .eng {
+  color: #6750A4 !important;
+  text-shadow: none !important;
+}
+html body.light.search-outline form#sf .clipbtn {
+  color: rgba(29, 27, 32, .58) !important;
 }
 
-/* 样式三：描边模式也保持同样的规则 */
-html.ui-test body.search-outline form.search {
-  background: transparent !important;
-  border-width: var(--search-bw, 2px) !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
+/* 非描边模式使用莫奈色板。 */
+html:not(.monet-off) body:not(.search-outline) form#sf input {
+  color: var(--monet-on-surface, #1D1B20) !important;
+  -webkit-text-fill-color: var(--monet-on-surface, #1D1B20) !important;
 }
-html.ui-test body.light.search-outline form.search {
-  border-color: rgba(24, 28, 38, .42) !important;
+html:not(.monet-off) body:not(.search-outline) form#sf input::placeholder {
+  color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 56%, transparent) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 56%, transparent) !important;
 }
-html.ui-test body.search-outline form.search input { color: #F4EFF4 !important; }
-html.ui-test body.light.search-outline form.search input { color: #1D1B20 !important; }
+html:not(.monet-off) body:not(.search-outline) form#sf .eng {
+  color: var(--monet-primary, #6750A4) !important;
+}
+html:not(.monet-off) body:not(.search-outline) form#sf .clipbtn {
+  color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 58%, transparent) !important;
+}

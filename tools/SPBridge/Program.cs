@@ -29,8 +29,234 @@ namespace SPBridge
         static int DefaultThreads = 8;
 
         static readonly HttpClient SpHttp = new HttpClient(new HttpClientHandler { UseProxy = false }) { Timeout = TimeSpan.FromMilliseconds(900) };
+        static readonly HttpClient CoverHttp = new HttpClient() { Timeout = TimeSpan.FromSeconds(5) };
         static string _spCoverPath = "";
         static string _spCoverUrl = "";
+        static string _spCoverUrlCached = "";
+        static string _spCoverUrlFile = "";
+        static string _spLocalCoverSrc = "";
+        static string _spLocalCoverOut = "";
+        static bool _spPlaying = false;
+        static string _spTitle = "";
+        static string _npApp = "";
+
+        static uint ReadBE32(byte[] b, int o) => ((uint)b[o] << 24) | ((uint)b[o + 1] << 16) | ((uint)b[o + 2] << 8) | b[o + 3];
+        static int ReadSyncSafe32(byte[] b, int o) => ((b[o] & 0x7F) << 21) | ((b[o + 1] & 0x7F) << 14) | ((b[o + 2] & 0x7F) << 7) | (b[o + 3] & 0x7F);
+
+        static string WriteCoverAtomic(byte[] data, string mime, string namePrefix)
+        {
+            if (data == null || data.Length < 32) return "";
+            bool isPng = (data.Length >= 8 && data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47)
+                         || (!string.IsNullOrEmpty(mime) && mime.IndexOf("png", StringComparison.OrdinalIgnoreCase) >= 0);
+            bool isWebp = data.Length >= 12 && data[0] == 0x52 && data[1] == 0x49 && data[2] == 0x46 && data[3] == 0x46
+                          && data[8] == 0x57 && data[9] == 0x45 && data[10] == 0x42 && data[11] == 0x50;
+            var ext = isPng ? ".png" : isWebp ? ".webp" : ".jpg";
+            var outPath = Path.Combine(Path.GetTempPath(), namePrefix + ext);
+            var tmpPath = outPath + "." + Environment.TickCount64 + ".tmp";
+            File.WriteAllBytes(tmpPath, data);
+            File.Move(tmpPath, outPath, true);
+            return outPath;
+        }
+
+        static (byte[] data, string mime) ExtractFlacPicture(FileStream fs)
+        {
+            fs.Position = 0;
+            var sig = new byte[4];
+            if (fs.Read(sig, 0, 4) != 4 || sig[0] != 'f' || sig[1] != 'L' || sig[2] != 'a' || sig[3] != 'C') return (null, "");
+            var hdr = new byte[4];
+            for (int guard = 0; guard < 128; guard++)
+            {
+                if (fs.Read(hdr, 0, 4) != 4) break;
+                bool isLast = (hdr[0] & 0x80) != 0;
+                int btype = hdr[0] & 0x7F;
+                int blen = (hdr[1] << 16) | (hdr[2] << 8) | hdr[3];
+                if (blen < 0 || blen > 20 * 1024 * 1024) break;
+                if (btype == 6 && blen >= 32)
+                {
+                    var buf = new byte[blen];
+                    int got = 0;
+                    while (got < blen)
+                    {
+                        int n = fs.Read(buf, got, blen - got);
+                        if (n <= 0) break;
+                        got += n;
+                    }
+                    if (got == blen)
+                    {
+                        int off = 4; // pictureType
+                        int mimeLen = (int)ReadBE32(buf, off); off += 4;
+                        if (mimeLen < 0 || off + mimeLen + 4 > blen) return (null, "");
+                        var mime = Encoding.ASCII.GetString(buf, off, mimeLen); off += mimeLen;
+                        int descLen = (int)ReadBE32(buf, off); off += 4;
+                        if (descLen < 0 || off + descLen + 20 > blen) return (null, "");
+                        off += descLen + 16; // desc + w/h/depth/colors
+                        int imgLen = (int)ReadBE32(buf, off); off += 4;
+                        if (imgLen > 32 && off + imgLen <= blen)
+                        {
+                            var img = new byte[imgLen];
+                            Buffer.BlockCopy(buf, off, img, 0, imgLen);
+                            return (img, mime);
+                        }
+                    }
+                }
+                else
+                {
+                    fs.Seek(blen, SeekOrigin.Current);
+                }
+                if (isLast) break;
+            }
+            return (null, "");
+        }
+
+        static (byte[] data, string mime) ExtractId3Picture(FileStream fs)
+        {
+            fs.Position = 0;
+            var hdr = new byte[10];
+            if (fs.Read(hdr, 0, 10) != 10 || hdr[0] != 'I' || hdr[1] != 'D' || hdr[2] != '3') return (null, "");
+            int ver = hdr[3];
+            if (ver != 3 && ver != 4) return (null, "");
+            int flags = hdr[5];
+            int tagSize = ReadSyncSafe32(hdr, 6);
+            if (tagSize <= 10 || tagSize > 24 * 1024 * 1024) return (null, "");
+            var buf = new byte[tagSize];
+            int got = 0;
+            while (got < tagSize)
+            {
+                int n = fs.Read(buf, got, tagSize - got);
+                if (n <= 0) break;
+                got += n;
+            }
+            int off = 0;
+            if ((flags & 0x40) != 0 && got >= 4)
+            {
+                int extSize = ver == 4 ? ReadSyncSafe32(buf, 0) : (int)ReadBE32(buf, 0) + 4;
+                if (extSize > 0 && extSize < got) off = extSize;
+            }
+            while (off + 10 <= got)
+            {
+                if (buf[off] == 0) break;
+                var fid = Encoding.ASCII.GetString(buf, off, 4);
+                int fsize = ver == 4 ? ReadSyncSafe32(buf, off + 4) : (int)ReadBE32(buf, off + 4);
+                off += 10;
+                if (fsize <= 0 || off + fsize > got) break;
+                if (fid == "APIC" && fsize > 16)
+                {
+                    int p = off;
+                    int end = off + fsize;
+                    byte enc = buf[p++];
+                    int mStart = p;
+                    while (p < end && buf[p] != 0) p++;
+                    var mime = Encoding.ASCII.GetString(buf, mStart, p - mStart);
+                    if (p < end) p++; // NUL after mime
+                    if (p < end) p++; // picture type
+                    if (enc == 1 || enc == 2)
+                    {
+                        while (p + 1 < end && !(buf[p] == 0 && buf[p + 1] == 0)) p += 2;
+                        if (p + 1 < end) p += 2;
+                    }
+                    else
+                    {
+                        while (p < end && buf[p] != 0) p++;
+                        if (p < end) p++;
+                    }
+                    int imgLen = end - p;
+                    if (imgLen > 32)
+                    {
+                        var img = new byte[imgLen];
+                        Buffer.BlockCopy(buf, p, img, 0, imgLen);
+                        return (img, mime);
+                    }
+                }
+                off += fsize;
+            }
+            return (null, "");
+        }
+
+        static (byte[] data, string mime) ExtractMp4Picture(FileStream fs)
+        {
+            long limit = Math.Min(fs.Length, 4 * 1024 * 1024);
+            var buf = new byte[limit];
+            fs.Position = 0;
+            int got = 0;
+            while (got < limit)
+            {
+                int n = fs.Read(buf, got, (int)limit - got);
+                if (n <= 0) break;
+                got += n;
+            }
+            for (int i = 4; i + 24 < got; i++)
+            {
+                if (buf[i] == 'c' && buf[i + 1] == 'o' && buf[i + 2] == 'v' && buf[i + 3] == 'r')
+                {
+                    int d = i + 4;
+                    if (d + 16 < got && buf[d + 4] == 'd' && buf[d + 5] == 'a' && buf[d + 6] == 't' && buf[d + 7] == 'a')
+                    {
+                        int dSize = (int)ReadBE32(buf, d);
+                        int imgLen = dSize - 16;
+                        if (imgLen > 32 && d + 16 + imgLen <= got)
+                        {
+                            var img = new byte[imgLen];
+                            Buffer.BlockCopy(buf, d + 16, img, 0, imgLen);
+                            return (img, "");
+                        }
+                    }
+                }
+            }
+            return (null, "");
+        }
+
+        /* 从本地音频文件（FLAC / MP3 / M4A）提取内嵌专辑封面，按文件路径缓存 */
+        static string ExtractLocalAudioCover(string rawPath)
+        {
+            if (string.IsNullOrWhiteSpace(rawPath)) return "";
+            var p = rawPath.Trim();
+            if (p.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
+                p = Uri.UnescapeDataString(p.Substring(7));
+            p = p.Replace('/', '\\');
+            if (_spLocalCoverSrc.Equals(p, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!string.IsNullOrEmpty(_spLocalCoverOut) && File.Exists(_spLocalCoverOut)) return _spLocalCoverOut;
+                return "";
+            }
+            _spLocalCoverSrc = p;
+            _spLocalCoverOut = "";
+            if (!File.Exists(p)) return "";
+            try
+            {
+                byte[] img = null;
+                string mime = "";
+                using (var fs = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    var ext = Path.GetExtension(p).ToLowerInvariant();
+                    if (ext == ".flac") (img, mime) = ExtractFlacPicture(fs);
+                    else if (ext == ".mp3") (img, mime) = ExtractId3Picture(fs);
+                    else if (ext == ".m4a" || ext == ".mp4" || ext == ".aac") (img, mime) = ExtractMp4Picture(fs);
+                    else
+                    {
+                        (img, mime) = ExtractFlacPicture(fs);
+                        if (img == null) (img, mime) = ExtractId3Picture(fs);
+                    }
+                }
+                if (img != null && img.Length > 32)
+                {
+                    _spLocalCoverOut = WriteCoverAtomic(img, mime, "spbridge-local-cover");
+                    return _spLocalCoverOut;
+                }
+                var dir = Path.GetDirectoryName(p);
+                var stem = Path.GetFileNameWithoutExtension(p);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    var cands = new[] { stem + ".jpg", stem + ".png", stem + ".webp", "cover.jpg", "cover.png", "folder.jpg", "folder.png" };
+                    foreach (var name in cands)
+                    {
+                        var fp = Path.Combine(dir, name);
+                        if (File.Exists(fp)) { _spLocalCoverOut = fp; return fp; }
+                    }
+                }
+            }
+            catch { }
+            return "";
+        }
 
         static string FixSpText(string s)
         {
@@ -60,7 +286,12 @@ namespace SPBridge
         static async Task<(bool ok, string title, string artist, string album, double pos, double dur, string cover, bool playing)> FetchSPlayerAsync()
         {
             var d = await SpApiAsync("song-info");
-            if (d == null) return (false, "", "", "", 0, 0, "", false);
+            if (d == null)
+            {
+                /* SPlayer API 不可用时清空缓存，否则会把上一首的标题/封面继续套给别的播放器 */
+                _spCoverPath = ""; _spCoverUrl = ""; _spPlaying = false; _spTitle = "";
+                return (false, "", "", "", 0, 0, "", false);
+            }
             var e = d.Value;
             string Get(string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
             bool playing = e.TryGetProperty("playStatus", out var ps) && (ps.ValueKind == JsonValueKind.True);
@@ -68,6 +299,7 @@ namespace SPBridge
             if (e.TryGetProperty("currentTime", out var ct)) cur = ct.ValueKind == JsonValueKind.Number ? ct.GetDouble() / 1000.0 : 0;
             if (e.TryGetProperty("duration", out var du)) total = du.ValueKind == JsonValueKind.Number ? du.GetDouble() / 1000.0 : 0;
             var cover = Get("cover");
+            var songPath = Get("path");
             _spCoverPath = ""; _spCoverUrl = "";
             if (cover.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
             {
@@ -77,6 +309,25 @@ namespace SPBridge
             else if (cover.StartsWith("http", StringComparison.OrdinalIgnoreCase))
             {
                 _spCoverUrl = cover;
+                if (_spCoverUrlCached == _spCoverUrl && !string.IsNullOrEmpty(_spCoverUrlFile) && File.Exists(_spCoverUrlFile))
+                    _spCoverPath = _spCoverUrlFile;
+            }
+            else if (cover.StartsWith("/", StringComparison.Ordinal))
+            {
+                /* SPlayer 返回相对路径（如 /images/song.jpg?asset），补全为其本地服务地址 */
+                _spCoverUrl = "http://127.0.0.1:25884" + cover;
+                if (_spCoverUrlCached == _spCoverUrl && !string.IsNullOrEmpty(_spCoverUrlFile) && File.Exists(_spCoverUrlFile))
+                    _spCoverPath = _spCoverUrlFile;
+            }
+            else if (!string.IsNullOrEmpty(cover) && !cover.StartsWith("blob:", StringComparison.OrdinalIgnoreCase) && File.Exists(cover))
+            {
+                _spCoverPath = cover;
+            }
+            /* 本地音频（如 FLAC/MP3）在 SPlayer 中常返回 Electron 内存 blob: 地址，直接从音频文件提取内嵌封面 */
+            if (string.IsNullOrEmpty(_spCoverPath) && string.IsNullOrEmpty(_spCoverUrl) && !string.IsNullOrEmpty(songPath))
+            {
+                var extracted = ExtractLocalAudioCover(songPath);
+                if (!string.IsNullOrEmpty(extracted)) _spCoverPath = extracted;
             }
             var artist = "";
             if (e.TryGetProperty("artistName", out var an) && an.ValueKind == JsonValueKind.String) artist = an.GetString() ?? "";
@@ -90,6 +341,8 @@ namespace SPBridge
             var album = FixSpText(Get("albumName"));
             if (album.Length == 0 && e.TryGetProperty("album", out var alb) && alb.ValueKind == JsonValueKind.Object && alb.TryGetProperty("name", out var aln) && aln.ValueKind == JsonValueKind.String)
                 album = FixSpText(aln.GetString() ?? "");
+            _spPlaying = playing;
+            _spTitle = FixSpText(Get("name"));
             return (true, FixSpText(Get("name")), FixSpText(artist), album, cur, total, cover, playing);
         }
 
@@ -118,18 +371,56 @@ namespace SPBridge
 
         static string _proxy = DetectSystemProxy();
 
+        /* 线路：默认直连（实测直连比代理快）；HEAD 失败时记住该域名改走代理 10 分钟 */
+        static readonly ConcurrentDictionary<string, (bool direct, DateTime at)> RouteCache = new();
+
+        class SmartProxy : IWebProxy
+        {
+            private readonly Uri _proxyUri;
+            public SmartProxy(string proxy) { _proxyUri = new Uri(proxy); }
+            public ICredentials Credentials { get; set; }
+            public Uri GetProxy(Uri destination) { return _proxyUri; }
+            public bool IsBypassed(Uri host)
+            {
+                try
+                {
+                    var key = host.Authority.ToLowerInvariant();
+                    if (RouteCache.TryGetValue(key, out var c) && (DateTime.UtcNow - c.at).TotalMinutes < 10)
+                        return c.direct;
+                    return true;   /* 默认直连 */
+                }
+                catch { return true; }
+            }
+        }
+
         static HttpClient BuildHttp(string proxy)
         {
             var h = new HttpClientHandler { AllowAutoRedirect = true };
             if (!string.IsNullOrEmpty(proxy))
             {
-                h.Proxy = new WebProxy(proxy);
+                h.Proxy = new SmartProxy(proxy);
                 h.UseProxy = true;
             }
             return new HttpClient(h) { Timeout = TimeSpan.FromMinutes(30) };
         }
 
         static HttpClient Http = BuildHttp(_proxy);
+
+        static string HostOf(string url)
+        {
+            try { return new Uri(url).Authority.ToLowerInvariant(); }
+            catch { return url; }
+        }
+
+        static bool IsProxyMarked(string url)
+        {
+            return RouteCache.TryGetValue(HostOf(url), out var c) && (DateTime.UtcNow - c.at).TotalMinutes < 10 && !c.direct;
+        }
+
+        static void MarkProxy(string url)
+        {
+            try { RouteCache[HostOf(url)] = (false, DateTime.UtcNow); } catch { }
+        }
 
         static readonly ConcurrentDictionary<string, TaskInfo> Tasks = new();
 
@@ -319,12 +610,13 @@ namespace SPBridge
         static Windows.Media.Control.GlobalSystemMediaTransportControlsSession PickSession(Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager mgr)
         {
             var list = mgr.GetSessions();
-            var byId = list.FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
-            if (byId != null) return byId;
+            /* 先选正在播放的会话：SPlayer 暂停时也要让其他播放器接管显示 */
             foreach (var x in list)
             {
                 try { if (x.GetPlaybackInfo().PlaybackStatus.ToString() == "Playing") return x; } catch { }
             }
+            var byId = list.FirstOrDefault(x => (x.SourceAppUserModelId ?? "").IndexOf("splayer", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (byId != null) return byId;
             return list.FirstOrDefault();
         }
 
@@ -334,7 +626,8 @@ namespace SPBridge
             {
                 var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
                 var s = PickSession(mgr);
-                if (s == null) return ("", "", "", "", 0, 0, "");
+                if (s == null) { _npApp = ""; return ("", "", "", "", 0, 0, ""); }
+                _npApp = s.SourceAppUserModelId ?? "";
                 var st = s.GetPlaybackInfo().PlaybackStatus.ToString().ToLowerInvariant();
                 var props = await s.TryGetMediaPropertiesAsync();
                 var tl = s.GetTimelineProperties();
@@ -345,15 +638,16 @@ namespace SPBridge
                     {
                         using var stream = await props.Thumbnail.OpenReadAsync();
                         using var net = stream.AsStreamForRead();
-                        using var fs = File.Create(_coverPath);
-                        net.CopyTo(fs);
+                        var tmp = _coverPath + "." + Environment.TickCount64 + ".tmp";
+                        using (var fs = File.Create(tmp)) net.CopyTo(fs);
+                        File.Move(tmp, _coverPath, true);
                         cover = _coverPath;
                     }
                 }
                 catch { }
                 return (st, props.Title ?? "", props.Artist ?? "", props.AlbumTitle ?? "", tl.Position.TotalSeconds, tl.EndTime.TotalSeconds, cover);
             }
-            catch { return ("", "", "", "", 0, 0, ""); }
+            catch { _npApp = ""; return ("", "", "", "", 0, 0, ""); }
         }
 
         static async Task<(string state, string title, string artist, string album, double pos, double dur, string cover)> GetNowPlayingAsync()
@@ -372,6 +666,38 @@ namespace SPBridge
             var r = await task;
             lock (_npLock) { _npCache = r; _npAt = DateTime.UtcNow; }
             return r;
+        }
+
+        /* 尝试返回 SPlayer 的封面；成功返回 true。仅应在 SPlayer 为当前播放源时优先调用 */
+        static async Task<bool> ServeSpCover(HttpListenerContext ctx)
+        {
+            if (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath))
+            {
+                var ext = Path.GetExtension(_spCoverPath).ToLowerInvariant();
+                var mime = ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : "image/jpeg";
+                Bin(ctx, _spCoverPath, mime);
+                return true;
+            }
+            if (!string.IsNullOrEmpty(_spCoverUrl))
+            {
+                try
+                {
+                    var url = _spCoverUrl;
+                    var bytes = await CoverHttp.GetByteArrayAsync(url);
+                    var saved = WriteCoverAtomic(bytes, "", "spbridge-cover");
+                    if (!string.IsNullOrEmpty(saved))
+                    {
+                        _spCoverUrlCached = url;
+                        _spCoverUrlFile = saved;
+                        _spCoverPath = saved;
+                        var ext = Path.GetExtension(saved).ToLowerInvariant();
+                        Bin(ctx, saved, ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : "image/jpeg");
+                        return true;
+                    }
+                }
+                catch { }
+            }
+            return false;
         }
 
         static async Task<bool> TogglePlayAsync()
@@ -595,7 +921,18 @@ namespace SPBridge
         {
             try
             {
-                var bytes = File.ReadAllBytes(path);
+                byte[] bytes;
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    bytes = new byte[fs.Length];
+                    int got = 0;
+                    while (got < bytes.Length)
+                    {
+                        int n = fs.Read(bytes, got, bytes.Length - got);
+                        if (n <= 0) break;
+                        got += n;
+                    }
+                }
                 Cors(ctx);
                 ctx.Response.StatusCode = 200;
                 ctx.Response.ContentType = type;
@@ -1346,10 +1683,37 @@ namespace SPBridge
                     Json(ctx, 200, AudioSpectrum.Instance.Snapshot());
                     return;
                 }
+                if (path == "/sessions" || path == "/api/sessions")
+                {
+                    /* 诊断：列出所有 Windows 媒体会话，确认目标播放器是否提供封面 */
+                    var list = new List<object>();
+                    try
+                    {
+                        var mgr = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+                        foreach (var s in mgr.GetSessions())
+                        {
+                            string t = "", a = "";
+                            bool thumb = false;
+                            try
+                            {
+                                var p = await s.TryGetMediaPropertiesAsync();
+                                t = p.Title ?? ""; a = p.Artist ?? ""; thumb = p.Thumbnail != null;
+                            }
+                            catch { }
+                            string status = "";
+                            try { status = s.GetPlaybackInfo().PlaybackStatus.ToString(); } catch { }
+                            list.Add(new { app = s.SourceAppUserModelId, title = t, artist = a, status, thumb });
+                        }
+                    }
+                    catch (Exception ex) { list.Add(new { error = ex.Message }); }
+                    Json(ctx, 200, new { ok = true, sessions = list });
+                    return;
+                }
                 if (path == "/nowplaying" || path == "/api/nowplaying")
                 {
                     var sp = await FetchSPlayerAsync();
-                    if (sp.ok)
+                    /* 只有 SPlayer 正在播放时才优先用它的 API；暂停时让其他播放器（SMTC）接管 */
+                    if (sp.ok && sp.playing)
                     {
                         Json(ctx, 200, new
                         {
@@ -1368,10 +1732,24 @@ namespace SPBridge
                     var (wtTitle, wtArtist, raw) = ReadPlayerTitle();
                     var title = psTitle.Length > 0 ? psTitle : wtTitle;
                     var artist = psArtist.Length > 0 ? psArtist : wtArtist;
+                    if (title.Length == 0 && raw.Length == 0 && sp.ok)
+                    {
+                        /* SMTC/窗口都拿不到标题时，退回 SPlayer 的暂停信息 */
+                        Json(ctx, 200, new
+                        {
+                            ok = true, app = "SPlayer", running = true,
+                            title = sp.title, artist = sp.artist, album = sp.album,
+                            state = sp.playing ? "playing" : "paused", playing = sp.playing,
+                            pos = sp.pos, dur = sp.dur,
+                            cover = (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath)) || !string.IsNullOrEmpty(_spCoverUrl) ? 1 : 0,
+                            raw = sp.title + " - " + sp.artist + " | SPlayer"
+                        });
+                        return;
+                    }
                     Json(ctx, 200, new
                     {
                         ok = true,
-                        app = "SPlayer",
+                        app = string.IsNullOrEmpty(_npApp) ? "SPlayer" : _npApp,
                         running = raw.Length > 0 || title.Length > 0,
                         title,
                         artist,
@@ -1387,30 +1765,17 @@ namespace SPBridge
                 }
                 if (path == "/cover" || path == "/api/cover")
                 {
-                    if (!string.IsNullOrEmpty(_spCoverPath) && File.Exists(_spCoverPath))
-                    {
-                        var ext = Path.GetExtension(_spCoverPath).ToLowerInvariant();
-                        Bin(ctx, _spCoverPath, ext == ".png" ? "image/png" : "image/jpeg");
-                        return;
-                    }
-                    if (!string.IsNullOrEmpty(_spCoverUrl))
-                    {
-                        try
-                        {
-                            var bytes = await SpHttp.GetByteArrayAsync(_spCoverUrl);
-                            var tmp = Path.Combine(Path.GetTempPath(), "spbridge-cover.jpg");
-                            File.WriteAllBytes(tmp, bytes);
-                            _spCoverPath = tmp;
-                            Bin(ctx, tmp, "image/jpeg");
-                            return;
-                        }
-                        catch { }
-                    }
+                    /* SPlayer 正在播放时优先它自己的封面；否则优先当前 SMTC 会话（可能是别的播放器） */
+                    if (_spPlaying && await ServeSpCover(ctx)) return;
 
+                    var (_, npTitle, _, _, _, _, coverPath) = await GetNowPlayingAsync();
+                    if (!string.IsNullOrEmpty(coverPath) && File.Exists(coverPath)) { Bin(ctx, coverPath, "image/jpeg"); return; }
 
-                    var (_, _, _, _, _, _, coverPath) = await GetNowPlayingAsync();
-                    if (!string.IsNullOrEmpty(coverPath) && File.Exists(coverPath)) Bin(ctx, coverPath, "image/jpeg");
-                    else Json(ctx, 404, new { ok = false, error = "no cover" });
+                    /* 当前会话是暂停中的 SPlayer 时才回退到它的 API 封面，避免把上一首的封面套给别的播放器 */
+                    bool spSession = !string.IsNullOrEmpty(_spTitle) && !string.IsNullOrEmpty(npTitle)
+                                     && (npTitle.Contains(_spTitle) || _spTitle.Contains(npTitle));
+                    if (spSession && await ServeSpCover(ctx)) return;
+                    Json(ctx, 404, new { ok = false, error = "no cover" });
                     return;
                 }
                 if (path == "/volume" || path == "/api/volume")
@@ -1598,6 +1963,99 @@ namespace SPBridge
             public List<int> Completed { get; set; } = new();
         }
 
+        /* 服务器声称支持 Range 却对 Range 请求返回 200：改单流下载 */
+        class NoRangeSupportException : Exception
+        {
+            public NoRangeSupportException(string message) : base(message) { }
+        }
+
+        /* 并发分片持续被限流（已降到最低并发仍 514）：改单流收尾 */
+        class RateLimitExhaustedException : Exception
+        {
+            public RateLimitExhaustedException(string message) : base(message) { }
+        }
+
+        /* 指数退避 + full jitter：被限流的分片错开重试，避免同一刻再次触发频率上限 */
+        static int RetryDelay(int attempt)
+        {
+            int cap = Math.Min(5000, 500 * (1 << Math.Min(attempt - 1, 5)));
+            return Random.Shared.Next(0, cap + 1);
+        }
+
+        /* 按服务器实测/学习并发上限：不同 CDN 的限流阈值差异很大，不能一刀切 */
+        static readonly ConcurrentDictionary<string, (int cap, DateTime at)> HostCaps = new();
+
+        static string HostKey(string url)
+        {
+            try { return new Uri(url).Authority.ToLowerInvariant(); }
+            catch { return url; }
+        }
+
+        static async Task<int[]> ProbeLevelAsync(string url, long total, int level)
+        {
+            var tasks = new Task<int>[level];
+            for (int i = 0; i < level; i++)
+            {
+                int idx = i;
+                tasks[i] = Task.Run(async () =>
+                {
+                    try
+                    {
+                        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                        long span = Math.Max(1, total / level);
+                        long start = Math.Max(0, Math.Min(idx * span, total - 1024));
+                        req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, start + 1023);
+                        req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                        using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+                        if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
+                            await r.Content.ReadAsByteArrayAsync(cts.Token);
+                        return (int)r.StatusCode;
+                    }
+                    catch { return -1; }
+                });
+            }
+            return await Task.WhenAll(tasks);
+        }
+
+        /* 逐级探测 4/8/16/32/64：全 206 则继续升级；遇到限流则停在上一级；结果缓存 10 分钟 */
+        static async Task<int> DiscoverCapAsync(string url, int threads, long total)
+        {
+            int wanted = Math.Max(1, Math.Min(threads, 64));
+            string key = HostKey(url);
+            if (HostCaps.TryGetValue(key, out var cached) && (DateTime.UtcNow - cached.at).TotalMinutes < 10)
+                return Math.Max(1, Math.Min(cached.cap, wanted));
+            if (wanted < 4) return wanted;
+            int safe = 1;
+            bool limited = false;
+            foreach (int level in new[] { 4, 8, 16, 32, 64 })
+            {
+                if (level > wanted) break;
+                var codes = await ProbeLevelAsync(url, total, level);
+                if (codes.Any(c => c == 200)) return 0;   /* 服务器忽略 Range */
+                if (codes.Any(c => c == 429 || c == 503 || c == 504 || c == 514))
+                {
+                    /* 部分 206 说明服务器当时至少能承受这么多并发，按成功数取上限（保守到 level-1） */
+                    int ok = codes.Count(c => c == 206);
+                    safe = Math.Max(safe, Math.Min(level - 1, ok));
+                    limited = true;
+                    break;
+                }
+                if (!codes.All(c => c == 206)) return wanted;   /* 探测结果不可信，不施加限制 */
+                safe = level;
+            }
+            if (limited) safe = Math.Max(2, safe);
+            HostCaps[key] = (safe, DateTime.UtcNow);
+            /* 实测大分片被 514 后约 3 秒恢复；等窗口过去再开始正式下载 */
+            if (limited) await Task.Delay(3000);
+            return safe;
+        }
+
+        static void RememberHostCap(string url, int cap)
+        {
+            try { HostCaps[HostKey(url)] = (Math.Max(2, Math.Min(cap, 64)), DateTime.UtcNow); } catch { }
+        }
+
         static readonly ConcurrentDictionary<string, string> ActiveFiles = new(StringComparer.OrdinalIgnoreCase);
         static readonly object StartLock = new();
 
@@ -1681,7 +2139,33 @@ namespace SPBridge
                 using var head = new HttpRequestMessage(HttpMethod.Head, url);
                 head.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
                 HttpResponseMessage? resp = null;
-                try { resp = await Http.SendAsync(head); } catch { }
+                try
+                {
+                    using var headCts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    resp = await Http.SendAsync(head, headCts.Token);
+                }
+                catch { }
+                bool routeFailed = resp == null
+                    || resp.StatusCode == System.Net.HttpStatusCode.Forbidden
+                    || resp.StatusCode == System.Net.HttpStatusCode.ProxyAuthenticationRequired
+                    || resp.StatusCode == System.Net.HttpStatusCode.UnavailableForLegalReasons
+                    || resp.StatusCode == System.Net.HttpStatusCode.BadGateway
+                    || resp.StatusCode == System.Net.HttpStatusCode.GatewayTimeout;
+                if (routeFailed && !IsProxyMarked(url))
+                {
+                    /* 直连不可用或被拦截：记住该域名改走代理，再试一次 */
+                    MarkProxy(url);
+                    Console.WriteLine("[线路] 直连不可用，改用代理: " + url);
+                    try { resp?.Dispose(); } catch { }
+                    resp = null;
+                    try
+                    {
+                        using var head2 = new HttpRequestMessage(HttpMethod.Head, url);
+                        head2.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                        resp = await Http.SendAsync(head2);
+                    }
+                    catch { }
+                }
 
                 long total = -1;
                 bool ranges = false;
@@ -1748,7 +2232,19 @@ namespace SPBridge
 
                 if (ranges && total > 1024 * 1024)
                 {
-                    await ParallelRanges(info, url, total, threads, etag, lastMod);
+                    try
+                    {
+                        await ParallelRanges(info, url, total, threads, etag, lastMod);
+                    }
+                    catch (Exception ex) when (ex is NoRangeSupportException || ex is RateLimitExhaustedException)
+                    {
+                        /* HEAD 声称支持 Range，实际 GET 返回 200，或并发持续被限流：清掉多线程 part 改单流 */
+                        var fallbackPart = PartPath(info.File);
+                        DeletePart(fallbackPart, fallbackPart + ".meta");
+                        info.Done = 0;
+                        Console.WriteLine((ex is NoRangeSupportException ? "[下载] 服务器忽略 Range，改用单流: " : "[下载] 并发下载持续被限流，改用单流: ") + info.File);
+                        await SingleStream(info, url, total, etag, lastMod);
+                    }
                 }
                 else
                 {
@@ -1908,6 +2404,10 @@ namespace SPBridge
         {
             threads = Math.Clamp(threads, 1, 64);
             if (threads == 1) { await SingleStream(info, url, total, etag, lastMod); return; }
+            /* 先探测服务器可承受的并发；分片数也按它来，请求越少越不容易触发频率限制 */
+            int cap = await DiscoverCapAsync(url, threads, total);
+            if (cap == 0) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+            int effective = Math.Max(1, Math.Min(threads, cap));
             string partPath = PartPath(info.File);
             string metaPath = partPath + ".meta";
             var meta = ReadMeta(metaPath);
@@ -1919,75 +2419,171 @@ namespace SPBridge
             {
                 DeletePart(partPath, metaPath);
                 meta = new PartMeta { Url = url, Size = total, ETag = etag, LastModified = lastMod, Mode = "multi" };
-                var partSize = total / threads;
-                for (int i = 0; i < threads; i++)
+                var partSize = total / effective;
+                for (int i = 0; i < effective; i++)
                 {
                     long start = i * partSize;
-                    long end = (i == threads - 1) ? total - 1 : (start + partSize - 1);
+                    long end = (i == effective - 1) ? total - 1 : (start + partSize - 1);
                     meta.Ranges.Add(new[] { start, end });
                 }
                 WriteMeta(metaPath, meta);
             }
             if (meta.Completed == null) meta.Completed = new List<int>();
             var ranges = meta.Ranges;
-            var doneSet = new HashSet<int>(meta.Completed);
-            var pending = new List<int>();
-            for (int i = 0; i < ranges.Count; i++) if (!doneSet.Contains(i)) pending.Add(i);
-            info.Threads = Math.Max(1, Math.Min(threads, pending.Count));
-            info.Done = 0;
-            for (int i = 0; i < ranges.Count; i++)
-                if (doneSet.Contains(i)) info.Done += ranges[i][1] - ranges[i][0] + 1;
 
             using (var fs = new FileStream(partPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
             {
                 if (!resume || fs.Length != total) fs.SetLength(total);
             }
 
-            if (pending.Count == 0) return;   /* 全部已下完：直接进入校验/改名 */
-
             var metaLock = new object();
-            await Parallel.ForEachAsync(pending, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, threads) }, async (idx, ct) =>
+            /* 多个分片可能同时收到 200；Parallel 只会透出先发生的异常，用共享标志兜底 */
+            bool noRangeDetected = false;
+            int limit = Math.Max(1, Math.Min(effective, ranges.Count));
+            /* 探测/缓存的服务器并发直接开跑，遇限流再退；不再从 4 逐轮爬升，减少等待 */
+            int concurrency = limit;
+            int minRetries = 0;
+            while (true)
             {
-                long start = ranges[idx][0], end = ranges[idx][1];
-                long want = end - start + 1;
-                using var req = new HttpRequestMessage(HttpMethod.Get, url);
-                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, end);
-                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
-                if (!string.IsNullOrEmpty(etag)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(etag);
-                else if (!string.IsNullOrEmpty(lastMod)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(DateTimeOffset.Parse(lastMod));
-                using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-                if (r.StatusCode != System.Net.HttpStatusCode.PartialContent)
-                    throw new Exception("服务器未返回 206（不支持 Range），已中止");
-                var cr = r.Content.Headers.ContentRange;
-                if (cr == null || cr.From != start || cr.To != end || cr.Length != total)
-                    throw new Exception("分片 Content-Range 与请求不一致，已中止");
-                if (!ResponseValidatorMatches(r, meta))
-                    throw new Exception("分片响应校验不一致，已中止");
-                using var s = await r.Content.ReadAsStreamAsync(ct);
-                using (var partFs = new FileStream(partPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
+                var doneSet = new HashSet<int>(meta.Completed);
+                var pending = new List<int>();
+                info.Done = 0;
+                for (int i = 0; i < ranges.Count; i++)
                 {
-                    partFs.Position = start;
-                    var buf = new byte[1 << 20];
-                    long written = 0;
-                    int n;
-                    while ((n = await s.ReadAsync(buf, ct)) > 0)
+                    if (doneSet.Contains(i)) info.Done += ranges[i][1] - ranges[i][0] + 1;
+                    else pending.Add(i);
+                }
+                if (pending.Count == 0) break;   /* 全部已下完：进入校验/改名 */
+                var wave = new List<int>();
+                for (int i = 0; i < pending.Count && wave.Count < concurrency; i++) wave.Add(pending[i]);
+                info.Threads = wave.Count;
+
+                bool rateLimited = false;   /* 本轮有分片被限流；不打断其它分片，降并发后重试剩余分片 */
+                try
+                {
+                    await Parallel.ForEachAsync(wave, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, wave.Count) }, async (idx, ct) =>
                     {
-                        if (written + n > want) throw new Exception("分片响应超过边界，已中止");
-                        await partFs.WriteAsync(buf.AsMemory(0, n), ct);
-                        written += n;
-                        Interlocked.Add(ref info.Done, n);
-                    }
-                    if (written != want) throw new Exception($"分片不完整：{written}/{want} 字节");
-                    await partFs.FlushAsync(ct);
-                    partFs.Flush(true);
+                        long start = ranges[idx][0], end = ranges[idx][1];
+                        long want = end - start + 1;
+                        const int maxAttempts = 6;
+                        for (int attempt = 1; ; attempt++)
+                        {
+                            long written = 0;
+                            /* 单次尝试的空闲超时：60 秒没有任何进展就重试，避免连接挂死 */
+                            using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                            attemptCts.CancelAfter(TimeSpan.FromSeconds(60));
+                            var at = attemptCts.Token;
+                            try
+                            {
+                                using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(start, end);
+                                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 SPBridge");
+                                if (!string.IsNullOrEmpty(etag)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(etag);
+                                else if (!string.IsNullOrEmpty(lastMod)) req.Headers.IfRange = new System.Net.Http.Headers.RangeConditionHeaderValue(DateTimeOffset.Parse(lastMod));
+                                using var r = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, at);
+                                if (r.StatusCode == System.Net.HttpStatusCode.PartialContent)
+                                {
+                                    var cr = r.Content.Headers.ContentRange;
+                                    if (cr == null || cr.From != start || cr.To != end || cr.Length != total)
+                                        throw new Exception("分片 Content-Range 与请求不一致，已中止");
+                                    if (!ResponseValidatorMatches(r, meta))
+                                        throw new Exception("分片响应校验不一致，已中止");
+                                    using var s = await r.Content.ReadAsStreamAsync(at);
+                                    using (var partFs = new FileStream(partPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 20, false))
+                                    {
+                                        partFs.Position = start;
+                                        var buf = new byte[1 << 20];
+                                        int n;
+                                        while ((n = await s.ReadAsync(buf, at)) > 0)
+                                        {
+                                            if (written + n > want) throw new Exception("分片响应超过边界，已中止");
+                                            await partFs.WriteAsync(buf.AsMemory(0, n), at);
+                                            written += n;
+                                            Interlocked.Add(ref info.Done, n);
+                                            attemptCts.CancelAfter(TimeSpan.FromSeconds(60));
+                                            if (rateLimited) return;   /* 其它分片已触发限流，尽快结束本轮 */
+                                        }
+                                        if (written != want) throw new IOException($"分片不完整：{written}/{want} 字节");
+                                        await partFs.FlushAsync(at);
+                                        partFs.Flush(true);
+                                    }
+                                    /* 分片句柄关闭并刷盘后，才记录完成，避免崩溃后留下“已标记但有洞”的分片 */
+                                    lock (metaLock)
+                                    {
+                                        if (!meta.Completed.Contains(idx)) meta.Completed.Add(idx);
+                                        WriteMeta(metaPath, meta);
+                                    }
+                                    return;
+                                }
+                                if (r.StatusCode == System.Net.HttpStatusCode.OK)
+                                {
+                                    noRangeDetected = true;
+                                    throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+                                }
+                                int code = (int)r.StatusCode;
+                                /* 429/503/504/514 是服务器频率限制：标记本轮，交回外层降并发；本分片留待下一轮 */
+                                if (code == 429 || code == 503 || code == 504 || code == 514)
+                                {
+                                    rateLimited = true;
+                                    return;
+                                }
+                                if (code == 408)
+                                {
+                                    if (attempt >= maxAttempts || ct.IsCancellationRequested)
+                                        throw new Exception("服务器返回 HTTP 408，已重试仍失败");
+                                    Interlocked.Add(ref info.Done, -written);
+                                    await Task.Delay(RetryDelay(attempt), ct);
+                                    continue;
+                                }
+                                throw new Exception($"服务器返回 HTTP {code}（{r.ReasonPhrase}），已中止");
+                            }
+                            catch (Exception ex) when (ex is HttpRequestException || ex is IOException || ex is OperationCanceledException)
+                            {
+                                if (ct.IsCancellationRequested) throw;
+                                if (attempt >= 2 && !IsProxyMarked(url))
+                                {
+                                    /* 直连连续失败：后续重试改走代理 */
+                                    MarkProxy(url);
+                                    Console.WriteLine("[线路] 直连连续失败，改用代理: " + url);
+                                }
+                                if (attempt >= maxAttempts)
+                                    throw new Exception($"网络错误（{ex.Message}），已重试仍失败");
+                                Console.WriteLine($"[重试] 分片 {start}-{end} {ex.GetType().Name}，第 {attempt} 次");
+                                Interlocked.Add(ref info.Done, -written);
+                                await Task.Delay(RetryDelay(attempt), ct);
+                            }
+                        }
+                    });
                 }
-                /* 分片句柄关闭并刷盘后，才记录完成，避免崩溃后留下“已标记但有洞”的分片 */
-                lock (metaLock)
+                catch
                 {
-                    if (!meta.Completed.Contains(idx)) meta.Completed.Add(idx);
-                    WriteMeta(metaPath, meta);
+                    if (noRangeDetected) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+                    throw;
                 }
-            });
+                if (noRangeDetected) throw new NoRangeSupportException("服务器忽略 Range（返回 200）");
+                if (!rateLimited)
+                {
+                    /* 本轮未被限流：重置最低并发重试计数（并发已在探测出的上限） */
+                    minRetries = 0;
+                    if (concurrency < limit) concurrency = Math.Min(limit, concurrency * 2);
+                    continue;
+                }
+                if (concurrency <= 2)
+                {
+                    /* 已到最低并发仍被限流：短暂冷却再试，仍不行就改单流收尾（保证文件能下完） */
+                    minRetries++;
+                    if (minRetries > 2)
+                        throw new RateLimitExhaustedException("服务器持续限流（HTTP 514），改用单流");
+                    Console.WriteLine($"[限流] 最低并发仍被限流，等待 {1500 * minRetries / 1000.0:F1} 秒后重试");
+                    await Task.Delay(1500 * minRetries);
+                    continue;
+                }
+                limit = Math.Max(2, concurrency / 2);
+                concurrency = limit;
+                RememberHostCap(url, limit);   /* 记住该服务器的安全并发，后续下载不再撞墙 */
+                Console.WriteLine($"[限流] 并发降至 {concurrency}，等待 3 秒后继续");
+                await Task.Delay(3000);
+            }
 
             var m2 = ReadMeta(metaPath);
             if (m2 == null) throw new Exception("任务元数据丢失，已中止");

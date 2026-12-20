@@ -101,9 +101,6 @@
     ".np .btns button:hover{background:rgba(255,255,255,.16);opacity:1}",
     "body.light .np .btns button:hover{background:rgba(0,0,0,.07)}",
     ".np .btns button:disabled{opacity:.25;cursor:default}",
-    ".np .pbar{height:2px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:9px;overflow:hidden}",
-    "body.light .np .pbar{background:rgba(0,0,0,.12)}",
-    ".np .pfill{height:100%;width:0;background:currentColor;opacity:.85;border-radius:2px;transition:width .4s linear}",
     ".np .times{display:none;justify-content:space-between;font-size:10.5px;opacity:.5;margin-top:6px}",
     ".np .hit{cursor:pointer}",
     /* 展开态 */
@@ -118,7 +115,6 @@
     ".np.big .btns button[data-a=playpause]{width:44px;height:44px;font-size:17px;background:rgba(255,255,255,.16)}",
     "body.light .np.big .btns button[data-a=playpause]{background:rgba(0,0,0,.08)}",
     ".np.big .times{display:flex}",
-    ".np.big .pbar{margin-top:4px}",
     /* 唱片 */
     ".disc{position:relative;width:120px;height:120px;flex:0 0 120px;cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}",
     ".vinyl{width:120px;height:120px;border-radius:50%;position:relative;overflow:hidden;",
@@ -157,10 +153,7 @@
     "body.light .np .divider{background:rgba(0,0,0,.07)}",
     ".np.big .divider{display:block}",
     ".np .times{display:none;justify-content:space-between;font-size:10.5px;opacity:.5;margin-top:7px;font-variant-numeric:tabular-nums}",
-    ".np .pbar{position:relative;height:3px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:10px;overflow:visible;cursor:pointer}",
-    "body.light .np .pbar{background:rgba(0,0,0,.1)}",
-    ".np .pfill{position:relative;height:100%;width:0;background:currentColor;border-radius:3px;transition:width .4s linear}",
-    ".np .pfill::after{content:'';position:absolute;right:-4px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .16s}",
+    ".np .pfill::after{content:'';position:absolute;right:-4px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;opacity:0;transition:opacity .16s}",
     ".np.big .pbar:hover .pfill::after{opacity:1}",
     ".np .tt{letter-spacing:.2px}",
     ".np .ar{letter-spacing:.1px}",
@@ -172,29 +165,20 @@
     ".np.big .btns button[data-a=playpause]{width:46px;height:46px;background:#fff;color:#12141a;box-shadow:0 8px 20px rgba(0,0,0,.32);opacity:1}",
     ".np.big .btns button[data-a=playpause]:hover{background:#fff;transform:scale(1.04)}",
     "body.light .np.big .btns button[data-a=playpause]{background:#1c1f26;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.22)}",
-    ".np .pbar{background:rgba(255,255,255,.14)}",
-    ".np .pfill{box-shadow:0 0 10px rgba(255,255,255,.18)}",
     ".np .pfill::after{width:10px;height:10px;margin-top:-5px;right:-5px;box-shadow:0 1px 4px rgba(0,0,0,.35)}",
-    ".np.big .pbar{margin-top:12px}",
     ".np.big .times{margin-top:8px;letter-spacing:.2px}",
         ".np{--np-accent:255,255,255}",
     ".np.big{background:linear-gradient(165deg,rgba(var(--np-accent),.18) 0%,rgba(20,20,24,.92) 42%,rgba(18,18,22,.94) 100%)}",
     "body.light .np.big{background:linear-gradient(165deg,rgba(var(--np-accent),.14) 0%,rgba(252,252,253,.97) 45%,rgba(250,250,252,.98) 100%)}",
     ".np.big.playing .cv{animation:np-breathe 7s ease-in-out infinite}",
     "@keyframes np-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}",
-    ".np .pfill{background:rgb(var(--np-accent))}",
     ".np.big .btns button[data-a=playpause]{background:rgb(var(--np-accent));color:#101216;box-shadow:0 8px 22px rgba(var(--np-accent),.35)}",
     "body.light .np.big .btns button[data-a=playpause]{color:#fff}",
         ".np .vol{display:none;align-items:center;gap:9px;margin-top:9px;opacity:.85}",
     ".np.big .vol{display:flex}",
     ".np .vol svg{opacity:.6;flex:0 0 14px}",
-    ".np .vol input[type=range]{-webkit-appearance:none;flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.16);outline:none}",
-    "body.light .np .vol input[type=range]{background:rgba(0,0,0,.12)}",
     ".np .pfill::after{display:none!important}",
-    ".np .pthumb{position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:currentColor;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none;transition:left .2s linear}",
-    ".np .pbar{cursor:pointer;position:relative}",
     ".np .pbar::before{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-8px}",
-    ".np .vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 1px 3px rgba(0,0,0,.35)}",
     ".np .vol .vlab{font-size:10.5px;opacity:.55;min-width:20px;text-align:right;font-variant-numeric:tabular-nums}",
         ".np .btns button{width:34px;height:34px}",
     ".np .btns svg{width:19px;height:19px}",
@@ -214,7 +198,6 @@
         ".disc::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:.95;background:linear-gradient(122deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.20) 45%,rgba(255,255,255,.06) 51%,rgba(255,255,255,0) 60%),linear-gradient(302deg,rgba(255,255,255,0) 66%,rgba(255,255,255,.10) 75%,rgba(255,255,255,0) 84%),conic-gradient(from 205deg at 50% 50%,rgba(255,255,255,0) 0deg,rgba(255,255,255,.08) 42deg,rgba(255,255,255,0) 92deg,rgba(255,255,255,0) 245deg,rgba(255,255,255,.06) 300deg,rgba(255,255,255,0) 360deg),radial-gradient(120% 95% at 24% 10%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 46%)}",
     ".disc::before{content:'';position:absolute;inset:-1px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(255,255,255,.05),inset 0 0 20px rgba(0,0,0,.6)}",
     "@keyframes np-spin{to{transform:rotate(360deg)}}",
-    ".np.big .pbar{height:3px}",
     ".npdim{position:fixed;inset:0;z-index:59;background:rgba(6,8,12,.45);backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);opacity:0;pointer-events:none;transition:opacity .26s ease}",
     ".npdim.on{opacity:1;pointer-events:auto}",
     ".npwrap.snap{transition:left .18s cubic-bezier(.2,.8,.2,1),bottom .18s cubic-bezier(.2,.8,.2,1)}"
@@ -287,6 +270,7 @@
     big = !!v;
     if (big) {
       setTimeout(loadVolume, 60);
+      retryCoverNow(true);
       var r = disc.getBoundingClientRect();
       var cardW = el.offsetWidth || 288;
       var spaceRight = window.innerWidth - r.right;
@@ -345,26 +329,200 @@
     modeBtn.title = playMode === "one" ? "单曲循环" : playMode === "shuffle" ? "随机播放" : "顺序播放";
     modeBtn.classList.toggle("on", playMode !== "list");
   }
+  function cyclePlayMode() {
+    playMode = playMode === "list" ? "one" : playMode === "one" ? "shuffle" : "list";
+    S.playMode = playMode; try { SP.save(); } catch (e) {}
+    paintPlayMode();
+    if (modeBtn) { modeBtn.classList.remove("spin"); void modeBtn.offsetWidth; modeBtn.classList.add("spin"); }
+    notifySubs("mode");
+    return playMode;
+  }
   paintPlayMode();
   if (modeBtn) {
     modeBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      playMode = playMode === "list" ? "one" : playMode === "one" ? "shuffle" : "list";
-      S.playMode = playMode; try { SP.save(); } catch (e) {}
-      paintPlayMode();
-      modeBtn.classList.remove("spin"); void modeBtn.offsetWidth; modeBtn.classList.add("spin");
+      cyclePlayMode();
     });
   }
 
   /* ---------- 状态 ---------- */
-  var data = null, hostDown = false, big = false, coverBg = "", collapseTimer = 0, coverKey = "";
+  var data = null, hostDown = false, big = false, coverBg = "", collapseTimer = 0, coverKey = "", coverShown = null;
+  var coverTrackKey = "", coverBlobUrl = "", coverLoadingKey = "", coverFailKey = "", coverRetries = 0, coverRetryTimer = 0, coverLastHadFlag = false, coverReqSeq = 0;
+  var coverLastErr = "", coverLastStatus = 0, coverAbort = null;
+  var COVER_RETRY_DELAYS = [800, 1800, 3500, 6000];
+  function coverGlyph(album, title) {
+    var raw = String(title || album || "").replace(/^[\s「『【《（(\["'·\-—]+/, "");
+    return (raw || "♪").slice(0, 1);
+  }
+  function revokeCoverBlob() {
+    if (coverBlobUrl) {
+      try { URL.revokeObjectURL(coverBlobUrl); } catch (e) {}
+      coverBlobUrl = "";
+    }
+  }
+  function abortCoverFetch() {
+    if (coverAbort) {
+      try { coverAbort.abort(); } catch (e) {}
+      coverAbort = null;
+    }
+  }
+  function clearCoverRetry() {
+    if (coverRetryTimer) { clearTimeout(coverRetryTimer); coverRetryTimer = 0; }
+  }
+  function retryCoverNow(withFresh) {
+    if (!data || !(data.running || data.title)) return;
+    if (sameCoverTrack(data.title, data.artist)) return;
+    var key = trackKey(data.title, data.artist);
+    clearCoverRetry();
+    if (coverLoadingKey === key) return;
+    if (withFresh) {
+      fetch(HOST + "/nowplaying?fresh=1", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && data && String(d.title || "").trim() === String(data.title || "").trim()) {
+            data.cover = !!d.cover;
+          }
+        })
+        .catch(function () {})
+        .then(function () {
+          if (data && trackKey(data.title, data.artist) === key && !sameCoverTrack(data.title, data.artist)) {
+            if (data.cover) {
+              coverFailKey = "";
+              loadCover(key, data.title, data.artist, data.album, true);
+            }
+          }
+        });
+    } else if (data.cover) {
+      coverFailKey = "";
+      loadCover(key, data.title, data.artist, data.album, true);
+    }
+  }
+  function loadCover(key, title, artist, album, serverHasCover) {
+    if (!key || coverLoadingKey === key) return;
+    clearCoverRetry();
+    abortCoverFetch();
+    coverLoadingKey = key;
+    var myReq = ++coverReqSeq;
+    var url = HOST + "/cover?k=" + encodeURIComponent(key.length + String(key.charCodeAt(0) || 0) + String(key.charCodeAt(1) || 0)) + "&t=" + Date.now();
+    var ac = typeof AbortController === "function" ? new AbortController() : null;
+    coverAbort = ac;
+    var abortTimer = setTimeout(function () {
+      if (ac) { try { ac.abort(); } catch (e) {} }
+    }, 4000);
+    fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" })
+      .then(function (r) {
+        clearTimeout(abortTimer);
+        if (coverAbort === ac) coverAbort = null;
+        coverLastStatus = r.status || 0;
+        if (!r.ok) throw new Error("cover-" + r.status);
+        return r.blob();
+      })
+      .then(function (blob) {
+        if (!blob || blob.size < 16) throw new Error("cover-empty");
+        var bUrl = URL.createObjectURL(blob);
+        return new Promise(function (resolve, reject) {
+          var probe = new Image();
+          probe.onload = function () { resolve(bUrl); };
+          probe.onerror = function () {
+            try { URL.revokeObjectURL(bUrl); } catch (e) {}
+            reject(new Error("cover-decode"));
+          };
+          probe.src = bUrl;
+        });
+      })
+      .then(function (bUrl) {
+        var curTitle = data ? String(data.title || "").trim() : "";
+        if (myReq !== coverReqSeq || !data || curTitle !== String(title || "").trim()) {
+          try { URL.revokeObjectURL(bUrl); } catch (e) {}
+          if (coverLoadingKey === key) coverLoadingKey = "";
+          return;
+        }
+        coverLoadingKey = "";
+        coverLastErr = "";
+        coverRetries = 0;
+        coverKey = key;
+        revokeCoverBlob();
+        coverBlobUrl = bUrl;
+        coverShown = { title: String(title || "").trim(), artist: String(artist || "").trim() };
+        coverBg = 'url("' + bUrl + '")';
+        cv.style.backgroundImage = coverBg;
+        cv.textContent = "";
+        label.style.backgroundImage = coverBg;
+        label.textContent = "";
+        pickAccent(bUrl, key);
+        notifySubs("cover");
+      })
+      .catch(function (err) {
+        clearTimeout(abortTimer);
+        if (coverAbort === ac) coverAbort = null;
+        if (myReq !== coverReqSeq) return;
+        if (coverLoadingKey === key) coverLoadingKey = "";
+        coverLastErr = err && err.message ? String(err.message) : String(err || "cover-err");
+        var curTitle = data ? String(data.title || "").trim() : "";
+        if (!data || curTitle !== String(title || "").trim()) return;
+        /* 仅当后端声称有封面时退避重试；后端明确无封面(cover=0)时停止循环请求避免控制台 404 刷屏，待 cover 变 1 立即自动拉取 */
+        if (!sameCoverTrack(data.title, data.artist)) {
+          coverShown = null;
+          coverBg = "";
+          cv.style.backgroundImage = "";
+          cv.textContent = coverGlyph(album, title);
+          label.style.backgroundImage = "";
+          label.textContent = coverGlyph(album, title);
+          notifySubs("cover");
+          if (serverHasCover && coverRetries < COVER_RETRY_DELAYS.length) {
+            var delay = COVER_RETRY_DELAYS[coverRetries++];
+            coverFailKey = "";
+            clearCoverRetry();
+            coverRetryTimer = setTimeout(function () {
+              coverRetryTimer = 0;
+              if (!document.hidden && data && data.cover && !sameCoverTrack(data.title, data.artist)) {
+                loadCover(key, data.title, data.artist, data.album, true);
+              }
+            }, delay);
+          } else {
+            coverFailKey = key;
+          }
+        }
+      });
+  }
+  var subs = [];
+  function getState() {
+    var d = data;
+    var has = !!(d && (d.running || d.title));
+    return {
+      show: S.showNowPlaying !== false,
+      hostDown: !!hostDown,
+      has: has,
+      playing: !!(d && d.playing && has),
+      title: has ? (d.title || "未知曲目") : "",
+      artist: has ? (d.artist || "") : "",
+      album: has ? (d.album || "") : "",
+      coverBg: coverBg || "",
+      pos: has ? (d.pos || 0) : 0,
+      dur: has ? (d.dur || 0) : 0,
+      playMode: playMode,
+      volume: volInp ? Math.max(0, Math.min(100, Number(volInp.value) || 0)) : 30
+    };
+  }
+  function notifySubs(kind) {
+    if (!subs.length) return;
+    var st = getState();
+    for (var i = 0; i < subs.length; i++) {
+      try { subs[i](st, kind || "state"); } catch (e) {}
+    }
+  }
+  function trackKey(title, artist) { return String(title || "").trim() + "\u0001" + String(artist || "").trim(); }
+  function sameCoverTrack(title, artist) {
+    return !!coverShown && coverShown.title === String(title || "").trim() &&
+      (!coverShown.artist || !String(artist || "").trim() || coverShown.artist === String(artist || "").trim());
+  }
 
   function ensureHost() {
     try { chrome.runtime.sendMessage({ type: "sp-ensure-host" }, function () { void chrome.runtime.lastError; }); } catch (e) {}
   }
 
   function render() {
-    if (!S.showNowPlaying) { wrap.style.display = "none"; return; }
+    if (!S.showNowPlaying) { wrap.style.display = "none"; notifySubs("state"); return; }
     wrap.style.display = "flex";
     el.classList.add("show");
     var d = data;
@@ -374,60 +532,101 @@
     var album = has ? (d.album || "") : "";
 
     if (hostDown) {
-      tt.textContent = "桥接未连接";
-      ar.textContent = "正在尝试启动…";
-      el.classList.remove("show");
+      if (tt.textContent !== "桥接未连接") tt.textContent = "桥接未连接";
+      if (ar.textContent !== "正在尝试启动…") ar.textContent = "正在尝试启动…";
       el.classList.add("show");
     } else if (!has) {
-      tt.textContent = "未在播放";
-      ar.textContent = "";
+      if (tt.textContent !== "未在播放") tt.textContent = "未在播放";
+      if (ar.textContent !== "") ar.textContent = "";
     } else {
-      tt.textContent = title;
-      ar.textContent = artist;
-      al.textContent = album;
+      if (tt.textContent !== title) tt.textContent = title;
+      if (ar.textContent !== artist) ar.textContent = artist;
+      if (al.textContent !== album) al.textContent = album;
     }
 
-    btns.forEach(function (b) { b.disabled = !has; });
+    btns.forEach(function (b) { if (b.disabled !== !has) b.disabled = !has; });
 
     el.classList.toggle("playing", !!(d && d.playing));
-    if (has && d.cover) {
-      var key = (title + artist).slice(0, 46);
-      if (coverKey !== key) {
-        coverKey = key;
-        var probe = new Image();
-        var src = HOST + "/cover?k=" + encodeURIComponent(key.length + String(key.charCodeAt(0) || 0) + String(key.charCodeAt(1) || 0));
-        probe.onload = function () {
-          cv.style.backgroundImage = "url(\"" + src + "\")";
-          cv.textContent = "";
-          coverBg = "url(\"" + src + "\")";
-          label.style.backgroundImage = coverBg;
-          pickAccent(src, key);
-        };
-        probe.onerror = function () {
-          cv.style.backgroundImage = "";
-          cv.textContent = (album || title || "♪").slice(0, 1);
-        };
-        cv.textContent = (album || title || "♪").slice(0, 1);
-        probe.src = src;
+    var hasCover = sameCoverTrack(title, artist);
+    if (has) {
+      var key = trackKey(title, artist);
+      var serverCoverNow = !!d.cover;
+      if (coverTrackKey !== key && !hasCover) {
+        /* 切歌或首曲接入：重置本曲封面状态、重试计数与上一首的封面画面（同曲暂停保留已有封面） */
+        coverTrackKey = key;
+        clearCoverRetry();
+        abortCoverFetch();
+        coverReqSeq++;
+        coverKey = "";
+        coverLoadingKey = "";
+        coverFailKey = "";
+        coverRetries = 0;
+        coverLastHadFlag = false;
+        coverLastErr = "";
+        coverShown = null;
+        coverBg = "";
+        revokeCoverBlob();
+        cv.style.backgroundImage = "";
+        label.style.backgroundImage = "";
+        hasCover = false;
       }
-    } else if (coverKey || !has) {
+      /* 后端封面标志从无变有（例如刚开启时封面延迟就绪），立刻重置锁与计数并拉取 */
+      if (serverCoverNow && !coverLastHadFlag && !hasCover) {
+        coverFailKey = "";
+        coverRetries = 0;
+        clearCoverRetry();
+      }
+      coverLastHadFlag = serverCoverNow;
+      if (!hasCover && coverLoadingKey !== key && coverFailKey !== key && !coverRetryTimer) {
+        cv.textContent = coverGlyph(album, title);
+        loadCover(key, title, artist, album, serverCoverNow);
+      }
+    } else if (!has || !hasCover) {
+      /* 停止播放时彻底清空封面与 Blob 引用 */
+      coverTrackKey = "";
+      clearCoverRetry();
+      abortCoverFetch();
+      coverReqSeq++;
       coverKey = "";
+      coverLoadingKey = "";
+      coverFailKey = "";
+      coverRetries = 0;
+      coverLastHadFlag = false;
+      coverLastErr = "";
+      coverShown = null;
+      coverBg = "";
+      revokeCoverBlob();
       cv.style.backgroundImage = "";
-      cv.textContent = has ? (album || title || "♪").slice(0, 1) : "♪";
+      if (cv.textContent !== "♪") cv.textContent = "♪";
     }
 
     disc.classList.toggle("playing", !!(d && d.playing && has));
     var ppBtn = el.querySelector('.btns button[data-a=playpause]');
-    if (ppBtn) ppBtn.innerHTML = (d && d.playing) ? ICON_PAUSE : ICON_PLAY;
-    if (!coverBg) label.textContent = has ? (album || title || "♪").slice(0, 1) : "♪";
-    if (coverBg) label.style.backgroundImage = coverBg; else label.style.backgroundImage = "";
+    if (ppBtn) {
+      var iconState = (d && d.playing) ? "pause" : "play";
+      if (ppBtn.dataset.icon !== iconState) {
+        ppBtn.dataset.icon = iconState;
+        ppBtn.innerHTML = iconState === "pause" ? ICON_PAUSE : ICON_PLAY;
+      }
+    }
+    if (coverBg) {
+      label.style.backgroundImage = coverBg;
+      label.textContent = "";
+    } else {
+      label.style.backgroundImage = "";
+      var glyph = has ? coverGlyph(album, title) : "♪";
+      if (label.textContent !== glyph) label.textContent = glyph;
+    }
 
     var pos = has ? (d.pos || 0) : 0, dur = has ? (d.dur || 0) : 0;
     var pct = dur > 0 ? Math.min(100, pos / dur * 100) : 0;
-    pfill.style.width = pct + "%";
-    tcur.textContent = fmt(pos);
-    tdur.textContent = fmt(dur);
+    var wStr = pct.toFixed(2) + "%";
+    if (pfill.style.width !== wStr) pfill.style.width = wStr;
+    var curTxt = fmt(pos), durTxt = fmt(dur);
+    if (tcur.textContent !== curTxt) tcur.textContent = curTxt;
+    if (tdur.textContent !== durTxt) tdur.textContent = durTxt;
     startProgress();
+    notifySubs("state");
   }
 
   var seeking = false;
@@ -448,9 +647,13 @@
         if (seeking && prev) nextPos = prev.pos;
         else if (prev && prev.playing && d.playing && lastRefreshAt && prev.dur) {
           if (sameTrack) {
-            /* 同一首歌后端 pos 回退到 0/旧值是 SPlayer 的已知抖动，保留本地进度 */
-            if (nextPos < prev.pos - 1.5) nextPos = prev.pos;
-            else if (nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+            /* 同一首歌后端 pos 回退到 0/旧值是 SPlayer 的已知抖动，保留本地进度；
+               但“原来接近结尾、现在回到开头”是单曲循环重播，必须接受归零，否则进度条卡在满格 */
+            var looped = prev.pos >= prev.dur - 3 && nextPos <= 2;
+            if (!looped) {
+              if (nextPos < prev.pos - 1.5) nextPos = prev.pos;
+              else if (nextPos <= prev.pos + 0.35) nextPos = prev.pos;
+            }
           }
         }
         lastRefreshAt = Date.now();
@@ -499,7 +702,9 @@
         var pct = data.dur > 0 ? (data.pos / data.dur * 100) : 0;
         pfill.style.width = Math.min(100, pct) + "%";
         if (pthumb) pthumb.style.left = Math.min(100, pct) + "%";
-        tcur.textContent = fmt(data.pos);
+        var current = fmt(data.pos);
+        if (tcur.textContent !== current) tcur.textContent = current;
+        notifySubs("progress");
       }
     }
     progressLast = ts;
@@ -519,20 +724,39 @@
       setTimeout(function () { fetch(HOST + "/media?action=play", { cache: "no-store" }).catch(function () {}); }, 180);
     }
   }
-  function loop() { refresh(); checkLoop(); setTimeout(loop, 1200); }
-  setTimeout(loop, 600);
+  var npLoopTimer = 0;
+  function loop() {
+    if (!document.hidden && S.showNowPlaying !== false) {
+      refresh();
+      checkLoop();
+    }
+    /* 隐藏、关闭组件或宿主离线时退避到 5s，避免后台空转 */
+    var delay = (document.hidden || S.showNowPlaying === false || hostDown) ? 5000 : 1200;
+    npLoopTimer = setTimeout(loop, delay);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && S.showNowPlaying !== false) {
+      clearTimeout(npLoopTimer);
+      loop();
+      retryCoverNow(false);
+    }
+  });
+  npLoopTimer = setTimeout(loop, 600);
   ensureHost();
 
   /* ---------- 交互 ---------- */
+  function sendMediaAction(act) {
+    if (!act) return;
+    // 播放态由宿主回报驱动，避免点击后的旧状态让唱臂中途折返。
+    fetch(HOST + "/media?action=" + act, { cache: "no-store" }).catch(function () {});
+    setTimeout(function () { refresh(true); }, 110);
+    setTimeout(function () { refresh(true); }, 380);
+    setTimeout(function () { refresh(true); }, 850);
+  }
   btns.forEach(function (b) {
     b.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      var act = b.dataset.a;
-      if (act === "playpause" && data) { data.playing = !data.playing; render(); }   // 乐观更新
-      fetch(HOST + "/media?action=" + act, { cache: "no-store" }).catch(function () {});
-      setTimeout(function () { refresh(true); }, 110);
-      setTimeout(function () { refresh(true); }, 380);
-      setTimeout(function () { refresh(true); }, 850);
+      sendMediaAction(b.dataset.a);
     });
   });
 
@@ -548,6 +772,7 @@
           volInp.value = j.level;
           if (volLab) volLab.textContent = j.level;
           paintVolume();
+          notifySubs("volume");
         }
       }).catch(function () {});
   }
@@ -556,20 +781,42 @@
     var v = Math.max(0, Math.min(100, Number(volInp.value) || 0));
     volInp.style.setProperty("--vol", v + "%");
   }
-  if (volInp) {
-    volInp.addEventListener("input", function () {
-      if (volLab) volLab.textContent = volInp.value;
-      paintVolume();
-      clearTimeout(volTimer);
-      var v = volInp.value;
+  function setVolumeLevel(v, commitNow) {
+    var nv = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    if (volInp) volInp.value = nv;
+    if (volLab) volLab.textContent = nv;
+    paintVolume();
+    clearTimeout(volTimer);
+    if (commitNow) {
+      fetch(HOST + "/volume?set=" + nv, { cache: "no-store" }).catch(function () {});
+    } else {
       volTimer = setTimeout(function () {
-        fetch(HOST + "/volume?set=" + v, { cache: "no-store" }).catch(function () {});
+        fetch(HOST + "/volume?set=" + nv, { cache: "no-store" }).catch(function () {});
       }, 60);
-    });
-    volInp.addEventListener("change", function () {
-      clearTimeout(volTimer);
-      fetch(HOST + "/volume?set=" + volInp.value, { cache: "no-store" }).catch(function () {});
-    });
+    }
+    notifySubs("volume");
+  }
+  function seekToRatio(ratio, commit) {
+    if (!data || !data.dur) return;
+    ratio = Math.max(0, Math.min(1, Number(ratio) || 0));
+    data.pos = data.dur * ratio;
+    pfill.style.width = (ratio * 100).toFixed(1) + "%";
+    if (pthumb) pthumb.style.left = (ratio * 100).toFixed(1) + "%";
+    tcur.textContent = fmt(data.pos);
+    notifySubs("progress");
+    if (commit) {
+      fetch(HOST + "/media?action=seek&pos=" + Math.round(data.dur * ratio), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok === false) SP.toast("Windows 媒体服务未响应，重启系统后再试");
+        })
+        .catch(function () {});
+      setTimeout(function () { refresh(true); }, 700);
+    }
+  }
+  if (volInp) {
+    volInp.addEventListener("input", function () { setVolumeLevel(volInp.value, false); });
+    volInp.addEventListener("change", function () { setVolumeLevel(volInp.value, true); });
     paintVolume();
   }
   function seekRatio(ev) {
@@ -686,7 +933,7 @@
   el.addEventListener("mouseenter", function () { clearTimeout(collapseTimer); });
   el.addEventListener("mouseleave", function () {
     clearTimeout(collapseTimer);
-    if (!big) return;
+    if (!big || S.mode === "style3") return;
     collapseTimer = setTimeout(function () { applyBig(false); }, 2500);
   });
 
@@ -741,7 +988,61 @@
   }
   if (!mount()) setTimeout(mount, 700);
 
-      return {};
+  var api = {
+    setOpen: function (v) {
+      if (document.body.classList.contains("mode-simple") && M.s2Island && M.s2Island.api) {
+        M.s2Island.api.setOpen(!!v);
+        return;
+      }
+      applyBig(!!v);
+    },
+    isOpen: function () {
+      if (document.body.classList.contains("mode-simple") && M.s2Island && M.s2Island.api) {
+        return M.s2Island.api.isOpen();
+      }
+      return !!big;
+    },
+    refresh: function () { refresh(true); retryCoverNow(true); },
+    retryCover: function () { retryCoverNow(true); },
+    getState: getState,
+    subscribe: function (fn) {
+      if (typeof fn !== "function") return function () {};
+      subs.push(fn);
+      return function () {
+        var idx = subs.indexOf(fn);
+        if (idx >= 0) subs.splice(idx, 1);
+      };
+    },
+    action: sendMediaAction,
+    seek: seekToRatio,
+    setSeeking: function (v) { seeking = !!v; },
+    setVolume: setVolumeLevel,
+    loadVolume: loadVolume,
+    cyclePlayMode: cyclePlayMode,
+    playModeSvgs: playModeSvgs,
+    fmt: fmt,
+    debug: function () {
+      return {
+        open: !!big,
+        hostDown: !!hostDown,
+        playing: !!(data && data.playing),
+        title: data ? data.title : "",
+        artist: data ? data.artist : "",
+        serverCover: !!(data && data.cover),
+        coverShown: !!coverShown,
+        hasCoverBg: !!coverBg,
+        coverLoading: !!coverLoadingKey,
+        coverRetries: coverRetries,
+        coverLastStatus: coverLastStatus,
+        coverLastErr: coverLastErr,
+        progressRaf: !!progressRaf,
+        subscribers: subs.length
+      };
+    }
+  };
+  M.nowPlaying.api = api;
+  M.nowPlaying.debug = api.debug;
+  return api;
     }
   };
 })();

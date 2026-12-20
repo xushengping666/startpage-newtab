@@ -33,8 +33,13 @@ function openDownloadFolder() {
 }
 
 chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+  if (!msg || !msg.type) return;
+  if (msg.type === "sp-open-dl-folder") {
+    openDownloadFolder();
+    return;
+  }
   // 强制启动
-  if (msg && msg.type === "sp-force-start") {
+  if (msg.type === "sp-force-start") {
     nativePort = null;
     nativeErr = "";
     var okStart = ensureNativeHost();
@@ -47,22 +52,18 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return true;
   }
   // 页面加载时确保宿主在线
-  if (msg && msg.type === "sp-ensure-host") {
+  if (msg.type === "sp-ensure-host") {
     var ok0 = ensureNativeHost();
     pushThreads();   // 立即走 HTTP 兜底，不依赖 nativePort
     setTimeout(function () { sendResponse({ ok: !!nativePort, err: nativeErr, started: ok0 }); }, 900);
     return true;
   }
   // 自检
-  if (msg && msg.type === "sp-self-check") {
+  if (msg.type === "sp-self-check") {
     ensureNativeHost();
     setTimeout(function () { sendResponse({ ok: !!nativePort, err: nativeErr || "无错误信息" }); }, 900);
     return true;
   }
-});
-
-chrome.runtime.onMessage.addListener(function (msg) {
-  if (msg && msg.type === "sp-open-dl-folder") openDownloadFolder();
 });
 
 /* 清理浏览器里残留的“已取消/中断”下载记录：否则浏览器重启或扩展重载时，
@@ -77,8 +78,6 @@ function purgeInterruptedDownloads() {
     });
   } catch (e) {}
 }
-chrome.runtime.onStartup.addListener(purgeInterruptedDownloads);
-chrome.runtime.onInstalled.addListener(purgeInterruptedDownloads);
 purgeInterruptedDownloads();
 
 function ensureNativeHost() {
@@ -117,15 +116,18 @@ function cleanOldNotifications() {
     });
   } catch (e) {}
 }
-chrome.runtime.onStartup.addListener(ensureNativeHost);
-chrome.runtime.onStartup.addListener(cleanOldNotifications);
-chrome.runtime.onInstalled.addListener(cleanOldNotifications);
+function onLifecycleBoot() {
+  purgeInterruptedDownloads();
+  cleanOldNotifications();
+  ensureNativeHost();
+}
+chrome.runtime.onStartup.addListener(onLifecycleBoot);
+chrome.runtime.onInstalled.addListener(onLifecycleBoot);
 try {
   chrome.tabs.onCreated.addListener(function () { ensureNativeHost(); });
   chrome.tabs.onActivated.addListener(function () { ensureNativeHost(); });
   chrome.windows.onFocusChanged.addListener(function () { ensureNativeHost(); });
 } catch (e) {}
-chrome.runtime.onInstalled.addListener(ensureNativeHost);
 
 /* 下载进度通知 */
 function fmtSize(n) {
@@ -145,20 +147,22 @@ function notifyDone(name, sizeText) {
     var items = __doneQ; __doneQ = []; __doneTimer = null;
     if (!items.length) return;
     try { chrome.notifications.clear("pcl-done"); } catch (e) {}
+    /* 每次完成用唯一 ID：固定 ID 在 Windows 通知中心已存在时不会再次弹横幅 */
+    var nid = "pcl-done-" + Date.now();
     try {
       if (items.length === 1) {
-        chrome.notifications.create("pcl-done", {
+        chrome.notifications.create(nid, {
           type: "basic", iconUrl: "icon128.png",
           title: "下载完成",
           message: items[0].name + "  ·  " + items[0].size,
-          priority: 1
+          priority: 1, requireInteraction: true
         });
       } else {
-        chrome.notifications.create("pcl-done", {
+        chrome.notifications.create(nid, {
           type: "basic", iconUrl: "icon128.png",
           title: "下载完成 · " + items.length + " 个文件",
           message: items[0].name + " 等",
-          priority: 1
+          priority: 1, requireInteraction: true
         });
       }
     } catch (e) {}
@@ -321,9 +325,19 @@ function checksumNames(urls, file) {
   return names;
 }
 
-/* SPBridge 失败后把原 URL 重新交给浏览器下载（扩展发起的下载带 byExtensionId，不会再被接管） */
+/* 扩展回退下载的 URL：Edge 在 downloads.onCreated 时 byExtensionId 可能为空，
+   仅靠它无法识别自己发起的下载，会被再次接管形成循环 */
+function normUrl(u) {
+  try { return new URL(u).href; } catch (e) { return String(u || ""); }
+}
+var fallbackAt = Object.create(null);
+/* SPBridge 失败后把原 URL 重新交给浏览器下载；回退下载不再接管 */
 function fallbackToBrowser(sourceUrl) {
   if (!sourceUrl) return;
+  var now = Date.now();
+  var key = normUrl(sourceUrl);
+  fallbackAt[key] = now;
+  for (var k in fallbackAt) if (now - fallbackAt[k] > 60000) delete fallbackAt[k];
   try {
     chrome.downloads.download({ url: sourceUrl, conflictAction: "uniquify" }, function (dlId) {
       if (chrome.runtime.lastError) console.warn("[下载接管] 回退浏览器下载失败:", chrome.runtime.lastError.message);
@@ -356,17 +370,21 @@ function cancelBrowserDownload(id) {
 function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
   mode = mode || "done";   // done=仅完成 / steps=每25% / steps10=每10%
   if (!id) return;
-  var tries = 0, seenTask = true, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0;
+  var tries = 0, fails = 0, seenTask = true, lastPct = -1, lastBucket = -1, lastDone = -1, lastTs = Date.now(), speed = 0, settled = false;
+  function stopTracking() { settled = true; clearInterval(timer); }
   var timer = setInterval(function () {
+    if (settled) return;
     tries++;
-    if (tries > 3600) { clearInterval(timer); return; }
+    if (tries > 3600) { stopTracking(); return; }
     fetch("http://127.0.0.1:6806/status", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        if (settled) return;
+        fails = 0;
         var t = (j.tasks || []).filter(function (x) { return x.id === id; })[0];
         if (!t) {
           /* 任务从列表消失且从未完成：兜底交回浏览器下载 */
-          if (tries > 4) { clearInterval(timer); if (seenTask) fallbackToBrowser(sourceUrl); }
+          if (tries > 4) { stopTracking(); if (seenTask) fallbackToBrowser(sourceUrl); }
           return;
         }
         seenTask = true;
@@ -388,9 +406,9 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
 
         /* 失败状态必须先于完成判断：部分下载后失败时 done/total 可能异常 */
         if (isErr) {
-          clearInterval(timer);
+          stopTracking();
           /* 下载器中途失败时浏览器下载已被取消，这里把原 URL 重新交给浏览器，
-             避免用户无文件；由扩展发起的下载会带 byExtensionId，不会再被接管。 */
+             避免用户无文件；回退下载由 fallbackAt 标记，不再被接管。 */
           fallbackToBrowser(sourceUrl);
           try {
             chrome.notifications.clear("pcl-" + id);
@@ -407,7 +425,7 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
         }
 
         if (isDone) {
-          clearInterval(timer);
+          stopTracking();
           try { chrome.notifications.clear("pcl-" + id); } catch (e) {}
           var sha = t.sha256 ? String(t.sha256) : "";
           var sizeText = fmtSize(total || done);
@@ -423,11 +441,11 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
                 priority: 2, requireInteraction: true
               });
             } catch (e) {}
-            console.warn("[下载接管] 哈希不匹配（" + label + "）", { expected: expected, actual: sha, file: t.file, url: ghUrl || url });
+            console.warn("[下载接管] 哈希不匹配（" + label + "）", { expected: expected, actual: sha, file: t.file, url: ghUrl || sourceUrl });
           }
           function localProbe() {
-            var names = checksumNames([ghUrl, url], t.file);
-            probeChecksum([ghUrl, url], names, sha, function (expected, label) {
+            var names = checksumNames([ghUrl, sourceUrl], t.file);
+            probeChecksum([ghUrl, sourceUrl], names, function (expected, label) {
               if (expected && expected !== shaLower) { hashMismatch(expected, "local"); return; }
               if (expected) {
                 notifyDone(name, sizeText + " · 与同目录 " + String(label).split("/").pop() + " 一致");
@@ -472,8 +490,11 @@ function trackDownload(id, fallbackName, mode, sourceUrl, ghUrl) {
         }
       })
       .catch(function () {
-        /* 桥长时间不可达：已取消的浏览器下载无法自动恢复，用回退兜底 */
-        if (tries > 6) { clearInterval(timer); if (seenTask) fallbackToBrowser(sourceUrl); }
+        /* 桥长时间不可达：已取消的浏览器下载无法自动恢复，用回退兜底。
+           只认连续失败，避免慢下载中途一次状态抖动就误回退。 */
+        if (settled) return;
+        fails++;
+        if (fails > 6) { stopTracking(); if (seenTask) fallbackToBrowser(sourceUrl); }
       });
   }, 700);
 }
@@ -599,6 +620,15 @@ chrome.downloads.onCreated.addListener(function (item) {
     if (item.byExtensionId) return;                    // 扩展自己产生的下载不接管
   } catch (e) {}
   var u = item.finalUrl || item.url || "";
+  var ku = normUrl(u), ki = item.url ? normUrl(item.url) : "";
+  var fbAt = (ku && fallbackAt[ku]) || (ki && fallbackAt[ki]) || 0;
+  if (fbAt && Date.now() - fbAt < 20000) {
+    // Edge 的 onCreated 可能不带 byExtensionId；本扩展近期回退的下载直接放行给浏览器
+    if (ku) delete fallbackAt[ku];
+    if (ki) delete fallbackAt[ki];
+    console.log("[下载接管] 跳过自身回退下载:", u.slice(0, 80));
+    return;
+  }
   getCfg().then(function (cfg) {
     if (!cfg || !cfg.enabled) return;
     if (u && urlThrottled(u)) { console.log("[下载接管] 限流跳过:", u.slice(0, 80)); return; }

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 216">
+  <title>样式一 · 时钟、Dock 与便签</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#467caa"/><stop offset=".62" stop-color="#e4bbba"/><stop offset="1" stop-color="#f8e3c8"/>
+    </linearGradient>
+    <circle id="link" r="4.5" fill="white" fill-opacity=".48"/>
+    <rect id="app" width="12" height="12" rx="3.5" fill="white" fill-opacity=".72"/>
+  </defs>
+  <rect width="360" height="216" fill="url(#sky)"/>
+  <path fill="#7492aa" opacity=".45" d="M0 178Q90 189 204 180T360 157V216H0Z"/>
+  <path fill="#526e85" opacity=".3" d="M0 149Q30 188 183 188T360 181V216H0Z"/>
+  <g fill="white" text-anchor="middle" font-family="Segoe UI Light, sans-serif">
+    <g transform="translate(0 11)"><use href="#link" x="319"/><use href="#link" x="333"/><use href="#link" x="347"/></g>
+    <rect x="98" y="14" width="164" height="13" rx="6.5" opacity=".5"/>
+    <rect x="6" y="6" width="26" height="9" rx="5" opacity=".5"/>
+    <text x="180" y="59" font-size="29" font-weight="200">01:20:26</text>
+    <text x="180" y="71" font-size="5">12月19日 · 星期六 · 2° · 阴</text>
+    <g transform="translate(4 106)">
+      <circle r="18" fill="#283447" opacity=".58"/>
+      <circle r="12.5" fill="none" stroke="white" stroke-opacity=".24"/>
+      <circle r="6" opacity=".76"/>
+      <circle r="1.6" fill="#526e85"/>
+      <path d="M14 -19v8l-4 5" fill="none" stroke="white" stroke-linecap="round" stroke-width="2" opacity=".8"/>
+      <circle cx="14" cy="-19" r="3" opacity=".85"/>
+    </g>
+    <g transform="translate(283 83)">
+      <rect width="66" height="52" rx="7" opacity=".54"/>
+      <path stroke="#283447" stroke-opacity=".55" stroke-linecap="round" stroke-width="3" d="M10 11h14"/>
+      <path stroke="#526e85" stroke-opacity=".48" stroke-linecap="round" stroke-width="2" d="M10 23h45M10 31h36M10 39h24"/>
+    </g>
+    <g transform="translate(106 194)">
+      <rect x="-6" y="-4" width="160" height="20" rx="10" opacity=".36"/>
+      <use href="#app"/><use href="#app" x="17"/><use href="#app" x="34"/>
+      <use href="#app" x="51"/><use href="#app" x="68"/><use href="#app" x="85"/>
+      <use href="#app" x="102"/><use href="#app" x="119"/><use href="#app" x="136"/>
+    </g>
+  </g>
+</svg>

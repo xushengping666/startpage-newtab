@@ -58,6 +58,7 @@
     targetSelector: [
       "button", ".gear", "#scriptBtn", "#themeBtn",
       ".sessbtn", ".sesscaret", ".tile", ".mode-card",
+      "html.ui-test #floatLinks a", "html.ui-test #engBtn", "html.ui-test #dock :is(.morebtn,.addbtn)",
       ".pnl-nav a", ".we-switch", "input[type=range]"
     ].join(", ")
   };

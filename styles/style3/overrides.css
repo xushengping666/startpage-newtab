@@ -1,434 +1,241 @@
-/*
- * 样式三专属覆盖层（从 ui-final.css 迁入）。
- *
- * 样式三由 html.ui-test 标识；基础布局在 base.css，Material 组件在 material.css。
- * 本文件只放样式三专属的最终覆盖，加载在 ui-final.css 之后。
- */
-
-/* ---- 从 ui-final.css 迁入的 [S3] 规则 ---- */
-html.ui-test body:not(.light):not(.search-outline) form.search {
-  background: rgba(43, 41, 48, .94) !important;
-  border: 1px solid rgba(244, 239, 244, .16) !important;
-  backdrop-filter: blur(24px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
+/* 仅适配共享控件。沿用它们的显隐类、事件和数据，集中覆盖旧玻璃层。 */
+html.ui-test body#startPage :is(#sf,#sug,#dock,#sessWrap,#gear,#scriptBtn,#themeBtn,#noteFab,#notes,.np.big) {
+  background: var(--float-fill, var(--float-surface)) !important;
+  backdrop-filter: var(--float-blur) !important;
+  border: var(--float-line) !important;
+  border-radius: var(--float-radius,999px) !important;
+  box-shadow: 0 4px 20px #1020380c !important;
 }
-
-html.ui-test body:not(.light):not(.search-outline) form.search:focus-within {
-  border-color: #D0BCFF !important;
-  box-shadow: 0 0 0 2px rgba(208,188,255,.22), 0 12px 34px rgba(0,0,0,.28) !important;
+html.ui-test #startPage :is(#sf,#sug,#dock,#sessWrap,#gear,#scriptBtn,#themeBtn,#notes,.np.big)::before {
+  box-shadow: none;
 }
-
-html.ui-test body.light:not(.search-outline) form.search {
-  background: rgba(244, 239, 244, .94) !important;
-  border: 1px solid rgba(29, 27, 32, .12) !important;
-  box-shadow: 0 12px 30px rgba(10,8,20,.16) !important;
+/* 自动颜色跟随主题。局部映射搜索与玻璃的手动选色，不改变角落按钮和 Dock。 */
+html.ui-test .ui .searchwrap {
+  --float-ink: var(--fg-search, var(--float-contrast));
 }
-
-html.ui-test body:not(.light):not(.mode-simple) .center .date {
-  background: #2B2930 !important;
-  color: #E6E0E9 !important;
-  border: 1px solid rgba(230,224,233,.22) !important;
+html.ui-test body:not(.glass-flat) .searchwrap {
+  --float-ink: var(--fg-search, var(--frost-custom-ink, var(--float-contrast)));
+  --float-symbol: var(--frost-custom-icon, var(--float-contrast));
+  --frost-icon: var(--float-symbol);
 }
-
-html.ui-test body:not(.light):not(.mode-simple) .center #weather {
-  background: #35313B !important;
-  color: #D5D0DA !important;
-  border: 1px solid rgba(230,224,233,.18) !important;
-}
-
-html.ui-test body.light:not(.mode-simple) .center .date {
-  background: #F1EFF2 !important;
-  color: #1D1B20 !important;
-  border: 1px solid rgba(29,27,32,.10) !important;
-}
-
-html.ui-test body.light:not(.mode-simple) .center #weather {
-  background: #E7E5E8 !important;
-  color: #49454F !important;
-  border: 1px solid rgba(29,27,32,.08) !important;
-}
-
-html.ui-test body:not(.light) #weather,
-html.ui-test body:not(.light) #weather * {
-  color: #E6E0E9 !important;
-  -webkit-text-fill-color: #E6E0E9 !important;
-  text-shadow: none !important;
-  opacity: 1 !important;
-}
-
-html.ui-test body:not(.light) #weather {
-  background: #35313B !important;
-  border: 1px solid rgba(230,224,233,.22) !important;
-}
-
-html.ui-test body:not(.light) #weather::before {
-  color: rgba(230,224,233,.65) !important;
-}
-
-html.ui-test body:not(.light) .center .date::before {
-  color: rgba(230, 224, 233, .62) !important;
-}
-
-html.ui-test body:not(.light) .center #weather::before {
-  color: rgba(230, 224, 233, .62) !important;
-}
-
-html.ui-test body.light .center .date::before {
-  color: rgba(29, 27, 32, .45) !important;
-}
-
-html.ui-test body.light .center #weather::before {
-  color: rgba(29, 27, 32, .42) !important;
-}
-
-html.ui-test body.light:not(.mode-simple) .center .date,
-html.ui-test body:not(.light):not(.mode-simple) .center .date {
-  background: var(--monet-primary-container) !important;
-  color: var(--monet-on-primary-container) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
-}
-
-
-
-html.ui-test body.light:not(.mode-simple) .center .date::before,
-html.ui-test body:not(.light):not(.mode-simple) .center .date::before,
-html.ui-test body.light:not(.mode-simple) .center #weather::before,
-html.ui-test body:not(.light):not(.mode-simple) .center #weather::before {
-  color: color-mix(in srgb, currentColor 62%, transparent) !important;
-}
-
-html.ui-test body.light:not(.mode-simple) .center #weather,
-html.ui-test body:not(.light):not(.mode-simple) .center #weather {
-  background: var(--monet-primary-container) !important;
-  color: var(--monet-on-primary-container) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline) 28%, transparent) !important;
-}
-
-html.ui-test body .mask::before {
-  background: rgba(0, 0, 0, .40);
-}
-
-html.ui-test body[data-bg-mode="we"]::before {
-  background: none !important;
-  opacity: 0 !important;
-}
-
-html.ui-test body #dock { gap: var(--dock-gap-3, 8px) !important; }
-
-html.ui-test body #dock .tile .icon,
-html.ui-test body #dock .morebtn,
-html.ui-test body #dock .addbtn {
-  width: var(--dock-icon-size-3, 50px) !important;
-  height: var(--dock-icon-size-3, 50px) !important;
-  flex: 0 0 var(--dock-icon-size-3, 50px) !important;
-}
-
-html.ui-test body #dock .tile .icon img { width: 82% !important; height: 82% !important; }
-
-html.ui-test body:not(.mode-simple) #notes {
-  border: 1px solid color-mix(in srgb, var(--monet-outline, #79747e) 16%, transparent) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-html.ui-test body:not(.mode-simple):not(.light) #notes {
-  background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 96%, transparent) !important;
-  color: var(--monet-on-surface, #e6e0e9) !important;
-  border-color: color-mix(in srgb, var(--monet-outline, #938f99) 22%, transparent) !important;
-  box-shadow: 0 20px 48px rgba(0,0,0,.34) !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-title {
-  color: var(--monet-on-surface-variant, #49454f) !important;
-  letter-spacing: .6px;
-}
-
-
-
-
-
-
-
-html.ui-test body:not(.mode-simple) #notes textarea {
-  color: var(--monet-on-surface, #1d1b20) !important;
-  background-color: transparent !important;
-  border: 0 !important; box-shadow: none !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: var(--monet-on-surface-variant, #49454f) !important; opacity: 1; }
-
-html.ui-test body:not(.mode-simple) #notes .note-grip { background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 18%, transparent) !important; }
-
-html.ui-test body:not(.mode-simple) #notes {
-  background: color-mix(
-    in srgb,
-    var(--monet-surface, #fdf8fd) 78%,
-    var(--monet-primary-container, #eaddff) 22%
-  ) !important;
-  color: var(--monet-on-surface, #1d1b20) !important;
-  border-radius: 24px !important;
-  overflow: hidden !important;
-  box-shadow: 0 16px 40px rgba(20,12,36,.16) !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-bar {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 8px !important;
-  padding: 0 4px 8px !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-title {
-  flex: 0 0 auto !important; white-space: nowrap !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-tabs {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  height: auto !important;
-  gap: 3px !important; padding: 3px !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--monet-on-surface, #1d1b20) 7%, transparent) !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-tab {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  width: auto !important; height: auto !important;
-  white-space: nowrap !important;
-  writing-mode: horizontal-tb !important;
-  padding: 5px 9px !important;
-  border: 0 !important; border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--monet-on-surface-variant, #49454f) !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  border: 0 !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes textarea {
-  margin-top: 6px !important;
-  background: transparent !important;
-  background-image: none !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .pin {
-  flex: 0 0 auto !important;
-}
-
-html.ui-test body.light:not(.mode-simple) #notes {
-  background: color-mix(in srgb, #fffdfa 80%, var(--monet-primary-container, #eaddff) 20%) !important;
-  color: #1d1b20 !important;
-}
-
-html.ui-test body.light:not(.mode-simple) #notes .note-title { color: #5f5a66 !important; }
-
-html.ui-test body.light:not(.mode-simple) #notes .note-tab { color: #5f5a66 !important; }
-
-html.ui-test body.light:not(.mode-simple) #notes .note-tab.on { color: var(--monet-on-primary-container, #1B1B1F) !important; }
-
-html.ui-test body.light:not(.mode-simple) #notes textarea { color: #1d1b20 !important; }
-
-html.ui-test body.light:not(.mode-simple) #notes textarea::placeholder { color: #5f5a66 !important; }
-
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary-container, #eaddff) !important;
-  color: var(--monet-on-primary-container, #21005d) !important;
-}
-
-html.ui-test body:not(.light):not(.mode-simple) #notes .note-tab.on {
-  background: var(--monet-primary-container, #4a4458) !important;
-  color: var(--monet-on-primary-container, #e8def8) !important;
-}
-
-/* 深色便签玻璃透光：文字提亮，避免亮壁纸下中灰字压亮底 */
-html.ui-test body:not(.light):not(.mode-simple) #notes .note-title,
-html.ui-test body:not(.light):not(.mode-simple) #notes .note-tab:not(.on) {
-  color: #DCDAE4 !important;
-}
-html.ui-test body:not(.light):not(.mode-simple) #notes textarea::placeholder {
-  color: #D6D4DE !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes {
-  flex-direction: column !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes .note-bar {
-  width: 100% !important;
+html.ui-test #startPage #sf {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--float-search-height) !important;
+  padding: 0 14px 0 22px;
+  gap: 12px;
   box-sizing: border-box;
+  transform: none !important;
+}
+html.ui-test #startPage #sf::before {
+  content: "";
+  position: relative;
+  inset: auto;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: radial-gradient(circle at 8px 8px, transparent 5.8px, currentColor 6.5px 7.5px, transparent 8px),
+    linear-gradient(45deg, transparent 41%, currentColor 45% 55%, transparent 59%) 13px 13px / 7px 7px no-repeat;
+  color: var(--float-symbol);
+  opacity: .85;
+  border-radius: 0;
+}
+html.ui-test #startPage #sf :is(#q,#engBtn),
+html.ui-test #startPage #q::placeholder,
+html.ui-test #startPage #sug :is(.hd,.it,.tx,.rm,.clr) {
+  color: var(--float-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: var(--float-legibility, none) !important;
+}
+html.ui-test #sf #q { min-width: 0; flex: 1; font-size: 16px; padding: 0; }
+html.ui-test #startPage #engBtn {
+  order: 2;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--float-tone) 25%, transparent) !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* 同步共享玻璃层的 SVG 描边和文字色。 */
+html.ui-test #startPage :is(.gear,#sessBtn,#sessMore,#clipBtn,#dock) {
+  text-shadow: var(--float-legibility, none);
+  -webkit-text-fill-color: currentColor;
+}
+html.ui-test #startPage #noteFab { --float-fill: var(--float-widget); }
+html.ui-test #startPage :is(#sessBtn,#sessMore,#clipBtn) svg { color: var(--float-symbol); }
+html.ui-test body:not(.glass-flat) :is(.gear,#sessWrap) svg {
+  filter: drop-shadow(0 1px 2px #09101c99) drop-shadow(0 0 1px #ffffff70);
+}
+html.ui-test body:not(.glass-flat):not(.light) :is(#sf,#floatingWidgets) svg,
+html.ui-test body:not(.glass-flat):not(.light) #sf::before {
+  filter: drop-shadow(0 1px 2px #09101c99);
+}
+html.ui-test #startPage #sessWrap > button svg { opacity: 1; stroke: currentColor; }
+/* 左右两列等宽，计数位数变化时文字仍居中。 */
+html.ui-test #sessBtn {
+  display: inline-grid;
+  grid-template-columns: 1fr auto 1fr;
+  justify-items: center;
+}
+html.ui-test #sessLabel {
+  line-height: 16px;
+  translate: 0 .5px;
+}
+html.ui-test #startPage #sessCount {
+  background: var(--monet-primary-container);
+  color: var(--monet-on-primary-container);
+  text-shadow: none;
+}
+html.ui-test #startPage #sf #clipBtn { position: static; transform: none !important; opacity: 1; }
+html.ui-test #sf #clipBtn svg { width: 20px; height: 20px; }
+html.ui-test #startPage #sug {
+  --float-radius: 24px;
+  max-height: min(38vh, 360px);
+  overflow-y: auto;
+}
+html.ui-test #startPage #sug.on, html.ui-test #startPage #sug .it { animation: none; }
+/* 联想高亮使用成对的容器色，避免自定义玻璃文字落在相近的底色上。 */
+html.ui-test #startPage #sug .it:is(:hover,.sel) {
+  --float-ink: var(--monet-on-secondary-container);
+  --float-legibility: none;
+  background: var(--monet-secondary-container) !important;
 }
 
-html.ui-test body:not(.mode-simple) #notes textarea {
+/* 角落工具和 Dock */
+html.ui-test #startPage :is(#sessWrap,#gear,#scriptBtn,#themeBtn) {
+  --float-fill: var(--float-controls);
+  top: var(--float-edge) !important;
+  color: var(--float-ink) !important;
+  opacity: .94;
+  transition: opacity 150ms;
+}
+html.ui-test #startPage :is(#sessWrap,#gear,#scriptBtn,#themeBtn):is(:hover,:focus-within) { opacity: 1; }
+html.ui-test #startPage #sessWrap { left: var(--float-edge) !important; }
+html.ui-test #startPage #sessWrap > button { color: var(--float-ink) !important; background: transparent !important; }
+html.ui-test #startPage .gear { width: 38px !important; height: 38px !important; transform: none !important; }
+html.ui-test #startPage .gear svg { width: 21px; height: 21px; color: var(--float-symbol) !important; }
+html.ui-test #startPage #gear { right: var(--float-edge) !important; }
+html.ui-test #startPage #themeBtn { right: calc(var(--float-edge) + 48px) !important; }
+html.ui-test #startPage #scriptBtn { right: calc(var(--float-edge) + 96px) !important; }
+html.ui-test #startPage #dock {
+  --float-fill: var(--float-controls);
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 94vw;
+  box-sizing: border-box;
+  padding: 6px 14px;
+  gap: clamp(3px, 1vw, 18px);
+}
+html.ui-test #startPage #dock :is(.tile,.icon,.addbtn,.morebtn) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: transform 150ms;
+  transform: none !important;
+  animation: none !important;
+}
+html.ui-test #startPage #dock :is(.tile,.morebtn,.addbtn) {
+  width: min(54px, var(--float-icon) * .88);
+  height: min(54px, var(--float-icon) * .88);
+  flex: none;
+  padding: 0;
+  justify-content: center;
+  color: var(--float-symbol) !important;
+}
+html.ui-test #startPage #dock :is(.morebtn,.addbtn)::before {
+  content: "+" !important;
+  font: 500 26px/24px system-ui;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  mask: none;
+  background: none;
+}
+html.ui-test #startPage #dock .morebtn::before { content: "≡" !important; }
+html.ui-test #dock .tile > span:not(.icon) { display: none; }
+html.ui-test #dock .icon, html.ui-test #dock .icon img {
+  width: min(46px, var(--float-icon) * .68);
+  height: min(46px, var(--float-icon) * .68);
+  padding: 0;
+  object-fit: contain;
+}
+html.ui-test #startPage #dock .tile:not(.dragging):hover { transform: scale(1.12) !important; }
+
+/* 原有完整面板。便签从样式二切入时不带常驻标志 .on。 */
+html.ui-test #startPage.notes-pop #notes { display: block; }
+html.ui-test #startPage .np.big .vol input[type=range] {
+  background: linear-gradient(to right, var(--float-widget-accent) var(--vol), var(--np-track) var(--vol)) !important;
+}
+
+html.ui-test body:not(.notes-pop) #notes,
+html.ui-test .ui .npwrap .disc,
+html.ui-test .ui .npwrap .np:not(.big),
+html.ui-test body .npdim { display: none !important; }
+html.ui-test #startPage.notes-pop #notes, html.ui-test #startPage .ui .npwrap {
+  position: fixed !important;
+  inset: auto var(--float-panel-right, var(--float-edge)) var(--float-panel) auto !important;
+  width: var(--float-width) !important;
+  transform: none !important;
+  z-index: 15;
+}
+html.ui-test #startPage .npwrap .np.big {
+  position: relative;
+  inset: auto !important;
+  transform: none !important;
   width: 100% !important;
-  max-width: 100% !important;
+  padding: 16px;
 }
-
-html.ui-test body.notes-pop:not(.mode-simple) #notes {
-  display: block !important;
-  flex-direction: column !important;
+html.ui-test #startPage #notes, html.ui-test #startPage .npwrap .np.big {
+  --float-fill: var(--float-expanded);
+  --np-track: color-mix(in srgb, var(--float-widget-text) 22%, transparent);
+  --float-radius: 24px;
+  color: var(--float-widget-text) !important;
+  box-sizing: border-box;
+  max-height: calc(100vh - var(--float-panel) - 12px);
+  overflow-y: auto;
 }
-
-html.ui-test body:not(.mode-simple) #notes.read-mode textarea { display: none !important; }
-
-html.ui-test body:not(.mode-simple) #notes:not(.read-mode) .readlist { display: none !important; }
-
-html.ui-test body:not(.mode-simple) #notes.read-mode .readlist { display: block !important; }
-
-html.ui-test body:not(.mode-simple) #notes .note-tabs::after { display: none !important; }
-
-html.ui-test body:not(.mode-simple) #notes .note-tabs {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: max-content !important;
+html.ui-test #startPage #notes :is(.note-title,#noteBox,.note-tab,.pin,.rl-item,.rl-empty),
+html.ui-test #startPage .npwrap .np.big :is(.tt,.ar,.al,.tcur,.tdur,.btns button,.foot,.vlab,.modesw) {
+  color: var(--float-widget-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: var(--float-legibility, none);
 }
-
-html.ui-test body:not(.mode-simple) #notes .note-bar {
-  justify-content: flex-start !important;
+html.ui-test #startPage .np.big :is(.btns,.foot) svg {
+  color: var(--float-widget-icon);
 }
-
-html.ui-test body:not(.mode-simple) #notes .pin {
-  margin-left: auto !important;
+html.ui-test #startPage .np.big button[data-a=playpause] {
+  --float-widget-icon: var(--monet-on-primary-container);
+  --float-widget-text: var(--float-widget-icon);
+  background: var(--monet-primary-container) !important;
 }
-
-html.ui-test body:not(.mode-simple) #notes {
-  visibility: hidden;
-  pointer-events: none;
+html.ui-test #startPage .np.big .modesw.on {
+  --float-widget-icon: var(--monet-on-secondary-container);
+  background: var(--monet-secondary-container);
 }
-
-html.ui-test body.notes-pop:not(.mode-simple) #notes,
-html.ui-test body.notes-closing:not(.mode-simple) #notes {
-  visibility: visible;
+html.ui-test #startPage #notes .note-tab.on {
+  --float-widget-text: var(--monet-on-primary-container);
+  --float-legibility: none;
+  background: var(--monet-primary-container) !important;
+  border-radius: 8px;
 }
-
-html.ui-test body.notes-pop:not(.mode-simple) #notes {
-  pointer-events: auto;
+html.ui-test #notes .note-tabs::after { background: var(--float-widget-accent); }
+html.ui-test #notes #noteBox::placeholder { color: var(--float-widget-text); opacity: .75; }
+html.ui-test #notes .rl-item:hover { background: color-mix(in srgb, var(--float-widget-accent) 16%, transparent); }
+html.ui-test #startPage .np.big :is(.row,.btns,button,.cv,.times,.vol,.pbar) { animation: none; }
+html.ui-test #startPage #notes a { color: var(--float-widget-accent); }
+html.ui-test #startPage .np.big .vol input[type=range]::-webkit-slider-thumb,
+html.ui-test #startPage .np.big :is(.pfill,.pthumb) { background: var(--float-widget-accent) !important; }
+html.ui-test .dockwrap { bottom: var(--float-dock-edge); }
+@media (max-height: 555px) {
+  html.ui-test #dock { --float-icon: min(var(--dock-icon-size-3, 50px), 48px); }
 }
-
-html.ui-test body.notes-closing:not(.mode-simple) #notes {
-  pointer-events: none;
-}
-
-html.ui-test body:not(.mode-simple) #notes,
-html.ui-test body.notes-pop:not(.mode-simple) #notes,
-html.ui-test body.notes-closing:not(.mode-simple) #notes {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-}
-
-html.ui-test body:not(.mode-simple) #notes textarea {
-  height: 110px !important;
-}
-
-html.ui-test body #dock.dock {
-  gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.28)) !important;
-  row-gap: max(12px, calc(var(--dock-icon-size-3, 50px) * 0.20)) !important;
-  padding: calc(var(--dock-icon-size-3, 50px) * 0.18 + 8px) !important;
-}
-
-html.ui-test body #dock {
-  background: color-mix(in srgb,
-    var(--m3-primary-container, var(--monet-primary-container, #EADDFF)) 64%,
-    transparent) !important;
-  border-color: rgba(255,255,255,.16) !important;
-  box-shadow:
-    0 18px 44px rgba(0,0,0,.20),
-    inset 0 1px 0 rgba(255,255,255,.18) !important;
-}
-
-html.ui-test body .np,
-html.ui-test body .np.big {
-  background: color-mix(in srgb,
-    var(--monet-primary-container, #EADDFF) 30%,
-    var(--monet-surface-2, #F3EDF7)) !important;
-  border: 1px solid color-mix(in srgb,
-    var(--monet-primary, #6750A4) 16%,
-    transparent) !important;
-}
-
-html.ui-test body:not(.mode-simple):not(.glass-flat) #themeBtn,
-html.ui-test body:not(.mode-simple):not(.glass-flat) #gear,
-html.ui-test body:not(.mode-simple):not(.glass-flat) #scriptBtn,
-html.ui-test body:not(.mode-simple):not(.glass-flat) #noteFab,
-html.ui-test body:not(.mode-simple):not(.glass-flat) .note-fab {
-  display: grid !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-
-html.ui-test body:not(.glass-flat) #scriptBtn,
-html.ui-test body:not(.glass-flat) #themeBtn,
-html.ui-test body:not(.glass-flat) #gear,
-html.ui-test body:not(.glass-flat) #noteFab,
-html.ui-test body:not(.glass-flat) .note-fab {
-  background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255,255,255,var(--glass-border-a, .18)) !important;
-  box-shadow: none !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(var(--glass-sat, 140%)) brightness(var(--glass-bright, 1)) !important;
-}
-
-html.ui-test body:not(.glass-flat) #qmodal .qm-panel {
-  border: 0 !important;
-}
-
-/* 窄窗口下便签不要压在播放器上（从 ui-final 迁入） */
-@media (max-width: 999px) {
-  html.ui-test body.notes-pop:not(.mode-simple) #notes {
-    left: max(12px, calc(50% - 420px)) !important;
-    right: auto !important;
-    bottom: 222px !important;
-    top: auto !important;
-    transform: none !important;
-  }
-}
-
-/* 便签固定到右上，不再被旧响应式规则拉到播放器上 */
-@media (min-width: 900px) {
-  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
-    position: fixed !important;
-    left: auto !important;
-    right: 4vw !important;
-    top: 150px !important;
-    bottom: auto !important;
-    transform: none !important;
-  }
-}
-@media (max-width: 899px) {
-  html.ui-test body.notes-pop:not(.mode-simple) #notes#notes {
-    position: fixed !important;
-    left: auto !important;
-    right: 3vw !important;
-    top: 132px !important;
-    bottom: auto !important;
-    transform: none !important;
-    max-width: calc(100vw - 24px) !important;
-  }
-}
-
-/* 样式三四个圆钮：压过 ui-m3 的 ID 容器色（从 ui-final 迁入） */
-html.ui-test body:not(.glass-flat) :is(#themeBtn, #gear, #scriptBtn, #noteFab, .note-fab) {
-  background: rgba(255,255,255,0) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255,255,255,.18) !important;
-  box-shadow: none !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-}
-
-/* 样式三圆钮图标颜色（从 ui-final 迁入） */
-html.ui-test body:not(.glass-flat) #scriptBtn svg,
-html.ui-test body:not(.glass-flat) #themeBtn svg,
-html.ui-test body:not(.glass-flat) #gear svg,
-html.ui-test body:not(.glass-flat) #noteFab svg {
-  color: var(--frost-icon, #ffffff) !important;
-  stroke: var(--frost-icon, #ffffff) !important;
+@media (max-width: 520px) {
+  html.ui-test #startPage #sf { padding: 0 10px; gap: 6px; }
+  html.ui-test #sf #q { font-size: 14px; }
+  html.ui-test .dockwrap { padding: 0 8px; }
+  html.ui-test #startPage #dock { padding: 5px; gap: 2px; }
 }

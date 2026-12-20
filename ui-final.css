@@ -6,119 +6,14 @@
  * [S1+S2]  样式一/二共用，不影响样式三
  * [ALL]    所有样式共用
  */
-/* 最终搜索框：只按 body.light 决定，不再被莫奈/其他层覆盖 */
-/* [S3] 已迁入 styles/style3/overrides.css */
-html body:not(.light):not(.search-outline) form.search input {
-  color: #F4EFF4 !important;
-  -webkit-text-fill-color: #F4EFF4 !important;
-  text-shadow: none !important;
-}
-html body:not(.light):not(.search-outline) form.search input::placeholder {
-  color: rgba(244, 239, 244, .64) !important;
-  -webkit-text-fill-color: rgba(244, 239, 244, .64) !important;
-  opacity: 1 !important;
-}
-html body:not(.light):not(.search-outline) form.search .eng { color: #D0BCFF !important; }
-html body:not(.light):not(.search-outline) form.search .clipbtn { color: rgba(244,239,244,.62) !important; }
-/* [S3] 已迁入 styles/style3/overrides.css */
-
-/* [S3] 已迁入 styles/style3/overrides.css */
-html body.light:not(.search-outline) form.search input {
-  color: #1D1B20 !important;
-  -webkit-text-fill-color: #1D1B20 !important;
-}
-html body.light:not(.search-outline) form.search input::placeholder {
-  color: rgba(29, 27, 32, .52) !important;
-  -webkit-text-fill-color: rgba(29, 27, 32, .52) !important;
-  opacity: 1 !important;
-}
-html body.light:not(.search-outline) form.search .eng { color: #6750A4 !important; }
-html body.light:not(.search-outline) form.search .clipbtn { color: rgba(29,27,32,.55) !important; }
-
-/* 描边模式最后覆盖，保持透明底 */
-html body.search-outline form.search {
-  background: transparent !important;
-  border-style: solid !important;
-  border-width: var(--search-bw, 2px) !important;
-  border-color: rgba(244, 239, 244, .72) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html body.light.search-outline form.search { border-color: rgba(24,28,38,.42) !important; }
-html body.search-outline form.search input { color: #F4EFF4 !important; -webkit-text-fill-color: #F4EFF4 !important; }
-html body.light.search-outline form.search input { color: #1D1B20 !important; -webkit-text-fill-color: #1D1B20 !important; }
-html body.search-outline form.search input::placeholder { color: rgba(244,239,244,.58) !important; -webkit-text-fill-color: rgba(244,239,244,.58) !important; }
-html body.light.search-outline form.search input::placeholder { color: rgba(29,27,32,.45) !important; -webkit-text-fill-color: rgba(29,27,32,.45) !important; }
-html body.search-outline form.search:focus-within { box-shadow: none !important; }
-
-/* 三种样式深色模式统一：用 ID 提权，避免被各样式覆盖 */
-html body:not(.light) form#sf {
-  background: rgba(43, 41, 48, .94) !important;
-  border: 1px solid rgba(244, 239, 244, .16) !important;
-  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
-  backdrop-filter: blur(24px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-}
-html body:not(.light) form#sf input {
-  color: #F4EFF4 !important;
-  -webkit-text-fill-color: #F4EFF4 !important;
-}
-html body:not(.light) form#sf input::placeholder {
-  color: rgba(244, 239, 244, .64) !important;
-  -webkit-text-fill-color: rgba(244, 239, 244, .64) !important;
-}
-html body:not(.light) form#sf .eng { color: #D0BCFF !important; }
-html body:not(.light) form#sf .clipbtn { color: rgba(244,239,244,.62) !important; }
-html body:not(.light) form#sf:focus-within {
-  border-color: #D0BCFF !important;
-  box-shadow: 0 0 0 2px rgba(208,188,255,.22), 0 12px 34px rgba(0,0,0,.28) !important;
-}
-/* 描边模式仍然透明 */
-html body:not(.light).search-outline form#sf {
-  background: transparent !important;
-  border-color: rgba(244, 239, 244, .72) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-}
-
-/* 浅色描边：透明底 + 深色文字，ID 提权 */
+/* [ALL] 保持原有优先级，描边底色须覆盖深色聚焦态。 */
+html body:not(.light).search-outline form#sf,
 html body.light.search-outline form#sf {
   background: transparent !important;
-  border: var(--search-bw, 2px) solid rgba(24, 28, 38, .48) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-
-
-
-
-
-/* 描边模式漂浮在壁纸上：统一白字 + 深色阴影，保证任何壁纸可读 */
-html body.search-outline form#sf input {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .65) !important;
-}
-html body.search-outline form#sf input::placeholder {
-  color: rgba(255, 255, 255, .76) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, .76) !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .55) !important;
-}
-html body.search-outline form#sf .eng {
-  color: #FFFFFF !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .55) !important;
-}
-html body.search-outline form#sf .clipbtn {
-  color: rgba(255,255,255,.8) !important;
-}
-
-/* 浅色 + 描边：同样用白字阴影（优先级压过浅色深字规则） */
-
-
-
-
 
 /* 样式三 chips 最后一层保证 */
 /* [S3] 已迁入 styles/style3/overrides.css */
@@ -130,38 +25,6 @@ html body.search-outline form#sf .clipbtn {
 /* [S3] 已迁入 styles/style3/overrides.css */
 /* [S3] 已迁入 styles/style3/overrides.css */
 /* [S3] 已迁入 styles/style3/overrides.css */
-
-/* 音量条跟随主色，和播放进度一致 */
-html body .np .vol input[type=range],
-html body .np .foot .vol input[type=range] {
-  background: linear-gradient(90deg,
-    var(--g-primary, var(--monet-primary, #D0BCFF)) 0 var(--vol, 30%),
-    color-mix(in srgb, var(--g-text, var(--monet-on-surface, #E6E0E9)) 16%, transparent) var(--vol, 30%) 100%) !important;
-}
-html body .np .vol input[type=range]::-webkit-slider-thumb,
-html body .np .foot .vol input[type=range]::-webkit-slider-thumb {
-  background: var(--g-primary, var(--monet-primary, #D0BCFF)) !important;
-  border: 2px solid color-mix(in srgb, var(--g-surface-high, var(--monet-surface-2, #2B2930)) 80%, transparent) !important;
-}
-
-/* 浅色 + 描边：浅底用黑字 */
-html body.light.search-outline form#sf input {
-  color: #1D1B20 !important;
-  -webkit-text-fill-color: #1D1B20 !important;
-  text-shadow: 0 1px 3px rgba(255,255,255,.38) !important;
-}
-html body.light.search-outline form#sf input::placeholder {
-  color: rgba(29, 27, 32, .48) !important;
-  -webkit-text-fill-color: rgba(29, 27, 32, .48) !important;
-  text-shadow: 0 1px 3px rgba(255,255,255,.3) !important;
-}
-html body.light.search-outline form#sf .eng {
-  color: #6750A4 !important;
-  text-shadow: none !important;
-}
-html body.light.search-outline form#sf .clipbtn {
-  color: rgba(29, 27, 32, .58) !important;
-}
 
 /* 深色 chips 前缀文字提亮 */
 /* [S3] 已迁入 styles/style3/overrides.css */
@@ -185,12 +48,9 @@ html body:not(.light) .sug {
   box-shadow: 0 24px 60px rgba(0,0,0,.45) !important;
 }
 html body:not(.light) .sug .hd,
-html body:not(.light) .sug .hd b { color: rgba(230,224,233,.62) !important; }
-html body:not(.light) .sug .clr { color: #D0BCFF !important; }
-html body:not(.light) .sug .it,
-html body:not(.light) .sug .it .t,
-html body:not(.light) .sug .it .meta { color: #E6E0E9 !important; }
-html body:not(.light) .sug .it .x { color: rgba(230,224,233,.55) !important; }
+html body:not(.light) .sug .hd b { color: rgba(230,224,233,.62); }
+html body:not(.light) .sug .clr { color: #D0BCFF; }
+html body:not(.light) .sug .it { color: #E6E0E9 !important; }
 html body:not(.light) .sug .it:hover,
 html body:not(.light) .sug .it.sel {
   background: var(--monet-secondary-container, #35313B) !important;
@@ -228,30 +88,19 @@ html.monet-off:not(.ui-test) body:not(.light) #notes * {
   color: inherit;
 }
 
-/* 所有样式、深浅统一使用设置里的描边宽度 */
-html body.search-outline form#sf,
-html body.search-outline form.search {
-  border-style: solid !important;
-  border-width: var(--search-bw, 2px) !important;
-}
-
 /* 脚本按钮与主题/设置按钮同尺寸 */
 #scriptBtn {
-  width: 42px !important;
-  height: 42px !important;
   top: 68px !important;
 }
 #scriptBtn svg {
-  width: 20px !important;
-  height: 20px !important;
   stroke-width: 1.8;
 }
 
 /* 样式一/二脚本按钮：参考样式三的实心圆按钮 */
 html:not(.ui-test):not(.monet-off) body #scriptBtn {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 50% !important;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   }
 html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
   transform: translateY(-1px);
@@ -259,13 +108,13 @@ html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
 
 /* 三个工具钮强制同尺寸 */
 #scriptBtn, #themeBtn, #gear {
-  width: 40px !important;
-  height: 40px !important;
-  box-sizing: border-box !important;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
 }
 #scriptBtn svg, #themeBtn svg, #gear svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 20px;
+  height: 20px;
 }
 
 /* 样式一/二：主题、脚本、设置水平排列 */
@@ -280,41 +129,41 @@ html:not(.ui-test) #gear {
 
 /* 会话快照：保留原胶囊，仅统一图标大小/描边 */
 html:not(.ui-test) .sesswrap .sessbtn svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 20px;
+  height: 20px;
   stroke-width: 1.8;
   flex: 0 0 auto;
 }
 html:not(.ui-test) .sesswrap .sessbtn {
-  min-height: 40px !important;
+  min-height: 40px;
   box-sizing: border-box;
 }
 
 /* 会话胶囊与内容垂直居中 */
 html:not(.ui-test) .sesswrap {
-  align-items: center !important;
+  align-items: center;
 }
 html:not(.ui-test) .sesswrap .sessbtn,
 html:not(.ui-test) .sesswrap .sesscaret {
-  height: 100% !important;
-  align-items: center !important;
-  box-sizing: border-box !important;
+  height: 100%;
+  align-items: center;
+  box-sizing: border-box;
 }
 html:not(.ui-test) .sesswrap .sessbtn {
-  display: inline-flex !important;
-  padding: 0 12px !important;
+  display: inline-flex;
+  padding: 0 12px;
 }
 html:not(.ui-test) .sesswrap .sesscaret {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 8px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
 }
 
 /* 浅色会话数字：改用浅色容器，不再深底白字 */
 html body.light .sesswrap .sess-count {
-  background: var(--monet-primary-container, #E3E1E6) !important;
-  color: var(--monet-on-primary-container, #1B1B1F) !important;
+  background: var(--monet-primary-container, #E3E1E6);
+  color: var(--monet-on-primary-container, #1B1B1F);
 }
 
 /* 右上三个工具钮留 10px 间距 */
@@ -333,24 +182,6 @@ html:not(.ui-test):not(.monet-off) body #scriptBtn {
 }
 html:not(.ui-test):not(.monet-off) body #scriptBtn:hover {
   background: var(--g-secondary-container) !important;
-}
-
-/* 样式一/二：时钟/日期按主题取色，不被壁纸明暗锁死 */
-html:not(.ui-test) body.light:not(.custom-fg) .clock {
-  color: #13161B !important;
-  text-shadow: 0 2px 26px rgba(255,255,255,.65) !important;
-}
-html:not(.ui-test) body:not(.light):not(.bg-light):not(.custom-fg) .clock {
-  color: #F4EFF4 !important;
-  text-shadow: 0 8px 44px rgba(0,0,0,.6), 0 2px 12px rgba(0,0,0,.35) !important;
-}
-html:not(.ui-test) body.light:not(.custom-fg) .date {
-  color: #262B34 !important;
-  text-shadow: 0 1px 10px rgba(255,255,255,.6) !important;
-}
-html:not(.ui-test) body:not(.light):not(.bg-light):not(.custom-fg) .date {
-  color: #E6E0E9 !important;
-  text-shadow: 0 2px 14px rgba(0,0,0,.55) !important;
 }
 
 /* 切换动画期间不拦截点击 */
@@ -383,10 +214,6 @@ body.light .panel {
 
 
 /* 设置开关：仅遮罩淡入淡出，面板不做位移动画 */
-
-
-
-
 
 /* 设置开关：遮罩负责淡入淡出，面板只做位移，避免双层透明度 */
 @keyframes pnlSeamIn {
@@ -427,14 +254,6 @@ body.light .panel {
 @keyframes maskDimOut {
   from { background-color: rgba(0,0,0,.22); }
   to   { background-color: rgba(0,0,0,0); }
-}
-.mask.on {
-  opacity: 1 !important;
-  animation: maskDimIn .28s ease both !important;
-}
-.mask.closing {
-  opacity: 1 !important;
-  animation: maskDimOut .26s ease forwards !important;
 }
 
 /* 背景用独立伪元素渐暗，面板保持原来的 pop 动画 */
@@ -488,7 +307,7 @@ html:not(.ui-test) body .mask {
 /* 会话胶囊和三工具钮同一高度、同一顶线 */
 html:not(.ui-test) .sesswrap {
   top: 22px !important;
-  height: 40px !important;
+  height: 40px;
 }
 
 /* 会话胶囊首帧就存在，不等异步列表回调 */
@@ -880,22 +699,9 @@ html.monet-boot body.light {
 /* [ALL] 主题切换不使用 Monet 变量补间，颜色必须跟圆形揭示同帧切换 */
 html.theme-switching { transition: none !important; }
 
-
-
 /* Dock 玻璃透明度与省电模式 */
 
 
-body.glass-flat .dock,
-body.glass-flat #notes,
-body.glass-flat .np,
-body.glass-flat .sug,
-body.glass-flat .launchpanel,
-body.glass-flat .sessmenu,
-body.glass-flat .clippanel,
-body.glass-flat form.search {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
 body.glass-flat .dock { background: color-mix(in srgb, var(--monet-surface-high, #ece6f0) 92%, transparent) !important; }
 
 /* Monet 玻璃 vs 无 Monet 中性玻璃 */
@@ -924,33 +730,10 @@ html.monet-off body:not(.light) .sug {
 }
 
 /* 真实感毛玻璃：色调 + 高光 + 细噪点 + 内边缘 */
-html body.light { --sfg-bg: rgba(255,255,255,.66); --sfg-line: rgba(255,255,255,.72); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 10%, transparent); }
-html body:not(.light) { --sfg-bg: rgba(28,28,34,.58); --sfg-line: rgba(255,255,255,.16); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 12%, transparent); }
+html body.light { --sfg-bg: rgba(255,255,255,.66); --sfg-line: rgba(255,255,255,.72); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 10%, transparent); --frost-ink: #1d2026; }
+html body:not(.light) { --sfg-bg: rgba(28,28,34,.58); --sfg-line: rgba(255,255,255,.16); --sfg-tint: color-mix(in srgb, var(--monet-primary, #ffffff) 12%, transparent); --frost-ink: #f4eff4; }
 html.monet-off body.light { --sfg-bg: rgba(255,255,255,.72); --sfg-line: rgba(0,0,0,.12); --sfg-tint: transparent; }
 html.monet-off body:not(.light) { --sfg-bg: rgba(26,26,30,.62); --sfg-line: rgba(255,255,255,.14); --sfg-tint: transparent; }
-html body:not(.glass-flat) .dock,
-html body:not(.glass-flat) #notes,
-html body:not(.glass-flat) form.search,
-html body:not(.glass-flat) .np,
-html body:not(.glass-flat) .sug,
-html body:not(.glass-flat) .launchpanel,
-html body:not(.glass-flat) .sessmenu,
-html body:not(.glass-flat) .clippanel {
-  background-color: var(--sfg-bg) !important;
-  background-image:
-    linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.045) 34%, transparent 62%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, var(--sfg-tint), transparent 58%) !important;
-  background-size: auto, 120px 120px, auto !important;
-  background-blend-mode: screen, overlay, normal !important;
-  border: 1px solid var(--sfg-line) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.38),
-    inset 0 -1px 0 rgba(0,0,0,.10),
-    0 18px 44px rgba(0,0,0,.24) !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(175%) brightness(1.05) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(175%) brightness(1.05) !important;
-}
 body.glass-flat .dock,
 body.glass-flat #notes,
 body.glass-flat form.search,
@@ -959,8 +742,6 @@ body.glass-flat .sug,
 body.glass-flat .launchpanel,
 body.glass-flat .sessmenu,
 body.glass-flat .clippanel {
-  background-image: none !important;
-  box-shadow: 0 10px 24px rgba(0,0,0,.18) !important;
   border-color: var(--sfg-line) !important;
 }
 
@@ -983,40 +764,40 @@ body.light .panel .sub,
 body.light .panel .tip,
 body.light .panel .pnl-nav a,
 body.light .panel .pnl-search input,
-body.light .panel .item,
+body.light .panel .item { color: #1d1b20; }
 body.light .panel button {
   color: #1d1b20 !important;
 }
 body.light .panel .sub,
 body.light .panel .tip,
-body.light .panel .pnl-nav a { color: #5a5560 !important; }
-body.light .panel .pnl-nav a.on { color: #1d1b20 !important; }
-body.light .panel .grp { color: #6750a4 !important; }
+body.light .panel .pnl-nav a { color: #5a5560; }
+body.light .panel .pnl-nav a.on { color: #1d1b20; }
+body.light .panel .grp { color: #6750a4; }
 
 /* 深色设置面板最终兜底：不依赖可能缺失的 Monet container 变量 */
 body:not(.light) .panel {
   background: color-mix(in srgb, var(--monet-surface, #1b1b1f) 96%, transparent) !important;
-  color: #e6e0e9 !important;
+  color: #e6e0e9;
 }
 body:not(.light) .panel .pnl-head,
 body:not(.light) .panel .row .lab,
-body:not(.light) .panel .item,
+body:not(.light) .panel .item { color: #e6e0e9; }
 body:not(.light) .panel button { color: #e6e0e9 !important; }
 body:not(.light) .panel .sub,
 body:not(.light) .panel .tip,
-body:not(.light) .panel .pnl-nav a { color: #cac4d0 !important; }
-body:not(.light) .panel .grp { color: #d0bcff !important; }
+body:not(.light) .panel .pnl-nav a { color: #cac4d0; }
+body:not(.light) .panel .grp { color: #d0bcff; }
 
 html:not(.ui-test):not(.monet-off) body:not(.light) .panel {
   background: #1b1b1f !important;
-  color: #e6e0e9 !important;
+  color: #e6e0e9;
 }
 html:not(.ui-test):not(.monet-off) body:not(.light) .panel .pnl-head,
 html:not(.ui-test):not(.monet-off) body:not(.light) .panel .row .lab,
-html:not(.ui-test):not(.monet-off) body:not(.light) .panel .item,
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .item { color: #e6e0e9; }
 html:not(.ui-test):not(.monet-off) body:not(.light) .panel button { color: #e6e0e9 !important; }
 html:not(.ui-test):not(.monet-off) body:not(.light) .panel .sub,
-html:not(.ui-test):not(.monet-off) body:not(.light) .panel .tip { color: #cac4d0 !important; }
+html:not(.ui-test):not(.monet-off) body:not(.light) .panel .tip { color: #cac4d0; }
 
 /* Dock 图标：去掉深色模式下像黑圈的投影，只保留细边缘 */
 html body #dock .tile .icon,
@@ -1074,22 +855,22 @@ html body #dock .addbtn {
 /* 设置关闭按钮：圆形内真正居中，压过 .panel button 的通用内边距 */
 .panel .pnl-x,
 #pnlClose {
-  display: grid !important;
-  place-items: center !important;
-  box-sizing: border-box !important;
-  width: 30px !important;
-  height: 30px !important;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
   padding: 0 !important;
-  border-radius: 50% !important;
-  line-height: 1 !important;
+  border-radius: 50%;
+  line-height: 1;
   font-size: 13px !important;
-  text-align: center !important;
+  text-align: center;
 }
 
 /* 设置面板滚动条：透明轨道 + 细圆角滑块，不抢视觉 */
 .pnl-main {
   scrollbar-width: thin !important;
-  scrollbar-color: color-mix(in srgb, var(--monet-on-surface, #79747e) 28%, transparent) transparent !important;
+  scrollbar-color: color-mix(in srgb, var(--monet-on-surface, #79747e) 28%, transparent) transparent;
 }
 .pnl-main::-webkit-scrollbar {
   width: 6px !important;
@@ -1098,11 +879,11 @@ html body #dock .addbtn {
 }
 .pnl-main::-webkit-scrollbar-track {
   background: transparent !important;
-  border: 0 !important;
+  border: 0;
 }
 .pnl-main::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--monet-on-surface, #79747e) 26%, transparent) !important;
-  border: 2px solid transparent !important;
+  border: 2px solid transparent;
   background-clip: content-box !important;
   border-radius: 999px !important;
 }
@@ -1266,30 +1047,30 @@ html:not(.ui-test) body:not(.search-on) #notes.on {
 
 /* [S1+S2] 非取色：恢复样式一/二的蓝黑基础配色，不跟样式三 Material You 走 */
 html:not(.ui-test).monet-off body.light #pnlNav a.on {
-  background: #1b1b1e !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
+  background: #1b1b1e;
+  color: #ffffff;
+  box-shadow: none;
 }
 html:not(.ui-test).monet-off body:not(.light) #pnlNav a.on {
-  background: #ffffff !important;
-  color: #1b1b1e !important;
-  box-shadow: none !important;
+  background: #ffffff;
+  color: #1b1b1e;
+  box-shadow: none;
 }
 html:not(.ui-test).monet-off body.light .panel.panel.panel {
   background: #f7f8fa !important;
-  color: #171a20 !important;
+  color: #171a20;
 }
 html:not(.ui-test).monet-off body:not(.light) .panel.panel.panel {
   background: #18181b !important;
-  color: #f2f2f2 !important;
+  color: #f2f2f2;
 }
 html:not(.ui-test).monet-off body.light .pnl-side.pnl-side.pnl-side {
-  background: #ececef !important;
-  border-right-color: rgba(0,0,0,.10) !important;
+  background: #ececef;
+  border-right-color: rgba(0,0,0,.10);
 }
 html:not(.ui-test).monet-off body:not(.light) .pnl-side.pnl-side.pnl-side {
-  background: #17171a !important;
-  border-right-color: rgba(255,255,255,.08) !important;
+  background: #17171a;
+  border-right-color: rgba(255,255,255,.08);
 }
 html:not(.ui-test).monet-off body.light .panel button.on,
 html:not(.ui-test).monet-off body.light .panel button.primary {
@@ -1319,8 +1100,8 @@ html:not(.ui-test).monet-off body:not(.light) #themeBtn:hover {
 html:not(.ui-test).monet-off body:not(.light) .applaunch {
   background: rgba(28,28,32,.72) !important;
   border-color: rgba(255,255,255,.12) !important;
-  color: #e6e0e9 !important;
-  box-shadow: none !important;
+  color: #e6e0e9;
+  box-shadow: none;
 }
 html:not(.ui-test).monet-off body:not(.light) .applaunch:hover {
   background: rgba(38,38,43,.82) !important;
@@ -1334,23 +1115,14 @@ html:not(.ui-test).monet-off body:not(.light) .sesswrap {
 }
 html:not(.ui-test).monet-off body:not(.light) .sesswrap .sessbtn,
 html:not(.ui-test).monet-off body:not(.light) .sesswrap .sesscaret {
-  color: #e6e0e9 !important;
+  color: #e6e0e9;
 }
 html:not(.ui-test).monet-off body:not(.light) .sesswrap .sess-careat,
 html:not(.ui-test).monet-off body:not(.light) .sesswrap .sesscaret {
   border-left-color: rgba(255,255,255,.12) !important;
 }
 
-/* [S1+S2] 非取色深色：播放器暂停键强制高对比 */
-html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpause] {
-  background: #ffffff !important;
-  color: #12141a !important;
-  box-shadow: 0 8px 20px rgba(0,0,0,.32) !important;
-}
-html:not(.ui-test).monet-off body:not(.light) .np.big .btns button[data-a=playpause] svg {
-  color: #12141a !important;
-  stroke: #12141a !important;
-}
+/* [S1+S2] 非取色深色：播放器暂停键已统一由 ui-player.css --np-ctl / --np-ctl-ink 控制 */
 
 /* [S2] 样式二剪切板按钮规则已迁入 styles/style2.css */
 
@@ -1458,69 +1230,34 @@ html:not(.monet-off) body:not(.search-outline) form.search:focus-within {
     0 0 0 2px color-mix(in srgb, var(--monet-primary, #6750A4) 22%, transparent),
     0 14px 38px rgba(0,0,0,.20) !important;
 }
-html:not(.monet-off) body:not(.search-outline) form#sf input {
-  color: var(--monet-on-surface, #1D1B20) !important;
-  -webkit-text-fill-color: var(--monet-on-surface, #1D1B20) !important;
-}
-html:not(.monet-off) body:not(.search-outline) form#sf input::placeholder {
-  color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 56%, transparent) !important;
-  -webkit-text-fill-color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 56%, transparent) !important;
-  opacity: 1 !important;
-}
-html:not(.monet-off) body:not(.search-outline) form#sf .eng {
-  color: var(--monet-primary, #6750A4) !important;
-}
-html:not(.monet-off) body:not(.search-outline) form#sf .clipbtn {
-  color: color-mix(in srgb, var(--monet-on-surface, #1D1B20) 58%, transparent) !important;
-}
-
 /* [ALL] 设置分组卡片：把同类设置收进同一个框，行之间只留分隔线 */
 .settings-card {
-  margin: 0 0 10px !important;
-  padding: 3px 14px !important;
-  border-radius: 14px !important;
-  background: color-mix(in srgb, var(--monet-surface, #f7f8fa) 95%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--monet-outline, #8d96a5) 14%, transparent) !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;
+  margin: 0 0 10px;
+  padding: 3px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--monet-surface, #f7f8fa) 95%, transparent);
+  border: 1px solid color-mix(in srgb, var(--monet-outline, #8d96a5) 14%, transparent);
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
-html.monet-off body.light .settings-card { background: #ffffff !important; }
-html.monet-off body:not(.light) .settings-card { background: #1b1b1f !important; }
+html.monet-off body.light .settings-card { background: #ffffff; }
+html.monet-off body:not(.light) .settings-card { background: #1b1b1f; }
 
 .settings-card > .row {
   margin: 0 !important;
   padding: 12px 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: 0;
   background: transparent !important;
   box-shadow: none !important;
   border-bottom: 1px solid color-mix(in srgb, var(--monet-outline, #8d96a5) 12%, transparent) !important;
 }
 .settings-card > .row:last-child { border-bottom: 0 !important; }
-.settings-card > .row:hover { background: transparent !important; }
 
-/* [S3] 主题揭示期间冻结播放器内部动画/透明度过渡，避免按钮在 View Transition 快照中闪烁 */
-html.theme-switching .np,
-html.theme-switching .np * {
-  transition: none !important;
-  animation: none !important;
+/* [ALL] View Transition 快照透明区域按新/旧主题分别垫底，避免旧快照瞬间跳成新底色 */
+::view-transition-group(root),
+::view-transition-old(root) {
+  background: var(--vt-old-bg, #1b1b1f) !important;
 }
-html.theme-switching .np .btns button,
-html.theme-switching .np .pbar,
-html.theme-switching .np .pthumb,
-html.theme-switching .np .foot {
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-html.theme-switching .np {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* [ALL] View Transition 快照透明区域用主题 surface 垫底，避免闪白 */
-::view-transition-group(root) {
-  background: var(--monet-surface, #1b1b1f) !important;
-}
-::view-transition-old(root),
 ::view-transition-new(root) {
   background: var(--monet-surface, #1b1b1f) !important;
 }
@@ -1528,14 +1265,11 @@ html.theme-switching .np {
 /* [S3] 播放器背景提高取色混色比例，避免 surface 太接近白色看起来没适配 */
 /* [S3] 已迁入 styles/style3/overrides.css */
 
-/* [ALL] 主题揭示前冻结所有局部过渡/毛玻璃，降低旧快照截取耗时，让颜色和圆形同步开始 */
+/* [ALL] 主题切换快照期间仅禁 CSS 过渡，确保新快照颜色一步到位；保留动画与毛玻璃，避免播放器重播入场或玻璃闪跳 */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
-  animation: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
 /* [ALL] 首屏轻量绘制：先关毛玻璃和动画，页面 load 后恢复，降低首帧合成时间 */
@@ -1652,19 +1386,8 @@ html body:not(.glass-flat) .np img {
 }
 
 /* 搜索框与联想面板：透明底、细边 */
-html body:not(.glass-flat) #sf#sf,
-html body:not(.glass-flat) #sug#sug {
-  border-color: rgba(255,255,255,.18) !important;
-}
 
 /* 设置面板外框：只做玻璃，不碰内部卡片，保证可读性 */
-html body:not(.glass-flat) .panel.panel {
-  background-color: rgba(255,255,255,0) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255,255,255,.18) !important;
-  backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(var(--glass, 15px)) saturate(140%) !important;
-}
 
 /* [REALTIME-ALL] 样式三四圆确保可见 */
 /* [S3] 已迁入 styles/style3/overrides.css */
@@ -1676,7 +1399,7 @@ html body:not(.glass-flat) :is(
   #dock, #notes, #sf, #sug, .clippanel, #launchPanel,
   #appmenu, .am-panel, #ctxmenu, #moremenu, #sessWrap, #sessMenu,
   .np, .gear, #gear, #scriptBtn, #themeBtn, #noteFab, .note-fab,
-  #appLaunch, .applaunch, .sa-dots, #weFrameBar, #weProps, #wePicker,
+  #appLaunch, .applaunch, #s2Island, .sa-dots, #weFrameBar, #weProps, #wePicker,
   .qmodal .qm-panel, .panel.panel
 ) {
   background: rgba(255,255,255,var(--glass-fill-a, 0)) !important;
@@ -1690,7 +1413,8 @@ html body:not(.glass-flat) :is(
   #sug .it, #sug .hd, #sug .clr, #sug .rm,
   .sesswrap, .sessbtn, .sesscaret, .sessmenu .si, .sessmenu small,
   #notes, #notes .note-title, #notes .note-tab, #notes textarea,
-  .np .tt, .np .ar, .np .al, .np .times, .np .btns button,
+  .np .tt, .np .ar, .np .al, .np .times, .np .btns button:not([data-a=playpause]),
+  #s2Island, #s2Island button:not([data-a=playpause])
 
 ) {
   color: var(--frost-ink, #ffffff) !important;
@@ -1705,7 +1429,7 @@ html body:not(.glass-flat) :is(
   .gear svg, #scriptBtn svg, #themeBtn svg, #noteFab svg, .note-fab svg, #sf .clipbtn svg
 ) {
   color: var(--frost-icon, #ffffff) !important;
-  stroke: var(--frost-icon, #ffffff) !important;
+  stroke: var(--frost-icon, #ffffff);
 }
 
 /* ===================== [REALTIME-ALL-STYLES] =====================
@@ -1736,7 +1460,7 @@ html:not(.ui-test) body:not(.glass-flat) #gear svg {
    与毛玻璃模式无关，实时/半透明共用
    ======================================================== */
 #sug#sug {
-  display: block !important;
+  display: block;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -1789,8 +1513,8 @@ html:not(.ui-test) body:not(.glass-flat) #gear svg {
 
 /* [SUG-MOTION] 悬停位移不能触发横向滚动条 */
 #sug#sug {
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 #sug#sug .it {
   max-width: 100%;
@@ -1817,6 +1541,7 @@ html body:not(.glass-flat) #scriptBtn#scriptBtn,
 html body:not(.glass-flat) #themeBtn#themeBtn,
 html body:not(.glass-flat) #gear#gear,
 html body:not(.glass-flat) .np.np,
+html body:not(.glass-flat) #s2Island#s2Island,
 html body:not(.glass-flat) .panel.panel,
 html body:not(.glass-flat) .am-panel.am-panel,
 html body:not(.glass-flat) .qm-panel.qm-panel {
@@ -1925,37 +1650,37 @@ html:not(.ui-test):not(.monet-off) body #notes .note-tab.note-tab.on:hover {
    仅样式一/二 + 取色开；样式三已有自己的 Monet 规则。
    ============================================================ */
 html:not(.ui-test):not(.monet-off) body .qmodal button:not(.qm-close) {
-  background: var(--monet-secondary-container, #e8def8) !important;
+  background: var(--monet-secondary-container, #e8def8);
   color: var(--monet-on-secondary-container, #1d192b) !important;
-  border: 0 !important;
-  border-radius: 999px !important;
+  border: 0;
+  border-radius: 999px;
 }
 html:not(.ui-test):not(.monet-off) body .qmodal button:not(.qm-close):hover {
-  background: color-mix(in srgb, var(--monet-secondary-container, #e8def8) 86%, var(--monet-on-secondary-container, #1d192b) 14%) !important;
+  background: color-mix(in srgb, var(--monet-secondary-container, #e8def8) 86%, var(--monet-on-secondary-container, #1d192b) 14%);
   color: var(--monet-on-secondary-container, #1d192b) !important;
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-close {
-  background: transparent !important;
+  background: transparent;
   color: var(--monet-on-surface-variant, #49454f) !important;
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-close:hover {
-  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 8%, transparent) !important;
+  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 8%, transparent);
   color: var(--monet-on-surface, #1c1b1f) !important;
-  border-radius: 50% !important;
+  border-radius: 50%;
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-item {
-  color: var(--monet-on-surface, #1c1b1f) !important;
+  color: var(--monet-on-surface, #1c1b1f);
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-item:hover {
-  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 8%, transparent) !important;
+  background: color-mix(in srgb, var(--monet-on-surface, #1c1b1f) 8%, transparent);
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-item .meta,
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-item .x,
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-empty {
-  color: var(--monet-on-surface-variant, #49454f) !important;
+  color: var(--monet-on-surface-variant, #49454f);
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-item .x:hover {
-  color: var(--monet-primary, #6750a4) !important;
+  color: var(--monet-primary, #6750a4);
 }
 html:not(.ui-test):not(.monet-off) body .qmodal input[type="text"],
 html:not(.ui-test):not(.monet-off) body .qmodal input:not([type]) {
@@ -1965,10 +1690,10 @@ html:not(.ui-test):not(.monet-off) body .qmodal input:not([type]) {
 }
 html:not(.ui-test):not(.monet-off) body .qmodal input::placeholder,
 html:not(.ui-test):not(.monet-off) body .qmodal .qm-note::placeholder {
-  color: var(--monet-on-surface-variant, #49454f) !important;
+  color: var(--monet-on-surface-variant, #49454f);
 }
 html:not(.ui-test):not(.monet-off) body .qmodal .tip {
-  color: var(--monet-on-surface-variant, #49454f) !important;
+  color: var(--monet-on-surface-variant, #49454f);
 }
 
 /* 样式三 qmodal 保持原有的无边框设计 */

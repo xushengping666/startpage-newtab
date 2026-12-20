@@ -40,3 +40,32 @@ html:not(.ui-test) body:not(.mode-simple) #dock.dock {
   row-gap: max(12px, calc(var(--dock-icon-size, 50px) * 0.20)) !important;
   padding: calc(var(--dock-icon-size, 50px) * 0.18 + 8px) !important;
 }
+
+/* [S1] 自动颜色跟随主题。亮壁纸和搜索框自定义颜色不应锁定时间颜色。 */
+html:not(.ui-test) body:not(.mode-simple) .center {
+  --time-ink: #f4eff4;
+  --date-ink: #e6e0e9;
+  --time-shadow: 0 8px 44px rgba(0,0,0,.6), 0 2px 12px rgba(0,0,0,.35);
+  --date-shadow: 0 2px 14px rgba(0,0,0,.55);
+}
+html:not(.ui-test) body.light:not(.mode-simple) .center {
+  --time-ink: #13161b;
+  --date-ink: #262b34;
+  --time-shadow: 0 2px 26px rgba(255,255,255,.65);
+  --date-shadow: 0 1px 10px rgba(255,255,255,.6);
+}
+html:not(.ui-test) body:not(.mode-simple) #date {
+  --time-ink: var(--date-ink);
+  --time-shadow: var(--date-shadow);
+}
+html:not(.ui-test) body:not(.mode-simple) :is(#clock,#date) {
+  color: var(--fg-clock, var(--time-ink)) !important;
+  text-shadow: var(--fg-clock-shadow, var(--time-shadow)) !important;
+}
+html:not(.ui-test) body:not(.mode-simple) #weather {
+  color: var(--fg-weather, var(--time-ink));
+  text-shadow: var(--fg-weather-shadow, var(--date-shadow));
+}
+html:not(.ui-test) body:not(.mode-simple) #weather :is(.w-city,.w-days) {
+  color: inherit;
+}

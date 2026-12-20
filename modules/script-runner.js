@@ -14,6 +14,7 @@
   M.scriptRunner = {
     init: function (ctx) {
       var toast = ctx.toast;
+      var showRunResult = ctx.showRunResult || function () {};
   function runStepsLocal(sc) {
     var steps = sc.steps || [], log = [], tabId = null, i = 0;
     function done() {

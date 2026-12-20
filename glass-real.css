@@ -101,7 +101,6 @@ html body #dock::after { display: none !important; }
 
 /* Dock 玻璃默认再透一点，让背景模糊/高光更明显 */
 html body:not(.glass-flat) #dock {
-  background-color: color-mix(in srgb, var(--glass-fill) 76%, transparent) !important;
   backdrop-filter: blur(calc(var(--glass, 15px) * 1.12)) saturate(190%) brightness(1.06) !important;
   -webkit-backdrop-filter: blur(calc(var(--glass, 15px) * 1.12)) saturate(190%) brightness(1.06) !important;
   border-color: rgba(255,255,255,.34) !important;
