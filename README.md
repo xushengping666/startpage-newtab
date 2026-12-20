@@ -12,11 +12,6 @@ Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Doc
 
 <p align="center">样式一 · 标准　|　样式二 · 简洁　|　漂浮 · Floating</p>
 
-<p align="center">
-  <img src="previews/style1.png" alt="样式一 · 标准实图" width="32%">
-  <img src="previews/style2.png" alt="样式二 · 简洁实图" width="32%">
-  <img src="previews/style3.png" alt="漂浮 · Floating 实图" width="32%">
-</p>
 
 支持 Edge / Chrome（Manifest V3，版本 ≥ 88）。当前版本 **2.43.221 / build 1033**。
 
