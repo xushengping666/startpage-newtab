@@ -4,11 +4,13 @@
 
 Windows 下自用的浏览器新标签页：搜索、时钟天气、便签、Dock、壁纸、三种页面样式与 Material You 莫奈取色，外加**本地多线程下载器**和**音乐小组件**。纯前端 + 一个本地小工具，无服务器、无账号、不收集数据。
 
-![界面预览](docs/preview.png)
-
 <p align="center">
-  <img src="docs/search-focus.png" alt="搜索聚焦：背景虚化 + 每日一句" width="760">
+  <img src="previews/style1.svg" alt="样式一 · 标准" width="32%">
+  <img src="previews/style2.svg" alt="样式二 · 简洁" width="32%">
+  <img src="previews/floating.svg" alt="漂浮 · Floating" width="32%">
 </p>
+
+<p align="center">样式一 · 标准　|　样式二 · 简洁　|　漂浮 · Floating</p>
 
 支持 Edge / Chrome（Manifest V3，版本 ≥ 88）。当前版本 **2.43.221 / build 1033**。
 
