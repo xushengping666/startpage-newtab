@@ -16,7 +16,9 @@
         try { var m = window.SPModules && window.SPModules.monet; return m && m.api ? m.api : null; } catch (e) { return null; }
       }
 
-      function autoLight(h) { return h >= 7 && h < 19; }
+      function autoLight(h) {
+        return (window.SPCore && window.SPCore.autoLight) ? window.SPCore.autoLight(h) : (h >= 7 && h < 19);
+      }
 
       function paintThemeQuick() {
         var quickThemeBtn = document.getElementById("themeBtn");
@@ -26,38 +28,50 @@
           ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/></svg>'
           : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></svg>';
         quickThemeBtn.title = isLight ? "切换到深色" : "切换到浅色";
+        quickThemeBtn.setAttribute("aria-label", isLight ? "切换到深色主题" : "切换到浅色主题");
       }
 
       function applyTheme() {
-        setTimeout(function () { try { if (typeof paintThemeQuick === "function") paintThemeQuick(); } catch (e) {} }, 0);
         var t = S.theme || "auto";
-        var light;
-        if (t === "light") light = true;
-        else if (t === "dark") light = false;
-        else if (t === "system") {
-          try { light = !window.matchMedia("(prefers-color-scheme: dark)").matches; }
-          catch (e) { light = false; }
-        } else { light = autoLight(new Date().getHours()); }
+        var light = (window.SPCore && window.SPCore.resolveLight)
+          ? window.SPCore.resolveLight(t)
+          : (t === "light" ? true : t === "dark" ? false :
+            t === "system" ? (function () { try { return !window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } })()
+            : autoLight(new Date().getHours()));
         document.body.classList.toggle("light", light);
-        /* 同步兜底：目标明暗先落一整套语义色，保证揭示快照里的组件立刻变色 */
-        try {
-          var pal = light ? {
-            surface: "#FDF8FD", "surface-2": "#F3EDF7", "surface-3": "#ECE6F0",
-            "on-surface": "#1D1B20", "on-surface-variant": "#49454F",
-            primary: "#6750A4", "primary-container": "#EADDFF",
-            "on-primary-container": "#21005D", outline: "#79747E"
-          } : {
-            surface: "#1B1B1F", "surface-2": "#211F26", "surface-3": "#2B2930",
-            "on-surface": "#E6E0E9", "on-surface-variant": "#CAC4D0",
-            primary: "#D0BCFF", "primary-container": "#4A4458",
-            "on-primary-container": "#E8DEF8", outline: "#938F99"
-          };
-          var rs = document.documentElement.style;
-          Object.keys(pal).forEach(function (k) { rs.setProperty("--monet-" + k, pal[k]); });
-        } catch (e) {}
-        try { var ma = monetApi(); if (ma) ma.applySync(); } catch (e) {}
-        try { setTimeout(function () { try { var m2 = monetApi(); if (m2) m2.reapply(); } catch (e) {} }, 0); } catch (e) {}
+        try { paintThemeQuick(); } catch (e) {}
+        /* 优先同步套用真实 Monet / 非取色色板；仅在尚未取到主色或渐变壁纸时落兜底色并异步重算 */
+        var synced = false;
+        try { var ma = monetApi(); if (ma && ma.applySync) synced = !!ma.applySync(); } catch (e) {}
+        if (!synced) {
+          try {
+            var pal = light ? {
+              surface: "#FDF8FD", "surface-low": "#F7F2FA", "surface-high": "#ECE6F0",
+              "surface-2": "#F3EDF7", "surface-3": "#ECE6F0",
+              "on-surface": "#1D1B20", "on-surface-variant": "#49454F",
+              primary: "#6750A4", "on-primary": "#FFFFFF",
+              "primary-container": "#EADDFF", "on-primary-container": "#21005D",
+              "secondary-container": "#E8DEF8", "on-secondary-container": "#1D192B",
+              outline: "#79747E", "outline-variant": "#CAC4D0"
+            } : {
+              surface: "#1B1B1F", "surface-low": "#1B1B1F", "surface-high": "#1B1B1F",
+              "surface-2": "#211F26", "surface-3": "#2B2930",
+              "on-surface": "#E6E0E9", "on-surface-variant": "#CAC4D0",
+              primary: "#D0BCFF", "on-primary": "#381E72",
+              "primary-container": "#4A4458", "on-primary-container": "#E8DEF8",
+              "secondary-container": "#4A4458", "on-secondary-container": "#E8DEF8",
+              outline: "#938F99", "outline-variant": "#49454F"
+            };
+            var rs = document.documentElement.style;
+            Object.keys(pal).forEach(function (k) { rs.setProperty("--monet-" + k, pal[k]); });
+          } catch (e) {}
+          try { setTimeout(function () { try { var m2 = monetApi(); if (m2) m2.reapply(); } catch (e) {} }, 0); } catch (e) {}
+        }
         try { if (window.chrome && chrome.storage && chrome.storage.local) chrome.storage.local.set({ spUi: { light: light } }); } catch (e) {}
+        try {
+          var bus = window.SPModules && window.SPModules.busApi;
+          if (bus) bus.emit("theme:changed", { theme: t, light: light });
+        } catch (e) {}
       }
 
       function hexLum(hex) {
@@ -141,11 +155,12 @@
 
       function switchTheme(theme, el) {
         if (S.theme === theme) return;
-        document.documentElement.classList.add("theme-switching");
-        setTimeout(function () { document.documentElement.classList.remove("theme-switching"); }, 900);
         withReveal(el, function () {
-          S.theme = theme; save(); applyTheme(); paintThemeBtns();
-          try { var ma = monetApi(); if (ma) ma.applySync(); } catch (e) {}
+          S.theme = theme; applyTheme(); paintThemeBtns();
+        }, {
+          onAfter: function () {
+            try { save(); } catch (e) {}
+          }
         });
       }
 

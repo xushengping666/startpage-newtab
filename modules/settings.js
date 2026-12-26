@@ -7,25 +7,37 @@
  * - 页面导航与切换动画（bindPanelNav）；
  * - 下载配置恢复、下载类型同步（restoreDlConfig / applyDlType）。
  *
- * 依赖 ctx：S、$、SP、persist、toast、syncers、applyVars、onChange、
- *   applyLayout、applyOverflow、mkRow/mkRange/mkChoice/mkColor/mkToggle、
- *   modSlideshow/modWeather/modBookmarks。
+ * 依赖 ctx：S、$、SP、persist、syncers、preview、onChange、applyLayout、
+ *   applyOverflow、mkRow、modSlideshow、modBookmarks。
  * 对外：init(ctx) -> { build(), bindNav(), restoreDl() }。
  */
 (function () {
   var M = window.SPModules = window.SPModules || {};
+  function parseLinks(text) {
+    return String(text || "").split("\n").map(function (line) {
+      line = line.trim();
+      if (!line) return null;
+      var name = "", url = "";
+      if (line.indexOf("|") >= 0) {
+        var p = line.split("|");
+        name = p[0].trim(); url = p.slice(1).join("|").trim();
+      } else { url = line; }
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      if (!name) { try { name = new URL(url).hostname.replace(/^www\./, ""); } catch (e2) { name = url; } }
+      return { name: name, url: url };
+    }).filter(Boolean);
+  }
+
   var settingsS = null;
   var settingsCardsBuilt = false;
   M.settings = {
     init: function (ctx) {
       var S = ctx.S, $ = ctx.$, SP = ctx.SP, persist = ctx.persist, syncers = ctx.syncers;
       settingsS = S;
-      var toast = ctx.toast, applyVars = ctx.applyVars, onChange = ctx.onChange;
+      var preview = ctx.preview, onChange = ctx.onChange;
       var applyLayout = ctx.applyLayout, applyOverflow = ctx.applyOverflow;
       var mkRow = ctx.mkRow;
-      var RT_KEYS = ctx.RT_KEYS || {};
-      var applyRealtimeGlassOnly = ctx.applyRealtimeGlassOnly || function () {};
-      var modSlideshow = ctx.modSlideshow, modWeather = ctx.modWeather, modBookmarks = ctx.modBookmarks;
+      var modSlideshow = ctx.modSlideshow, modBookmarks = ctx.modBookmarks;
       /* applyDlType 定义在 buildPanel 内部（依赖面板 DOM 行），由它构建时回填给 API */
       var applyDlTypeRef = null;
 
@@ -47,20 +59,39 @@
         var v = document.createElement("span");
         v.style.cssText = "font-size:12.5px;color:#8d96a5;width:52px;text-align:right";
         var sync = function () { r.value = S[key]; v.textContent = S[key] + suffix; };
-        r.addEventListener("input", function () { S[key] = parseInt(r.value, 10); v.textContent = S[key] + suffix; if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); });
-        r.addEventListener("change", function () { persist(); onChange(key); });
+        function previewRange() {
+          var next = parseInt(r.value, 10);
+          if (S[key] === next) return;
+          S[key] = next;
+          v.textContent = next + suffix;
+          preview(key);
+        }
+        r.addEventListener("input", previewRange);
+        r.addEventListener("change", function () {
+          previewRange();
+          persist();
+          onChange(key);
+        });
         sync(); syncers.push(sync);
         wrap.appendChild(r); wrap.appendChild(v);
         return wrap;
       }
-      function mkChoice(key, opts) {
+      function mkChoice(key, opts, beforeSave) {
         var wrap = document.createElement("span");
-        wrap.style.cssText = "display:inline-flex;gap:6px";
+        wrap.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:6px";
         var btns = [];
         opts.forEach(function (o) {
           var b = document.createElement("button");
           b.textContent = o[1];
-          b.onclick = function () { S[key] = o[0]; persist(); btns.forEach(function (x, i) { x.classList.toggle("on", opts[i][0] === S[key]); }); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); onChange(key); };
+          b.onclick = function () {
+            if (S[key] === o[0]) return;
+            S[key] = o[0];
+            if (beforeSave) beforeSave(o[0]);
+            persist();
+            sync();
+            if (key === "glassMode") syncGlassRows();
+            onChange(key);
+          };
           btns.push(b);
           wrap.appendChild(b);
         });
@@ -81,9 +112,18 @@
           if (S[key]) inp.value = S[key];
           auto.classList.toggle("on", !S[key]);
         };
-        inp.addEventListener("input", function () { S[key] = inp.value; persist(); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); });
-        inp.addEventListener("change", function () { persist(); applyVars(); });
-        auto.onclick = function () { S[key] = ""; persist(); if (RT_KEYS[key]) applyRealtimeGlassOnly(); else applyVars(); sync(); };
+        // 拖动取色器只预览，确认时再写配置和跨页存储。
+        function previewColor() {
+          S[key] = inp.value;
+          preview(key);
+        }
+        inp.addEventListener("input", previewColor);
+        inp.addEventListener("change", function () {
+          if (S[key] !== inp.value) previewColor();
+          persist();
+          sync();
+        });
+        auto.onclick = function () { S[key] = ""; preview(key); persist(); sync(); };
         sync(); syncers.push(sync);
         wrap.appendChild(inp); wrap.appendChild(auto);
         return wrap;
@@ -93,24 +133,25 @@
     "ex-bg": [
       { label: "壁纸遮罩", controls: [{ t: "range", key: "overlay", min: 0, max: 80, suffix: "%" }] },
       { label: "壁纸模糊", controls: [{ t: "range", key: "bgBlur", min: 0, max: 24, suffix: "px" }] },
-      { label: "WE 渲染质量", controls: [{ t: "choice", key: "weQuality", opts: [["high", "高"], ["medium", "中"], ["low", "低"]] }] }
+      { label: "WE 渲染质量", feat: "we", controls: [{ t: "choice", key: "weQuality", opts: [["high", "高"], ["medium", "中"], ["low", "低"]] }] }
     ],
     "ex-search": [
       { label: "搜索框样式", controls: [{ t: "choice", key: "searchStyle", opts: [["glass", "玻璃（同 Dock）"], ["outline", "描边"]] }] },
       { label: "描边粗细", controls: [{ t: "range", key: "searchBorder", min: 1, max: 6, suffix: "px", w: 160 }] },
       { label: "搜索框字重", controls: [{ t: "choice", key: "searchWeight", opts: [[300, "细"], [400, "常规"], [600, "较粗"], [700, "粗"]] }] },
-      { label: "剪贴板历史", controls: [{ t: "toggle", key: "clipHistory", text: "记录（类似 Win+V）" }] },
-      { label: "垂直位置", controls: [{ t: "choice", key: "searchPos", opts: [["top", "顶部"], ["center", "页面居中"]] }] }
+      { label: "剪贴板历史", feat: "clipboard", controls: [{ t: "toggle", key: "clipHistory", text: "记录（类似 Win+V）" }] },
+      { label: "垂直位置", controls: [{ t: "choice", key: "searchPos", opts: [["top", "顶部"], ["center", "页面居中"]] }] },
+      { label: "每日一言", controls: [{ t: "choice", key: "quoteSource", opts: [["auto", "多源精选"], ["jinrishici", "今日诗词"], ["hitokoto_lit", "文学哲思"], ["hitokoto_film", "经典影视"], ["shanbay", "双语金句"], ["local", "典藏本地"]] }] }
     ],
     "ex-look": [
-      { label: "玻璃强度", controls: [{ t: "range", key: "glass", min: 0, max: 40, suffix: "px" }] },
+      { label: "玻璃强度", blurOnly: true, controls: [{ t: "range", key: "glass", min: 0, max: 40, suffix: "px" }] },
       { label: "玻璃渲染", controls: [{ t: "choice", key: "glassMode", opts: [["blur", "实时模糊"], ["flat", "半透明（省电）"]] }] },
-      { label: "玻璃饱和度", controls: [{ t: "range", key: "glassSat", min: 100, max: 220, suffix: "%" }] },
-      { label: "玻璃亮度", controls: [{ t: "range", key: "glassBright", min: 60, max: 140, suffix: "%" }] },
-      { label: "玻璃描边", controls: [{ t: "range", key: "glassBorder", min: 0, max: 60, suffix: "%" }] },
-      { label: "玻璃填充", controls: [{ t: "range", key: "glassFill", min: 0, max: 40, suffix: "%" }] },
-      { label: "玻璃字体颜色", controls: [{ t: "color", key: "frostTextInk", text: "实时毛玻璃字体颜色" }] },
-      { label: "玻璃图标颜色", controls: [{ t: "color", key: "frostIconInk", text: "实时毛玻璃图标颜色" }] }
+      { label: "玻璃饱和度", blurOnly: true, controls: [{ t: "range", key: "glassSat", min: 100, max: 220, suffix: "%" }] },
+      { label: "玻璃亮度", blurOnly: true, controls: [{ t: "range", key: "glassBright", min: 60, max: 140, suffix: "%" }] },
+      { label: "玻璃描边", blurOnly: true, controls: [{ t: "range", key: "glassBorder", min: 0, max: 60, suffix: "%" }] },
+      { label: "玻璃填充", blurOnly: true, controls: [{ t: "range", key: "glassFill", min: 0, max: 40, suffix: "%" }] },
+      { label: "玻璃字体颜色", blurOnly: true, controls: [{ t: "color", key: "frostTextInk", text: "实时毛玻璃字体颜色" }] },
+      { label: "玻璃图标颜色", blurOnly: true, controls: [{ t: "color", key: "frostIconInk", text: "实时毛玻璃图标颜色" }] }
     ],
     "ex-look-monet": [
       { label: "莫奈取色", controls: [{ t: "toggle", key: "monet", text: "跟随壁纸取色" }] },
@@ -126,7 +167,7 @@
       { label: "样式三图标大小", controls: [{ t: "range", key: "dockSize3", min: 32, max: 80, suffix: "px", w: 180 }] }
     ],
     "ex-dock-global": [
-      { label: "全局 Dock", controls: [{ t: "toggle", key: "globalDock", text: "在任意网页启用" }, { t: "range", key: "globalDockCount", min: 4, max: 12, suffix: " 个", w: 150 }, { t: "toggle", key: "dockHandle", text: "底部把手" }] }
+      { label: "全局 Dock", feat: "globalDock", controls: [{ t: "toggle", key: "globalDock", text: "在任意网页启用" }, { t: "range", key: "globalDockCount", min: 4, max: 12, suffix: " 个", w: 150 }, { t: "toggle", key: "dockHandle", text: "底部把手" }] }
     ],
     "ex-dock-behavior": [
       { label: "Dock 行为", controls: [{ t: "toggle", key: "ctxMenu", text: "右键菜单" }, { t: "toggle", key: "intro", text: "入场动画" }] }
@@ -145,6 +186,14 @@
     return null;
   }
 
+  var panelMain = $("pnlMain"), mask = $("mask");
+  var refreshDownload = null;
+  var glassRows = [];
+  function syncGlassRows() {
+    var display = S.glassMode === "blur" ? "" : "none";
+    glassRows.forEach(function (row) { row.style.display = display; });
+  }
+
   var panelBuilt = false;
   function buildPanel() {
     if (panelBuilt) return;
@@ -160,10 +209,14 @@
     var btn = function (text, fn) {
       var b = document.createElement("button"); b.textContent = text; b.onclick = fn; return b;
     };
+    var FEAT = window.SP_FEATURES || {};
     var renderRows = function (hostId, specs) {
       (specs || []).forEach(function (spec) {
+        if (spec.feat && FEAT[spec.feat] === false) return;
         var kids = (spec.controls || []).map(controlEl).filter(Boolean);
-        add(hostId, mkRow.apply(null, [spec.label].concat(kids)));
+        var row = mkRow.apply(null, [spec.label].concat(kids));
+        if (spec.blurOnly) glassRows.push(row);
+        add(hostId, row);
       });
     };
 
@@ -186,7 +239,7 @@
     renderInputPage();
 
     /* ---- 下载接管 ---- */
-    renderDownloadPage();
+    if (FEAT.downloader !== false) renderDownloadPage();
 
 /* ---- 数据 ---- */
     renderDataPage();
@@ -198,7 +251,7 @@
     add("ex-bg", mkRow("轮播",
       mkToggle("slideshow", "启用轮播"), mkRange("slideSec", 10, 300, "s"),
       btn("添加图片", function () { $("slideFile").click(); }),
-      btn("清空", function () { S._plMeta = []; SP.idbPut("plCount", 0); modSlideshow && modSlideshow.start(); SP.toast("轮播已清空"); }),
+      btn("清空", function () { if (modSlideshow) modSlideshow.clear(); }),
       (function () {
         var i = document.createElement("input");
         i.type = "file"; i.accept = "image/*"; i.multiple = true; i.id = "slideFile"; i.style.display = "none";
@@ -217,8 +270,9 @@
 
     function renderLookPage() {
     renderRows("ex-look", ROW_SCHEMA["ex-look"]);
-    try { syncRealtimeOpts(); } catch (e) {}
     renderRows("ex-look", ROW_SCHEMA["ex-look-monet"]);
+    syncGlassRows();
+    syncers.push(syncGlassRows);
     }
 
     function renderWidgetPage() {
@@ -230,7 +284,7 @@
         inp.value = S.city || "";
         inp.className = "txt";
         inp.style.width = "130px";
-        inp.addEventListener("change", function () { S.city = inp.value.trim(); persist(); modWeather && modWeather.load(true); });
+        inp.addEventListener("change", function () { S.city = inp.value.trim(); persist(); onChange("city"); });
         return inp;
       })()
     ));
@@ -267,14 +321,16 @@
       add("ex-dock", wrap);
     })();
     renderRows("ex-dock", ROW_SCHEMA["ex-dock-global"]);
-    add("ex-dock", mkRow("快捷键",
-      (function () {
-        var b = document.createElement("button");
-        b.textContent = "修改 Alt+J";
-        b.onclick = function () { window.open("edge://extensions/shortcuts", "_blank"); };
-        return b;
-      })()
-    ));
+    if (FEAT.globalDock !== false) {
+      add("ex-dock", mkRow("快捷键",
+        (function () {
+          var b = document.createElement("button");
+          b.textContent = "修改 Alt+J";
+          b.onclick = function () { window.open("edge://extensions/shortcuts", "_blank"); };
+          return b;
+        })()
+      ));
+    }
     renderRows("ex-dock", ROW_SCHEMA["ex-dock-behavior"]);
     }
 
@@ -287,6 +343,7 @@
     }
 
     function renderDownloadPage() {
+  /* @full-only-start */
   function sendBg(msg, cb) {
     try {
       chrome.runtime.sendMessage(msg, function (res) {
@@ -309,7 +366,7 @@
 
   (function autoUpdate() {
     try {
-      var cur = (document.body.innerHTML.match(/build (\d+)/) || [])[1] || "";
+      var cur = (document.querySelector(".pnl-foot").textContent.match(/build (\d+)/) || [])[1] || "";
       var last = localStorage.getItem("spBuildReloaded") || "";
       if (cur && cur !== last) {
         localStorage.setItem("spBuildReloaded", cur);
@@ -359,14 +416,22 @@
     return d;
   }
 
-  var dlTypeRow = dlRow("接管下载",
+  var endpointInput;
+  var endpoints = { pcl: "http://127.0.0.1:6806", aria2: "http://127.0.0.1:6800/jsonrpc", qb: "http://127.0.0.1:8080" };
+  dlRow("接管下载",
     mkToggle("dlEnabled", "拦截浏览器下载"),
-    mkChoice("dlType", [["pcl", "SPBridge"], ["aria2", "aria2"], ["qb", "qBittorrent"]])
+    mkChoice("dlType", [["pcl", "SPBridge"], ["aria2", "aria2"], ["qb", "qBittorrent"]], function (type) {
+      S.dlEndpoint = endpoints[type];
+      endpointInput.value = S.dlEndpoint;
+      applyDlType();
+    })
   );
 
+  var statusText;
   var dlStatusRow = dlRow("当前状态",
     (function () {
       var s = document.createElement("span");
+      statusText = s;
       s.id = "dlStatus";
       s.style.cssText = "font-size:12.5px;color:#e0a04a";
       s.textContent = "检测中…";
@@ -375,7 +440,7 @@
   );
 
   function refreshDlStatus() {
-    var el = document.getElementById("dlStatus");
+    var el = statusText;
     if (!el) return;
     fetch("http://127.0.0.1:6806/ping", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -390,8 +455,16 @@
       });
   }
   if (dlStatusRow) { dlStatusRow.style.cursor = "pointer"; dlStatusRow.title = "点击刷新"; dlStatusRow.addEventListener("click", refreshDlStatus); }
-  setTimeout(refreshDlStatus, 600);
-  setInterval(function () { if (!document.hidden && S.dlEnabled) refreshDlStatus(); }, 5000);
+  function isPanelOpen() {
+    return !!(mask && mask.classList.contains("on") && !mask.classList.contains("closing"));
+  }
+  refreshDownload = refreshDlStatus;
+  // 后台状态仅在下载页可见时轮询，切回此页立即刷新。
+  function refreshVisibleDownload() {
+    if (!document.hidden && isPanelOpen() && mask.querySelector('#pnlNav a.on[data-t="s-dl"]')) refreshDlStatus();
+  }
+  window.addEventListener("sp:panel-open", refreshVisibleDownload);
+  setInterval(function () { if (S.dlEnabled) refreshVisibleDownload(); }, 5000);
 
   var dlPcl = [];
 
@@ -465,7 +538,8 @@
   dlExt.push(dlRow("接口地址", (function () {
     var inp = document.createElement("input");
     inp.type = "text"; inp.className = "txt"; inp.style.width = "250px";
-    inp.value = S.dlEndpoint || "http://127.0.0.1:6800/jsonrpc";
+    endpointInput = inp;
+    inp.value = S.dlEndpoint || endpoints.aria2;
     inp.addEventListener("change", function () { S.dlEndpoint = inp.value.trim(); persist(); });
     return inp;
   })()));
@@ -486,11 +560,6 @@
   applyDlTypeRef = applyDlType;
   applyDlType();
   syncers.push(applyDlType);
-  if (dlTypeRow) {
-    dlTypeRow.addEventListener("click", function (ev) {
-      if (ev.target && ev.target.tagName === "BUTTON") setTimeout(applyDlType, 0);
-    }, false);
-  }
 
   // 教程
   (function () {
@@ -511,6 +580,7 @@
     wrap.appendChild(h); wrap.appendChild(body);
     if (dlBox) dlBox.appendChild(wrap);
   })();
+  /* @full-only-end */
     }
 
     function renderDataPage() {
@@ -521,7 +591,7 @@
   function groupSettingsCards() {
     if (settingsCardsBuilt) return;
     settingsCardsBuilt = true;
-    var main = document.getElementById("pnlMain");
+    var main = panelMain;
     if (!main) return;
     function makeCard(rows) {
       if (!rows.length || rows.length < 2) return;
@@ -547,13 +617,14 @@
     }
     wrapLabels(["主题", "页面样式"]);
     wrapLabels(["时钟格式", "字体", "字重", "时间颜色"]);
-    /* 背景页顶部与外观页一致：模式 + WE 壁纸收进同一张设置卡 */
-    wrapLabels(["模式", "WE 壁纸"]);
+    /* 背景页顶部与外观页一致：完整版合入模式 + WE 壁纸，商店版合入模式 + 来源 */
+    if (window.SP_FEATURES && window.SP_FEATURES.we === false) wrapLabels(["模式", "来源"]);
+    else wrapLabels(["模式", "WE 壁纸"]);
   }
 
   function bindPanelNav() {
     var nav = document.getElementById("pnlNav");
-    var main = document.getElementById("pnlMain");
+    var main = panelMain;
     if (!nav || !main || nav.__on) return;
     nav.__on = true;
     var closeBtn = document.getElementById("pnlClose");
@@ -575,10 +646,13 @@
       }
     });
 
-    var switchTimer = null;
+    var links = Array.from(nav.querySelectorAll("a[data-t]"));
+    var switchTimer = null, enterTimer = null, revision = 0;
     function show(id) {
-      var mk = document.getElementById("mask");
-      var animate = !!(mk && mk.classList.contains("on") && !mk.classList.contains("closing"));
+      var current = ++revision;
+      if (id === "s-dl" && refreshDownload) refreshDownload();
+      clearTimeout(enterTimer);
+      var animate = !!(mask && mask.classList.contains("on") && !mask.classList.contains("closing"));
       function applyNow() {
         groups.forEach(function (g) {
           g.els.forEach(function (el) { el.style.display = (g.id === id) ? "" : "none"; });
@@ -594,7 +668,7 @@
         }
         main.scrollTop = 0;
       }
-      [].slice.call(nav.querySelectorAll("a")).forEach(function (a) {
+      links.forEach(function (a) {
         a.classList.toggle("on", a.getAttribute("data-t") === id);
       });
       if (!animate) {
@@ -610,9 +684,10 @@
         applyNow();
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
+            if (current !== revision) return;
             main.classList.remove("pnl-switching");
             main.classList.add("pnl-enter");
-            setTimeout(function () { main.classList.remove("pnl-enter"); }, 420);
+            enterTimer = setTimeout(function () { main.classList.remove("pnl-enter"); }, 420);
           });
         });
       }, 150);
@@ -625,33 +700,61 @@
       show(a.getAttribute("data-t"));
     });
 
-    // 侧栏搜索过滤
+    // 侧栏搜索过滤：同时检索导航标题与各分组正文（含底部版本说明：版本/纯净版/完整版）
     var box = document.getElementById("pnlFilter");
     if (box && !box.__on) {
       box.__on = true;
+      var groupById = {};
+      groups.forEach(function (g) { if (g.id) groupById[g.id] = g; });
+      function linkMatches(a, q) {
+        if (!q) return true;
+        var id = a.getAttribute("data-t");
+        var text = (a.textContent || "");
+        var g = groupById[id];
+        if (g && g.els) {
+          g.els.forEach(function (el) { text += " " + (el.textContent || ""); });
+        }
+        if (id === "s-data") text += " 版本 纯净版 完整版 版本说明";
+        return text.toLowerCase().indexOf(q) >= 0;
+      }
       box.addEventListener("input", function () {
         var q = (box.value || "").trim().toLowerCase();
-        [].slice.call(nav.querySelectorAll("a")).forEach(function (a) {
-          a.style.display = (!q || a.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+        var firstVisible = null;
+        var activeHidden = false;
+        links.forEach(function (a) {
+          var ok = linkMatches(a, q);
+          a.style.display = ok ? "" : "none";
+          if (ok && !firstVisible) firstVisible = a;
+          if (!ok && a.classList.contains("on")) activeHidden = true;
         });
+        if (q && firstVisible && (activeHidden || (firstVisible.getAttribute("data-t") === "s-data" && /版本|纯净版|完整版/.test(q)))) {
+          var targetId = firstVisible.getAttribute("data-t");
+          if (!firstVisible.classList.contains("on")) show(targetId);
+          if (targetId === "s-data" && /版本|纯净版|完整版/.test(q)) {
+            setTimeout(function () {
+              var note = document.getElementById("editionNote");
+              if (note && note.scrollIntoView) note.scrollIntoView({ block: "nearest" });
+            }, 180);
+          }
+        }
       });
     }
 
     // 右上角关闭
-    var x = document.getElementById("pnlClose");
-    if (x && !x.__on) {
-      x.__on = true;
-      x.addEventListener("click", function () {
+    if (closeBtn && !closeBtn.__on) {
+      closeBtn.__on = true;
+      closeBtn.addEventListener("click", function () {
         var c = document.getElementById("close");
         if (c) c.click();
       });
     }
 
-    var first = (nav.querySelector("a.on") || nav.querySelector("a"));
+    var first = links.find(function (a) { return a.classList.contains("on"); }) || links[0];
     if (first) show(first.getAttribute("data-t"));
   }
 
   function restoreDlConfig() {
+    if (window.SP_FEATURES && window.SP_FEATURES.downloader === false) return;
     try {
       if (!window.chrome || !chrome.storage || !chrome.storage.local) return;
       chrome.storage.local.get("spDownloader", function (r) {

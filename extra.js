@@ -5,29 +5,11 @@
   var S = SP.S;
   var $ = function (id) { return document.getElementById(id); };
 
-  var D = {
-    weId: "",
-    weProps: {},
-    weAutoBigIds: [],
-    overlay: 18, monet: true, monetVariant: "tonal", bgBlur: 0, glass: 15, glassSat: 140, glassBright: 100, glassBorder: 18, glassFill: 0, frostTextInk: "#ffffff", frostIconInk: "#ffffff",
-    showSeconds: true, blinkColon: true, showLunar: true,
-    showWeather: true, city: "", wcache: null, fgWeather: "", memSave: true, glassMode: "flat", searchStyle: "glass", searchBorder: 2, searchWeight: 400, globalDock: true, globalDockCount: 8, dockHandle: true, dlEnabled: false, dlType: "pcl", dlDir: "", dlFollowBrowser: true, dlThreads: 8, dlEndpoint: "http://127.0.0.1:6800/jsonrpc", dlToken: "",
-    showNotes: true, notes: "", notesPinned: false,
-    ctxMenu: true, prefix: true, hotkeys: true, clipHistory: true, intro: true, dockLimit: 11, dockSize: 50, dockSize2: 50, dockSize3: 50, weQuality: "high", dockMenu: true, menuLinks: [],
-    slideshow: false, slideSec: 60,
-    freeLayout: false, layout: {}
-  };
-  function ensureDefaults() {
-    Object.keys(D).forEach(function (k) { if (S[k] === undefined) S[k] = D[k]; });
+  /* 所有默认字段已收口到 modules/core.js 的 DEF；这里只做兜底补齐 */
+  var DEF_CORE = window.SPCore && window.SPCore.DEF;
+  if (DEF_CORE) {
+    Object.keys(DEF_CORE).forEach(function (k) { if (S[k] === undefined) S[k] = DEF_CORE[k]; });
   }
-  ensureDefaults();
-  /* 默认半透明；用户仍可在设置里切回实时模糊 */
-  try {
-    if (!S.glassDefaultFlatApplied) {
-      S.glassMode = "flat";
-      S.glassDefaultFlatApplied = true;
-    }
-  } catch (e) {}
   SP.save();
   /* 主 IIFE 之外的模块（正在播放/WE）通过 __sp 访问设置行工厂 */
   try { SP.mkRow = mkRow; } catch (e) {}
@@ -39,47 +21,45 @@
    */
   var MODULES = window.SPModules || {};
   var modWeather = MODULES.weather ? MODULES.weather.init({ S: S, $: $, persist: persist }) : null;
-  var modNotes = MODULES.notes ? MODULES.notes.init({ S: S, $: $, SP: SP, persist: persist, applyVars: applyVars, bus: window.SPModules && window.SPModules.busApi }) : null;
+  var modNotes = MODULES.notes ? MODULES.notes.init({ S: S, $: $, SP: SP, persist: persist, applyVars: applyNotePin, bus: window.SPModules && window.SPModules.busApi }) : null;
   var modHotkeys = MODULES.hotkeys ? MODULES.hotkeys.init({ S: S, $: $ }) : null;
   var modSearchPrefix = MODULES.searchPrefix ? MODULES.searchPrefix.init({ S: S, $: $, SP: SP, persist: persist }) : null;
   var modCtxMenu = MODULES.ctxMenu ? MODULES.ctxMenu.init({ S: S, $: $, SP: SP, persist: persist, addToMenu: addToMenu }) : null;
-  var modSlideshow = MODULES.slideshow ? MODULES.slideshow.init({ S: S, SP: SP, persist: persist }) : null;
+  var modSlideshow = MODULES.slideshow && MODULES.idb && MODULES.idb.api
+    ? MODULES.slideshow.init({ S: S, SP: SP, persist: persist, appendIndexed: MODULES.idb.api.appendIndexed })
+    : null;
   var modBookmarks = MODULES.bookmarks ? MODULES.bookmarks.init({ S: S, SP: SP, persist: persist, hasUrl: hasUrl }) : null;
   var modDockDensity = MODULES.dockDensity ? MODULES.dockDensity.init({ $: $ }) : null;
 
   var syncers = [];
   function persist() {
     SP.save();
-    try { SP.syncGlobalDock && SP.syncGlobalDock(); } catch (e) {}
   }
-  var DEFAULT_EP = {
-    pcl: "http://127.0.0.1:6806",
-    aria2: "http://127.0.0.1:6800/jsonrpc",
-    qb: "http://127.0.0.1:8080"
-  };
-  function syncDlEndpoint() {
-    var ep = DEFAULT_EP[S.dlType] || DEFAULT_EP.aria2;
-    S.dlEndpoint = ep;
-    persist();
-    try {
-      var inputs = document.querySelectorAll(".panel input.txt");
-      Array.prototype.forEach.call(inputs, function (el) {
-        if ((el.value || "").indexOf("http") === 0) el.value = ep;
-      });
-    } catch (e) {}
-  }
-
+  /* 提交时只通知当前选项的使用方，滑动期间由 previewSetting 单独处理。 */
   function onChange(key) {
-    if (key === "clipHistory") { try { SP.setClipWatch(S.clipHistory); } catch (e) {} }
-    if (key === "dlType") { syncDlEndpoint(); try { modSettings && modSettings.applyDlType && modSettings.applyDlType(); } catch (e) {} }
-    applyVars();
-    if (key === "showWeather" || key === "city") modWeather && modWeather.load(true);
-    if (key === "showNotes") modNotes && modNotes.render();
-    if (key === "showSeconds" || key === "blinkColon" || key === "showLunar") SP.paintClock();
-    if (key === "slideshow" || key === "slideSec") modSlideshow && modSlideshow.start();
-    if (key === "dockLimit" || key === "dockMenu") applyOverflow();
-    if (key === "dockSize" || key === "dockSize2" || key === "dockSize3") { try { SP.applyDock && SP.applyDock(); } catch (e) {} }
-    if (key === "weQuality") { try { window.__spSetWeQuality && window.__spSetWeQuality(); SP.toast("WE 性能档位已切换（固定 30fps，下次加载生效）"); } catch (e) {} }
+    switch (key) {
+      case "glassMode": body.classList.toggle("glass-flat", S.glassMode === "flat"); break;
+      case "glass": applyPanelBlur(); break;
+      case "monet": case "monetVariant": applyMonet(); break;
+      case "searchStyle": case "searchWeight": case "searchPos": applySearch(); break;
+      case "clipHistory": if (SP.setClipWatch) SP.setClipWatch(S.clipHistory); break;
+      case "showWeather": case "city":
+        syncTimers();
+        if (modWeather) modWeather.load(true);
+        break;
+      case "showNotes": if (modNotes) modNotes.render(); break;
+      case "showSeconds": case "blinkColon": case "showLunar": SP.paintClock(); break;
+      case "slideshow": case "slideSec": if (modSlideshow) modSlideshow.start(); break;
+      case "dockLimit": case "dockMenu": applyOverflow(); break;
+      case "dockSize": case "dockSize2": case "dockSize3": if (SP.applyDock) SP.applyDock(); break;
+      case "freeLayout": applyLayoutMode(); break;
+      case "intro": applyIntro(); break;
+      case "memSave": syncTimers(); break;
+      case "weQuality":
+        if (window.__spSetWeQuality) window.__spSetWeQuality();
+        SP.toast("WE 性能档位已切换（固定 30fps，下次加载生效）");
+        break;
+    }
   }
 
   /* ---------------- 变量 ---------------- */
@@ -90,15 +70,7 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
   var body = document.body;
-  function applyVars() {
-    var r = document.documentElement.style;
-    r.setProperty("--overlay", String(S.overlay / 100));
-    r.setProperty("--bg-blur", S.bgBlur + "px");
-    r.setProperty("--glass", S.glass + "px");
-    r.setProperty("--glass-sat", (S.glassSat == null ? 140 : S.glassSat) + "%");
-    r.setProperty("--glass-bright", String((S.glassBright == null ? 100 : S.glassBright) / 100));
-    r.setProperty("--glass-border-a", String((S.glassBorder == null ? 18 : S.glassBorder) / 100));
-    r.setProperty("--glass-fill-a", String((S.glassFill == null ? 0 : S.glassFill) / 100));
+  function applyWeatherColor(r) {
     if (S.fgWeather) {
       r.setProperty("--fg-weather", S.fgWeather);
       r.setProperty("--fg-weather-shadow", hexLum(S.fgWeather) > 0.6
@@ -110,24 +82,19 @@
       r.removeProperty("--fg-weather-shadow");
       body.classList.remove("weather-fg");
     }
-    body.classList.toggle("glass-flat", S.glassMode === "flat");
-    try { if (window.__applyMonet) window.__applyMonet(S.monet !== false && S.monet !== 0); } catch (e) {}
-    body.classList.toggle("search-outline", S.searchStyle === "outline");
-    body.classList.toggle("search-center", S.searchPos === "center");
+  }
+  function applyNotePin() {
     body.classList.toggle("notes-pinned", !!S.notesPinned);
     var pinBtn = $("notePin");
     if (pinBtn) {
       pinBtn.classList.toggle("on", !!S.notesPinned);
       pinBtn.title = S.notesPinned ? "已固定置顶（点击取消）" : "固定置顶";
+      pinBtn.setAttribute("aria-label", S.notesPinned ? "取消固定便签位置" : "固定便签位置");
     }
-    r.setProperty("--search-bw", (parseInt(S.searchBorder, 10) || 2) + "px");
-    r.setProperty("--search-fw", String(S.searchWeight || 400));
-    body.classList.toggle("bg-blur", (S.bgBlur || 0) > 0);
-    var pn = document.querySelector(".panel");
-    if (pn) { pn.style.backdropFilter = "blur(" + S.glass + "px) saturate(150%)"; pn.style.webkitBackdropFilter = "blur(" + S.glass + "px) saturate(150%)"; }
-    document.body.classList.toggle("layout-edit", !!S.freeLayout);
+  }
+  function applyIntro() {
     if (S.intro) {
-      /* 只加一次；后续 applyVars 不能走 else 把正在播放的入场动画移除 */
+      /* 只加一次；后续刷新 不能走 else 把正在播放的入场动画移除 */
       if (!body.__introDone) {
         body.classList.add("intro");
         body.__introDone = true;
@@ -137,39 +104,72 @@
     } else {
       body.classList.remove("intro");
     }
+  }
+  function applySearch() {
+    body.classList.toggle("search-outline", S.searchStyle === "outline");
+    body.classList.toggle("search-center", S.searchPos === "center");
+    body.classList.toggle("search-top", S.searchPos === "top");
+    document.documentElement.style.setProperty("--search-fw", String(S.searchWeight || 400));
+  }
+  function applyPanelBlur() {
+    var panel = document.querySelector(".panel");
+    if (!panel) return;
+    var filter = "blur(" + S.glass + "px) saturate(150%)";
+    panel.style.backdropFilter = filter;
+    panel.style.webkitBackdropFilter = filter;
+  }
+  function applyMonet() {
+    if (window.__applyMonet) window.__applyMonet(S.monet !== false && S.monet !== 0);
+  }
+  function applyLayoutMode() {
+    body.classList.toggle("layout-edit", !!S.freeLayout);
     applyLayout();
-    modNotes && modNotes.render();
+  }
+
+  /* 首屏和控件预览使用同一组映射。没有实时视觉效果的滑块只更新旁边的数值。 */
+  var previews = {
+    overlay: function (r) { r.setProperty("--overlay", String(S.overlay / 100)); },
+    bgBlur: function (r) {
+      r.setProperty("--bg-blur", S.bgBlur + "px");
+      body.classList.toggle("bg-blur", (S.bgBlur || 0) > 0);
+    },
+    searchBorder: function (r) { r.setProperty("--search-bw", (parseInt(S.searchBorder, 10) || 2) + "px"); },
+    fgWeather: applyWeatherColor,
+    glass: function (r) { r.setProperty("--glass", (S.glass == null ? 15 : S.glass) + "px"); },
+    glassSat: function (r) { r.setProperty("--glass-sat", (S.glassSat == null ? 140 : S.glassSat) + "%"); },
+    glassBright: function (r) { r.setProperty("--glass-bright", String((S.glassBright == null ? 100 : S.glassBright) / 100)); },
+    glassBorder: function (r) { r.setProperty("--glass-border-a", String((S.glassBorder == null ? 18 : S.glassBorder) / 100)); },
+    glassFill: function (r) { r.setProperty("--glass-fill-a", String((S.glassFill == null ? 0 : S.glassFill) / 100)); },
+    frostTextInk: function (r) {
+      r.setProperty("--frost-custom-ink", /^#fff(?:fff)?$/i.test(S.frostTextInk) ? "" : S.frostTextInk || "");
+      r.setProperty("--frost-ink", S.frostTextInk || "#ffffff");
+      if (!S.frostIconInk) r.setProperty("--frost-icon", S.frostTextInk || "#ffffff");
+    },
+    frostIconInk: function (r) {
+      r.setProperty("--frost-custom-icon", /^#fff(?:fff)?$/i.test(S.frostIconInk) ? "" : S.frostIconInk || "");
+      r.setProperty("--frost-icon", S.frostIconInk || S.frostTextInk || "#ffffff");
+    }
+  };
+  function previewSetting(key) {
+    if (previews[key]) previews[key](document.documentElement.style);
+  }
+  function applyVars() {
+    Object.keys(previews).forEach(previewSetting);
+    body.classList.toggle("glass-flat", S.glassMode === "flat");
+    applyMonet();
+    applySearch();
+    applyNotePin();
+    applyPanelBlur();
+    applyLayoutMode();
+    applyIntro();
+    if (modNotes) modNotes.render();
     syncTimers();
-    try { applyRealtimeGlassOnly(); } catch (e) {}
   }
 
   /* ---------------- 布局拖动（已拆到 modules/layout.js，2.43.80） ---------------- */
   var modLayout = MODULES.layout ? MODULES.layout.init({ S: S, $: $, persist: persist }) : null;
   function applyLayout() { if (modLayout) modLayout.applyLayout(); }
   function enableDrag() { if (modLayout) modLayout.enableDrag(); }
-  /* [GLASS-ONLY] 实时毛玻璃独立设置更新，不触碰布局/便签/主题 */
-  var RT_KEYS = { glass: 1, glassSat: 1, glassBright: 1, glassBorder: 1, glassFill: 1, glassMode: 1, frostTextInk: 1, frostIconInk: 1 };
-  function syncRealtimeOpts() {
-    var labels = ["玻璃强度", "玻璃饱和度", "玻璃亮度", "玻璃描边", "玻璃填充", "玻璃字体颜色", "玻璃图标颜色"];
-    Array.prototype.forEach.call(document.querySelectorAll("#pnlMain .row"), function (r) {
-      var l = r.querySelector(".lab");
-      if (l && labels.indexOf(l.textContent.trim()) >= 0) r.style.display = S.glassMode === "blur" ? "" : "none";
-    });
-  }
-  function applyRealtimeGlassOnly() {
-    var r = document.documentElement.style;
-    r.setProperty("--glass", (S.glass == null ? 15 : S.glass) + "px");
-    r.setProperty("--glass-sat", (S.glassSat == null ? 140 : S.glassSat) + "%");
-    r.setProperty("--glass-bright", String((S.glassBright == null ? 100 : S.glassBright) / 100));
-    r.setProperty("--glass-border-a", String((S.glassBorder == null ? 18 : S.glassBorder) / 100));
-    r.setProperty("--glass-fill-a", String((S.glassFill == null ? 0 : S.glassFill) / 100));
-    r.setProperty("--frost-ink", S.frostTextInk || "#ffffff");
-    r.setProperty("--frost-icon", S.frostIconInk || S.frostTextInk || "#ffffff");
-    document.body.classList.toggle("glass-flat", S.glassMode === "flat");
-    try { syncRealtimeOpts(); } catch (e) {}
-  }
-
-  /* applyLayout / enableDrag 已拆到 modules/layout.js（2.43.80） */
 
   /* ---------------- 控件 ---------------- */
   function mkRow(label) {
@@ -188,198 +188,12 @@
     }
   }
 
-  /* ---------------- 省内存：后台释放视频（状态机 + 令牌） ---------------- */
-  var memState = "idle";        // idle | snapshot | restoring
-  var memToken = 0;
-  var memTimer = null;
-  var resumeAt = 0;
-  var snapActive = false;
-
-  function grabFrame() {
-    var v = $("bgvideo");
-    if (!v || v.readyState < 2 || !v.videoWidth) return null;
-    try {
-      var w = 1280, h = Math.round(v.videoHeight * (w / v.videoWidth));
-      var cv = document.createElement("canvas");
-      cv.width = w; cv.height = h;
-      cv.getContext("2d").drawImage(v, 0, 0, w, h);
-      return cv.toDataURL("image/jpeg", 0.82);
-    } catch (err) { return null; }
-  }
-  function setSnapshot(data) {
-    var im = $("bgimg");
-    if (!im || !data) return false;
-    im.src = data;
-    im.style.display = "block";
-    snapActive = true;
-    return true;
-  }
-  function clearSnapshot() {
-    var im = $("bgimg");
-    if (im) { im.removeAttribute("src"); im.style.display = "none"; }
-    snapActive = false;
-  }
-
-  function releaseVideo() {
-    if (!S.memSave || S.bgMode !== "video") return;
-    if (memState === "snapshot") return;
-    var v = $("bgvideo");
-    if (!v || !v.getAttribute("src")) return;
-    memToken++;                       // 作废所有进行中的回调
-    var data = grabFrame();
-    if (!data) {                      // 抓不到帧 → 只暂停，绝不黑屏
-      try { v.pause(); } catch (err) {}
-      return;
-    }
-    resumeAt = v.currentTime || 0;
-    setSnapshot(data);
-    try { v.pause(); v.removeAttribute("src"); v.load(); } catch (err) {}
-    memState = "snapshot";
-  }
-
-  function restoreVideo() {
-    memToken++;
-    var token = memToken;
-    clearTimeout(memTimer);
-    var v = $("bgvideo");
-    if (!v || S.bgMode !== "video") { clearSnapshot(); memState = "idle"; return; }
-    if (memState === "idle" && v.getAttribute("src")) {
-      clearSnapshot();
-      if (v.paused && !vidUserPaused) {
-        var pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
-      }
-      return;                      // 不重建，避免重设 src 造成的卡顿
-    }
-
-    var t = resumeAt || 0;
-    memState = "restoring";
-    SP.applyBackground();             // 重新挂上视频源
-    if (snapActive) v.style.visibility = "hidden";
-
-    var finished = false;
-    function finish(force) {
-      if (finished) return;
-      if (token !== memToken) return; // 已被新的切换取代
-      if (!force && v.readyState < 2) return; // 还没就绪，等事件或兜底
-      finished = true;
-      clearTimeout(memTimer);
-      v.removeEventListener("loadeddata", onReady);
-      v.removeEventListener("canplay", onReady);
-      try { if (t > 0.2 && Math.abs(v.currentTime - t) > 0.25) v.currentTime = t; } catch (err) {}
-      v.style.visibility = "";
-      var p = v.play(); if (p && p.catch) p.catch(function () {});
-      clearSnapshot();
-      memState = "idle";
-    }
-    function onReady() { finish(false); }
-    v.addEventListener("loadeddata", onReady);
-    v.addEventListener("canplay", onReady);
-    memTimer = setTimeout(function () { finish(true); }, 1600);
-  }
-
-  var memBlurTimer = null;
-  var memFocusTimer = null;
-  function onLeave() {
-    clearTimeout(memFocusTimer);
-    clearTimeout(memBlurTimer);
-    memBlurTimer = setTimeout(releaseVideo, 700);
-  }
-  function onBack() {
-    clearTimeout(memBlurTimer);
-    clearTimeout(memFocusTimer);
-    memFocusTimer = setTimeout(restoreVideo, 120);
-  }
-  var tWeather = null, tWatchdog = null, tTheme = null, tFocus = null;
-
-  function themePoll() {
-    if ((S.theme || "auto") !== "system") return;
-    try {
-      var sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (sysDark !== lastSysDark) { lastSysDark = sysDark; SP.applyTheme(); }
-    } catch (e) {}
-  }
-
-  function memWatchdog() {
-    if (document.hidden || !S.memSave || S.bgMode !== "video") return;
-    var v = $("bgvideo");
-    if (!v) return;
-    if (v.style.visibility === "hidden" && memState !== "restoring") v.style.visibility = "";
-    if (memState === "snapshot" && !document.hidden) restoreVideo();
-    if (memState === "idle" && v.getAttribute("src") && v.paused && !vidUserPaused) {
-      var p = v.play(); if (p && p.catch) p.catch(function () {});
-    }
-  }
-
-  var autoPaused = false;
-  // 只用「完全不可见」判断（Chrome/Edge 的原生遮挡检测会置 document.hidden）
-  function isFullyHidden() {
-    if (document.hidden || document.visibilityState === "hidden") return true;
-    try { if (window.outerWidth === 0 || window.outerHeight === 0) return true; } catch (e) {}
-    return false;
-  }
-  var hiddenSince = 0;
-  function focusGuard() {
-    if (S.bgMode !== "video") return;
-    var v = $("bgvideo");
-    if (!v || !v.getAttribute("src")) return;
-    if (isFullyHidden()) {
-      if (!hiddenSince) hiddenSince = Date.now();
-      if (Date.now() - hiddenSince >= 1500 && !v.paused) {   // 持续不可见才暂停
-        autoPaused = true; try { v.pause(); } catch (e) {}
-      }
-    } else {
-      hiddenSince = 0;
-      if (autoPaused && v.paused && memState !== "snapshot") {
-        autoPaused = false;
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
-      }
-    }
-  }
-
-  function syncTimers() {
-    var needW = !!(S.showWeather && S.city);
-    if (needW && !tWeather) tWeather = setInterval(function () { if (!document.hidden) modWeather && modWeather.load(false); }, 1800000);
-    if (!needW && tWeather) { clearInterval(tWeather); tWeather = null; }
-
-    var needD = !!(S.memSave && S.bgMode === "video");
-    if (needD && !tWatchdog) tWatchdog = setInterval(memWatchdog, 4000);
-    if (!needD && tWatchdog) { clearInterval(tWatchdog); tWatchdog = null; }
-
-    var needF = (S.bgMode === "video");
-    if (needF && !tFocus) tFocus = setInterval(focusGuard, 1500);
-    if (!needF && tFocus) { clearInterval(tFocus); tFocus = null; }
-
-    var needT = (S.theme || "auto") === "system";
-    if (needT && !tTheme) tTheme = setInterval(themePoll, 3000);
-    if (!needT && tTheme) { clearInterval(tTheme); tTheme = null; }
-  }
-
-  function bindMemory() {
-    var hideCheck = null;
-    function delayedLeave() {
-      if (hideCheck) return;
-      hideCheck = setTimeout(function () {
-        hideCheck = null;
-        if (isFullyHidden()) onLeave();
-      }, 1500);                       // 必须持续不可见 1.5s 才真的暂停/释放
-    }
-    function cancelLeave() {
-      if (hideCheck) { clearTimeout(hideCheck); hideCheck = null; }
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (isFullyHidden()) delayedLeave();
-      else { cancelLeave(); onBack(); }
-    });
-    // 失焦本身不暂停（遮挡类应用/悬浮栏会造成瞬时 blur）
-    window.addEventListener("blur", function () {
-      if (isFullyHidden()) delayedLeave();
-    });
-    window.addEventListener("focus", function () { cancelLeave(); onBack(); });
-
-  }
-  var vidUserPaused = false;
-  var lastSysDark = null;
-
+  /* ---------------- 省内存与按需定时守护（已拆到 modules/mem-guard.js） ---------------- */
+  var modMemGuard = MODULES.memGuard
+    ? MODULES.memGuard.init({ S: S, SP: SP, $: $, modWeather: modWeather })
+    : null;
+  function syncTimers() { if (modMemGuard) modMemGuard.syncTimers(); }
+  function bindMemory() { if (modMemGuard) modMemGuard.bindMemory(); }
   /* ---------------- Dock 首位菜单 ---------------- */
   var applying = false;
   function dockLimit() {
@@ -423,6 +237,7 @@
     });
   }
   function upgradeIcon(img, url) {
+    if (window.SP_EDITION === "store") return;
     var key = hdKey(url);
     if (!key) return;
     var apply = function (dataUrl) {
@@ -494,6 +309,9 @@
       b.className = "morebtn";
       b.textContent = "";
       b.title = S.dockMenu ? "菜单" : ("还有 " + (tiles.length - lim) + " 个");
+      b.setAttribute("role", "button");
+      b.setAttribute("tabindex", "0");
+      b.setAttribute("aria-label", S.dockMenu ? "打开 Dock 收藏菜单" : "展开更多快捷方式");
       b.__lim = lim;
       b.__over = over;
       b.onclick = function (ev) { ev.stopPropagation(); openAppMenu(); };
@@ -549,14 +367,7 @@
   }
 
   var bmInited = false;
-  function siteKey(u) {
-    try {
-      var x = new URL(u);
-      var h = x.hostname.toLowerCase().replace(/^(www|m|mobile|wap)\./, "");
-      var p = (x.port && x.port !== "80" && x.port !== "443") ? ":" + x.port : "";
-      return h + p;
-    } catch (e) { return String(u || "").toLowerCase(); }
-  }
+  var siteKey = (window.SPCore && window.SPCore.siteKey) || function (u) { return String(u || "").toLowerCase(); };
   function normU(u) { try { var x = new URL(u); return (x.origin + x.pathname.replace(/\/$/, "") + x.search).toLowerCase(); } catch (e) { return String(u || "").toLowerCase(); } }
   function hasUrl(u) {
     var k = siteKey(u);
@@ -907,21 +718,6 @@
     menu.style.top = Math.max(10, r.top - mh - 12) + "px";
   }
 
-  function parseLinks(text) {
-    return String(text || "").split("\n").map(function (line) {
-      line = line.trim();
-      if (!line) return null;
-      var name = "", url = "";
-      if (line.indexOf("|") >= 0) {
-        var p = line.split("|");
-        name = p[0].trim(); url = p.slice(1).join("|").trim();
-      } else { url = line; }
-      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-      if (!name) { try { name = new URL(url).hostname.replace(/^www\./, ""); } catch (e2) { name = url; } }
-      return { name: name, url: url };
-    }).filter(Boolean);
-  }
-
   function watchDock2() {
     var dock = $("dock");
     if (!dock) return;
@@ -940,11 +736,10 @@
   /* 设置面板已拆到 modules/settings.js */
   var modSettings = window.SPModules && window.SPModules.settings
     ? window.SPModules.settings.init({
-        S: S, $: $, SP: SP, persist: persist, syncers: syncers, toast: SP.toast,
-        applyVars: applyVars, onChange: onChange, applyLayout: applyLayout, applyOverflow: applyOverflow,
+        S: S, $: $, SP: SP, persist: persist, syncers: syncers,
+        preview: previewSetting, onChange: onChange, applyLayout: applyLayout, applyOverflow: applyOverflow,
         mkRow: mkRow,
-        RT_KEYS: RT_KEYS, applyRealtimeGlassOnly: applyRealtimeGlassOnly,
-        modSlideshow: modSlideshow, modWeather: modWeather, modBookmarks: modBookmarks
+        modSlideshow: modSlideshow, modBookmarks: modBookmarks
       })
     : null;
 
@@ -953,9 +748,14 @@
     applyVars();
     modSettings && modSettings.restoreDl();
     /* 设置面板首次打开时也会构建；这里只在首屏稳定后空闲预热，避免长任务阻塞玻璃合成 */
+    function warmPanel() {
+      if (!modSettings) return;
+      modSettings.build();
+      modSettings.bindNav();
+    }
     setTimeout(function () {
-      modSettings && modSettings.build();
-      modSettings && modSettings.bindNav();
+      if (window.requestIdleCallback) window.requestIdleCallback(warmPanel, { timeout: 1500 });
+      else warmPanel();
     }, 3000);
     watchDock();
     watchDock2();
@@ -977,24 +777,19 @@
     modSearchPrefix && modSearchPrefix.bind();
     enableDrag();
     modWeather && modWeather.load(false);
-    if (S.playlist && S.playlist.length) { savePlaylist(S.playlist); delete S.playlist; persist(); }
     modSlideshow && modSlideshow.loadPlaylist();
-    setTimeout(function () { enableDrag(); applyVars(); }, 600);
-
-    var maskEl = $("mask");
-    if (maskEl && window.MutationObserver) {
-      new MutationObserver(function () {
-        if (maskEl.classList.contains("on")) {
-          setTimeout(function () {
-            ensureDefaults();
-            modSettings && modSettings.build();
-            modSettings && modSettings.bindNav();
-            syncers.forEach(function (f) { try { f(); } catch (e) {} });
-            applyVars();
-          }, 20);
-        }
-      }).observe(maskEl, { attributes: true, attributeFilter: ["class"] });
+    // 样式、系统主题改变时只同步相关状态，不借用其它控件的刷新。
+    if (MODULES.busApi) {
+      MODULES.busApi.on("mode:changing", function () { if (modNotes) modNotes.render(); applyLayout(); });
+      MODULES.busApi.on("theme:changed", syncTimers);
     }
+
+    // 默认值已在初始化时由 DEF 补齐。齿轮、Dock 等入口共用一次打开同步。
+    window.addEventListener("sp:panel-open", function () {
+      if (!modSettings) return;
+      warmPanel();
+      syncers.forEach(function (f) { try { f(); } catch (e) {} });
+    });
 
     // 设置列表每行加「→菜单」按钮
     var listEl = $("list");
@@ -1018,15 +813,9 @@
       }).observe(listEl, { childList: true });
     }
 
-    // 面板打开时同步状态
-    var gear = $("gear");
-    if (gear) gear.addEventListener("click", function () {
+    // 设置面板打开后按需加载 WE 预览。
+    window.addEventListener("sp:panel-open", function () {
       setTimeout(function () {
-        ensureDefaults();
-        modSettings && modSettings.build();
-        modSettings && modSettings.bindNav();
-        syncers.forEach(function (f) { try { f(); } catch (e) {} });
-        applyVars();
         // 面板打开时再加载 WE 预览图，避免启动期无谓请求
         try { var wa = window.SPModules && window.SPModules.we && window.SPModules.we.api; if (wa && wa.preview) wa.preview(); } catch (e) {}
       }, 30);
@@ -1048,6 +837,25 @@
         mkRow: window.__sp && window.__sp.mkRow
       })
     : null;
+
+  /* 样式二顶部灵动岛已拆到 modules/s2-island.js，复用 modNowPlaying 单路数据与控制 */
+  var modS2Island = window.SPModules && window.SPModules.s2Island && modNowPlaying
+    ? window.SPModules.s2Island.init({
+        S: window.__sp && window.__sp.S,
+        nowPlaying: modNowPlaying,
+        bus: window.SPModules.busApi
+      })
+    : null;
+
+  /* 样式三与样式二共享播放器和图标服务。 */
+  var modules = window.SPModules;
+  if (modules.floating && modules.notesFab && modules.icons.api) {
+    var settings = window.__sp.S;
+    modules.floating.init({
+      S: settings, bus: modules.busApi, player: modNowPlaying,
+      makeIcon: modules.icons.api.makeIcon, notes: modules.notesFab.init({ S: settings, bus: modules.busApi })
+    });
+  }
 
   /* WE 已拆到 modules/we.js */
   var modWe = window.SPModules && window.SPModules.we

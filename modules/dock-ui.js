@@ -40,12 +40,14 @@
         S.shortcuts.forEach(function (s) {
           var a = document.createElement("a");
           a.className = "tile"; a.href = s.url; a.title = s.name; a.draggable = false;
+          a.setAttribute("aria-label", s.name || s.url);
           var ic = makeIcon(s);
           var nm = document.createElement("span"); nm.textContent = s.name;
           a.appendChild(ic); a.appendChild(nm);
           a.addEventListener("click", function (ev) {
             if (Date.now() - lastDragEnd < 400) { ev.preventDefault(); return; }
-            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+            /* 漂浮模式没有弹跳动画，直接使用链接的默认导航。 */
+            if (S.mode === "style3" || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
             ev.preventDefault();
             var href = a.href;
             /* 用户开始点击，入场规则立即退出，避免覆盖 tilebounce 点击动画 */
@@ -60,6 +62,9 @@
         });
         var add = document.createElement("div");
         add.className = "addbtn"; add.textContent = ""; add.title = "添加 / 设置";
+        add.setAttribute("role", "button");
+        add.setAttribute("tabindex", "0");
+        add.setAttribute("aria-label", "添加快捷方式或打开设置");
         add.onclick = openPanel;
         d.appendChild(add);
         if (invalidateMagnify) invalidateMagnify();

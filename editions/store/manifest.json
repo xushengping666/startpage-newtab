@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "StartPage",
+  "version": "2.43.226",
+  "homepage_url": "https://startpage.cv",
+  "description": "StartPage 商店纯净版（非完整版）：简洁优雅的新标签页，支持三种样式、图片/视频/渐变壁纸、莫奈动态取色、多引擎搜索、时钟天气、便签、稍后阅读与会话快照。完整桌面增强版请见 GitHub。",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "bookmarks",
+    "favicon",
+    "tabs",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://geocoding-api.open-meteo.com/*",
+    "https://api.open-meteo.com/*",
+    "https://cn.bing.com/*",
+    "https://api.bing.com/*",
+    "https://www.bing.com/*",
+    "https://www.baidu.com/*",
+    "https://suggestion.baidu.com/*",
+    "https://favicon.cccyun.cc/*",
+    "https://favicon.im/*",
+    "https://api.faviconkit.com/*",
+    "https://icons.duckduckgo.com/*",
+    "https://www.google.com/s2/favicons*",
+    "https://v1.jinrishici.com/*",
+    "https://v1.hitokoto.cn/*",
+    "https://international.v1.hitokoto.cn/*",
+    "https://apiv3.shanbay.com/*"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_title": "StartPage"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "save-session": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S"
+      },
+      "description": "保存当前会话快照（所有窗口标签）"
+    },
+    "read-later": {
+      "suggested_key": {
+        "default": "Alt+R"
+      },
+      "description": "把当前网页加入稍后阅读"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+}

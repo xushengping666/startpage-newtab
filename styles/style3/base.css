@@ -1,293 +1,351 @@
-/* 测试版：编辑纸张（Editorial Paper） */
-html.ui-test {
-  --paper: #faf7f0;
+/* 漂浮首页。共享组件的外观适配见 overrides.css。 */
+html.ui-test body {
   --ink: #1b1712;
   --ink-2: rgba(27,23,18,.58);
-  --line: rgba(27,23,18,.16);
-  --accent: #c8402a;
+  /* 两排图标各自缩放，Dock 沿用外观设置。 */
+  --float-link-size: 52px;
+  --float-link-art: 32px;
+  --float-icon: var(--dock-icon-size-3, 50px);
+  --float-edge: clamp(12px, 2vw, 24px);
+  --float-width: min(340px, 100vw - 2 * var(--float-edge));
+  /* 中轴与底部各自计算空间，窗口缩放时避免整组跳位。 */
+  --float-search-y: 50vh;
+  --float-search-height: 56px;
+  --float-gap: clamp(16px, 7vh - 24px, 48px);
+  --float-dock-edge: clamp(10px, 5vh - 26px, 24px);
+  --float-bottom: calc(var(--float-dock-edge) + min(54px, var(--float-icon) * .88) + 32px);
+  --float-height: clamp(46px, 5vh + 10px, 56px);
+  --float-panel: calc(var(--float-bottom) + 2 * var(--float-height) + 22px);
+  --float-shadow: 0 2px 14px rgb(12 26 49 / .36);
+  --float-tone: #202733;
+  --float-contrast: #fff;
+  --float-accent: #afd7fa;
+  --float-tint: white;
+  --float-widget-text: var(--float-contrast);
+  --float-widget-icon: var(--float-contrast);
+  --float-widget-accent: #afd7fa;
 }
-
-html.ui-test body:not(.mode-simple)::before {
-  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(20,16,12,.10), rgba(20,16,12,.02) 40%, rgba(20,16,12,.22));
+html.ui-test body.light {
+  --float-tone: white;
+  --float-contrast: #18212d;
+  --float-widget-accent: #245881;
 }
-
-html.ui-test body:not(.mode-simple) .ui { position: relative; z-index: 2; }
-
-/* 纸张主卡 */
-html.ui-test body:not(.mode-simple) .ui::before {
-  content: ""; position: fixed; left: 50%; transform: translateX(-50%);
-  z-index: 0;
+html.ui-test:not(.monet-off) body {
+  --float-tone: color-mix(in srgb, var(--monet-surface-high, var(--monet-surface)) 64%, var(--monet-primary-container));
+  --float-contrast: var(--monet-on-surface);
+  --float-tint: color-mix(in srgb, white 40%, var(--monet-primary-container));
+  --float-widget-accent: var(--monet-primary);
+  --float-accent: color-mix(in srgb, var(--monet-primary) 44%, white);
 }
-
-/* 搜索 */
-html.ui-test body:not(.mode-simple) .topbar { position: fixed; left: 50%; transform: translateX(-50%); padding: 0; z-index: 3; }
-html.ui-test body:not(.mode-simple) .searchwrap { width: 100%; }
-
-html.ui-test body:not(.mode-simple) form.search:focus-within {
-  border-color: var(--ink) !important;
-  }
-html.ui-test body:not(.mode-simple) form.search input { color: var(--ink); }
-html.ui-test body:not(.mode-simple) form.search input::placeholder { color: rgba(27,23,18,.38); }
-html.ui-test body:not(.mode-simple) form.search .eng { color: var(--accent); letter-spacing: 1px; }
-
-/* 时钟与日期 */
-html.ui-test body:not(.mode-simple) .center {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  align-items: flex-start; text-align: left;
-  padding: 0; z-index: 3;
+/* 两种渲染模式只映射变量，控件无需各自判断主题或重新渲染。 */
+html.ui-test:not(.monet-off) body.glass-flat {
+  --float-tone: color-mix(in srgb, var(--monet-primary-container) 56%, var(--monet-surface-high, var(--monet-surface)));
 }
-html.ui-test body:not(.mode-simple) .clock {
-  font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif !important;
-  font-weight: 300 !important; color: var(--ink) !important; text-shadow: none !important;
-  font-variant-numeric: tabular-nums;
+html.ui-test body.glass-flat {
+  --float-blur: none;
+  --float-line: 1px solid transparent;
+  --float-controls: color-mix(in srgb, var(--float-tone) 54%, transparent);
+  --float-surface: color-mix(in srgb, var(--float-tone) 56%, transparent);
+  --float-faint: color-mix(in srgb, var(--float-tone) 44%, transparent);
+  --float-widget: color-mix(in srgb, var(--float-tone) 60%, transparent);
+  --float-expanded: color-mix(in srgb, var(--float-tone) 90%, transparent);
+  --float-card-shadow: none;
+  --float-ink: var(--float-contrast);
+  --float-symbol: var(--float-contrast);
 }
-html.ui-test body:not(.mode-simple) .date {
-  color: var(--ink-2) !important;
-  text-transform: none;
-  text-shadow: none !important;
-  width: 100%;
+html.ui-test body.light.glass-flat {
+  --float-line: 1px solid transparent;
+  --float-card-shadow: none;
 }
-html.ui-test body:not(.mode-simple) .date::after {
-  content: ""; display: inline-block; background: var(--accent);
+html.ui-test body:not(.glass-flat) {
+  /* 从根节点读取用户指定的实时文字色，避免共享层的主题默认色覆盖它。 */
+  --frost-ink: inherit;
+  --float-blur: blur(var(--glass,15px)) saturate(var(--glass-sat,140%)) brightness(var(--glass-bright,1));
+  --float-line: 1px solid color-mix(in srgb, var(--float-tint) calc(var(--glass-border-a,.18) * 100%), transparent);
+  --float-surface: color-mix(in srgb, var(--float-tint) calc(var(--glass-fill-a,0) * 100%), transparent);
+  --float-faint: var(--float-surface);
+  --float-controls: var(--float-surface);
+  /* 实时模式与搜索、Dock 共用填充，只有省电模式需要独立的组件底色。 */
+  --float-widget: var(--float-surface);
+  --float-expanded: var(--float-surface);
+  --float-ink: var(--frost-ink, white);
+  --float-symbol: var(--frost-icon, white);
+  --float-widget-text: var(--frost-custom-ink, var(--float-contrast));
+  --float-widget-icon: var(--frost-custom-icon, var(--float-contrast));
+  --float-legibility: 0 1px 3px rgb(0 0 0 / .55), 0 0 6px rgb(255 255 255 / .3);
 }
-
-/* Dock */
-html.ui-test body:not(.mode-simple) .dockwrap { justify-content: center; bottom: 28px; padding: 0 20px; z-index: 4; }
-html.ui-test body:not(.mode-simple) .dock {
-  border-radius: 4px !important;
-  border: 1px solid rgba(27,23,18,.16) !important;
-  box-shadow: 0 16px 40px rgba(20,14,10,.20) !important;
-  backdrop-filter: blur(10px);
+/* 搜索与组件的深色字无需白色光晕，深色主题只保留轻微暗影。 */
+html.ui-test body:not(.glass-flat) :is(.searchwrap,#floatingWidgets,#notes,.np.big) {
+  --float-legibility: 0 1px 3px rgb(0 0 0 / .5);
 }
-html.ui-test body:not(.mode-simple) .tile .icon {
-  box-shadow: 0 2px 8px rgba(20,14,10,.16) !important;
+html.ui-test body.light :is(.searchwrap,#floatingWidgets,#notes,.np.big) {
+  --float-legibility: none;
 }
-
-html.ui-test body:not(.mode-simple) .addbtn {
-  border-color: rgba(27,23,18,.28) !important;
-  color: var(--ink) !important;
-  background: rgba(27,23,18,.04) !important;
+html.ui-test body:is(.light,.bg-light) {
+  --float-shadow: 0 1px 6px #17233870, 0 3px 18px #17233855;
 }
-
-/* 便签 */
-html.ui-test body:not(.mode-simple) #notes {
-  border-radius: 4px !important;
-  border: 1px solid rgba(27,23,18,.18) !important;
-  }
-html.ui-test body:not(.mode-simple) #notes .note-title { color: var(--ink-2) !important; }
-html.ui-test body:not(.mode-simple) #notes .note-tab { color: rgba(27,23,18,.5) !important; background: transparent !important; border-radius: 0 !important; }
-html.ui-test body:not(.mode-simple) #notes .note-tab.on {
-  color: var(--ink) !important; background: transparent !important;
-  border-bottom: 2px solid var(--accent) !important;
+@keyframes floating-enter {
+  from { opacity: 0; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
 }
-html.ui-test body:not(.mode-simple) #notes textarea {
-  color: var(--ink) !important;
-  background-image: repeating-linear-gradient(to bottom,
-    transparent 0px, transparent 25px,
-    rgba(27,23,18,.10) 25px, rgba(27,23,18,.10) 26px) !important;
-}
-html.ui-test body:not(.mode-simple) #notes textarea::placeholder { color: rgba(27,23,18,.32) !important; }
-html.ui-test body:not(.mode-simple) #notes .note-grip { background: rgba(27,23,18,.24) !important; }
-
-/* 工具 */
-
-html.ui-test body:not(.mode-simple) .gear { top: 20px; right: 6vw; }
-html.ui-test body:not(.mode-simple) #scriptBtn { top: 64px; right: 6vw; }
-
-html.ui-test body:not(.mode-simple) .sessbtn { color: var(--ink); }
-html.ui-test body:not(.mode-simple) .sess-count { background: var(--monet-primary-container, var(--accent)); color: var(--monet-on-primary-container, #1B1B1F); }
-
-/* 动效统一 */
-html.ui-test body:not(.mode-simple) form.search { transition: border-color .18s ease, box-shadow .18s ease; }
-html.ui-test body:not(.mode-simple) .gear,
-html.ui-test body:not(.mode-simple) #scriptBtn,
-html.ui-test body:not(.mode-simple) .tile .icon { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
-
-/* 天气放进纸张卡内 */
-html.ui-test body:not(.mode-simple) #weather {
-  color: var(--ink) !important;
-  text-shadow: none !important;
-  }
-html.ui-test body:not(.mode-simple) #weather .w-main { color: var(--ink) !important; font-weight: 400; }
-html.ui-test body:not(.mode-simple) #weather .w-city { color: var(--ink-2) !important; }
-html.ui-test body:not(.mode-simple) #weather .w-days { color: var(--ink-2) !important; opacity: .8; }
-
-@media (max-height: 760px) {
-  html.ui-test body:not(.mode-simple) .ui::before { height: 500px; }
-  html.ui-test body:not(.mode-simple) .center { top: 22vh; }
-  html.ui-test body:not(.mode-simple) #weather .w-days { display: none; }
-}
-
-/* ===== 样式三精修 ===== */
-html.ui-test body:not(.mode-simple) .ui::before {
-  width: min(780px, 90vw);
-  height: 520px;
-  top: 8vh;
-  border-radius: 2px;
-  background: #fbf8f1;
-  border: 1px solid rgba(27,23,18,.14);
-  box-shadow: 0 34px 90px rgba(20,14,10,.26), 0 0 0 1px rgba(255,255,255,.35) inset;
-}
-html.ui-test body:not(.mode-simple) .ui::after {
-  position: fixed;
-  left: 50%; transform: translateX(-50%);
-  top: calc(8vh + 24px);
-  width: min(780px, 90vw);
+/* 未指定位置时默认居中，手动选择“顶部”时保留偏上布局。 */
+html.ui-test body.search-top { --float-search-y: 43vh; }
+html.ui-test .ui {
+  --float-above-search: calc(var(--float-search-y) - var(--float-search-height) / 2 - var(--float-gap));
+  align-items: center;
+  justify-content: flex-start;
   box-sizing: border-box;
-  padding: 0 36px 14px;
-  border-left: 0;
-  border-bottom: 1px solid rgba(27,23,18,.12);
-  font: 500 10px/1 "Microsoft YaHei UI", sans-serif;
-  color: rgba(27,23,18,.48);
-  pointer-events: none;
-  z-index: 3;
+}
+/* 时钟和天气向上展开，搜索框的中心不随内容高度移动。 */
+html.ui-test .ui .center {
+  order: -1;
+  flex: none;
+  box-sizing: border-box;
+  min-height: var(--float-above-search);
+  justify-content: flex-end;
+  gap: clamp(5px, 1.2vh, 16px);
+  margin: 0;
+  padding: 70px 0 0;
+}
+html.ui-test .ui :is(.center,.searchwrap) {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+}
+html.ui-test .ui #date { order: -1; font-size: 13px; opacity: .85; }
+html.ui-test .ui #clock {
+  font: 200 clamp(44px, min(18vw, 24vh - 66px), 150px)/1.1 "Segoe UI Light", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: -.025em;
+}
+html.ui-test .ui #clock .colon {
+  display: inline-block;
+  vertical-align: -.015em;
+  width: .22em;
+  opacity: 1;
+  color: inherit;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  animation: none;
+  background: radial-gradient(circle at 50% 32%, currentColor .033em, transparent .039em),
+              radial-gradient(circle at 50% 68%, currentColor .033em, transparent .039em);
+  filter: drop-shadow(var(--time-shadow));
+}
+/* 复用主题层的前景色，时钟与天气的手动选色彼此独立。 */
+html.ui-test .ui .center {
+  --time-shadow: 0 2px 12px rgb(12 26 49 / .52);
+}
+html.ui-test body.light .ui .center {
+  --time-shadow: 0 2px 14px rgb(255 255 255 / .75);
+}
+html.ui-test .ui #weather.on {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  opacity: .9;
+}
+html.ui-test .ui #weather :is(.w-main,.w-city) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  opacity: 1;
+}
+html.ui-test #weather .w-main span::before,
+html.ui-test #weather .w-city:not(:empty)::before { content: " · "; white-space: pre; }
+html.ui-test #weather .w-days { display: none; }
+html.ui-test .ui #weather {
+  font-size: 15px;
+  --center-ink: var(--fg-weather, var(--float-contrast));
+  --center-shadow: var(--fg-weather-shadow, var(--time-shadow));
+}
+html.ui-test .ui :is(#clock,#date,#weather) {
+  color: var(--center-ink, var(--fg-clock, var(--float-contrast))) !important;
+  text-shadow: var(--center-shadow, var(--fg-clock-shadow, var(--time-shadow))) !important;
+  background: none;
+  margin: 0;
+  padding: 0;
+}
+html.ui-test .ui .topbar {
+  position: relative;
+  inset: auto;
+  flex: none;
+  padding: 0;
+  margin: var(--float-gap) 0 0;
+  width: min(760px, max(42vw, 560px), 92vw);
+  z-index: var(--z-search);
+}
+html.ui-test .ui .topbar .searchwrap { width: 100%; max-width: none; }
+/* 样式三：一言置于搜索栏正下方，与上方时钟区和底部 Dock 完全错开，首屏加载即完整可见；联想展开时自动让位 */
+html.ui-test .ui .searchquote {
+  top: calc(var(--float-search-y) + var(--float-search-height) / 2 + 28px);
+  bottom: auto;
+  color: var(--float-contrast);
+  text-shadow: 0 2px 12px rgb(12 26 49 / .46);
+}
+html.ui-test body.light:not(.search-on) .ui .searchquote {
+  text-shadow: 0 1px 10px rgb(255 255 255 / .72);
+}
+html.ui-test body:has(#sug.on) .ui .searchquote {
+  opacity: 0;
+}
+/* 样式三仅保留底部 Dock，不再在搜索栏下重复展示快捷方式行 */
+html.ui-test #floatLinks { display: none; }
+html.ui-test #floatLinks a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--float-link-size);
+  height: var(--float-link-size);
+  box-sizing: border-box;
+  border: var(--float-line);
+  border-radius: 50%;
+  background: var(--float-faint);
+  backdrop-filter: var(--float-blur);
+  transition: transform 150ms;
+}
+html.ui-test #floatLinks .icon, html.ui-test #floatLinks img {
+  display: grid;
+  place-items: center;
+  width: var(--float-link-art);
+  height: var(--float-link-art);
+  object-fit: contain;
+  background: transparent !important;
+  padding: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+/* 仅描出站点图标的透明轮廓，不改变品牌配色。 */
+html.ui-test :is(#floatLinks,#dock) .icon {
+  color: var(--float-symbol);
+  filter: drop-shadow(0 0 1px #ffffffa6) drop-shadow(0 1px 2px #08152659);
+}
+html.ui-test #floatLinks a::after {
+  position: absolute;
+  top: calc(100% + 4px);
+  content: attr(data-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 62px;
+  color: white;
+  font-size: 11px;
+  text-shadow: var(--float-shadow);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+html.ui-test #floatLinks a:is(:hover,:focus-visible) { transform: scale(1.08); }
+html.ui-test #floatLinks a:is(:hover,:focus-visible)::after { opacity: 1; }
+
+html.ui-test #floatingWidgets:not([hidden]) {
+  position: fixed;
+  z-index: 12;
+  right: var(--float-edge);
+  bottom: var(--float-bottom);
+  display: grid;
+  gap: 10px;
+  width: var(--float-width);
+}
+html.ui-test #floatingWidgets button {
+  appearance: none;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--float-widget-text);
+  padding: 0;
   text-align: left;
 }
-html.ui-test body:not(.mode-simple) .ui::after { text-indent: 0; }
-
-html.ui-test body:not(.mode-simple) .topbar {
-  top: 15vh;
-  width: min(640px, 80vw);
+html.ui-test #floatingWidgets :is(#floatMusic,#noteFab):not([hidden]) {
+  display: flex;
+  position: static;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: var(--float-height);
+  padding: 0 12px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  border: var(--float-line);
+  background: var(--float-widget);
+  backdrop-filter: var(--float-blur);
+  box-shadow: 0 3px 18px #14203712;
+  transition: border-color 150ms;
 }
-html.ui-test body:not(.mode-simple) form.search {
-  background: transparent !important;
-  border: 0 !important;
-  border-bottom: 1px solid rgba(27,23,18,.24) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 8px 2px;
-  backdrop-filter: none;
+html.ui-test #floatingWidgets :is(#floatMusic,#noteFab):hover { border-color: var(--float-widget-accent); }
+html.ui-test #floatingWidgets .float-copy {
+  color: var(--float-widget-text);
+  text-shadow: var(--float-legibility, none);
 }
-html.ui-test body:not(.mode-simple) form.search:focus-within {
-  border-bottom-color: var(--accent) !important;
-  box-shadow: none !important;
+html.ui-test #floatingWidgets :is(#floatPlay,#floatCover,#noteFab > svg) { color: var(--float-widget-icon); }
+html.ui-test #noteFab { --frost-icon: var(--float-widget-icon); }
+html.ui-test #floatTrack { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+html.ui-test #floatCover, html.ui-test #noteFab > svg {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: color-mix(in srgb, currentColor 12%, transparent) center / cover;
+  border-radius: 11px;
+  box-sizing: border-box;
 }
-html.ui-test body:not(.mode-simple) form.search input { font-size: 15px; letter-spacing: .2px; }
-
-html.ui-test body:not(.mode-simple) .center {
-  top: 23vh;
-  width: min(640px, 80vw);
-  gap: 10px;
-}
-html.ui-test body:not(.mode-simple) .clock {
-  font-size: clamp(92px, 7.9vw, 124px) !important;
-  letter-spacing: -4px;
-  line-height: .94;
-}
-html.ui-test body:not(.mode-simple) .date {
-  font-size: 12px;
-  letter-spacing: 2.4px;
-  }
-html.ui-test body:not(.mode-simple) .date::after {
-  width: 22px; height: 2px; margin-left: 10px; vertical-align: 2px;
-}
-html.ui-test body:not(.mode-simple) #weather {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;
-  margin-top: 4px;
-}
-html.ui-test body:not(.mode-simple) #weather .w-main { font-size: 20px !important; }
-html.ui-test body:not(.mode-simple) #weather .w-city { font-size: var(--sp-fs-xs) !important; }
-html.ui-test body:not(.mode-simple) #weather .w-days { font-size: 11px !important; letter-spacing: .3px; }
-
-html.ui-test body:not(.mode-simple) #notes {
-  width: 300px;
-  top: 17vh;
-  right: 5vw;
-  border-radius: 2px;
-  background: #fffdf8 !important;
-  box-shadow: 10px 10px 0 rgba(27,23,18,.05), 0 24px 60px rgba(20,14,10,.16) !important;
-}
-html.ui-test body:not(.mode-simple) #notes::after {
-  content: ""; position: absolute; top: 0; right: 0;
-  border-style: solid; border-width: 0 16px 16px 0;
-  border-color: transparent rgba(27,23,18,.07) transparent transparent;
-  pointer-events: none;
-}
-html.ui-test body:not(.mode-simple) #notes .note-title { letter-spacing: 2.2px; font-size: 11px; }
-html.ui-test body:not(.mode-simple) #notes textarea { font-size: 13px; }
-
-html.ui-test body:not(.mode-simple) .dock {
-  border-radius: 2px;
-  padding: 10px 14px;
-  background: #fbf8f1 !important;
-  border: 1px solid rgba(27,23,18,.14);
-  box-shadow: 0 22px 54px rgba(20,14,10,.22);
-}
-html.ui-test body:not(.mode-simple) .tile .icon { border-radius: 4px !important; }
-html.ui-test body:not(.mode-simple) .tile:hover .icon {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px rgba(20,14,10,.24), 0 0 0 2px rgba(200,64,42,.18) !important;
-}
-html.ui-test body:not(.mode-simple) .addbtn { border-radius: 4px !important; }
-
-html.ui-test body:not(.mode-simple) .gear,
-html.ui-test body:not(.mode-simple) #scriptBtn {
-  border-radius: 2px !important;
-  background: rgba(251,248,241,.96) !important;
-  border: 1px solid rgba(27,23,18,.16) !important;
-  color: var(--ink) !important;
-  box-shadow: 3px 3px 0 rgba(27,23,18,.04);
-}
-html.ui-test body:not(.mode-simple) .sesswrap {
-  border-radius: 2px;
-  background: rgba(251,248,241,.92);
-  border: 1px solid rgba(27,23,18,.14);
-}
-
-/* ===== 样式三：非对称编辑版 ===== */
-@media (min-width: 900px) {
-  html.ui-test body:not(.mode-simple) .ui::before {
-    left: 8vw; transform: none;
-    width: min(720px, 54vw);
-    height: 560px;
-    border-left: 4px solid var(--accent);
-  }
-  html.ui-test body:not(.mode-simple) .ui::after {
-    left: 8vw; transform: none;
-    width: min(720px, 54vw);
-    top: calc(8vh + 22px);
-  }
-  html.ui-test body:not(.mode-simple) .topbar {
-    left: 8vw; transform: none;
-    width: min(600px, 46vw);
-    top: 14.5vh;
-  }
-  html.ui-test body:not(.mode-simple) .center {
-    left: 8vw; transform: none;
-    width: min(600px, 46vw);
-    top: 23vh;
-  }
-  html.ui-test body:not(.mode-simple) .clock {
-    font-family: "Bodoni MT", Didot, Georgia, "Songti SC", serif !important;
-    font-weight: 400 !important;
-    font-size: clamp(96px, 8.1vw, 128px) !important;
-    letter-spacing: -3px;
-  }
-  html.ui-test body:not(.mode-simple) .dockwrap {
-    justify-content: flex-start;
-    padding-left: 8vw;
+html.ui-test #noteFab > svg { padding: 8px; }
+html.ui-test #floatPlay { display: grid; place-items: center; width: 36px; height: 36px; }
+html.ui-test #floatPlay:hover { background: color-mix(in srgb, currentColor 14%, transparent); border-radius: 50%; }
+html.ui-test .float-copy { display: grid; min-width: 0; gap: 2px; }
+html.ui-test .float-copy > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ui-test .float-copy strong { font: 500 14px/1.3 system-ui; }
+html.ui-test .float-copy small { font: 12px/1.4 system-ui; opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  html.ui-test :is(.ui > .center,.ui > .topbar,#floatLinks,#floatingWidgets,.np.big,body.notes-pop #notes) {
+    animation: floating-enter 300ms ease-out;
   }
 }
-
-/* 卡片内区块标签 */
-html.ui-test body:not(.mode-simple) .ui::after {
-  content: "START PAGE — ISSUE 01";
-  letter-spacing: 4px;
+/* 只显示一个胶囊时，完整面板随之下移（兼容商店版移除 #floatMusic 后的单子元素态）。 */
+html.ui-test body:has(#floatingWidgets > [hidden]),
+html.ui-test body:has(#floatingWidgets > :only-child) {
+  --float-panel: calc(var(--float-bottom) + var(--float-height) + 12px);
 }
-html.ui-test body:not(.mode-simple) #weather::before {
-  content: "WEATHER";
-  font: 500 9px/1 "Microsoft YaHei UI", sans-serif;
-  letter-spacing: 2px;
-  color: rgba(27,23,18,.36);
-  margin-right: 4px;
-  align-self: center;
+@media (max-height: 620px) {
+  html.ui-test body { --float-height: 44px; }
+  html.ui-test .ui .center { gap: 4px; }
+  html.ui-test #floatingWidgets:not([hidden]) {
+    width: min(692px, 100vw - 2 * var(--float-edge));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  html.ui-test body:not(.mode-simple) {
+    --float-panel: calc(var(--float-bottom) + var(--float-height) + 12px);
+  }
+  html.ui-test #floatingWidgets:has(> [hidden]),
+  html.ui-test #floatingWidgets:has(> :only-child) { width: var(--float-width); }
+  html.ui-test .ui { max-height: calc(100vh - var(--float-panel)); overflow-y: auto; scrollbar-width: none; }
+  html.ui-test .ui:has(.searchwrap:focus-within) { max-height: 100vh; }
 }
-html.ui-test body:not(.mode-simple) .date { border-top: 0; padding-top: 6px; }
-html.ui-test body:not(.mode-simple) .date::before {
-  content: "TODAY";
-  font: 500 9px/1 "Microsoft YaHei UI", sans-serif;
-  letter-spacing: 2px;
-  color: rgba(27,23,18,.36);
-  margin-right: 12px;
+@media (max-height: 500px) {
+  html.ui-test body {
+    /* 极矮窗口压缩搜索框与间距，保留底部 Dock 空间。 */
+    --float-search-y: min(50vh, 100vh - var(--float-panel) - 14px - var(--float-search-height) / 2);
+    --float-gap: 8px;
+    --float-link-size: 40px;
+    --float-link-art: 26px;
+    --float-search-height: 42px;
+    --float-dock-edge: 6px;
+    --float-bottom: 68px;
+  }
+  html.ui-test .ui #clock { font-size: clamp(32px, 10vh, 44px); }
+  html.ui-test .ui .center { gap: 1px; padding-top: 54px; }
+  html.ui-test #floatLinks:not([hidden]) { margin-top: 4px; padding-bottom: 24px; }
+}
+@media (max-width: 520px) {
+  html.ui-test body { --float-panel-right: calc((100vw - var(--float-width)) / 2); }
+  html.ui-test #floatingWidgets:not([hidden]) { right: var(--float-panel-right); }
+}
+@media (max-width: 520px) and (max-height: 620px) {
+  html.ui-test #floatingWidgets:not([hidden]):not(:has(> [hidden])):not(:has(> :only-child)) { right: var(--float-edge); }
+  html.ui-test #floatingWidgets :is(#floatMusic,#noteFab):not([hidden]) { padding: 0 8px; gap: 4px; }
+  html.ui-test #floatTrack { gap: 6px; }
+  html.ui-test #floatCover, html.ui-test #noteFab > svg { width: 28px; height: 28px; }
+  html.ui-test #floatPlay { width: 26px; flex: none; }
 }
