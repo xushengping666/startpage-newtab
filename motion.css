@@ -45,7 +45,7 @@
 }
 
 /* ===== 02. 通用按钮：按下压缩，松开回弹 ===== */
-button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob) {
+button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):not(#noteFab):not(#floatTrack):not(#floatPlay) {
   transition:
     transform var(--sp-dur-spring) var(--sp-ease-spring),
     background-color var(--sp-dur-fast) ease,
@@ -55,7 +55,7 @@ button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob) {
   transform-origin: center;
   -webkit-tap-highlight-color: transparent;
 }
-button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):active {
+button:not(.clipbtn):not(.tile):not(.mode-card):not(.pnl-x):not(.we-knob):not(#noteFab):not(#floatTrack):not(#floatPlay):active {
   transform: scale(.955);
   transition-duration: var(--sp-dur-press);
   transition-timing-function: var(--sp-ease-standard);
@@ -565,4 +565,40 @@ html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.on:hover,
 html:not(.ui-test):not(.monet-off) body:not(.light) .panel button.primary:hover {
   background: var(--g-primary) !important;
   color: var(--g-on-primary, #FFFFFF) !important;
+}
+
+/* 漂浮首页。按压使用独立 scale，保留图标的悬停和拖动变换。 */
+html.ui-test #floatLinks a:focus-visible {
+  outline: 2px solid var(--monet-primary, currentColor);
+  outline-offset: 2px;
+}
+html.ui-test #startPage #sessWrap:active { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.ui-test #startPage :is(
+    #floatLinks a, #dock .tile:not(.dragging), #dock .morebtn, #dock .addbtn,
+    #engBtn, #clipBtn, #gear, #themeBtn, #scriptBtn,
+    #sessBtn, #sessMore
+  ) {
+    transition: scale 150ms ease-out, transform 150ms ease-out,
+                opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    &:active {
+      scale: var(--float-press, .94);
+      transform: none;
+      transition-duration: var(--sp-dur-press);
+    }
+  }
+  /* 漂浮胶囊按压只缩内部内容，不缩外层命中区，避免点边缘时 pointerup 落出按钮导致 click 丢失 */
+  html.ui-test #startPage :is(#noteFab > *, #floatTrack > *, #floatPlay > svg) {
+    transition: scale 150ms ease-out, opacity 150ms ease;
+  }
+  html.ui-test #startPage :is(#noteFab:active > *, #floatTrack:active > *) {
+    scale: .975;
+    transition-duration: var(--sp-dur-press);
+  }
+  html.ui-test #startPage #floatPlay:active > svg {
+    scale: .9;
+    transition-duration: var(--sp-dur-press);
+  }
+  html.ui-test :is(#floatLinks a, #dock .tile) { --float-press: .88; }
+  html.ui-test #sessBtn { --float-press: .975; }
 }

@@ -352,7 +352,7 @@
   }
 
   /* ===== 扩展组件 ===== */
-  :root { --overlay: .18; --bg-blur: 0px; --glass: 15px; }
+  :root { --overlay: .18; --bg-blur: 0px; --glass: 20px; }
   #stage::before { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--overlay); pointer-events: none; z-index: 1; }
   body.bg-blur #bgimg, body.bg-blur #bgvideo, body.bg-blur #fx { filter: blur(var(--bg-blur)); transform: scale(1.02); }
   .dock, form.search, .sug { backdrop-filter: blur(var(--glass)) saturate(145%); -webkit-backdrop-filter: blur(var(--glass)) saturate(145%); }

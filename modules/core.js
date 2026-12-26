@@ -16,7 +16,7 @@
   var DEF = {
     engine: "bing", monet: true, monetDefaultOn: 0, monetVariant: "tonal",
     bgMode: "image", weId: "", weProps: {}, weAutoBigIds: [], img: "",
-    overlay: 18, bgBlur: 0, glass: 15, glassSat: 140, glassBright: 100, glassBorder: 18, glassFill: 0,
+    overlay: 18, bgBlur: 0, glass: 20, glassSat: 128, glassBright: 100, glassBorder: 18, glassFill: 0,
     frostTextInk: "#ffffff", frostIconInk: "#ffffff", glassMode: "flat",
     clock24: true, showSeconds: true, blinkColon: true, showLunar: true,
     theme: "auto", mode: "style1", font: "system", clockWeight: 400,

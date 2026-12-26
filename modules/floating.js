@@ -69,12 +69,17 @@
       document.addEventListener("pointerdown", dismiss, true);
       document.addEventListener("keydown", escape);
     }
-    if (track) track.onclick = () => {
+    const musicBox = byId("floatMusic");
+    if (musicBox) musicBox.onclick = ev => {
+      if (ev.target && ev.target.closest && ev.target.closest("#floatPlay")) return;
       if (!player) return;
       notes.close();
       showPlayer(!player.isOpen());
     };
-    if (play) play.onclick = () => { if (player) player.action("playpause"); };
+    if (play) play.onclick = ev => {
+      ev.stopPropagation();
+      if (player) player.action("playpause");
+    };
     bus.on("mode:changing", sync);
     sync(S.mode);
   }};

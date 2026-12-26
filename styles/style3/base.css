@@ -268,13 +268,14 @@ html.ui-test #floatingWidgets :is(#floatMusic,#noteFab):not([hidden]) {
   transition: border-color 150ms;
 }
 html.ui-test #floatingWidgets :is(#floatMusic,#noteFab):hover { border-color: var(--float-widget-accent); }
+html.ui-test #floatMusic { cursor: pointer; }
 html.ui-test #floatingWidgets .float-copy {
   color: var(--float-widget-text);
   text-shadow: var(--float-legibility, none);
 }
 html.ui-test #floatingWidgets :is(#floatPlay,#floatCover,#noteFab > svg) { color: var(--float-widget-icon); }
 html.ui-test #noteFab { --frost-icon: var(--float-widget-icon); }
-html.ui-test #floatTrack { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+html.ui-test #floatTrack { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; height: 100%; }
 html.ui-test #floatCover, html.ui-test #noteFab > svg {
   display: grid;
   place-items: center;
