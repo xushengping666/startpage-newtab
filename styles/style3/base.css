@@ -176,17 +176,12 @@ html.ui-test .ui .topbar {
   z-index: var(--z-search);
 }
 html.ui-test .ui .topbar .searchwrap { width: 100%; max-width: none; }
-/* 样式三：一言置于搜索栏正下方，与上方时钟区和底部 Dock 完全错开，首屏加载即完整可见；联想展开时自动让位 */
-html.ui-test .ui .searchquote {
-  top: calc(var(--float-search-y) + var(--float-search-height) / 2 + 28px);
-  bottom: auto;
-  color: var(--float-contrast);
-  text-shadow: 0 2px 12px rgb(12 26 49 / .46);
+/* 样式三：一言随搜索遮罩在底部浮现，始终避开上方时钟区；联想列表展开时自动淡出 */
+html.ui-test .searchblur .searchquote {
+  top: auto;
+  bottom: 13vh;
 }
-html.ui-test body.light:not(.search-on) .ui .searchquote {
-  text-shadow: 0 1px 10px rgb(255 255 255 / .72);
-}
-html.ui-test body:has(#sug.on) .ui .searchquote {
+html.ui-test body:has(#sug.on) .searchblur .searchquote {
   opacity: 0;
 }
 /* 样式三仅保留底部 Dock，不再在搜索栏下重复展示快捷方式行 */

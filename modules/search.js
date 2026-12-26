@@ -39,14 +39,13 @@
 
       var qEl = document.getElementById("q");
 
-      /* 搜索聚焦：除搜索框与联想外全部虚化；一言挂在 .ui 上确保首屏加载即完整可见 */
-      var uiHost = document.querySelector(".ui") || document.body;
+      /* 搜索聚焦：除搜索框与联想外全部虚化，聚焦时浮现每日一言 */
       var blurEl = document.createElement("div");
       blurEl.className = "searchblur";
-      uiHost.appendChild(blurEl);
       var quoteEl = document.createElement("div");
       quoteEl.className = "searchquote";
-      uiHost.appendChild(quoteEl);
+      blurEl.appendChild(quoteEl);
+      (document.querySelector(".ui") || document.body).appendChild(blurEl);
       var QUOTES = [
         ["人生如逆旅，我亦是行人。", "苏轼《临江仙》"],
         ["莫听穿林打叶声，何妨吟啸且徐行。", "苏轼《定风波》"],
@@ -289,7 +288,6 @@
         blurEl.classList.remove("on"); document.body.classList.remove("search-on");
         if (bus) bus.emit("search:focus", false);
       }
-      showQuote();
       qEl.addEventListener("focus", showSearchBlur);
       qEl.addEventListener("blur", function () {
         setTimeout(function () {

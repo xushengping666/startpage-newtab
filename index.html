@@ -143,14 +143,13 @@
     background: linear-gradient(180deg, rgba(16, 22, 34, .03) 0%, rgba(16, 22, 34, .08) 55%, rgba(16, 22, 34, .24) 100%);
   }
   .searchblur.on { opacity: 1; pointer-events: auto; }
-  .searchquote { position: absolute; left: 0; right: 0; bottom: clamp(114px, 15vh, 176px); margin: 0 auto; z-index: 5;
+  .searchquote { position: absolute; left: 0; right: 0; bottom: 13vh; margin: 0 auto;
     width: min(680px, 78vw); text-align: center; color: rgba(255,255,255,.90);
     font-size: 14.5px; line-height: 1.8; letter-spacing: .5px;
-    text-shadow: 0 1px 12px rgba(0,0,0,.48);
-    opacity: 1; transform: none;
-    transition: opacity .24s ease; pointer-events: none; }
-  body.light:not(.search-on) .searchquote { color: rgba(23,26,32,.84); text-shadow: 0 1px 10px rgba(255,255,255,.72); }
-  body.search-on .searchquote { z-index: var(--z-search-blur); color: rgba(255,255,255,.92); text-shadow: 0 1px 12px rgba(0,0,0,.52); }
+    text-shadow: 0 1px 12px rgba(0,0,0,.45);
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .38s ease .12s, transform .42s cubic-bezier(.2,.8,.3,1) .12s; pointer-events: none; }
+  .searchblur.on .searchquote { opacity: 1; transform: none; }
   body.search-center:not(.mode-simple) .searchquote { top: clamp(72px, 16vh, 150px); bottom: auto; }
   .searchquote .en { display: block; margin-top: 3px; font-size: 12.5px; opacity: .76; letter-spacing: .3px; }
   .searchquote .by { display: block; margin-top: 6px; font-size: 12px; opacity: .62; letter-spacing: .8px; }

@@ -47,14 +47,6 @@ html:not(.ui-test) body.mode-simple #dock.dock {
   padding: calc(var(--dock-icon-size-2, 50px) * 0.18 + 8px) !important;
 }
 
-/* [S2] 样式二一言：置于图标网格下方、灵动岛/分页点上方，避免被时钟或网格遮挡 */
-body.mode-simple .searchquote {
-  bottom: clamp(82px, 11vh, 132px);
-}
-body.mode-simple:has(.s2-island.has-dots) .searchquote {
-  bottom: 120px;
-}
-
 /* ===== [S2] 底部居中莫奈毛玻璃灵动岛 ===== */
 
 /* 仅样式二显示；样式一/三完全隐藏 */
